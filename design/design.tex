@@ -1,0 +1,204 @@
+\documentclass[letterpaper, 12pt]{scrartcl}
+\usepackage{amsmath, amsthm, amssymb, xcolor, booktabs}
+\usepackage[colorlinks, linkcolor={blue!50!black}, citecolor={blue!50!black}, urlcolor={red!50!black}]{hyperref}
+
+\usepackage{biblatex}
+% \addbibresource{refs.bib}
+\usepackage{fullpage}
+
+\title{\texttt{smooth\_calib}: Multi-Sensor Calibration and Fusion}
+
+\author{Petter Nilsson \\ \href{mailto:pettni@umich.edu}{pettni@umich.edu}}
+
+\begin{document}
+
+\maketitle
+\section{Objective}
+
+Sensor fusion for robotic systems with multiple sensors requires calibrated sensors. Sensors have both intrinsic and extrinsic calibration parameters. \texttt{smooth\_calib} finds extrinsic and extrinsic calibration parameters by solving a nonlinear least squares problem. It also enables sensor fusion.
+
+\section{Unknowns}
+
+\begin{itemize}
+ \item SE3 or SO3 x R3?
+\end{itemize}
+
+\section{Problem Description}
+
+Let $W$ be a fixed world frame, $B$ the body frame of the robot, and $S_i$ the sensor frame of the $i$:th sensor.
+
+\paragraph{Extrinsic Parameters.} The extrinsic calibration parameters for sensor $i$ are the relative sensor position ${^B}P_{S_i}$, and the time offset $\delta_i$ between absolute time and time of sensor measurements.
+
+\paragraph{Optimization Problem.}
+
+Sensor data is collection while the robot is moving in the world. Let ${^W}P_B(t)$ be the world pose of the robot.
+
+For each sensor type we define measurement functions $h_i$ that model how sensor data depends on the position of the sensor. The sensor calibration problem is then the nonlinear least squares problem
+\begin{equation}
+  \min_{{^W}P_B(t), {^B}P_{S_i}, \Omega_i} \sum_{i = 0}^I \sum_{k=0}^N \left\| \sqrt{I_i} r_{ik} \right\|^2_2,
+\end{equation}
+where the residual $r_{ik}$ for the $k$th measurement of sensor $i$ is
+\begin{equation}
+  r_{ik} = h_i\left({^W}P_B\left(^{B}\delta_{S_i} + t_{S_i, k}\right); {^B}P_{S_i}, \Omega_i\right),
+\end{equation}
+% x_B = P_BS * x_S
+% t_B = t_BS + t_S
+and
+\begin{itemize}
+  \item $I_i$ is the information matrix of the measurement,
+  \item $t_{S_i, k}$ is the sensor time stamp of the $k$th measurement of sensor $i$,
+  \item $^WP_B(t)$ is the world position of the robot,
+  \item $^B P_S$ is the body pose of sensor $i$,
+  \item $\Omega_i$ are the intrinsic parameters of sensor $i$.
+\end{itemize}
+Since the position is time-dependent it also defines velocity $\mathbf{v}_B(t)$ and acceleration $\mathbf{a}_B(t)$.
+
+\section{Sensor Models}
+
+The body velocity $v_B(t)$ and body acceleration $a_B(t)$ are the first two derivatives of the pose of the robot in the world:
+\begin{equation}
+  \begin{aligned}
+    v_B(t) = \mathrm{d}^r \left( {^W}P_B(t) \right) _t \\
+    a_B(t) = \mathrm{d}^{2r} \left( {^W}P_B(t) \right) _{tt} \\
+  \end{aligned}
+\end{equation}
+Let ${^A}\textbf{Ad}_B$ denote the Adjoint transform from frame $B$ to frame $A$, i.e. ${^A} \textbf{Ad}_B = \textbf{Ad}_{^A P_B}$. The  Adjoint transforms velocities and accelerations between frames as
+\begin{equation}
+  \begin{aligned}
+    v_A = {^A} \mathbf{Ad}_B \; v_B,  \\
+    a_A = {^A} \mathbf{Ad}_B \; a_B.
+  \end{aligned}
+\end{equation}
+
+\subsection{IMU (Gyro + Accelerometer) (absolute)}
+
+\paragraph{Intrinsic Parameters.} IMU intrinsics are captured by an imperfection model that captures scaling, cross-sensitivity, and bias.
+$$
+	\underbrace{\begin{bmatrix} x \\ y \\ z \end{bmatrix}}_{\text{sensor output}}
+	 =
+	\underbrace{\begin{bmatrix} s_x & & \\ & s_y & \\ & & s_z \end{bmatrix}}_{\text{scale}}
+	\underbrace{\begin{bmatrix} 1 & \alpha_1 & \alpha_2 \\ \alpha_3 & 1 & \alpha_4 \\ \alpha_5 & \alpha_6 & 1 \end{bmatrix}}_{\text{cross-sensitivity}}
+	\left(
+	\underbrace{\begin{bmatrix} \tilde x \\ \tilde y \\ \tilde z \end{bmatrix}}_{\text{ideal output}}
+	 + \underbrace{\begin{bmatrix} b_ x \\ b_ y \\ b_ z \end{bmatrix}}_{\text{bias}}
+	\right).
+$$
+
+\paragraph{Measurements.}
+The gyro measures angular velocity, and the accelerometer measures linear acceleration (including due to gravity). Applying the imperfection model gives the measurement functions
+$$
+\begin{aligned}
+	h_{\text{gyro}}(t) &= \left[ v_S(t) \right]_{RPY},   \\
+	h_{\text{accel}}(t) &= \left[ a_S(t) \right]_{xyz} + R_{SB} R_{BW} \begin{bmatrix} 0 \\ 0 \\ g \end{bmatrix}.
+\end{aligned}
+$$
+
+This model is applied to both the ideal gyro and accelerometer measurements. Thus the IMU residuals are:
+$$
+\begin{aligned}
+  h_{\text{gyro}}\left(t, {^B} P_{S_i}\right) &=
+  \begin{bmatrix} s_x & & \\ & s_y & \\ & & s_z \end{bmatrix}
+	\begin{bmatrix} 1 & \alpha_1 & \alpha_2 \\ \alpha_3 & 1 & \alpha_4 \\ \alpha_5 & \alpha_6 & 1 \end{bmatrix}
+	\left(
+    \left[ {^{S_i}}\textbf{Ad}_{B} v_B(t) \right]_{RPY}
+	 + \begin{bmatrix} b_ x \\ b_ y \\ b_ z \end{bmatrix}
+	\right),  \\
+  h_{\text{acc}}\left(t, {^B} P_{S_i}\right) &=
+  \begin{bmatrix} s_x & & \\ & s_y & \\ & & s_z \end{bmatrix}
+	\begin{bmatrix} 1 & \alpha_1 & \alpha_2 \\ \alpha_3 & 1 & \alpha_4 \\ \alpha_5 & \alpha_6 & 1 \end{bmatrix}
+	\left(
+    \left[ {^{S_i}}\textbf{Ad}_{B} a_B(t) \right]_{xyz} + R_{SB} R_{BW} \begin{bmatrix} 0 \\ 0 \\ g \end{bmatrix}
+	 + \begin{bmatrix} b_ x \\ b_ y \\ b_ z \end{bmatrix}
+	\right).
+\end{aligned}
+$$
+
+
+\subsection{Dynamics (absolute)}
+
+Consider a model for world motion:
+\begin{equation}
+  \begin{aligned}
+    \mathrm{d}^r \left({^W}P_B(t)\right)_t &= v_B(t), \\
+    \frac{\mathrm{d}}{\mathrm{d}t} v_B(t) &= f\left(^W P_B(t), v_B(t), \Omega\right),
+  \end{aligned}
+\end{equation}
+where $\Omega$ are the model intrinsics.
+
+The sensor model for acceleration is then
+\begin{equation}
+  h_{dyn}(t) = f\left(^W P_B(t), v_B(t), \Omega\right).
+\end{equation}
+This type of measurement is special since there is no extrinsic calibration---the body frame is the center of body motion.
+
+
+\subsection{Camera}
+
+Camera projection model. Let $\mathbf{x}_S = \begin{bmatrix} x \\ y \\ z \end{bmatrix}$ be the location of a landmark in the camera frame. It corresponds to the ray
+\begin{equation}
+  \tilde {\mathbf{x}} = \begin{bmatrix} \tilde x \\ \tilde y \\ 1 \end{bmatrix} = \begin{bmatrix}
+    \frac{x}{z} \\
+    \frac{y}{z} \\
+    1
+  \end{bmatrix}.
+\end{equation}
+
+
+\subsubsection{Option A: Optical flow (absolute)}
+\paragraph{Intrinsic Model}
+
+Calculate sparse optical flow (xpix/s, ypix/s) at points in image (for instance edge tracking). Project spline derivatives into image and define residuals as derivative difference.
+
+\subsubsection{Option A: Feature Tracking (relative)}
+
+Feature detection + matching across frames. Add relative factors that represent reprojection error using a given camera model.
+
+
+\subsection{Lidar}
+
+The lidar returns stamped 3D measurements $(t_{S}^k, \mathbf{x}_{S}^k)_{k = 1}^K$. Transform those into the sensor frame to get the accumulated point cloud
+\begin{equation}
+  \left\{ {^W}P_B\left({^B}\delta_{S} + t_k\right) {^B} P_S \; \mathbf{x}_{S}^k \right\}.
+\end{equation}
+Each point depends on the world position as well as on the extrinsic calibration parameters.
+
+Next compute the normal distribution transform of this point cloud. The measurements are taken as the \textbf{smallest eigenvalue of the variance of the normal distribution transform} evaluated at a uniform 3D grid (or maybe at each point). That's a pretty complicated function to differentiate.
+
+\begin{itemize}
+  \item Smallest eigenvalue of variance in world frame, evaluated on uniform grid
+  \item Smallest eigenvalue of variance in world frame, evaluated at each sample
+\end{itemize}
+
+The smallest eigenvalue should be close to zero since the lidar can not see through objects.
+
+\section{Development Plan}
+
+Approach: structure lib w/ class hierarchy.
+
+\subsection{Implement Sensor Models}
+
+\begin{enumerate}
+  \item Sensor base class (intrinsics, diff-able measurment function)
+  \item IMU
+  \item Bicycle Dynamical Model
+  \item Camera optical flow
+  \item Lidar w/ fixed objects
+\end{enumerate}
+
+\subsection{Example that samples sensor models}
+
+\subsection{Optimization Problem}
+
+\begin{enumerate}
+  \item Measurement base class (must def. dependente parameters)
+  \item World B-spline with sparsity structure functions
+  \item Facilitate adding factors
+  \item Sparsity
+  \item Nasty: Sparsity structure may change between iterations (time offsets, lidar)
+    \begin{itemize}
+      \item Custom solver
+      \item Ceres solver 1-step at a time
+    \end{itemize}
+\end{enumerate}
+
+\end{document}
