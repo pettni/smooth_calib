@@ -31,6 +31,11 @@ class Accelerometer : public Sensor
 {
 public:
   Accelerometer(double g = 9.81);
+
+  double g() const;
+
+private:
+  double m_g;
 };
 
 class AccelerometerSample : public Sample
@@ -41,14 +46,14 @@ public:
 
   int n_res() const override;
 
-  Eigen::VectorXd evaluate(const SampleVars & vars) override;
+  Eigen::VectorXd evaluate(const SampleVars & vars) const override;
 
   std::optional<Eigen::MatrixXd> dh_daS(const SampleVars & vars, int n) const override;
 
 private:
-  static Eigen::Vector3d scaling(const Eigen::VectorXd & intrinsics);
-  static Eigen::Vector3d bias(const Eigen::VectorXd & intrinsics);
-  static Eigen::Matrix3d cross_sensitivity(const Eigen::VectorXd & intrinsics);
+  Eigen::Vector3d scaling() const;
+  Eigen::Vector3d bias() const;
+  Eigen::Matrix3d cross_sensitivity() const;
 
   double m_time;
   Eigen::Vector3d m_accel;

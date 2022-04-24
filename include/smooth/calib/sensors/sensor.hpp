@@ -67,6 +67,11 @@ public:
   const Eigen::VectorXd & intrinsics_select() const { return m_intrinsics; }
 
 protected:
+  /**
+   * @brief Constructor.
+   *
+   * @param n_int Number of intrinsic calibration parameters.
+   */
   Sensor(int n_int);
 
   // SIZES

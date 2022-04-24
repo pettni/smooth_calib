@@ -27,7 +27,9 @@
 
 namespace smooth::calib {
 
-Accelerometer::Accelerometer(double g) : Sensor(12) {}
+Accelerometer::Accelerometer(double g) : Sensor(12), m_g(g) {}
+
+double Accelerometer::g() const { return m_g; }
 
 AccelerometerSample::AccelerometerSample(
   std::shared_ptr<const Accelerometer> sensor, double time, const Eigen::Vector3d & accel)
@@ -36,23 +38,26 @@ AccelerometerSample::AccelerometerSample(
 
 int AccelerometerSample::n_res() const { return 3; }
 
-Eigen::VectorXd AccelerometerSample::evaluate(const SampleVars & vars)
+Eigen::VectorXd AccelerometerSample::evaluate(const SampleVars & vars) const
 {
+  const smooth::SO3d R_WS     = vars.movement[0].pose.so3();
   const Eigen::Vector3d a_lin = vars.movement[0].acc.head<3>();
 
-  const Eigen::Matrix3d S  = scaling(vars.intrinsics).asDiagonal();
-  const Eigen::Matrix3d CS = cross_sensitivity(vars.intrinsics);
-  const Eigen::Vector3d b  = bias(vars.intrinsics);
+  const Eigen::Vector3d g_W{0, 0, reinterpret_cast<const Accelerometer *>(m_sensor.get())->g()};
 
-  return S * CS * (a_lin + b);
+  const Eigen::Matrix3d S  = scaling().asDiagonal();
+  const Eigen::Matrix3d CS = cross_sensitivity();
+  const Eigen::Vector3d b  = bias();
+
+  return S * CS * (a_lin + R_WS.inverse() * g_W + b);
 }
 
 std::optional<Eigen::MatrixXd> AccelerometerSample::dh_daS(const SampleVars & vars, int n) const
 {
   assert(n == 0);
 
-  const Eigen::Matrix3d S  = scaling(vars.intrinsics).asDiagonal();
-  const Eigen::Matrix3d CS = cross_sensitivity(vars.intrinsics);
+  const Eigen::Matrix3d S  = scaling().asDiagonal();
+  const Eigen::Matrix3d CS = cross_sensitivity();
 
   Eigen::MatrixXd ret(3, 6);
   ret.leftCols(3) = S * CS;
@@ -60,22 +65,20 @@ std::optional<Eigen::MatrixXd> AccelerometerSample::dh_daS(const SampleVars & va
   return ret;
 }
 
-Eigen::Vector3d AccelerometerSample::scaling(const Eigen::VectorXd & intrinsics)
+Eigen::Vector3d AccelerometerSample::scaling() const
 {
-  return Eigen::Vector3d::Ones() + intrinsics.segment<3>(0);
+  return Eigen::Vector3d::Ones() + m_sensor->intrinsics().segment<3>(0);
 }
 
-Eigen::Vector3d AccelerometerSample::bias(const Eigen::VectorXd & intrinsics)
-{
-  return intrinsics.segment<3>(3);
-}
+Eigen::Vector3d AccelerometerSample::bias() const { return m_sensor->intrinsics().segment<3>(3); }
 
-Eigen::Matrix3d AccelerometerSample::cross_sensitivity(const Eigen::VectorXd & intrinsics)
+Eigen::Matrix3d AccelerometerSample::cross_sensitivity() const
 {
+  const auto & intr = m_sensor->intrinsics();
   return Eigen::Matrix3d{
-    {1., intrinsics(6), intrinsics(7)},
-    {intrinsics(8), 1., intrinsics(9)},
-    {intrinsics(10), intrinsics(11), 1.},
+    {1., intr(6), intr(7)},
+    {intr(8), 1., intr(9)},
+    {intr(10), intr(11), 1.},
   };
 }
 
