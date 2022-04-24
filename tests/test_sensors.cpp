@@ -25,11 +25,20 @@
 
 #include <gtest/gtest.h>
 
+#include "smooth/calib/sensors/accelerometer.hpp"
 #include "smooth/calib/sensors/gyro.hpp"
 
 TEST(Sensors, CreateGyro)
 {
   auto sensor = std::make_shared<smooth::calib::Gyro>();
+
+  ASSERT_EQ(sensor->n_int(), 12);
+  ASSERT_EQ(sensor->n_res(), 3);
+}
+
+TEST(Sensors, CreateAccelerometer)
+{
+  auto sensor = std::make_shared<smooth::calib::Accelerometer>();
 
   ASSERT_EQ(sensor->n_int(), 12);
   ASSERT_EQ(sensor->n_res(), 3);

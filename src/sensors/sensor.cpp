@@ -27,7 +27,10 @@
 
 namespace smooth::calib {
 
-Sensor::Sensor() { m_intrinsics.resize(this->n_int()); }
+Sensor::Sensor(int n_int) : m_n_int(n_int) {
+  m_intrinsics.setZero(n_int);
+  m_intrinsics_select.setOnes(n_int);
+}
 
 Sensor::~Sensor() = default;
 

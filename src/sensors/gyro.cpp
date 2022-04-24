@@ -27,25 +27,4 @@
 
 namespace smooth::calib {
 
-Gyro::Gyro() : Sensor() {}
-
-Eigen::VectorXd Gyro::h(
-  const smooth::SE3d &, const Eigen::Vector<double, 6> & v, const Eigen::Vector<double, 6> &) const
-{
-  // scaling
-  Eigen::Vector3d s = m_intrinsics.segment<3>(0);
-
-  // bias
-  Eigen::Vector3d b = m_intrinsics.segment<3>(3);
-
-  // cross sensitivity
-  Eigen::Matrix3d CS{
-    {1., m_intrinsics(6), m_intrinsics(7)},
-    {m_intrinsics(8), 1, m_intrinsics(9)},
-    {m_intrinsics(10), m_intrinsics(11), 1},
-  };
-
-  return s.asDiagonal() * CS * (v.tail<3>() + b);
-}
-
 }  // namespace smooth::calib

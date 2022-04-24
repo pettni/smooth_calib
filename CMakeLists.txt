@@ -15,8 +15,11 @@ find_package(smooth REQUIRED)
 # ---------------------------------------------------------------------------------------
 
 add_library(calib SHARED
-  src/sensors/sensor.cpp
+  src/sensors/accelerometer.cpp
   src/sensors/gyro.cpp
+  src/sensors/sensor.cpp
+  src/sensors/sample.cpp
+  src/calibrate.cpp
 )
 target_include_directories(calib
 PUBLIC

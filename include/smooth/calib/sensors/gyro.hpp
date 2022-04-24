@@ -1,4 +1,4 @@
-// smooth_calib: Sensor Calibration
+// smooth_calib: Robot Sensor Calibration
 // https://github.com/pettni/smooth
 //
 // Licensed under the MIT License <http://opensource.org/licenses/MIT>.
@@ -33,22 +33,7 @@
 namespace smooth::calib {
 
 class Gyro : public Sensor
-{
-public:
-  Gyro();
-  Gyro(const Gyro &) = default;
-  Gyro(Gyro &&)      = default;
-  Gyro & operator=(const Gyro &) = default;
-  Gyro & operator=(Gyro &&) = default;
-
-  int n_res() const override { return 3; }
-  int n_int() const override { return 12; }
-
-  Eigen::VectorXd
-  h(const smooth::SE3d &,
-    const Eigen::Vector<double, 6> &,
-    const Eigen::Vector<double, 6> &) const override;
-};
+{};
 
 }  // namespace smooth::calib
 

@@ -42,53 +42,43 @@ public:
   virtual ~Sensor();
 
   /**
-   * @brief Number of residuals.
+   * @brief Number of intrinsic parameters
    */
-  virtual int n_res() const = 0;
+  int n_int() const { return m_n_int; }
 
   /**
-   * @brief Number of intrinsic parameters.
+   * @brief Intrinsics (mutable).
    */
-  virtual int n_int() const { return 0; };
+  Eigen::VectorXd & intrinsics() { return m_intrinsics; }
 
   /**
-   * @brief Measurement function.
-   *
-   * \f[
-   *   h : \mathbb{SE}(3) \times \mathbb{R}^6 \times \mathbb{R}^6 \times
-   * \mathbb{R}^{n_{int}} \rightarrow \mathbb{R}^{n_{res}}. \f]
+   * @brief Intrinsics (non-mutable).
    */
-  virtual Eigen::VectorXd
-  h(const smooth::SE3d &,
-    const Eigen::Vector<double, 6> &,
-    const Eigen::Vector<double, 6> &) const = 0;
+  const Eigen::VectorXd & intrinsics() const { return m_intrinsics; }
 
   /**
-   * @brief Derivative w.r.t. sensor pose.
-   *
-   * Returns nullopt if h does not depend on sensor pose.
+   * @brief Selected intrinsics (mutable).
    */
-  virtual std::optional<Eigen::MatrixXd> dh_dPS() const { return std::nullopt; };
+  Eigen::VectorXd & intrinsics_select() { return m_intrinsics; }
 
   /**
-   * @brief Derivative w.r.t. sensor velocity.
-   *
-   * Returns nullopt if h does not depend on sensor velocity.
+   * @brief Selected intrinsics (non-mutable).
    */
-  virtual std::optional<Eigen::MatrixXd> h_dvS() const { return std::nullopt; };
-
-  /**
-   * @brief Derivative w.r.t. sensor acceleration.
-   * j
-   * Returns nullopt if h does not depend on sensor acceleration.
-   */
-  virtual std::optional<Eigen::MatrixXd> h_daS() const { return std::nullopt; };
+  const Eigen::VectorXd & intrinsics_select() const { return m_intrinsics; }
 
 protected:
-  Sensor();
+  Sensor(int n_int);
+
+  // SIZES
+  int m_n_int{0};  // number of intrinsic parameters
 
   // INTRINSIC CALIBRATION
-  Eigen::VectorXd m_intrinsics;
+  Eigen::VectorXd m_intrinsics{};
+  Eigen::VectorX<bool> m_intrinsics_select{};
+
+  // EXTRINSIC CALIBRATION
+  double m_t_WB{0};
+  smooth::SE3d m_P_WB{smooth::SE3d::Identity()};
 };
 
 }  // namespace smooth::calib
