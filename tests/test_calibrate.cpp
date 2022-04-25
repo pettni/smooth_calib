@@ -30,7 +30,7 @@
 
 TEST(Sensors, CreateAccelerometer)
 {
-  auto sensor = std::make_shared<smooth::calib::Accelerometer>();
+  auto sensor = std::make_shared<smooth::calib::Accelerometer>("acc1");
 
   std::vector<std::unique_ptr<smooth::calib::Sample>> samples;
 
@@ -39,5 +39,5 @@ TEST(Sensors, CreateAccelerometer)
 
   samples.push_back(std::make_unique<smooth::calib::AccelerometerSample>(sensor, t, acc));
 
-  smooth::calib::calibrate(samples);
+  smooth::calib::calibrate({sensor}, samples);
 }

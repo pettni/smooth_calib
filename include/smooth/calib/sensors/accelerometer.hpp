@@ -30,7 +30,7 @@ namespace smooth::calib {
 class Accelerometer : public Sensor
 {
 public:
-  Accelerometer(double g = 9.81);
+  Accelerometer(std::string name, double g = 9.81);
 
   double g() const;
 

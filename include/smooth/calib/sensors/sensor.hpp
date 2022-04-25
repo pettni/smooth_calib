@@ -41,24 +41,31 @@ public:
    */
   virtual ~Sensor();
 
-  // INTRINSIC CALIBRATION
+  /// @brief Variable local to the sensor (e.g. intrinsic calibration)
   Eigen::VectorXd var_intr;
+  /// @brief Standard deviation of var_intr
   Eigen::VectorXd var_intr_std;
 
-  // EXTRINSIC CALIBRATION
+  /// @brief Variable of time offset between sensor and body
   double var_t_BS{0};
+  /// @brief Standard deviation of var_t_BS
   double var_t_BS_std{1};
 
+  /// @brief Variable of pose offset between sensor and body
   SE3d var_P_BS{smooth::SE3d::Identity()};
+  /// @brief Standard deviation of var_P_BS
   Tangent<SE3d> var_P_BS_std{Tangent<SE3d>::Ones()};
 
 protected:
   /**
    * @brief Constructor.
    *
+   * @param name sensor identifier
    * @param n_int Number of intrinsic calibration parameters.
    */
-  Sensor(int n_int);
+  Sensor(std::string name, int n_int);
+
+  std::string m_name;
 };
 
 }  // namespace smooth::calib

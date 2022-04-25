@@ -14,10 +14,7 @@ struct Movement
   Tangent<SE3d> acc;
 };
 
-struct SampleVars
-{
-  std::vector<Movement> movement;
-};
+using SampleVars = std::vector<Movement>;
 
 /**
  * @brief A Sample represents a measurement associated with a particular sensor.
@@ -92,10 +89,19 @@ public:
    */
   virtual std::optional<Eigen::MatrixXd> dh_dlocal(const SampleVars & vars) const;
 
-public:
-  std::vector<double> times;
+  /**
+   * @brief Sensor that collected sample.
+   */
+  std::shared_ptr<const Sensor> sensor() const {
+    return m_sensor;
+  }
 
+public:
+  /// @brief Time instances of Movement variables. 
+  std::vector<double> times;
+  /// @brief Variable local to the sample (e.g. a landmark)
   Eigen::VectorXd var_local;
+  /// @brief Standard deviation of var_local
   Eigen::VectorXd var_local_std;
 
 protected:

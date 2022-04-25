@@ -29,7 +29,7 @@ namespace smooth::calib {
 
 Sensor::~Sensor() = default;
 
-Sensor::Sensor(int n_int)
+Sensor::Sensor(std::string name, int n_int) : m_name(std::move(name))
 {
   var_intr.setZero(n_int);
   var_intr_std.setOnes(n_int);

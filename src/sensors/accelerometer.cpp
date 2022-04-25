@@ -27,7 +27,7 @@
 
 namespace smooth::calib {
 
-Accelerometer::Accelerometer(double g) : Sensor(12), m_g(g) {}
+Accelerometer::Accelerometer(std::string name, double g) : Sensor(std::move(name), 12), m_g(g) {}
 
 double Accelerometer::g() const { return m_g; }
 
@@ -40,10 +40,10 @@ int AccelerometerSample::n_res() const { return 3; }
 
 Eigen::VectorXd AccelerometerSample::h(const SampleVars & vars) const
 {
-  const smooth::SO3d R_WS     = vars.movement[0].pose.so3();
-  const Eigen::Vector3d a_lin = vars.movement[0].acc.head<3>();
+  const smooth::SO3d R_WS     = vars[0].pose.so3();
+  const Eigen::Vector3d a_lin = vars[0].acc.head<3>();
 
-  const Eigen::Vector3d g_W{0, 0, reinterpret_cast<const Accelerometer *>(m_sensor.get())->g()};
+  const Eigen::Vector3d g_W{0, 0, std::dynamic_pointer_cast<const Accelerometer>(m_sensor)->g()};
 
   const Eigen::Matrix3d S  = scaling().asDiagonal();
   const Eigen::Matrix3d CS = cross_sensitivity();
