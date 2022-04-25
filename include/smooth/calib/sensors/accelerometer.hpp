@@ -46,7 +46,9 @@ public:
 
   int n_res() const override;
 
-  Eigen::VectorXd evaluate(const SampleVars & vars) const override;
+  Eigen::VectorXd h(const SampleVars & vars) const override;
+
+  Eigen::MatrixXd sqrt_inf() const override;
 
   std::optional<Eigen::MatrixXd> dh_daS(const SampleVars & vars, int n) const override;
 

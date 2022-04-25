@@ -41,30 +41,16 @@ public:
    */
   virtual ~Sensor();
 
-  /**
-   * @brief Number of intrinsic parameters
-   */
-  int n_int() const { return m_n_int; }
+  // INTRINSIC CALIBRATION
+  Eigen::VectorXd var_intr;
+  Eigen::VectorXd var_intr_std;
 
-  /**
-   * @brief Intrinsics (mutable).
-   */
-  Eigen::VectorXd & intrinsics() { return m_intrinsics; }
+  // EXTRINSIC CALIBRATION
+  double var_t_BS{0};
+  double var_t_BS_std{1};
 
-  /**
-   * @brief Intrinsics (non-mutable).
-   */
-  const Eigen::VectorXd & intrinsics() const { return m_intrinsics; }
-
-  /**
-   * @brief Selected intrinsics (mutable).
-   */
-  Eigen::VectorXd & intrinsics_select() { return m_intrinsics; }
-
-  /**
-   * @brief Selected intrinsics (non-mutable).
-   */
-  const Eigen::VectorXd & intrinsics_select() const { return m_intrinsics; }
+  SE3d var_P_BS{smooth::SE3d::Identity()};
+  Tangent<SE3d> var_P_BS_std{Tangent<SE3d>::Ones()};
 
 protected:
   /**
@@ -73,17 +59,6 @@ protected:
    * @param n_int Number of intrinsic calibration parameters.
    */
   Sensor(int n_int);
-
-  // SIZES
-  int m_n_int{0};  // number of intrinsic parameters
-
-  // INTRINSIC CALIBRATION
-  Eigen::VectorXd m_intrinsics{};
-  Eigen::VectorX<bool> m_intrinsics_select{};
-
-  // EXTRINSIC CALIBRATION
-  double m_t_WB{0};
-  smooth::SE3d m_P_WB{smooth::SE3d::Identity()};
 };
 
 }  // namespace smooth::calib

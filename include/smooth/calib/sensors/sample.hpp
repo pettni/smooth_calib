@@ -34,11 +34,6 @@ public:
   virtual ~Sample();
 
   /**
-   * @brief Size of extra variables.
-   */
-  virtual int n_extra() const;
-
-  /**
    * @brief Number of measurement function residuals.
    */
   virtual int n_res() const = 0;
@@ -49,7 +44,12 @@ public:
    * @param vars measurement function variables
    * @return residual vector of size n_res()
    */
-  virtual Eigen::VectorXd evaluate(const SampleVars & vars) const = 0;
+  virtual Eigen::VectorXd h(const SampleVars & vars) const = 0;
+
+  /**
+   * @brief Residual square root information.
+   */
+  virtual Eigen::MatrixXd sqrt_inf() const = 0;
 
   /**
    * @brief Derivative w.r.t. sensor pose.
@@ -83,34 +83,20 @@ public:
    *
    * Returns matrix of size n_res x n_int, or nullopt if h does not depend on intrinsics.
    */
-  virtual std::optional<Eigen::MatrixXd> dh_dintrinsics(const SampleVars & vars) const;
+  virtual std::optional<Eigen::MatrixXd> dh_dintr(const SampleVars & vars) const;
 
   /**
    * @brief Derivative w.r.t. additional variables.
    *
    * Returns matrix of size n_additional x n_int, or nullopt if h does not depend on intrinsics.
    */
-  virtual std::optional<Eigen::MatrixXd> dh_dextra(const SampleVars & vars) const;
+  virtual std::optional<Eigen::MatrixXd> dh_dlocal(const SampleVars & vars) const;
 
-  /**
-   * @brief Number of time dependencies.
-   */
-  int n_times() const;
+public:
+  std::vector<double> times;
 
-  /**
-   * @brief Movement dependence times.
-   */
-  const std::vector<double> & times() const;
-
-  /**
-   * Access extra variables (mutable).
-   */
-  Eigen::VectorXd & extra();
-
-  /**
-   * Access extra variables (non-mutable).
-   */
-  const Eigen::VectorXd & extra() const;
+  Eigen::VectorXd var_local;
+  Eigen::VectorXd var_local_std;
 
 protected:
   /**
@@ -122,9 +108,6 @@ protected:
   Sample(std::shared_ptr<const Sensor> sensor, const std::vector<double> & times, int n_extra = 0);
 
   std::shared_ptr<const Sensor> m_sensor;
-  std::vector<double> m_times;
-
-  Eigen::VectorXd m_extra;
 };
 
 }  // namespace smooth::calib

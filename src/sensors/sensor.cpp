@@ -27,11 +27,12 @@
 
 namespace smooth::calib {
 
-Sensor::Sensor(int n_int) : m_n_int(n_int) {
-  m_intrinsics.setZero(n_int);
-  m_intrinsics_select.setOnes(n_int);
-}
-
 Sensor::~Sensor() = default;
+
+Sensor::Sensor(int n_int)
+{
+  var_intr.setZero(n_int);
+  var_intr_std.setOnes(n_int);
+}
 
 }  // namespace smooth::calib
