@@ -2,7 +2,7 @@
 
 #include <Eigen/Sparse>
 #include <smooth/internal/utils.hpp>
-#include <smooth/spline/bspline.hpp>
+#include <smooth/spline/cumulative_spline.hpp>
 
 #include <ranges>
 
@@ -53,14 +53,14 @@ void calibrate(
   // SENSOR EXTRINSICS
   std::unordered_map<const Sensor *, VarInfo> vars_time_extr;
   for (auto & sensor : sensors) {
-    const Eigen::Index dof       = 1;
+    const Eigen::Index dof       = sensor->var_t_BS_std > 0;
     vars_time_extr[sensor.get()] = VarInfo{.beg = beg, .dof = dof};
     beg += dof;
   }
   std::unordered_map<const Sensor *, VarInfo> vars_pose_extr;
   for (auto & sensor : sensors) {
-    const Eigen::Index dof       = 6;
-    vars_time_extr[sensor.get()] = VarInfo{.beg = beg, .dof = dof};
+    const Eigen::Index dof       = (sensor->var_P_BS_std.array() > 0).count();
+    vars_pose_extr[sensor.get()] = VarInfo{.beg = beg, .dof = dof};
     beg += dof;
   }
 
@@ -75,6 +75,10 @@ void calibrate(
   // SAMPLE VARIABLES
   std::unordered_map<const Sample *, VarInfo> vars_sample;
   for (const auto & sample : samples) {
+    assert(vars_time_extr.contains(sample->sensor().get()));
+    assert(vars_pose_extr.contains(sample->sensor().get()));
+    assert(vars_sensor.contains(sample->sensor().get()));
+
     const Eigen::Index dof    = (sample->var_local_std.array() > 0).count();
     vars_sample[sample.get()] = VarInfo{.beg = beg, .dof = dof};
     beg += dof;
@@ -105,6 +109,11 @@ void calibrate(
 
   for (const auto & sample : samples) {
 
+    const auto m_sample = residuals[sample.get()].dof;
+
+    const auto P_BS  = sample->sensor()->var_P_BS;
+    const auto Ad_SB = P_BS.inverse().Ad();
+
     // fill up variables
     std::vector<Movement> vars(sample->times.size());
     for (const auto & t_S : sample->times) {
@@ -115,9 +124,9 @@ void calibrate(
       const Tangent<SE3d> v_B = Tangent<SE3d>::Zero();
       const Tangent<SE3d> a_B = Tangent<SE3d>::Zero();
 
-      const SE3d P_WS         = P_WB * sample->sensor()->var_P_BS;
-      const Tangent<SE3d> v_S = sample->sensor()->var_P_BS.inverse().Ad() * v_B;
-      const Tangent<SE3d> a_S = sample->sensor()->var_P_BS.inverse().Ad() * a_B;
+      const SE3d P_WS         = P_WB * P_BS;
+      const Tangent<SE3d> v_S = Ad_SB * v_B;
+      const Tangent<SE3d> a_S = Ad_SB * a_B;
 
       vars.push_back(Movement{.pose = P_WS, .vel = v_S, .acc = a_S});
     }
@@ -129,62 +138,84 @@ void calibrate(
     // DERIVATIVES
 
     for (const auto & [i, t_S] : utils::zip(std::views::iota(0u), sample->times)) {
+      const int row0 = residuals[sample.get()].beg;
+
+      const auto P_WB = vars[i].pose;
+      const auto v_B  = vars[i].vel;
+      const auto a_B  = vars[i].acc;
+
       // movement derivatives
       const auto dh_dP_WS = sample->dh_dPS(vars, i);
       const auto dh_dv_S  = sample->dh_dvS(vars, i);
       const auto dh_da_S  = sample->dh_daS(vars, i);
 
+      std::optional<Eigen::MatrixXd> dh_dP_BS{};
+      std::optional<Eigen::MatrixXd> dh_dP_WB{};
+      std::optional<Eigen::MatrixXd> dh_dv_B{};
+      std::optional<Eigen::MatrixXd> dh_da_B{};
+
       if (dh_dP_WS.has_value()) {
-        // HAVE: dh_dP_WS
-        // WANT: dh_dP_WB and dh_dP_BS
         // P_WS = P_WB * P_BS
-
-        // P_WB depends on spline coeffieicnts in known manner..
-
-        // add blocks...
+        // <==> dh_dP_BS = dh_dP_WS,
+        //      dh_dP_WB = dh_dP_WS * Ad_SB
+        dh_dP_BS = dh_dP_BS.value_or(Eigen::MatrixXd::Zero(m_sample, 6)) + dh_dP_WS.value();
+        dh_dP_WB = dh_dP_WS.value() * Ad_SB;
       }
 
       if (dh_dv_S.has_value()) {
-        // HAVE: dh_dv_S
-        // WANT: dh_dv_B, dh_dP_BS
-        // v_B = P_BS.Ad() * v_S
+        // v_S = Ad_SB * v_B
+        // d (Ad_X b)_X = -ad_(Ad_X b) * Ad_X
 
-        // dh_dv_B depends on spline coefficients in complicated manner..
-
-        // add blocks...
+        dh_dP_BS = dh_dP_BS.value_or(Eigen::MatrixXd::Zero(m_sample, 6))
+                 + dh_dv_S.value() * (-ad<SE3d>(Ad_SB * v_B) * Ad_SB) * (-P_BS.Ad());
+        dh_dv_B = dh_dv_S.value() * Ad_SB;
       }
 
       if (dh_da_S.has_value()) {
-        // HAVE: dh_da_S
-        // WANT: dh_da_B, dh_dP_BS
-        // a_B = P_BS.Ad() * a_S
+        // a_S = Ad_SB * a_B
+        dh_dP_BS = dh_dP_BS.value_or(Eigen::MatrixXd::Zero(m_sample, 6))
+                 + dh_da_S.value() * (-ad<SE3d>(Ad_SB * a_B) * Ad_SB) * (-P_BS.Ad());
+        dh_da_B = dh_da_S.value() * Ad_SB;
+      }
 
-        // dh_da_B depends on spline coefficients in complicated manner..
+      if (dh_dP_BS.has_value()) {
+        int col0 = vars_pose_extr[sample->sensor().get()].beg;
 
-        // add blocks...
+        // TODO need something to only add active rows...
+
+        // TODO block_add(J, row0, col0, dh_dP_BS.value())
+      }
+
+      if (dh_dP_WB.has_value()) {
+        int col0 = vars_pose_extr[sample->sensor().get()].beg;
+        // TODO get derivative w.r.t. coefficients and add block
+      }
+
+      if (dh_dv_B.has_value()) {
+        // TODO get derivative w.r.t. coefficients and add block
+      }
+
+      if (dh_da_B.has_value()) {
+        // TODO get derivative w.r.t. coefficients and add block
       }
     }
 
     // intrinsics derivatives
     const auto dh_d_intr = sample->dh_dintr(vars);
     if (dh_d_intr.has_value()) {
-      Eigen::Index row = residuals[sample.get()].beg;
-      Eigen::Index col = vars_sensor[sample->sensor().get()].beg;
+      Eigen::Index col0 = vars_sensor[sample->sensor().get()].beg;
 
       // TODO need something to only add active rows...
-
-      // add_block(J, row, col, dh_d_intr.value());
+      // add_block(J, row0, col0, dh_d_intr.value());
     }
 
     // local derivatives
     const auto dh_d_local = sample->dh_dlocal(vars);
     if (dh_d_local.has_value()) {
-      Eigen::Index row = residuals[sample.get()].beg;
-      Eigen::Index col = vars_sample[sample.get()].beg;
+      Eigen::Index col0 = vars_sample[sample.get()].beg;
 
       // TODO need something to only add active rows...
-
-      // add_block(J, row, col, dh_d_local.value());
+      // add_block(J, row0, col0, dh_d_local.value());
     }
   }
 }
