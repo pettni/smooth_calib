@@ -8,6 +8,7 @@ option(BUILD_EXAMPLES "Build the examples." OFF)
 option(BUILD_TESTS "Build the tests." OFF)
 
 find_package(Eigen3 3.4 REQUIRED)
+find_package(autodiff REQUIRED)
 find_package(smooth REQUIRED)
 
 # ---------------------------------------------------------------------------------------
@@ -29,6 +30,7 @@ PUBLIC
 target_link_libraries(calib
 PUBLIC
   Eigen3::Eigen
+  autodiff::autodiff
   smooth::smooth
 )
 

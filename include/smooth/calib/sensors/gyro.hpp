@@ -28,12 +28,35 @@
 
 #include <memory>
 
+#include "sample.hpp"
 #include "sensor.hpp"
 
 namespace smooth::calib {
 
 class Gyro : public Sensor
-{};
+{
+  Gyro(std::string name);
+};
+
+class GyroSample : public Sample
+{
+public:
+  GyroSample(std::shared_ptr<const Gyro> sensor, double t_S, const Eigen::Vector3d & vrot_S);
+
+  int n_res() const override;
+
+  Eigen::VectorXd h(const SampleVars & vars) const override;
+
+  Eigen::MatrixXd sqrt_inf() const override;
+
+  std::optional<Eigen::MatrixXd> dh_dvS(const SampleVars & vars, int n) const override;
+
+  std::optional<Eigen::MatrixXd> dh_dintr(const SampleVars & vars) const override;
+
+private:
+  double m_time;
+  Eigen::Vector3d m_vrot_S;
+};
 
 }  // namespace smooth::calib
 

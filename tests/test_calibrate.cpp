@@ -25,8 +25,11 @@
 
 #include <gtest/gtest.h>
 
+#include <smooth/spline/bspline.hpp>
+
 #include "smooth/calib/calibrate.hpp"
 #include "smooth/calib/sensors/accelerometer.hpp"
+#include "smooth/calib/sensors/gyro.hpp"
 
 TEST(Sensors, CreateAccelerometer)
 {
@@ -40,4 +43,28 @@ TEST(Sensors, CreateAccelerometer)
   samples.push_back(std::make_unique<smooth::calib::AccelerometerSample>(sensor, t, acc));
 
   smooth::calib::calibrate({sensor}, samples);
+}
+
+TEST(Calibrate, SplineData)
+{
+  std::vector<smooth::SE3d> pp{smooth::SE3d::Identity()};
+
+  for (auto i = 0u; i < 20; ++i) {
+    pp.push_back(pp.back() + 0.3 * Eigen::Vector<double, 6>::Random());
+  }
+
+  smooth::BSpline<5, smooth::SE3d> spline(0, 3, pp);
+
+  auto sensor1 = std::make_shared<smooth::calib::Accelerometer>("sensor1");
+  auto sensor2 = std::make_shared<smooth::calib::Gyro>("sensor2");
+
+  smooth::SE3d P_BS1(smooth::SO3d::Identity(), Eigen::Vector3d{1, 0, 0.5});
+  smooth::SE3d P_BS2(smooth::SO3d::rot_x(0.5), Eigen::Vector3d{0, 0.2, 0});
+
+  for (auto t = spline.t_min(); t < spline.t_max(); t += 0.1) {
+    smooth::Tangent<smooth::SE3d> vel, acc;
+    const auto P_WB = spline(t, vel, acc);
+
+    auto sample1 = std::make_unique<smooth::calib::AccelerometerSample>();
+  }
 }

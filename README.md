@@ -5,7 +5,7 @@ ROADMAP
 - [x] Skeleton of calib script
 - Sensors:
   - [x] Accelerometer
-  - [ ] Gyro
+  - [x] Gyro
   - [ ] Projected landmarks (pinhole)
   - [ ] Calibration board (pinhole)
   - [ ] Pointcloud

@@ -25,63 +25,99 @@
 
 #include "smooth/calib/sensors/accelerometer.hpp"
 
+#include <smooth/compat/autodiff.hpp>
+
+#include <smooth/diff.hpp>
+
 namespace smooth::calib {
+
+template<typename T>
+Eigen::Vector3<T> accel_h(
+  const SE3<T> & P_WS, const Tangent<SE3<T>> & a_S, const Eigen::VectorX<T> & intr, const T & g)
+{
+  assert(intr.size() >= 12);
+
+  const Eigen::Vector3<T> s = Eigen::Vector3<T>::Ones() + intr.template segment<3>(0);
+  const Eigen::Vector3<T> b = intr.template segment<3>(3);
+  const Eigen::Matrix3<T> CS{
+    {T(1.), intr(6), intr(7)},
+    {intr(8), T(1.), intr(9)},
+    {intr(10), intr(11), T(1.)},
+  };
+
+  const Eigen::Vector3<T> g_W{T(0), T(0), g};
+
+  return s.asDiagonal() * CS * (a_S.template head<3>() + P_WS.so3().inverse() * g_W + b);
+}
 
 Accelerometer::Accelerometer(std::string name, double g) : Sensor(std::move(name), 12), m_g(g) {}
 
 double Accelerometer::g() const { return m_g; }
 
 AccelerometerSample::AccelerometerSample(
-  std::shared_ptr<const Accelerometer> sensor, double time, const Eigen::Vector3d & accel)
-    : Sample(sensor, {time}), m_accel(accel)
+  std::shared_ptr<const Accelerometer> sensor, double t_S, const Eigen::Vector3d & alin_S)
+    : Sample(sensor, {t_S}), m_alin_S(alin_S)
 {}
 
 int AccelerometerSample::n_res() const { return 3; }
 
 Eigen::VectorXd AccelerometerSample::h(const SampleVars & vars) const
 {
-  const smooth::SO3d R_WS     = vars[0].pose.so3();
-  const Eigen::Vector3d a_lin = vars[0].acc.head<3>();
 
-  const Eigen::Vector3d g_W{0, 0, std::dynamic_pointer_cast<const Accelerometer>(m_sensor)->g()};
+  const SE3d P_WS            = vars[0].pose;
+  const Tangent<SE3d> a_S    = vars[0].acc;
+  const Eigen::VectorXd intr = sensor()->var_intr;
+  const double g             = std::dynamic_pointer_cast<const Accelerometer>(m_sensor)->g();
 
-  const Eigen::Matrix3d S  = scaling().asDiagonal();
-  const Eigen::Matrix3d CS = cross_sensitivity();
-  const Eigen::Vector3d b  = bias();
-
-  return S * CS * (a_lin + R_WS.inverse() * g_W + b);
+  return accel_h(P_WS, a_S, intr, g);
 }
 
 Eigen::MatrixXd AccelerometerSample::sqrt_inf() const { return Eigen::MatrixXd::Identity(3, 3); }
+
+std::optional<Eigen::MatrixXd> AccelerometerSample::dh_dPS(const SampleVars & vars, int n) const
+{
+  assert(n == 0);
+
+  const auto f_diff = [&]<typename T>(const SE3<T> & P_WS) -> Eigen::Vector3<T> {
+    const Tangent<SE3<T>> a_S    = vars[0].acc.template cast<T>();
+    const Eigen::VectorX<T> intr = sensor()->var_intr.template cast<T>();
+    const T g = static_cast<T>(std::dynamic_pointer_cast<const Accelerometer>(m_sensor)->g());
+
+    return accel_h(P_WS, a_S, intr, g);
+  };
+
+  const SE3d P_WS = vars[0].pose;
+  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(P_WS)));
+}
 
 std::optional<Eigen::MatrixXd> AccelerometerSample::dh_daS(const SampleVars & vars, int n) const
 {
   assert(n == 0);
 
-  const Eigen::Matrix3d S  = scaling().asDiagonal();
-  const Eigen::Matrix3d CS = cross_sensitivity();
+  const auto f_diff = [&]<typename T>(const Eigen::Vector<T, 6> & a_S) -> Eigen::Vector3<T> {
+    const SE3<T> P_WS            = vars[0].pose.template cast<T>();
+    const Eigen::VectorX<T> intr = sensor()->var_intr.template cast<T>();
+    const T g = static_cast<T>(std::dynamic_pointer_cast<const Accelerometer>(m_sensor)->g());
 
-  Eigen::MatrixXd ret(3, 6);
-  ret.leftCols(3) = S * CS;
-  ret.rightCols(3).setZero();
-  return ret;
-}
-
-Eigen::Vector3d AccelerometerSample::scaling() const
-{
-  return Eigen::Vector3d::Ones() + m_sensor->var_intr.segment<3>(0);
-}
-
-Eigen::Vector3d AccelerometerSample::bias() const { return m_sensor->var_intr.segment<3>(3); }
-
-Eigen::Matrix3d AccelerometerSample::cross_sensitivity() const
-{
-  const auto & intr = m_sensor->var_intr;
-  return Eigen::Matrix3d{
-    {1., intr(6), intr(7)},
-    {intr(8), 1., intr(9)},
-    {intr(10), intr(11), 1.},
+    return accel_h(P_WS, a_S, intr, g);
   };
+
+  const Tangent<SE3d> a_S = vars[0].acc;
+  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(a_S)));
+}
+
+std::optional<Eigen::MatrixXd> AccelerometerSample::dh_dintr(const SampleVars & vars) const
+{
+  const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & intr) -> Eigen::Vector3<T> {
+    const SE3<T> P_WS         = vars[0].pose.template cast<T>();
+    const Tangent<SE3<T>> a_S = vars[0].acc.template cast<T>();
+    const T g = static_cast<T>(std::dynamic_pointer_cast<const Accelerometer>(m_sensor)->g());
+
+    return accel_h(P_WS, a_S, intr, g);
+  };
+
+  const Eigen::VectorXd intr = sensor()->var_intr;
+  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(intr)));
 }
 
 }  // namespace smooth::calib

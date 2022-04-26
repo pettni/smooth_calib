@@ -42,7 +42,7 @@ class AccelerometerSample : public Sample
 {
 public:
   AccelerometerSample(
-    std::shared_ptr<const Accelerometer> sensor, double time, const Eigen::Vector3d & accel);
+    std::shared_ptr<const Accelerometer> sensor, double t_S, const Eigen::Vector3d & alin_S);
 
   int n_res() const override;
 
@@ -50,15 +50,15 @@ public:
 
   Eigen::MatrixXd sqrt_inf() const override;
 
+  std::optional<Eigen::MatrixXd> dh_dPS(const SampleVars & vars, int n) const override;
+
   std::optional<Eigen::MatrixXd> dh_daS(const SampleVars & vars, int n) const override;
 
-private:
-  Eigen::Vector3d scaling() const;
-  Eigen::Vector3d bias() const;
-  Eigen::Matrix3d cross_sensitivity() const;
+  std::optional<Eigen::MatrixXd> dh_dintr(const SampleVars & vars) const override;
 
+private:
   double m_time;
-  Eigen::Vector3d m_accel;
+  Eigen::Vector3d m_alin_S;
 };
 
 }  // namespace smooth::calib
