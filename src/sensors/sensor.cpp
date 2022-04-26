@@ -1,4 +1,4 @@
-// smooth_calib: Robot Sensor Calibration
+// smooth_calib: Sensor Calibration for Mobile Robots
 // https://github.com/pettni/smooth
 //
 // Licensed under the MIT License <http://opensource.org/licenses/MIT>.
@@ -46,31 +46,31 @@ Measurement::Measurement(int n_extra)
 Measurement::~Measurement() = default;
 
 std::optional<Eigen::MatrixXd>
-Measurement::dh_dPS(const Sensor &, const std::vector<Spatial> &, int) const
+Measurement::dh_dPS(const Sensor &, const Spatial &) const
 {
   return std::nullopt;
 }
 
 std::optional<Eigen::MatrixXd>
-Measurement::dh_dvS(const Sensor &, const std::vector<Spatial> &, int) const
+Measurement::dh_dvS(const Sensor &, const Spatial &) const
 {
   return std::nullopt;
 }
 
 std::optional<Eigen::MatrixXd>
-Measurement::dh_daS(const Sensor &, const std::vector<Spatial> &, int) const
+Measurement::dh_daS(const Sensor &, const Spatial &) const
 {
   return std::nullopt;
 }
 
 std::optional<Eigen::MatrixXd>
-Measurement::dh_dintr(const Sensor &, const std::vector<Spatial> &) const
+Measurement::dh_dintr(const Sensor &, const Spatial &) const
 {
   return std::nullopt;
 }
 
 std::optional<Eigen::MatrixXd>
-Measurement::dh_dlocal(const Sensor &, const std::vector<Spatial> &) const
+Measurement::dh_dlocal(const Sensor &, const Spatial &) const
 {
   return std::nullopt;
 }
@@ -78,29 +78,27 @@ Measurement::dh_dlocal(const Sensor &, const std::vector<Spatial> &) const
 Sample sample_sensor(
   const std::shared_ptr<const Sensor> & sensor,
   const std::shared_ptr<const Measurement> & measurement,
-  const std::vector<Spatial> & spatial,
+  const double t_S,
+  const Spatial & spatial_S,
   const Eigen::VectorXd & std)
 {
   if (std.size() != measurement->n_res()) {
     throw std::invalid_argument("sample_sensor: std wrong size");
   }
 
-  auto r = spatial | std::views::transform([](const auto & x) { return x.t; });
-  std::vector times(std::ranges::begin(r), std::ranges::end(r));
-
   static std::mt19937 gen{std::random_device{}()};
   static std::normal_distribution<> dist;
 
   // noise-free measurement
-  Eigen::VectorXd result = measurement->h(*sensor, spatial);
+  Eigen::VectorXd result = measurement->h(*sensor, spatial_S);
   // add noise
   result += Eigen::VectorXd(result.size()).unaryExpr([&](auto) { return dist(gen); });
 
   return Sample{
     .sensor      = sensor,
     .measurement = measurement,
-    .times       = times,
-    .result      = result,
+    .t_S         = t_S,
+    .y           = result,
     .sqrt_inv    = std.cwiseMax(1e-10).cwiseInverse().asDiagonal(),
   };
 }

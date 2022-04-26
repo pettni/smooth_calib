@@ -1,4 +1,4 @@
-// smooth_calib: Robot Sensor Calibration
+// smooth_calib: Sensor Calibration for Mobile Robots
 // https://github.com/pettni/smooth
 //
 // Licensed under the MIT License <http://opensource.org/licenses/MIT>.
@@ -42,16 +42,14 @@ public:
 
   int n_res() const override;
 
-  Eigen::VectorXd h(const Sensor & sensor, const std::vector<Spatial> & vars) const override;
+  Eigen::VectorXd h(const Sensor & sensor, const Spatial & vars) const override;
+
+  std::optional<Eigen::MatrixXd> dh_dPS(const Sensor & sensor, const Spatial & vars) const override;
+
+  std::optional<Eigen::MatrixXd> dh_daS(const Sensor & sensor, const Spatial & vars) const override;
 
   std::optional<Eigen::MatrixXd>
-  dh_dPS(const Sensor & sensor, const std::vector<Spatial> & vars, int n) const override;
-
-  std::optional<Eigen::MatrixXd>
-  dh_daS(const Sensor & sensor, const std::vector<Spatial> & vars, int n) const override;
-
-  std::optional<Eigen::MatrixXd>
-  dh_dintr(const Sensor & sensor, const std::vector<Spatial> & vars) const override;
+  dh_dintr(const Sensor & sensor, const Spatial & vars) const override;
 
 private:
   double m_g;

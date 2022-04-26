@@ -1,4 +1,4 @@
-// smooth_calib: Robot Sensor Calibration
+// smooth_calib: Sensor Calibration for Mobile Robots
 // https://github.com/pettni/smooth
 //
 // Licensed under the MIT License <http://opensource.org/licenses/MIT>.
@@ -27,9 +27,10 @@
 
 #include <smooth/spline/bspline.hpp>
 
-#include "smooth/calib/calibrate.hpp"
-#include "smooth/calib/sensors/accelerometer.hpp"
-#include "smooth/calib/sensors/gyro.hpp"
+#include <smooth/calib/calibrate.hpp>
+#include <smooth/calib/sensors/accelerometer.hpp>
+#include <smooth/calib/sensors/gyro.hpp>
+
 
 TEST(Calibrate, SplineData)
 {
@@ -54,19 +55,26 @@ TEST(Calibrate, SplineData)
 
   std::vector<smooth::calib::Sample> samples;
 
-  for (auto t = spline.t_min(); t < spline.t_max(); t += 0.1) {
-    smooth::Tangent<smooth::SE3d> vel, acc;
-    const auto P_WB = spline(t, vel, acc);
+  for (auto t_B = spline.t_min(); t_B < spline.t_max(); t_B += 0.1) {
+    smooth::Tangent<smooth::SE3d> vel_B, acc_B;
+    const auto P_WB = spline(t_B, vel_B, acc_B);
 
-    std::vector<smooth::calib::Spatial> spatial{smooth::calib::Spatial{
-      .t    = t,
-      .pose = P_WB,
-      .vel  = vel,
-      .acc  = acc,
-    }};
+    const auto t_S1       = t_B;
+    const auto spatial_S1 = smooth::calib::Spatial{
+      .pose = P_WB * P_BS1,
+      .vel  = P_BS1.inverse().Ad() * vel_B,
+      .acc  = P_BS1.inverse().Ad() * acc_B,
+    };
 
-    samples.push_back(smooth::calib::sample_sensor(s1, m1, spatial, std));
-    samples.push_back(smooth::calib::sample_sensor(s2, m2, spatial, std));
+    const auto t_S2       = t_B;
+    const auto spatial_S2 = smooth::calib::Spatial{
+      .pose = P_WB * P_BS2,
+      .vel  = P_BS2.inverse().Ad() * vel_B,
+      .acc  = P_BS2.inverse().Ad() * acc_B,
+    };
+
+    samples.push_back(smooth::calib::sample_sensor(s1, m1, t_S1, spatial_S1, std));
+    samples.push_back(smooth::calib::sample_sensor(s2, m2, t_S2, spatial_S2, std));
   }
 
   std::vector<std::shared_ptr<smooth::calib::Sensor>> sensors{s1, s2};

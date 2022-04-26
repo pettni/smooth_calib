@@ -11,6 +11,7 @@ ROADMAP
   - [ ] Pointcloud
   - [ ] Vehicle
 - [ ] Data generation spline in test (Vehicle + Gyro + landmarks + Accelerometer)
+- Relative measurements: Sensor * -> std::vector<Sensor *>
 - Regularization
   - [ ] Remember initial conditions
   - [ ] Add prior residuals

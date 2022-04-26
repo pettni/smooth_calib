@@ -1,4 +1,4 @@
-// smooth_calib: Robot Sensor Calibration
+// smooth_calib: Sensor Calibration for Mobile Robots
 // https://github.com/pettni/smooth
 //
 // Licensed under the MIT License <http://opensource.org/licenses/MIT>.
@@ -53,30 +53,28 @@ GyroMeasurement::GyroMeasurement() {}
 
 int GyroMeasurement::n_res() const { return 3; }
 
-Eigen::VectorXd GyroMeasurement::h(const Sensor & sensor, const std::vector<Spatial> & vars) const
+Eigen::VectorXd GyroMeasurement::h(const Sensor & sensor, const Spatial & spatial) const
 {
-  return gyro_h(vars[0].vel, sensor.var_intr);
+  return gyro_h(spatial.vel, sensor.var_intr);
 }
 
 std::optional<Eigen::MatrixXd>
-GyroMeasurement::dh_dvS(const Sensor & sensor, const std::vector<Spatial> & vars, int n) const
+GyroMeasurement::dh_dvS(const Sensor & sensor, const Spatial & spatial) const
 {
-  assert(n == 0);
-
   const auto f_diff = [&]<typename T>(const Eigen::Vector<T, 6> & v_S) -> Eigen::Vector3<T> {
     const Eigen::VectorX<T> intr = sensor.var_intr.template cast<T>();
     return gyro_h(v_S, intr);
   };
 
-  const Tangent<SE3d> v_S = vars[0].vel;
+  const Tangent<SE3d> v_S = spatial.vel;
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(v_S)));
 }
 
 std::optional<Eigen::MatrixXd>
-GyroMeasurement::dh_dintr(const Sensor & sensor, const std::vector<Spatial> & vars) const
+GyroMeasurement::dh_dintr(const Sensor & sensor, const Spatial & spatial) const
 {
   const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & intr) -> Eigen::Vector3<T> {
-    const Tangent<SE3<T>> v_S = vars[0].vel.template cast<T>();
+    const Tangent<SE3<T>> v_S = spatial.vel.template cast<T>();
     return gyro_h(v_S, intr);
   };
 

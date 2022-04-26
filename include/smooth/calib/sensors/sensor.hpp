@@ -1,4 +1,4 @@
-// smooth_calib: Sensor Calibration
+// smooth_calib: Robot Sensor Calibration
 // https://github.com/pettni/smooth
 //
 // Licensed under the MIT License <http://opensource.org/licenses/MIT>.
@@ -75,7 +75,6 @@ protected:
  */
 struct Spatial
 {
-  double t;
   SE3d pose;
   Tangent<SE3d> vel;
   Tangent<SE3d> acc;
@@ -98,57 +97,54 @@ public:
    * @brief Evaluate measurement function.
    *
    * @param sensor Sensor performing Measurement.
-   * @param vars measurement function variables
+   * @param spatial measurement function variables
    * @return residual vector of size n_res()
    */
-  virtual Eigen::VectorXd h(const Sensor & sensor, const std::vector<Spatial> & vars) const = 0;
+  virtual Eigen::VectorXd h(const Sensor & sensor, const Spatial & spatial) const = 0;
 
   /**
    * @brief Derivative w.r.t. sensor pose.
    *
    * @param sensor Sensor performing Measurement.
-   * @param vars movement of Sensor.
-   * @param n return derivative w.r.t. the n:th pose.
+   * @param spatial movement of Sensor.
    *
    * @return matrix of size n_res x 6, or nullopt if h does not depend on velocity.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_dPS(const Sensor & sensor, const std::vector<Spatial> & vars, int n) const;
+  dh_dPS(const Sensor & sensor, const Spatial & spatial) const;
 
   /**
    * @brief Derivative w.r.t. sensor velocity.
    *
    * @param sensor Sensor performing Measurement.
-   * @param vars movement of Sensor.
-   * @param n return derivative w.r.t. the n:th velocity.
+   * @param spatial movement of Sensor.
    *
    * @return matrix of size n_res x 6, or nullopt if h does not depend on velocity.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_dvS(const Sensor & sensor, const std::vector<Spatial> & vars, int n) const;
+  dh_dvS(const Sensor & sensor, const Spatial & spatial) const;
 
   /**
    * @brief Derivative w.r.t. sensor acceleration.
    *
    * @param sensor Sensor performing Measurement.
-   * @param vars movement of Sensor.
-   * @param n return derivative w.r.t. the n:th acceleration.
+   * @param spatial movement of Sensor.
    *
    * @return matrix of size n_res x 6, or nullopt if h does not depend on acceleration.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_daS(const Sensor & sensor, const std::vector<Spatial> & vars, int n) const;
+  dh_daS(const Sensor & sensor, const Spatial & spatial) const;
 
   /**
    * @brief Derivative w.r.t. intrinsics.
    *
    * @param sensor Sensor performing Measurement.
-   * @param vars movement of Sensor.
+   * @param spatial movement of Sensor.
    *
    * @return matrix of size n_res x n_int, or nullopt if h does not depend on intrinsics.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_dintr(const Sensor & sensor, const std::vector<Spatial> & vars) const;
+  dh_dintr(const Sensor & sensor, const Spatial & spatial) const;
 
   /**
    * @brief Derivative w.r.t. additional variables.
@@ -159,7 +155,7 @@ public:
    * @return matrix of size n_additional x n_int, or nullopt if h does not depend on intrinsics.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_dlocal(const Sensor & sensor, const std::vector<Spatial> & vars) const;
+  dh_dlocal(const Sensor & sensor, const Spatial & spatial) const;
 
 public:
   /// @brief Variable local to the sample (e.g. a landmark)
@@ -182,10 +178,15 @@ protected:
  */
 struct Sample
 {
+  /// @brief Sensor that performed measurement.
   std::shared_ptr<const Sensor> sensor;
+  /// @brief Measurement function.
   std::shared_ptr<const Measurement> measurement;
-  std::vector<double> times;
-  Eigen::VectorXd result;
+  /// @brief Time of measurement.
+  double t_S;
+  /// @brief Measurement result.
+  Eigen::VectorXd y;
+  /// @brief Square root information (square root of inverse of covariance matrix) of measurement.
   Eigen::MatrixXd sqrt_inv;
 };
 
@@ -194,13 +195,15 @@ struct Sample
  *
  * @param sensor sensor that generates sample
  * @param measurement measurement function
- * @param spatial spatial information
+ * @param t_S sensor sampling time
+ * @param spatial_S spatial information
  * @param std standard deviation for measurement
  */
 Sample sample_sensor(
   const std::shared_ptr<const Sensor> & sensor,
   const std::shared_ptr<const Measurement> & measurement,
-  const std::vector<Spatial> & spatial,
+  const double t_S,
+  const Spatial & spatial_S,
   const Eigen::VectorXd & std);
 
 }  // namespace smooth::calib
