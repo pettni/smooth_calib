@@ -50,38 +50,34 @@ Eigen::Vector3<T> accel_h(
   return s.asDiagonal() * CS * (a_S.template head<3>() + P_WS.so3().inverse() * g_W + b);
 }
 
-Accelerometer::Accelerometer(std::string name, double g) : Sensor(std::move(name), 12), m_g(g) {}
+Accelerometer::Accelerometer(std::string name) : Sensor(std::move(name), 12) {}
 
-double Accelerometer::g() const { return m_g; }
+AccelerometerMeasurement::AccelerometerMeasurement(double g) : m_g(g) {}
 
-AccelerometerSample::AccelerometerSample(
-  std::shared_ptr<const Accelerometer> sensor, double t_S, const Eigen::Vector3d & alin_S)
-    : Sample(sensor, {t_S}), m_alin_S(alin_S)
-{}
+double AccelerometerMeasurement::g() const { return m_g; }
 
-int AccelerometerSample::n_res() const { return 3; }
+int AccelerometerMeasurement::n_res() const { return 3; }
 
-Eigen::VectorXd AccelerometerSample::h(const SampleVars & vars) const
+Eigen::VectorXd AccelerometerMeasurement::h(const Sensor & sensor, const std::vector<Spatial> & vars) const
 {
 
   const SE3d P_WS            = vars[0].pose;
   const Tangent<SE3d> a_S    = vars[0].acc;
-  const Eigen::VectorXd intr = sensor()->var_intr;
-  const double g             = std::dynamic_pointer_cast<const Accelerometer>(m_sensor)->g();
+  const Eigen::VectorXd intr = sensor.var_intr;
+  const double g             = m_g;
 
   return accel_h(P_WS, a_S, intr, g);
 }
 
-Eigen::MatrixXd AccelerometerSample::sqrt_inf() const { return Eigen::MatrixXd::Identity(3, 3); }
-
-std::optional<Eigen::MatrixXd> AccelerometerSample::dh_dPS(const SampleVars & vars, int n) const
+std::optional<Eigen::MatrixXd> AccelerometerMeasurement::dh_dPS(
+  const Sensor & sensor, const std::vector<Spatial> & vars, int n) const
 {
   assert(n == 0);
 
   const auto f_diff = [&]<typename T>(const SE3<T> & P_WS) -> Eigen::Vector3<T> {
     const Tangent<SE3<T>> a_S    = vars[0].acc.template cast<T>();
-    const Eigen::VectorX<T> intr = sensor()->var_intr.template cast<T>();
-    const T g = static_cast<T>(std::dynamic_pointer_cast<const Accelerometer>(m_sensor)->g());
+    const Eigen::VectorX<T> intr = sensor.var_intr.template cast<T>();
+    const T g                    = static_cast<T>(m_g);
 
     return accel_h(P_WS, a_S, intr, g);
   };
@@ -90,14 +86,15 @@ std::optional<Eigen::MatrixXd> AccelerometerSample::dh_dPS(const SampleVars & va
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(P_WS)));
 }
 
-std::optional<Eigen::MatrixXd> AccelerometerSample::dh_daS(const SampleVars & vars, int n) const
+std::optional<Eigen::MatrixXd> AccelerometerMeasurement::dh_daS(
+  const Sensor & sensor, const std::vector<Spatial> & vars, int n) const
 {
   assert(n == 0);
 
   const auto f_diff = [&]<typename T>(const Eigen::Vector<T, 6> & a_S) -> Eigen::Vector3<T> {
     const SE3<T> P_WS            = vars[0].pose.template cast<T>();
-    const Eigen::VectorX<T> intr = sensor()->var_intr.template cast<T>();
-    const T g = static_cast<T>(std::dynamic_pointer_cast<const Accelerometer>(m_sensor)->g());
+    const Eigen::VectorX<T> intr = sensor.var_intr.template cast<T>();
+    const T g                    = static_cast<T>(m_g);
 
     return accel_h(P_WS, a_S, intr, g);
   };
@@ -106,17 +103,18 @@ std::optional<Eigen::MatrixXd> AccelerometerSample::dh_daS(const SampleVars & va
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(a_S)));
 }
 
-std::optional<Eigen::MatrixXd> AccelerometerSample::dh_dintr(const SampleVars & vars) const
+std::optional<Eigen::MatrixXd>
+AccelerometerMeasurement::dh_dintr(const Sensor & sensor, const std::vector<Spatial> & vars) const
 {
   const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & intr) -> Eigen::Vector3<T> {
     const SE3<T> P_WS         = vars[0].pose.template cast<T>();
     const Tangent<SE3<T>> a_S = vars[0].acc.template cast<T>();
-    const T g = static_cast<T>(std::dynamic_pointer_cast<const Accelerometer>(m_sensor)->g());
+    const T g                 = static_cast<T>(m_g);
 
     return accel_h(P_WS, a_S, intr, g);
   };
 
-  const Eigen::VectorXd intr = sensor()->var_intr;
+  const Eigen::VectorXd intr = sensor.var_intr;
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(intr)));
 }
 

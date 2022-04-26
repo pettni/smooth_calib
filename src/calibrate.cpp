@@ -4,6 +4,7 @@
 #include <smooth/internal/utils.hpp>
 #include <smooth/spline/cumulative_spline.hpp>
 
+#include <iostream>
 #include <ranges>
 
 namespace smooth::calib {
@@ -20,7 +21,8 @@ struct VarInfo
 
 void calibrate(
   const std::vector<std::shared_ptr<Sensor>> & sensors,
-  const std::vector<std::unique_ptr<Sample>> & samples)
+  const std::vector<std::shared_ptr<Measurement>> & measurements,
+  const std::vector<Sample> & samples)
 {
   // INTRODUCE ALL BLOCKS
 
@@ -29,7 +31,7 @@ void calibrate(
   double tmin{std::numeric_limits<double>::max()};
   double tmax{std::numeric_limits<double>::lowest()};
   for (const auto & sample : samples) {
-    const auto [tmin_cand, tmax_cand] = std::ranges::minmax(sample->times);
+    const auto [tmin_cand, tmax_cand] = std::ranges::minmax(sample.times);
     tmin                              = std::min(tmin_cand, tmin);
     tmax                              = std::max(tmax_cand, tmax);
   }
@@ -72,15 +74,11 @@ void calibrate(
     beg += dof;
   }
 
-  // SAMPLE VARIABLES
-  std::unordered_map<const Sample *, VarInfo> vars_sample;
-  for (const auto & sample : samples) {
-    assert(vars_time_extr.contains(sample->sensor().get()));
-    assert(vars_pose_extr.contains(sample->sensor().get()));
-    assert(vars_sensor.contains(sample->sensor().get()));
-
-    const Eigen::Index dof    = (sample->var_local_std.array() > 0).count();
-    vars_sample[sample.get()] = VarInfo{.beg = beg, .dof = dof};
+  // MEASUREMENT VARIABLES
+  std::unordered_map<const Measurement *, VarInfo> vars_measurement;
+  for (const auto & measurement : measurements) {
+    const Eigen::Index dof              = (measurement->var_local_std.array() > 0).count();
+    vars_measurement[measurement.get()] = VarInfo{.beg = beg, .dof = dof};
     beg += dof;
   }
 
@@ -94,8 +92,8 @@ void calibrate(
 
   std::unordered_map<const Sample *, VarInfo> residuals;
   for (const auto & sample : samples) {
-    residuals[sample.get()] = VarInfo{.beg = beg, .dof = sample->n_res()};
-    beg += sample->n_res();
+    residuals[&sample] = VarInfo{.beg = beg, .dof = sample.measurement->n_res()};
+    beg += sample.measurement->n_res();
   }
 
   const auto n_res = beg;  // total number of residuals
@@ -109,15 +107,15 @@ void calibrate(
 
   for (const auto & sample : samples) {
 
-    const auto m_sample = residuals[sample.get()].dof;
+    const auto m_sample = residuals[&sample].dof;
 
-    const auto P_BS  = sample->sensor()->var_P_BS;
+    const auto P_BS  = sample.sensor->var_P_BS;
     const auto Ad_SB = P_BS.inverse().Ad();
 
-    // fill up variables
-    std::vector<Movement> vars(sample->times.size());
-    for (const auto & t_S : sample->times) {
-      const double t_B = sample->sensor()->var_t_BS + t_S;
+    // fill up spatial variables
+    std::vector<Spatial> vars(sample.times.size());
+    for (const auto & t_S : sample.times) {
+      const double t_B = sample.sensor->var_t_BS + t_S;
 
       // TODO: evaluate spline at t_B
       const SE3d P_WB         = SE3d::Identity();
@@ -128,26 +126,32 @@ void calibrate(
       const Tangent<SE3d> v_S = Ad_SB * v_B;
       const Tangent<SE3d> a_S = Ad_SB * a_B;
 
-      vars.push_back(Movement{.pose = P_WS, .vel = v_S, .acc = a_S});
+      vars.push_back(Spatial{
+        .t    = t_S,
+        .pose = P_WS,
+        .vel  = v_S,
+        .acc  = a_S,
+      });
     }
 
     // VALUE
 
-    r.segment(residuals[sample.get()].beg, residuals[sample.get()].dof) = sample->h(vars);
+    r.segment(residuals[&sample].beg, residuals[&sample].dof) =
+      sample.sqrt_inv * (sample.measurement->h(*sample.sensor, vars) - sample.result);
 
     // DERIVATIVES
 
-    for (const auto & [i, t_S] : utils::zip(std::views::iota(0u), sample->times)) {
-      const int row0 = residuals[sample.get()].beg;
+    for (const auto & [i, t_S] : utils::zip(std::views::iota(0u), sample.times)) {
+      const int row0 = residuals[&sample].beg;
 
       const auto P_WB = vars[i].pose;
       const auto v_B  = vars[i].vel;
       const auto a_B  = vars[i].acc;
 
       // movement derivatives
-      const auto dh_dP_WS = sample->dh_dPS(vars, i);
-      const auto dh_dv_S  = sample->dh_dvS(vars, i);
-      const auto dh_da_S  = sample->dh_daS(vars, i);
+      const auto dh_dP_WS = sample.measurement->dh_dPS(*sample.sensor, vars, i);
+      const auto dh_dv_S  = sample.measurement->dh_dvS(*sample.sensor, vars, i);
+      const auto dh_da_S  = sample.measurement->dh_daS(*sample.sensor, vars, i);
 
       std::optional<Eigen::MatrixXd> dh_dP_BS{};
       std::optional<Eigen::MatrixXd> dh_dP_WB{};
@@ -179,7 +183,7 @@ void calibrate(
       }
 
       if (dh_dP_BS.has_value()) {
-        int col0 = vars_pose_extr[sample->sensor().get()].beg;
+        int col0 = vars_pose_extr[sample.sensor.get()].beg;
 
         // TODO need something to only add active rows...
 
@@ -187,37 +191,39 @@ void calibrate(
       }
 
       if (dh_dP_WB.has_value()) {
-        int col0 = vars_pose_extr[sample->sensor().get()].beg;
-        // TODO get derivative w.r.t. coefficients and add block
+        int col0 = vars_pose_extr[sample.sensor.get()].beg;
+        // TODO get derivative w.r.t. coefficients and add sqrt_inv * block
       }
 
       if (dh_dv_B.has_value()) {
-        // TODO get derivative w.r.t. coefficients and add block
+        // TODO get derivative w.r.t. coefficients and add sqrt_inv * block
       }
 
       if (dh_da_B.has_value()) {
-        // TODO get derivative w.r.t. coefficients and add block
+        // TODO get derivative w.r.t. coefficients and add sqrt_inv * block
       }
     }
 
     // intrinsics derivatives
-    const auto dh_d_intr = sample->dh_dintr(vars);
+    const auto dh_d_intr = sample.measurement->dh_dintr(*sample.sensor, vars);
     if (dh_d_intr.has_value()) {
-      Eigen::Index col0 = vars_sensor[sample->sensor().get()].beg;
+      Eigen::Index col0 = vars_sensor[sample.sensor.get()].beg;
 
       // TODO need something to only add active rows...
-      // add_block(J, row0, col0, dh_d_intr.value());
+      // add_block(J, row0, col0, sqrt_inv * dh_d_intr.value());
     }
 
     // local derivatives
-    const auto dh_d_local = sample->dh_dlocal(vars);
+    const auto dh_d_local = sample.measurement->dh_dlocal(*sample.sensor, vars);
     if (dh_d_local.has_value()) {
-      Eigen::Index col0 = vars_sample[sample.get()].beg;
+      Eigen::Index col0 = vars_measurement[sample.measurement.get()].beg;
 
       // TODO need something to only add active rows...
-      // add_block(J, row0, col0, dh_d_local.value());
+      // add_block(J, row0, col0, sqrt_inv * dh_d_local.value());
     }
   }
+
+  std::cout << "Residuals " << r.transpose() << std::endl;
 }
 
 }  // namespace smooth::calib

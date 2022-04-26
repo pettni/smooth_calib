@@ -31,20 +31,6 @@
 #include "smooth/calib/sensors/accelerometer.hpp"
 #include "smooth/calib/sensors/gyro.hpp"
 
-TEST(Sensors, CreateAccelerometer)
-{
-  auto sensor = std::make_shared<smooth::calib::Accelerometer>("acc1");
-
-  std::vector<std::unique_ptr<smooth::calib::Sample>> samples;
-
-  double t = 1;
-  Eigen::Vector3d acc{1, 2, 3};
-
-  samples.push_back(std::make_unique<smooth::calib::AccelerometerSample>(sensor, t, acc));
-
-  smooth::calib::calibrate({sensor}, samples);
-}
-
 TEST(Calibrate, SplineData)
 {
   std::vector<smooth::SE3d> pp{smooth::SE3d::Identity()};
@@ -55,16 +41,36 @@ TEST(Calibrate, SplineData)
 
   smooth::BSpline<5, smooth::SE3d> spline(0, 3, pp);
 
-  auto sensor1 = std::make_shared<smooth::calib::Accelerometer>("sensor1");
-  auto sensor2 = std::make_shared<smooth::calib::Gyro>("sensor2");
+  auto s1 = std::make_shared<smooth::calib::Accelerometer>("sensor1");
+  auto s2 = std::make_shared<smooth::calib::Gyro>("sensor2");
+
+  auto m1 = std::make_shared<smooth::calib::AccelerometerMeasurement>();
+  auto m2 = std::make_shared<smooth::calib::GyroMeasurement>();
+
+  const Eigen::VectorXd std{{0.1, 0.1, 0.1}};
 
   smooth::SE3d P_BS1(smooth::SO3d::Identity(), Eigen::Vector3d{1, 0, 0.5});
   smooth::SE3d P_BS2(smooth::SO3d::rot_x(0.5), Eigen::Vector3d{0, 0.2, 0});
+
+  std::vector<smooth::calib::Sample> samples;
 
   for (auto t = spline.t_min(); t < spline.t_max(); t += 0.1) {
     smooth::Tangent<smooth::SE3d> vel, acc;
     const auto P_WB = spline(t, vel, acc);
 
-    auto sample1 = std::make_unique<smooth::calib::AccelerometerSample>();
+    std::vector<smooth::calib::Spatial> spatial{smooth::calib::Spatial{
+      .t    = t,
+      .pose = P_WB,
+      .vel  = vel,
+      .acc  = acc,
+    }};
+
+    samples.push_back(smooth::calib::sample_sensor(s1, m1, spatial, std));
+    samples.push_back(smooth::calib::sample_sensor(s2, m2, spatial, std));
   }
+
+  std::vector<std::shared_ptr<smooth::calib::Sensor>> sensors{s1, s2};
+  std::vector<std::shared_ptr<smooth::calib::Measurement>> measurements{m1, m2};
+
+  smooth::calib::calibrate(sensors, measurements, samples);
 }

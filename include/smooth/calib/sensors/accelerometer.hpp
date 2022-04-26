@@ -23,42 +23,38 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include "sample.hpp"
+#include "sensor.hpp"
 
 namespace smooth::calib {
 
 class Accelerometer : public Sensor
 {
 public:
-  Accelerometer(std::string name, double g = 9.81);
+  Accelerometer(std::string name = "accelerometer");
+};
+
+class AccelerometerMeasurement : public Measurement
+{
+public:
+  AccelerometerMeasurement(double g = 9.81);
 
   double g() const;
 
-private:
-  double m_g;
-};
-
-class AccelerometerSample : public Sample
-{
-public:
-  AccelerometerSample(
-    std::shared_ptr<const Accelerometer> sensor, double t_S, const Eigen::Vector3d & alin_S);
-
   int n_res() const override;
 
-  Eigen::VectorXd h(const SampleVars & vars) const override;
+  Eigen::VectorXd h(const Sensor & sensor, const std::vector<Spatial> & vars) const override;
 
-  Eigen::MatrixXd sqrt_inf() const override;
+  std::optional<Eigen::MatrixXd>
+  dh_dPS(const Sensor & sensor, const std::vector<Spatial> & vars, int n) const override;
 
-  std::optional<Eigen::MatrixXd> dh_dPS(const SampleVars & vars, int n) const override;
+  std::optional<Eigen::MatrixXd>
+  dh_daS(const Sensor & sensor, const std::vector<Spatial> & vars, int n) const override;
 
-  std::optional<Eigen::MatrixXd> dh_daS(const SampleVars & vars, int n) const override;
-
-  std::optional<Eigen::MatrixXd> dh_dintr(const SampleVars & vars) const override;
+  std::optional<Eigen::MatrixXd>
+  dh_dintr(const Sensor & sensor, const std::vector<Spatial> & vars) const override;
 
 private:
-  double m_time;
-  Eigen::Vector3d m_alin_S;
+  double m_g;
 };
 
 }  // namespace smooth::calib

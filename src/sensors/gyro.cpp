@@ -49,26 +49,22 @@ Eigen::Vector3<T> gyro_h(const Tangent<SE3<T>> & v_S, const Eigen::VectorX<T> & 
 
 Gyro::Gyro(std::string name) : Sensor(std::move(name), 12) {}
 
-GyroSample::GyroSample(
-  std::shared_ptr<const Gyro> sensor, double t_S, const Eigen::Vector3d & vrot_S)
-    : Sample(sensor, {t_S}), m_vrot_S(vrot_S)
-{}
+GyroMeasurement::GyroMeasurement() {}
 
-int GyroSample::n_res() const { return 3; }
+int GyroMeasurement::n_res() const { return 3; }
 
-Eigen::VectorXd GyroSample::h(const SampleVars & vars) const
+Eigen::VectorXd GyroMeasurement::h(const Sensor & sensor, const std::vector<Spatial> & vars) const
 {
-  return gyro_h(vars[0].vel, sensor()->var_intr);
+  return gyro_h(vars[0].vel, sensor.var_intr);
 }
 
-Eigen::MatrixXd GyroSample::sqrt_inf() const { return Eigen::MatrixXd::Identity(3, 3); }
-
-std::optional<Eigen::MatrixXd> GyroSample::dh_dvS(const SampleVars & vars, int n) const
+std::optional<Eigen::MatrixXd>
+GyroMeasurement::dh_dvS(const Sensor & sensor, const std::vector<Spatial> & vars, int n) const
 {
   assert(n == 0);
 
   const auto f_diff = [&]<typename T>(const Eigen::Vector<T, 6> & v_S) -> Eigen::Vector3<T> {
-    const Eigen::VectorX<T> intr = sensor()->var_intr.template cast<T>();
+    const Eigen::VectorX<T> intr = sensor.var_intr.template cast<T>();
     return gyro_h(v_S, intr);
   };
 
@@ -76,14 +72,15 @@ std::optional<Eigen::MatrixXd> GyroSample::dh_dvS(const SampleVars & vars, int n
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(v_S)));
 }
 
-std::optional<Eigen::MatrixXd> GyroSample::dh_dintr(const SampleVars & vars) const
+std::optional<Eigen::MatrixXd>
+GyroMeasurement::dh_dintr(const Sensor & sensor, const std::vector<Spatial> & vars) const
 {
   const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & intr) -> Eigen::Vector3<T> {
     const Tangent<SE3<T>> v_S = vars[0].vel.template cast<T>();
     return gyro_h(v_S, intr);
   };
 
-  const Eigen::VectorXd intr = sensor()->var_intr;
+  const Eigen::VectorXd intr = sensor.var_intr;
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(intr)));
 }
 

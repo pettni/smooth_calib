@@ -28,18 +28,45 @@
 #include "smooth/calib/sensors/accelerometer.hpp"
 #include "smooth/calib/sensors/gyro.hpp"
 
-TEST(Sensors, CreateGyro)
-{
-  auto sensor = std::make_shared<smooth::calib::Gyro>();
-
-  ASSERT_EQ(sensor->n_int(), 12);
-  ASSERT_EQ(sensor->n_res(), 3);
-}
+TEST(Sensors, CreateGyro) { ASSERT_NO_THROW(std::make_shared<smooth::calib::Gyro>()); }
 
 TEST(Sensors, CreateAccelerometer)
 {
-  auto sensor = std::make_shared<smooth::calib::Accelerometer>();
+  ASSERT_NO_THROW(std::make_shared<smooth::calib::Accelerometer>());
+}
 
-  ASSERT_EQ(sensor->n_int(), 12);
-  ASSERT_EQ(sensor->n_res(), 3);
+TEST(Sensors, SampleGyro)
+{
+  auto sensor = std::make_shared<smooth::calib::Gyro>();
+  auto meas   = std::make_shared<smooth::calib::GyroMeasurement>();
+  std::vector<smooth::calib::Spatial> spatial{smooth::calib::Spatial{
+    .t    = 0,
+    .pose = smooth::SE3d::Identity(),
+    .vel  = smooth::Tangent<smooth::SE3d>::Zero(),
+    .acc  = smooth::Tangent<smooth::SE3d>::Zero(),
+  }};
+
+  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, spatial, Eigen::VectorXd{{1, 1}}));
+  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, spatial, Eigen::VectorXd{{1, 1, 1}}));
+
+  auto sample = smooth::calib::sample_sensor(sensor, meas, spatial, Eigen::VectorXd{{1, 1, 1}});
+  ASSERT_EQ(sample.result.size(), meas->n_res());
+}
+
+TEST(Sensors, SampleAccelerometer)
+{
+  auto sensor = std::make_shared<smooth::calib::Accelerometer>();
+  auto meas   = std::make_shared<smooth::calib::AccelerometerMeasurement>();
+  std::vector<smooth::calib::Spatial> spatial{smooth::calib::Spatial{
+    .t    = 0,
+    .pose = smooth::SE3d::Identity(),
+    .vel  = smooth::Tangent<smooth::SE3d>::Zero(),
+    .acc  = smooth::Tangent<smooth::SE3d>::Zero(),
+  }};
+
+  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, spatial, Eigen::VectorXd{{1, 1}}));
+  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, spatial, Eigen::VectorXd{{1, 1, 1}}));
+
+  auto sample = smooth::calib::sample_sensor(sensor, meas, spatial, Eigen::VectorXd{{1, 1, 1}});
+  ASSERT_EQ(sample.result.size(), meas->n_res());
 }

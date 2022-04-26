@@ -4,7 +4,7 @@
 #include <memory>
 #include <vector>
 
-#include "sensors/sample.hpp"
+#include "sensors/sensor.hpp"
 
 namespace smooth::calib {
 
@@ -18,7 +18,8 @@ namespace smooth::calib {
  */
 void calibrate(
   const std::vector<std::shared_ptr<Sensor>> & sensors,
-  const std::vector<std::unique_ptr<Sample>> & samples);
+  const std::vector<std::shared_ptr<Measurement>> & measurements,
+  const std::vector<Sample> & samples);
 
 }  // namespace smooth::calib
 
