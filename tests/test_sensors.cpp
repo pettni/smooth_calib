@@ -41,15 +41,16 @@ TEST(Sensors, SampleGyro)
   auto sensor = std::make_shared<smooth::calib::Gyro>();
   auto meas   = std::make_shared<smooth::calib::GyroMeasurement>();
   auto kin    = smooth::calib::Kinematics{
+       .t_S  = 0,
        .P_WS = smooth::SE3d::Identity(),
        .v_S  = smooth::Tangent<smooth::SE3d>::Zero(),
        .a_S  = smooth::Tangent<smooth::SE3d>::Zero(),
   };
 
-  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1}}));
-  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}}));
+  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, kin, Eigen::VectorXd{{1, 1}}));
+  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, kin, Eigen::VectorXd{{1, 1, 1}}));
 
-  auto sample = smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}});
+  auto sample = smooth::calib::sample_sensor(sensor, meas, kin, Eigen::VectorXd{{1, 1, 1}});
   ASSERT_EQ(sample.y.size(), meas->n_res());
   ASSERT_EQ(sample.sqrt_inv.cols(), meas->n_res());
   ASSERT_EQ(sample.sqrt_inv.rows(), meas->n_res());
@@ -60,15 +61,16 @@ TEST(Sensors, SampleAccelerometer)
   auto sensor = std::make_shared<smooth::calib::Accelerometer>();
   auto meas   = std::make_shared<smooth::calib::AccelerometerMeasurement>();
   auto kin    = smooth::calib::Kinematics{
+       .t_S  = 0,
        .P_WS = smooth::SE3d::Identity(),
        .v_S  = smooth::Tangent<smooth::SE3d>::Zero(),
        .a_S  = smooth::Tangent<smooth::SE3d>::Zero(),
   };
 
-  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1}}));
-  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}}));
+  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, kin, Eigen::VectorXd{{1, 1}}));
+  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, kin, Eigen::VectorXd{{1, 1, 1}}));
 
-  auto sample = smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}});
+  auto sample = smooth::calib::sample_sensor(sensor, meas, kin, Eigen::VectorXd{{1, 1, 1}});
   ASSERT_EQ(sample.y.size(), meas->n_res());
   ASSERT_EQ(sample.sqrt_inv.cols(), meas->n_res());
   ASSERT_EQ(sample.sqrt_inv.rows(), meas->n_res());
@@ -79,15 +81,16 @@ TEST(Sensors, SampleCamera)
   auto sensor = std::make_shared<smooth::calib::Camera>();
   auto meas = std::make_shared<smooth::calib::CameraLandmarkMeasurement>(Eigen::Vector3d{1, 2, 3});
   auto kin  = smooth::calib::Kinematics{
+     .t_S  = 0,
      .P_WS = smooth::SE3d::Identity(),
      .v_S  = smooth::Tangent<smooth::SE3d>::Zero(),
      .a_S  = smooth::Tangent<smooth::SE3d>::Zero(),
   };
 
-  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}}));
-  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1}}));
+  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, kin, Eigen::VectorXd{{1, 1, 1}}));
+  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, kin, Eigen::VectorXd{{1, 1}}));
 
-  auto sample = smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1}});
+  auto sample = smooth::calib::sample_sensor(sensor, meas, kin, Eigen::VectorXd{{1, 1}});
   ASSERT_EQ(sample.y.size(), meas->n_res());
   ASSERT_EQ(sample.sqrt_inv.cols(), meas->n_res());
   ASSERT_EQ(sample.sqrt_inv.rows(), meas->n_res());

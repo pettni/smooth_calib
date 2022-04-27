@@ -64,7 +64,6 @@ std::optional<Eigen::MatrixXd> Measurement::dh_dmeas(const EvalData &) const
 Sample sample_sensor(
   const std::shared_ptr<const Sensor> & sensor,
   const std::shared_ptr<const Measurement> & measurement,
-  const double t_S,
   const Kinematics & kin,
   const Eigen::VectorXd & std)
 {
@@ -89,7 +88,7 @@ Sample sample_sensor(
   return Sample{
     .sensor      = sensor,
     .measurement = measurement,
-    .t_S         = t_S,
+    .t_S         = kin.t_S,
     .y           = result,
     .sqrt_inv    = std.cwiseMax(1e-10).cwiseInverse().asDiagonal(),
   };

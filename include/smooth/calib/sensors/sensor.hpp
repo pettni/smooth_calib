@@ -72,6 +72,8 @@ protected:
 
 struct Kinematics
 {
+  /// @brief Evaluation sensor time.
+  double t_S;
   /// @brief Sensor pose.
   SE3d P_WS;
   /// @brief Sensor velocity.
@@ -209,7 +211,6 @@ struct Sample
 Sample sample_sensor(
   const std::shared_ptr<const Sensor> & sensor,
   const std::shared_ptr<const Measurement> & measurement,
-  const double t_S,
   const Kinematics & kin,
   const Eigen::VectorXd & std);
 

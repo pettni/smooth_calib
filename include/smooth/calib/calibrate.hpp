@@ -36,16 +36,11 @@ namespace smooth::calib {
 /**
  * @brief A Sample represents a measurement associated with a particular sensor.
  *
- * @param sensors sensors to calibrate.
- * @param measurements all measurements
  * @param samples measurement samples.
  *
  * @note Every sample in samples must be associated with a sensor in sensors.
  */
-void calibrate(
-  const std::vector<std::shared_ptr<Sensor>> & sensors,
-  const std::vector<std::shared_ptr<Measurement>> & measurements,
-  const std::vector<Sample> & samples);
+void calibrate(const std::vector<Sample> & samples);
 
 }  // namespace smooth::calib
 
