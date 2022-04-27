@@ -51,10 +51,7 @@ public:
   dh_dintr(const Sensor & sensor, const Kinematics & kin) const override;
 
   std::optional<Eigen::MatrixXd>
-  dh_dlocal(const Sensor & sensor, const Kinematics & kin) const override;
-
-private:
-  Eigen::Vector3d m_lm;
+  dh_dmeas(const Sensor & sensor, const Kinematics & kin) const override;
 };
 
 }  // namespace smooth::calib

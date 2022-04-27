@@ -95,7 +95,7 @@ void calibrate(
   // MEASUREMENT VARIABLES
   std::unordered_map<const Measurement *, VarInfo> vars_measurement;
   for (const auto & measurement : measurements) {
-    const Eigen::Index dof              = (measurement->var_local_std.array() > 0).count();
+    const Eigen::Index dof              = (measurement->var_meas_std.array() > 0).count();
     vars_measurement[measurement.get()] = VarInfo{.beg = beg, .dof = dof};
     beg += dof;
   }
@@ -173,7 +173,6 @@ void calibrate(
     if (dh_dv_S.has_value()) {
       // v_S = Ad_SB * v_B
       // d (Ad_X b)_X = -ad_(Ad_X b) * Ad_X
-
       dh_dP_BS = dh_dP_BS.value_or(Eigen::MatrixXd::Zero(m_sample, 6))
                + dh_dv_S.value() * (-ad<SE3d>(Ad_SB * v_B) * Ad_SB) * (-P_BS.Ad());
       dh_dv_B = dh_dv_S.value() * Ad_SB;
@@ -217,7 +216,7 @@ void calibrate(
     }
 
     // local derivatives
-    const auto dh_d_local = sample.measurement->dh_dlocal(*sample.sensor, kin);
+    const auto dh_d_local = sample.measurement->dh_dmeas(*sample.sensor, kin);
     if (dh_d_local.has_value()) {
       Eigen::Index col0 = vars_measurement[sample.measurement.get()].beg;
 

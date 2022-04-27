@@ -64,7 +64,10 @@ Camera::Camera(std::string name) : Sensor(std::move(name), 9) {}
 
 CameraLandmarkMeasurement::CameraLandmarkMeasurement() {}
 
-CameraLandmarkMeasurement::CameraLandmarkMeasurement(const Eigen::Vector3d & lm) : m_lm(lm) {}
+CameraLandmarkMeasurement::CameraLandmarkMeasurement(const Eigen::Vector3d & lm) : Measurement(3)
+{
+  var_meas = lm;
+}
 
 int CameraLandmarkMeasurement::n_res() const { return 2; }
 
@@ -72,8 +75,9 @@ Eigen::VectorXd CameraLandmarkMeasurement::h(const Sensor & sensor, const Kinema
 {
   const SE3d P_WS            = kin.pose;
   const Eigen::VectorXd intr = sensor.var_intr;
+  const Eigen::Vector3d meas = var_meas;
 
-  return camera_h(P_WS, m_lm, intr);
+  return camera_h(P_WS, meas, intr);
 }
 
 std::optional<Eigen::MatrixXd>
@@ -81,7 +85,7 @@ CameraLandmarkMeasurement::dh_dPS(const Sensor & sensor, const Kinematics & kin)
 {
   const auto f_diff = [&]<typename T>(const SE3<T> & P_WS) -> Eigen::Vector2<T> {
     const Eigen::VectorX<T> intr = sensor.var_intr.template cast<T>();
-    const Eigen::Vector3<T> lm   = m_lm.template cast<T>();
+    const Eigen::Vector3<T> lm   = var_meas.template cast<T>();
 
     return camera_h(P_WS, lm, intr);
   };
@@ -95,7 +99,7 @@ CameraLandmarkMeasurement::dh_dintr(const Sensor & sensor, const Kinematics & ki
 {
   const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & intr) -> Eigen::Vector2<T> {
     const SE3<T> P_WS          = kin.pose.template cast<T>();
-    const Eigen::Vector3<T> lm = m_lm.template cast<T>();
+    const Eigen::Vector3<T> lm = var_meas.template cast<T>();
 
     return camera_h(P_WS, lm, intr);
   };
@@ -105,7 +109,7 @@ CameraLandmarkMeasurement::dh_dintr(const Sensor & sensor, const Kinematics & ki
 }
 
 std::optional<Eigen::MatrixXd>
-CameraLandmarkMeasurement::dh_dlocal(const Sensor & sensor, const Kinematics & kin) const
+CameraLandmarkMeasurement::dh_dmeas(const Sensor & sensor, const Kinematics & kin) const
 {
   const auto f_diff = [&]<typename T>(const Eigen::Vector3<T> & lm) -> Eigen::Vector2<T> {
     const SE3<T> P_WS            = kin.pose.template cast<T>();
@@ -114,7 +118,7 @@ CameraLandmarkMeasurement::dh_dlocal(const Sensor & sensor, const Kinematics & k
     return camera_h(P_WS, lm, intr);
   };
 
-  const Eigen::Vector3d lm = m_lm;
+  const Eigen::Vector3d lm = var_meas;
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(lm)));
 }
 

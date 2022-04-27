@@ -34,43 +34,40 @@ Sensor::~Sensor() = default;
 Sensor::Sensor(std::string name, int n_int) : m_name(std::move(name))
 {
   var_intr.setZero(n_int);
+  var_intr_prior.setZero(n_int);
   var_intr_std.setOnes(n_int);
 }
 
 Measurement::Measurement(int n_extra)
 {
-  var_local.setZero(n_extra);
-  var_local_std.setOnes(n_extra);
+  var_meas.setZero(n_extra);
+  var_meas_prior.setZero(n_extra);
+  var_meas_std.setOnes(n_extra);
 }
 
 Measurement::~Measurement() = default;
 
-std::optional<Eigen::MatrixXd>
-Measurement::dh_dPS(const Sensor &, const Kinematics &) const
+std::optional<Eigen::MatrixXd> Measurement::dh_dPS(const Sensor &, const Kinematics &) const
 {
   return std::nullopt;
 }
 
-std::optional<Eigen::MatrixXd>
-Measurement::dh_dvS(const Sensor &, const Kinematics &) const
+std::optional<Eigen::MatrixXd> Measurement::dh_dvS(const Sensor &, const Kinematics &) const
 {
   return std::nullopt;
 }
 
-std::optional<Eigen::MatrixXd>
-Measurement::dh_daS(const Sensor &, const Kinematics &) const
+std::optional<Eigen::MatrixXd> Measurement::dh_daS(const Sensor &, const Kinematics &) const
 {
   return std::nullopt;
 }
 
-std::optional<Eigen::MatrixXd>
-Measurement::dh_dintr(const Sensor &, const Kinematics &) const
+std::optional<Eigen::MatrixXd> Measurement::dh_dintr(const Sensor &, const Kinematics &) const
 {
   return std::nullopt;
 }
 
-std::optional<Eigen::MatrixXd>
-Measurement::dh_dlocal(const Sensor &, const Kinematics &) const
+std::optional<Eigen::MatrixXd> Measurement::dh_dmeas(const Sensor &, const Kinematics &) const
 {
   return std::nullopt;
 }

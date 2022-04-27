@@ -43,20 +43,26 @@ class Sensor
 public:
   virtual ~Sensor();
 
-  /// @brief Variable local to the sensor (e.g. intrinsic calibration)
-  Eigen::VectorXd var_intr;
-  /// @brief Standard deviation of var_intr
-  Eigen::VectorXd var_intr_std;
-
-  /// @brief Variable of time offset between sensor and body
-  double var_t_BS{0};
+  /// @brief Variable: time offset between sensor and body
+  double var_t_BS{};
+  /// @brief prior of var_t_BS
+  double var_t_BS_prior{0};
   /// @brief Standard deviation of var_t_BS
   double var_t_BS_std{1};
 
-  /// @brief Variable of pose offset between sensor and body
-  SE3d var_P_BS{smooth::SE3d::Identity()};
+  /// @brief Variable: of pose offset between sensor and body
+  SE3d var_P_BS{};
+  /// @brief Prior of var_P_BS
+  SE3d var_P_BS_prior{smooth::SE3d::Identity()};
   /// @brief Standard deviation of var_P_BS
   Tangent<SE3d> var_P_BS_std{Tangent<SE3d>::Ones()};
+
+  /// @brief Variable: intrinsic sensor parameters
+  Eigen::VectorXd var_intr{};
+  /// @brief Prior of var_t_BS
+  Eigen::VectorXd var_intr_prior;
+  /// @brief Standard deviation of var_intr
+  Eigen::VectorXd var_intr_std;
 
 protected:
   /**
@@ -155,13 +161,15 @@ public:
    * @return matrix of size n_additional x n_int, or nullopt if h does not depend on intrinsics.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_dlocal(const Sensor & sensor, const Kinematics & spatial) const;
+  dh_dmeas(const Sensor & sensor, const Kinematics & spatial) const;
 
 public:
-  /// @brief Variable local to the sample (e.g. a landmark)
-  Eigen::VectorXd var_local;
-  /// @brief Standard deviation of var_local
-  Eigen::VectorXd var_local_std;
+  /// @brief Variable: measurement parameter
+  Eigen::VectorXd var_meas;
+  /// @brief prior of var_meas
+  Eigen::VectorXd var_meas_prior;
+  /// @brief Standard deviation of var_meas
+  Eigen::VectorXd var_meas_std;
 
 protected:
   /**
