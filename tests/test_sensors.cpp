@@ -26,6 +26,7 @@
 #include <gtest/gtest.h>
 
 #include <smooth/calib/sensors/accelerometer.hpp>
+#include <smooth/calib/sensors/camera.hpp>
 #include <smooth/calib/sensors/gyro.hpp>
 
 TEST(Sensors, CreateGyro) { ASSERT_NO_THROW(std::make_shared<smooth::calib::Gyro>()); }
@@ -37,19 +38,18 @@ TEST(Sensors, CreateAccelerometer)
 
 TEST(Sensors, SampleGyro)
 {
-  auto sensor  = std::make_shared<smooth::calib::Gyro>();
-  auto meas    = std::make_shared<smooth::calib::GyroMeasurement>();
-  auto spatial = smooth::calib::Spatial{
-    .pose = smooth::SE3d::Identity(),
-    .vel  = smooth::Tangent<smooth::SE3d>::Zero(),
-    .acc  = smooth::Tangent<smooth::SE3d>::Zero(),
+  auto sensor = std::make_shared<smooth::calib::Gyro>();
+  auto meas   = std::make_shared<smooth::calib::GyroMeasurement>();
+  auto kin    = smooth::calib::Kinematics{
+       .pose = smooth::SE3d::Identity(),
+       .vel  = smooth::Tangent<smooth::SE3d>::Zero(),
+       .acc  = smooth::Tangent<smooth::SE3d>::Zero(),
   };
 
-  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, spatial, Eigen::VectorXd{{1, 1}}));
-  ASSERT_NO_THROW(
-    smooth::calib::sample_sensor(sensor, meas, 0, spatial, Eigen::VectorXd{{1, 1, 1}}));
+  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1}}));
+  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}}));
 
-  auto sample = smooth::calib::sample_sensor(sensor, meas, 0, spatial, Eigen::VectorXd{{1, 1, 1}});
+  auto sample = smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}});
   ASSERT_EQ(sample.y.size(), meas->n_res());
   ASSERT_EQ(sample.sqrt_inv.cols(), meas->n_res());
   ASSERT_EQ(sample.sqrt_inv.rows(), meas->n_res());
@@ -57,19 +57,37 @@ TEST(Sensors, SampleGyro)
 
 TEST(Sensors, SampleAccelerometer)
 {
-  auto sensor  = std::make_shared<smooth::calib::Accelerometer>();
-  auto meas    = std::make_shared<smooth::calib::AccelerometerMeasurement>();
-  auto spatial = smooth::calib::Spatial{
-    .pose = smooth::SE3d::Identity(),
-    .vel  = smooth::Tangent<smooth::SE3d>::Zero(),
-    .acc  = smooth::Tangent<smooth::SE3d>::Zero(),
+  auto sensor = std::make_shared<smooth::calib::Accelerometer>();
+  auto meas   = std::make_shared<smooth::calib::AccelerometerMeasurement>();
+  auto kin    = smooth::calib::Kinematics{
+       .pose = smooth::SE3d::Identity(),
+       .vel  = smooth::Tangent<smooth::SE3d>::Zero(),
+       .acc  = smooth::Tangent<smooth::SE3d>::Zero(),
   };
 
-  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, spatial, Eigen::VectorXd{{1, 1}}));
-  ASSERT_NO_THROW(
-    smooth::calib::sample_sensor(sensor, meas, 0, spatial, Eigen::VectorXd{{1, 1, 1}}));
+  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1}}));
+  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}}));
 
-  auto sample = smooth::calib::sample_sensor(sensor, meas, 0, spatial, Eigen::VectorXd{{1, 1, 1}});
+  auto sample = smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}});
+  ASSERT_EQ(sample.y.size(), meas->n_res());
+  ASSERT_EQ(sample.sqrt_inv.cols(), meas->n_res());
+  ASSERT_EQ(sample.sqrt_inv.rows(), meas->n_res());
+}
+
+TEST(Sensors, SampleCamera)
+{
+  auto sensor = std::make_shared<smooth::calib::Camera>();
+  auto meas = std::make_shared<smooth::calib::CameraLandmarkMeasurement>(Eigen::Vector3d{1, 2, 3});
+  auto kin  = smooth::calib::Kinematics{
+     .pose = smooth::SE3d::Identity(),
+     .vel  = smooth::Tangent<smooth::SE3d>::Zero(),
+     .acc  = smooth::Tangent<smooth::SE3d>::Zero(),
+  };
+
+  ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}}));
+  ASSERT_NO_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1}}));
+
+  auto sample = smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1}});
   ASSERT_EQ(sample.y.size(), meas->n_res());
   ASSERT_EQ(sample.sqrt_inv.cols(), meas->n_res());
   ASSERT_EQ(sample.sqrt_inv.rows(), meas->n_res());

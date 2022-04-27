@@ -137,7 +137,7 @@ void calibrate(
     const Tangent<SE3d> v_B = Tangent<SE3d>::Zero();
     const Tangent<SE3d> a_B = Tangent<SE3d>::Zero();
 
-    const Spatial spatial{
+    const Kinematics kin{
       .pose = P_WB * P_BS,
       .vel  = Ad_SB * v_B,
       .acc  = Ad_SB * a_B,
@@ -146,16 +146,16 @@ void calibrate(
     // VALUE
 
     r.segment(residuals[&sample].beg, residuals[&sample].dof) =
-      sample.sqrt_inv * (sample.measurement->h(*sample.sensor, spatial) - sample.y);
+      sample.sqrt_inv * (sample.measurement->h(*sample.sensor, kin) - sample.y);
 
     // DERIVATIVES
 
     const int row0 = residuals[&sample].beg;
 
     // movement derivatives
-    const auto dh_dP_WS = sample.measurement->dh_dPS(*sample.sensor, spatial);
-    const auto dh_dv_S  = sample.measurement->dh_dvS(*sample.sensor, spatial);
-    const auto dh_da_S  = sample.measurement->dh_daS(*sample.sensor, spatial);
+    const auto dh_dP_WS = sample.measurement->dh_dPS(*sample.sensor, kin);
+    const auto dh_dv_S  = sample.measurement->dh_dvS(*sample.sensor, kin);
+    const auto dh_da_S  = sample.measurement->dh_daS(*sample.sensor, kin);
 
     std::optional<Eigen::MatrixXd> dh_dP_BS{};
     std::optional<Eigen::MatrixXd> dh_dP_WB{};
@@ -208,7 +208,7 @@ void calibrate(
     }
 
     // intrinsics derivatives
-    const auto dh_d_intr = sample.measurement->dh_dintr(*sample.sensor, spatial);
+    const auto dh_d_intr = sample.measurement->dh_dintr(*sample.sensor, kin);
     if (dh_d_intr.has_value()) {
       Eigen::Index col0 = vars_sensor[sample.sensor.get()].beg;
 
@@ -217,7 +217,7 @@ void calibrate(
     }
 
     // local derivatives
-    const auto dh_d_local = sample.measurement->dh_dlocal(*sample.sensor, spatial);
+    const auto dh_d_local = sample.measurement->dh_dlocal(*sample.sensor, kin);
     if (dh_d_local.has_value()) {
       Eigen::Index col0 = vars_measurement[sample.measurement.get()].beg;
 

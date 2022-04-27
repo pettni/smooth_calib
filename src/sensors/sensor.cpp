@@ -46,31 +46,31 @@ Measurement::Measurement(int n_extra)
 Measurement::~Measurement() = default;
 
 std::optional<Eigen::MatrixXd>
-Measurement::dh_dPS(const Sensor &, const Spatial &) const
+Measurement::dh_dPS(const Sensor &, const Kinematics &) const
 {
   return std::nullopt;
 }
 
 std::optional<Eigen::MatrixXd>
-Measurement::dh_dvS(const Sensor &, const Spatial &) const
+Measurement::dh_dvS(const Sensor &, const Kinematics &) const
 {
   return std::nullopt;
 }
 
 std::optional<Eigen::MatrixXd>
-Measurement::dh_daS(const Sensor &, const Spatial &) const
+Measurement::dh_daS(const Sensor &, const Kinematics &) const
 {
   return std::nullopt;
 }
 
 std::optional<Eigen::MatrixXd>
-Measurement::dh_dintr(const Sensor &, const Spatial &) const
+Measurement::dh_dintr(const Sensor &, const Kinematics &) const
 {
   return std::nullopt;
 }
 
 std::optional<Eigen::MatrixXd>
-Measurement::dh_dlocal(const Sensor &, const Spatial &) const
+Measurement::dh_dlocal(const Sensor &, const Kinematics &) const
 {
   return std::nullopt;
 }
@@ -79,7 +79,7 @@ Sample sample_sensor(
   const std::shared_ptr<const Sensor> & sensor,
   const std::shared_ptr<const Measurement> & measurement,
   const double t_S,
-  const Spatial & spatial_S,
+  const Kinematics & spatial_S,
   const Eigen::VectorXd & std)
 {
   if (std.size() != measurement->n_res()) {

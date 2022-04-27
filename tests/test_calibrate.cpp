@@ -29,8 +29,8 @@
 
 #include <smooth/calib/calibrate.hpp>
 #include <smooth/calib/sensors/accelerometer.hpp>
+#include <smooth/calib/sensors/camera.hpp>
 #include <smooth/calib/sensors/gyro.hpp>
-
 
 TEST(Calibrate, SplineData)
 {
@@ -42,16 +42,19 @@ TEST(Calibrate, SplineData)
 
   smooth::BSpline<5, smooth::SE3d> spline(0, 3, pp);
 
-  auto s1 = std::make_shared<smooth::calib::Accelerometer>("sensor1");
-  auto s2 = std::make_shared<smooth::calib::Gyro>("sensor2");
+  auto s1 = std::make_shared<smooth::calib::Accelerometer>();
+  auto s2 = std::make_shared<smooth::calib::Gyro>();
+  auto s3 = std::make_shared<smooth::calib::Camera>();
 
   auto m1 = std::make_shared<smooth::calib::AccelerometerMeasurement>();
   auto m2 = std::make_shared<smooth::calib::GyroMeasurement>();
+  auto m3 = std::make_shared<smooth::calib::CameraLandmarkMeasurement>(Eigen::Vector3d{2, 3, 4});
 
   const Eigen::VectorXd std{{0.1, 0.1, 0.1}};
 
   smooth::SE3d P_BS1(smooth::SO3d::Identity(), Eigen::Vector3d{1, 0, 0.5});
   smooth::SE3d P_BS2(smooth::SO3d::rot_x(0.5), Eigen::Vector3d{0, 0.2, 0});
+  smooth::SE3d P_BS3(smooth::SO3d::rot_y(-0.5), Eigen::Vector3d{0.2, 0, 0});
 
   std::vector<smooth::calib::Sample> samples;
 
@@ -59,22 +62,36 @@ TEST(Calibrate, SplineData)
     smooth::Tangent<smooth::SE3d> vel_B, acc_B;
     const auto P_WB = spline(t_B, vel_B, acc_B);
 
-    const auto t_S1       = t_B;
-    const auto spatial_S1 = smooth::calib::Spatial{
+    const auto t_S1   = t_B;
+    const auto kin_S1 = smooth::calib::Kinematics{
       .pose = P_WB * P_BS1,
       .vel  = P_BS1.inverse().Ad() * vel_B,
       .acc  = P_BS1.inverse().Ad() * acc_B,
     };
 
-    const auto t_S2       = t_B;
-    const auto spatial_S2 = smooth::calib::Spatial{
+    const auto t_S2   = t_B;
+    const auto kin_S2 = smooth::calib::Kinematics{
       .pose = P_WB * P_BS2,
       .vel  = P_BS2.inverse().Ad() * vel_B,
       .acc  = P_BS2.inverse().Ad() * acc_B,
     };
 
-    samples.push_back(smooth::calib::sample_sensor(s1, m1, t_S1, spatial_S1, std));
-    samples.push_back(smooth::calib::sample_sensor(s2, m2, t_S2, spatial_S2, std));
+    samples.push_back(smooth::calib::sample_sensor(s1, m1, t_S1, kin_S1, std));
+    samples.push_back(smooth::calib::sample_sensor(s2, m2, t_S2, kin_S2, std));
+  }
+
+  for (auto t_B = spline.t_min(); t_B < spline.t_max(); t_B += 2) {
+    smooth::Tangent<smooth::SE3d> vel_B, acc_B;
+    const auto P_WB = spline(t_B, vel_B, acc_B);
+
+    const auto t_S3   = t_B;
+    const auto kin_S3 = smooth::calib::Kinematics{
+      .pose = P_WB * P_BS3,
+      .vel  = P_BS3.inverse().Ad() * vel_B,
+      .acc  = P_BS3.inverse().Ad() * acc_B,
+    };
+
+    samples.push_back(smooth::calib::sample_sensor(s3, m3, t_S3, kin_S3, Eigen::Vector2d::Ones()));
   }
 
   std::vector<std::shared_ptr<smooth::calib::Sensor>> sensors{s1, s2};

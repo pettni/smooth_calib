@@ -42,14 +42,16 @@ public:
 
   int n_res() const override;
 
-  Eigen::VectorXd h(const Sensor & sensor, const Spatial & vars) const override;
-
-  std::optional<Eigen::MatrixXd> dh_dPS(const Sensor & sensor, const Spatial & vars) const override;
-
-  std::optional<Eigen::MatrixXd> dh_daS(const Sensor & sensor, const Spatial & vars) const override;
+  Eigen::VectorXd h(const Sensor & sensor, const Kinematics & kin) const override;
 
   std::optional<Eigen::MatrixXd>
-  dh_dintr(const Sensor & sensor, const Spatial & vars) const override;
+  dh_dPS(const Sensor & sensor, const Kinematics & kin) const override;
+
+  std::optional<Eigen::MatrixXd>
+  dh_daS(const Sensor & sensor, const Kinematics & kin) const override;
+
+  std::optional<Eigen::MatrixXd>
+  dh_dintr(const Sensor & sensor, const Kinematics & kin) const override;
 
 private:
   double m_g;

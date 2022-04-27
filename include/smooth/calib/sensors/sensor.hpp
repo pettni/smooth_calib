@@ -1,4 +1,4 @@
-// smooth_calib: Robot Sensor Calibration
+// smooth_calib: Sensor Calibration for Mobile Robots
 // https://github.com/pettni/smooth
 //
 // Licensed under the MIT License <http://opensource.org/licenses/MIT>.
@@ -73,7 +73,7 @@ protected:
 /**
  * @brief Structure representing the spatial information at a time instant.
  */
-struct Spatial
+struct Kinematics
 {
   SE3d pose;
   Tangent<SE3d> vel;
@@ -100,7 +100,7 @@ public:
    * @param spatial measurement function variables
    * @return residual vector of size n_res()
    */
-  virtual Eigen::VectorXd h(const Sensor & sensor, const Spatial & spatial) const = 0;
+  virtual Eigen::VectorXd h(const Sensor & sensor, const Kinematics & spatial) const = 0;
 
   /**
    * @brief Derivative w.r.t. sensor pose.
@@ -111,7 +111,7 @@ public:
    * @return matrix of size n_res x 6, or nullopt if h does not depend on velocity.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_dPS(const Sensor & sensor, const Spatial & spatial) const;
+  dh_dPS(const Sensor & sensor, const Kinematics & spatial) const;
 
   /**
    * @brief Derivative w.r.t. sensor velocity.
@@ -122,7 +122,7 @@ public:
    * @return matrix of size n_res x 6, or nullopt if h does not depend on velocity.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_dvS(const Sensor & sensor, const Spatial & spatial) const;
+  dh_dvS(const Sensor & sensor, const Kinematics & spatial) const;
 
   /**
    * @brief Derivative w.r.t. sensor acceleration.
@@ -133,7 +133,7 @@ public:
    * @return matrix of size n_res x 6, or nullopt if h does not depend on acceleration.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_daS(const Sensor & sensor, const Spatial & spatial) const;
+  dh_daS(const Sensor & sensor, const Kinematics & spatial) const;
 
   /**
    * @brief Derivative w.r.t. intrinsics.
@@ -144,7 +144,7 @@ public:
    * @return matrix of size n_res x n_int, or nullopt if h does not depend on intrinsics.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_dintr(const Sensor & sensor, const Spatial & spatial) const;
+  dh_dintr(const Sensor & sensor, const Kinematics & spatial) const;
 
   /**
    * @brief Derivative w.r.t. additional variables.
@@ -155,7 +155,7 @@ public:
    * @return matrix of size n_additional x n_int, or nullopt if h does not depend on intrinsics.
    */
   virtual std::optional<Eigen::MatrixXd>
-  dh_dlocal(const Sensor & sensor, const Spatial & spatial) const;
+  dh_dlocal(const Sensor & sensor, const Kinematics & spatial) const;
 
 public:
   /// @brief Variable local to the sample (e.g. a landmark)
@@ -174,7 +174,7 @@ protected:
 };
 
 /**
- * @brief A Sample is the result of computing a Measurement from a Sensor.
+ * @brief A Sample is the result of a Measurement from a Sensor.
  */
 struct Sample
 {
@@ -203,7 +203,7 @@ Sample sample_sensor(
   const std::shared_ptr<const Sensor> & sensor,
   const std::shared_ptr<const Measurement> & measurement,
   const double t_S,
-  const Spatial & spatial_S,
+  const Kinematics & spatial_S,
   const Eigen::VectorXd & std);
 
 }  // namespace smooth::calib

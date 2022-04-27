@@ -17,6 +17,7 @@ find_package(smooth REQUIRED)
 
 add_library(calib SHARED
   src/sensors/accelerometer.cpp
+  src/sensors/camera.cpp
   src/sensors/gyro.cpp
   src/sensors/sensor.cpp
   src/calibrate.cpp

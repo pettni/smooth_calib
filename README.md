@@ -6,16 +6,18 @@ ROADMAP
 - Sensors:
   - [x] Accelerometer
   - [x] Gyro
-  - [ ] Projected landmarks (pinhole)
+  - [x] Projected landmarks (pinhole)
   - [ ] Calibration board (pinhole)
   - [ ] Pointcloud
-  - [ ] Vehicle
-- [ ] Data generation spline in test (Vehicle + Gyro + landmarks + Accelerometer)
-- Relative measurements: Sensor * -> std::vector<Sensor *>
+  - [ ] Vehicle dynamics
+- [x] Data generation spline in test (Vehicle + Gyro + landmarks + Accelerometer)
+- [ ] Make sure calibration routine is correct (DERIVATIVES...)
 - Regularization
   - [ ] Remember initial conditions
   - [ ] Add prior residuals
   - [ ] Sample normalization
+- [ ] Multi-sensor measurements: Sensor * -> std::vector<Sensor *>
+- [ ] Multi-phase calibration: jointly fit multiple movement splines. Use the same sensor objects but different Measurements and Samples.
 - Math:
   - [ ] Derivatives of spline velocity w.r.t. control pts
   - [ ] Derivatives of spline acceleration w.r.t. control pts

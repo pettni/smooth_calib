@@ -58,11 +58,11 @@ double AccelerometerMeasurement::g() const { return m_g; }
 
 int AccelerometerMeasurement::n_res() const { return 3; }
 
-Eigen::VectorXd AccelerometerMeasurement::h(const Sensor & sensor, const Spatial & spatial) const
+Eigen::VectorXd AccelerometerMeasurement::h(const Sensor & sensor, const Kinematics & kin) const
 {
 
-  const SE3d P_WS            = spatial.pose;
-  const Tangent<SE3d> a_S    = spatial.acc;
+  const SE3d P_WS            = kin.pose;
+  const Tangent<SE3d> a_S    = kin.acc;
   const Eigen::VectorXd intr = sensor.var_intr;
   const double g             = m_g;
 
@@ -70,41 +70,41 @@ Eigen::VectorXd AccelerometerMeasurement::h(const Sensor & sensor, const Spatial
 }
 
 std::optional<Eigen::MatrixXd>
-AccelerometerMeasurement::dh_dPS(const Sensor & sensor, const Spatial & spatial) const
+AccelerometerMeasurement::dh_dPS(const Sensor & sensor, const Kinematics & kin) const
 {
   const auto f_diff = [&]<typename T>(const SE3<T> & P_WS) -> Eigen::Vector3<T> {
-    const Tangent<SE3<T>> a_S    = spatial.acc.template cast<T>();
+    const Tangent<SE3<T>> a_S    = kin.acc.template cast<T>();
     const Eigen::VectorX<T> intr = sensor.var_intr.template cast<T>();
     const T g                    = static_cast<T>(m_g);
 
     return accel_h(P_WS, a_S, intr, g);
   };
 
-  const SE3d P_WS = spatial.pose;
+  const SE3d P_WS = kin.pose;
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(P_WS)));
 }
 
 std::optional<Eigen::MatrixXd>
-AccelerometerMeasurement::dh_daS(const Sensor & sensor, const Spatial & spatial) const
+AccelerometerMeasurement::dh_daS(const Sensor & sensor, const Kinematics & kin) const
 {
   const auto f_diff = [&]<typename T>(const Eigen::Vector<T, 6> & a_S) -> Eigen::Vector3<T> {
-    const SE3<T> P_WS            = spatial.pose.template cast<T>();
+    const SE3<T> P_WS            = kin.pose.template cast<T>();
     const Eigen::VectorX<T> intr = sensor.var_intr.template cast<T>();
     const T g                    = static_cast<T>(m_g);
 
     return accel_h(P_WS, a_S, intr, g);
   };
 
-  const Tangent<SE3d> a_S = spatial.acc;
+  const Tangent<SE3d> a_S = kin.acc;
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(a_S)));
 }
 
 std::optional<Eigen::MatrixXd>
-AccelerometerMeasurement::dh_dintr(const Sensor & sensor, const Spatial & spatial) const
+AccelerometerMeasurement::dh_dintr(const Sensor & sensor, const Kinematics & kin) const
 {
   const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & intr) -> Eigen::Vector3<T> {
-    const SE3<T> P_WS         = spatial.pose.template cast<T>();
-    const Tangent<SE3<T>> a_S = spatial.acc.template cast<T>();
+    const SE3<T> P_WS         = kin.pose.template cast<T>();
+    const Tangent<SE3<T>> a_S = kin.acc.template cast<T>();
     const T g                 = static_cast<T>(m_g);
 
     return accel_h(P_WS, a_S, intr, g);
