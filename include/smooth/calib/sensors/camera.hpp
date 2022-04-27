@@ -42,16 +42,13 @@ public:
 
   int n_res() const override;
 
-  Eigen::VectorXd h(const Sensor & sensor, const Kinematics & kin) const override;
+  Eigen::VectorXd h(const EvalData & data) const override;
 
-  std::optional<Eigen::MatrixXd>
-  dh_dPS(const Sensor & sensor, const Kinematics & kin) const override;
+  std::optional<Eigen::MatrixXd> dh_dPS(const EvalData & data) const override;
 
-  std::optional<Eigen::MatrixXd>
-  dh_dintr(const Sensor & sensor, const Kinematics & kin) const override;
+  std::optional<Eigen::MatrixXd> dh_dintr(const EvalData & data) const override;
 
-  std::optional<Eigen::MatrixXd>
-  dh_dmeas(const Sensor & sensor, const Kinematics & kin) const override;
+  std::optional<Eigen::MatrixXd> dh_dmeas(const EvalData & data) const override;
 };
 
 }  // namespace smooth::calib

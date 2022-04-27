@@ -53,32 +53,30 @@ GyroMeasurement::GyroMeasurement() {}
 
 int GyroMeasurement::n_res() const { return 3; }
 
-Eigen::VectorXd GyroMeasurement::h(const Sensor & sensor, const Kinematics & kin) const
+Eigen::VectorXd GyroMeasurement::h(const EvalData & data) const
 {
-  return gyro_h(kin.vel, sensor.var_intr);
+  return gyro_h(data.kin.v_S, data.intr);
 }
 
-std::optional<Eigen::MatrixXd>
-GyroMeasurement::dh_dvS(const Sensor & sensor, const Kinematics & kin) const
+std::optional<Eigen::MatrixXd> GyroMeasurement::dh_dvS(const EvalData & data) const
 {
   const auto f_diff = [&]<typename T>(const Eigen::Vector<T, 6> & v_S) -> Eigen::Vector3<T> {
-    const Eigen::VectorX<T> intr = sensor.var_intr.template cast<T>();
+    const Eigen::VectorX<T> intr = data.intr.template cast<T>();
     return gyro_h(v_S, intr);
   };
 
-  const Tangent<SE3d> v_S = kin.vel;
+  const Tangent<SE3d> v_S = data.kin.v_S;
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(v_S)));
 }
 
-std::optional<Eigen::MatrixXd>
-GyroMeasurement::dh_dintr(const Sensor & sensor, const Kinematics & kin) const
+std::optional<Eigen::MatrixXd> GyroMeasurement::dh_dintr(const EvalData & data) const
 {
   const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & intr) -> Eigen::Vector3<T> {
-    const Tangent<SE3<T>> v_S = kin.vel.template cast<T>();
+    const Tangent<SE3<T>> v_S = data.kin.v_S.template cast<T>();
     return gyro_h(v_S, intr);
   };
 
-  const Eigen::VectorXd intr = sensor.var_intr;
+  const Eigen::VectorXd intr = data.intr;
   return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(intr)));
 }
 

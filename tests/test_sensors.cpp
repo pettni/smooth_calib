@@ -41,9 +41,9 @@ TEST(Sensors, SampleGyro)
   auto sensor = std::make_shared<smooth::calib::Gyro>();
   auto meas   = std::make_shared<smooth::calib::GyroMeasurement>();
   auto kin    = smooth::calib::Kinematics{
-       .pose = smooth::SE3d::Identity(),
-       .vel  = smooth::Tangent<smooth::SE3d>::Zero(),
-       .acc  = smooth::Tangent<smooth::SE3d>::Zero(),
+       .P_WS = smooth::SE3d::Identity(),
+       .v_S  = smooth::Tangent<smooth::SE3d>::Zero(),
+       .a_S  = smooth::Tangent<smooth::SE3d>::Zero(),
   };
 
   ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1}}));
@@ -60,9 +60,9 @@ TEST(Sensors, SampleAccelerometer)
   auto sensor = std::make_shared<smooth::calib::Accelerometer>();
   auto meas   = std::make_shared<smooth::calib::AccelerometerMeasurement>();
   auto kin    = smooth::calib::Kinematics{
-       .pose = smooth::SE3d::Identity(),
-       .vel  = smooth::Tangent<smooth::SE3d>::Zero(),
-       .acc  = smooth::Tangent<smooth::SE3d>::Zero(),
+       .P_WS = smooth::SE3d::Identity(),
+       .v_S  = smooth::Tangent<smooth::SE3d>::Zero(),
+       .a_S  = smooth::Tangent<smooth::SE3d>::Zero(),
   };
 
   ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1}}));
@@ -79,9 +79,9 @@ TEST(Sensors, SampleCamera)
   auto sensor = std::make_shared<smooth::calib::Camera>();
   auto meas = std::make_shared<smooth::calib::CameraLandmarkMeasurement>(Eigen::Vector3d{1, 2, 3});
   auto kin  = smooth::calib::Kinematics{
-     .pose = smooth::SE3d::Identity(),
-     .vel  = smooth::Tangent<smooth::SE3d>::Zero(),
-     .acc  = smooth::Tangent<smooth::SE3d>::Zero(),
+     .P_WS = smooth::SE3d::Identity(),
+     .v_S  = smooth::Tangent<smooth::SE3d>::Zero(),
+     .a_S  = smooth::Tangent<smooth::SE3d>::Zero(),
   };
 
   ASSERT_ANY_THROW(smooth::calib::sample_sensor(sensor, meas, 0, kin, Eigen::VectorXd{{1, 1, 1}}));

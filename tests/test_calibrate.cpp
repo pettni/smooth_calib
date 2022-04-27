@@ -64,16 +64,16 @@ TEST(Calibrate, SplineData)
 
     const auto t_S1   = t_B;
     const auto kin_S1 = smooth::calib::Kinematics{
-      .pose = P_WB * P_BS1,
-      .vel  = P_BS1.inverse().Ad() * vel_B,
-      .acc  = P_BS1.inverse().Ad() * acc_B,
+      .P_WS = P_WB * P_BS1,
+      .v_S  = P_BS1.inverse().Ad() * vel_B,
+      .a_S  = P_BS1.inverse().Ad() * acc_B,
     };
 
     const auto t_S2   = t_B;
     const auto kin_S2 = smooth::calib::Kinematics{
-      .pose = P_WB * P_BS2,
-      .vel  = P_BS2.inverse().Ad() * vel_B,
-      .acc  = P_BS2.inverse().Ad() * acc_B,
+      .P_WS = P_WB * P_BS2,
+      .v_S  = P_BS2.inverse().Ad() * vel_B,
+      .a_S  = P_BS2.inverse().Ad() * acc_B,
     };
 
     samples.push_back(smooth::calib::sample_sensor(s1, m1, t_S1, kin_S1, std));
@@ -86,9 +86,9 @@ TEST(Calibrate, SplineData)
 
     const auto t_S3   = t_B;
     const auto kin_S3 = smooth::calib::Kinematics{
-      .pose = P_WB * P_BS3,
-      .vel  = P_BS3.inverse().Ad() * vel_B,
-      .acc  = P_BS3.inverse().Ad() * acc_B,
+      .P_WS = P_WB * P_BS3,
+      .v_S  = P_BS3.inverse().Ad() * vel_B,
+      .a_S  = P_BS3.inverse().Ad() * acc_B,
     };
 
     samples.push_back(smooth::calib::sample_sensor(s3, m3, t_S3, kin_S3, Eigen::Vector2d::Ones()));

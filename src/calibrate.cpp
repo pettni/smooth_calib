@@ -127,35 +127,40 @@ void calibrate(
 
     const auto m_sample = residuals[&sample].dof;
 
-    const auto P_BS  = sample.sensor->var_P_BS;
+    const auto P_BS  = sample.sensor->var_P_BS_prior;
     const auto Ad_SB = P_BS.inverse().Ad();
 
-    const double t_B = sample.sensor->var_t_BS + sample.t_S;
+    const double t_B = sample.sensor->var_t_BS_prior + sample.t_S;
 
     // TODO: evaluate spline at t_B
     const SE3d P_WB         = SE3d::Identity();
     const Tangent<SE3d> v_B = Tangent<SE3d>::Zero();
     const Tangent<SE3d> a_B = Tangent<SE3d>::Zero();
 
-    const Kinematics kin{
-      .pose = P_WB * P_BS,
-      .vel  = Ad_SB * v_B,
-      .acc  = Ad_SB * a_B,
+    const EvalData data{
+      .kin =
+        {
+          .P_WS = P_WB * P_BS,
+          .v_S  = Ad_SB * v_B,
+          .a_S  = Ad_SB * a_B,
+        },
+      .intr = sample.sensor->var_intr_prior,
+      .meas = sample.measurement->var_meas_prior,
     };
 
     // VALUE
 
     r.segment(residuals[&sample].beg, residuals[&sample].dof) =
-      sample.sqrt_inv * (sample.measurement->h(*sample.sensor, kin) - sample.y);
+      sample.sqrt_inv * (sample.measurement->h(data) - sample.y);
 
     // DERIVATIVES
 
     const int row0 = residuals[&sample].beg;
 
     // movement derivatives
-    const auto dh_dP_WS = sample.measurement->dh_dPS(*sample.sensor, kin);
-    const auto dh_dv_S  = sample.measurement->dh_dvS(*sample.sensor, kin);
-    const auto dh_da_S  = sample.measurement->dh_daS(*sample.sensor, kin);
+    const auto dh_dP_WS = sample.measurement->dh_dPS(data);
+    const auto dh_dv_S  = sample.measurement->dh_dvS(data);
+    const auto dh_da_S  = sample.measurement->dh_daS(data);
 
     std::optional<Eigen::MatrixXd> dh_dP_BS{};
     std::optional<Eigen::MatrixXd> dh_dP_WB{};
@@ -207,7 +212,7 @@ void calibrate(
     }
 
     // intrinsics derivatives
-    const auto dh_d_intr = sample.measurement->dh_dintr(*sample.sensor, kin);
+    const auto dh_d_intr = sample.measurement->dh_dintr(data);
     if (dh_d_intr.has_value()) {
       Eigen::Index col0 = vars_sensor[sample.sensor.get()].beg;
 
@@ -216,7 +221,7 @@ void calibrate(
     }
 
     // local derivatives
-    const auto dh_d_local = sample.measurement->dh_dmeas(*sample.sensor, kin);
+    const auto dh_d_local = sample.measurement->dh_dmeas(data);
     if (dh_d_local.has_value()) {
       Eigen::Index col0 = vars_measurement[sample.measurement.get()].beg;
 

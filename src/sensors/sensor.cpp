@@ -33,41 +33,30 @@ Sensor::~Sensor() = default;
 
 Sensor::Sensor(std::string name, int n_int) : m_name(std::move(name))
 {
-  var_intr.setZero(n_int);
   var_intr_prior.setZero(n_int);
   var_intr_std.setOnes(n_int);
 }
 
 Measurement::Measurement(int n_extra)
 {
-  var_meas.setZero(n_extra);
   var_meas_prior.setZero(n_extra);
   var_meas_std.setOnes(n_extra);
 }
 
 Measurement::~Measurement() = default;
 
-std::optional<Eigen::MatrixXd> Measurement::dh_dPS(const Sensor &, const Kinematics &) const
+std::optional<Eigen::MatrixXd> Measurement::dh_dPS(const EvalData &) const { return std::nullopt; }
+
+std::optional<Eigen::MatrixXd> Measurement::dh_dvS(const EvalData &) const { return std::nullopt; }
+
+std::optional<Eigen::MatrixXd> Measurement::dh_daS(const EvalData &) const { return std::nullopt; }
+
+std::optional<Eigen::MatrixXd> Measurement::dh_dintr(const EvalData &) const
 {
   return std::nullopt;
 }
 
-std::optional<Eigen::MatrixXd> Measurement::dh_dvS(const Sensor &, const Kinematics &) const
-{
-  return std::nullopt;
-}
-
-std::optional<Eigen::MatrixXd> Measurement::dh_daS(const Sensor &, const Kinematics &) const
-{
-  return std::nullopt;
-}
-
-std::optional<Eigen::MatrixXd> Measurement::dh_dintr(const Sensor &, const Kinematics &) const
-{
-  return std::nullopt;
-}
-
-std::optional<Eigen::MatrixXd> Measurement::dh_dmeas(const Sensor &, const Kinematics &) const
+std::optional<Eigen::MatrixXd> Measurement::dh_dmeas(const EvalData &) const
 {
   return std::nullopt;
 }
@@ -76,7 +65,7 @@ Sample sample_sensor(
   const std::shared_ptr<const Sensor> & sensor,
   const std::shared_ptr<const Measurement> & measurement,
   const double t_S,
-  const Kinematics & spatial_S,
+  const Kinematics & kin,
   const Eigen::VectorXd & std)
 {
   if (std.size() != measurement->n_res()) {
@@ -86,8 +75,14 @@ Sample sample_sensor(
   static std::mt19937 gen{std::random_device{}()};
   static std::normal_distribution<> dist;
 
+  EvalData data{
+    .kin  = kin,
+    .intr = sensor->var_intr_prior,
+    .meas = measurement->var_meas_prior,
+  };
+
   // noise-free measurement
-  Eigen::VectorXd result = measurement->h(*sensor, spatial_S);
+  Eigen::VectorXd result = measurement->h(data);
   // add noise
   result += Eigen::VectorXd(result.size()).unaryExpr([&](auto) { return dist(gen); });
 
