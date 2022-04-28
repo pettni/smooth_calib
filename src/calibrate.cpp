@@ -120,7 +120,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
 
   for (const auto & sample : m_samples) {
     [[maybe_unused]] const Eigen::Index sample_row0 = m_pimpl->residuals[&sample].beg;
-    const Eigen::Index sample_dof  = m_pimpl->residuals[&sample].dof;
+    const Eigen::Index sample_dof                   = m_pimpl->residuals[&sample].dof;
 
     const auto & measurement = sample.measurement;
     const auto & sens_ptr    = sample.sensor.get();
@@ -133,7 +133,10 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
     const auto Ad_SB                  = var_P_BS.inverse().Ad();
     [[maybe_unused]] const double t_B = var_t_BS + sample.t_S;
 
+    // TODO: figure spline indices
+    // TODO: grab correct spline variables
     // TODO: evaluate spline at t_B
+
     const SE3d P_WB         = SE3d::Identity();
     const Tangent<SE3d> v_B = Tangent<SE3d>::Zero();
     const Tangent<SE3d> a_B = Tangent<SE3d>::Zero();

@@ -1,6 +1,6 @@
 #include "calibrator_impl.hpp"
 
-#include <set>
+#include <unordered_set>
 
 #include "utils.hpp"
 
@@ -24,8 +24,8 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
   //// UNIQUE SENSORS AND MEASUREMENTS ////
   /////////////////////////////////////////
 
-  std::set<std::shared_ptr<const Sensor>> sensors;
-  std::set<std::shared_ptr<const Measurement>> measurements;
+  std::unordered_set<std::shared_ptr<const Sensor>> sensors;
+  std::unordered_set<std::shared_ptr<const Measurement>> measurements;
   for (const auto & sample : samples) {
     if (sample.sensor == nullptr || sample.measurement == nullptr) {
       throw std::runtime_error("Sample without sensor or measurement encountered");
@@ -40,8 +40,12 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
 
   // SPLINE COEFFICIENTS
 
-  auto [tmin, tmax] = std::ranges::minmax(
-    samples | std::views::transform([](const Sample & sample) { return sample.t_S; }));
+  auto [tmin, tmax] =
+    std::ranges::minmax(std::views::transform(samples, [](const Sample & x) { return x.t_S; }));
+
+  static_assert(std::is_same_v<decltype(tmin), double>);
+  static_assert(std::is_same_v<decltype(tmax), double>);
+
   tmin -= kSplineTMargin;
   tmax += kSplineTMargin;
 
@@ -55,6 +59,7 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
       .x_pos  = 0,                    // specified below
       .x_type = VarInfo::PTypes::Rn,  // specified below
     });
+    varidx_spline[i] = vars.size() - 1;
   }
 
   // SENSOR EXTRINSICS

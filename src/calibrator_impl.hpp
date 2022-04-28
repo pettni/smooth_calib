@@ -46,6 +46,8 @@ struct Calibrator::Impl
   // total number of residuals dofs
   Eigen::Index m_res;
 
+  // indices of spline coefficient vars
+  std::unordered_map<std::size_t, std::size_t> varidx_spline;
   // indices of extrinsic time vars
   std::unordered_map<const Sensor *, std::size_t> varidx_extr_t;
   // indices of extrinsic pose vars

@@ -12,24 +12,26 @@ ROADMAP
   - [ ] Vehicle dynamics
 - [x] Data generation spline in test (Vehicle + Gyro + landmarks + Accelerometer)
 - [ ] Make sure calibration routine is correct (NEED DERIVATIVES...)
-  - Make class:
+  - [x] Make class:
     - Constructor: take samples, store varinfo
     - get_x0():    get variables as three manifoldvectors (Rn, SO3, SE3)
     - functor:     evaluate r(x) as a fcn of manifoldvectors
     - jac:         evaluate J(x) as a fcn of manifoldvectors
+  - [ ] Finalize derivatives
+  - [ ] Test derivatives with numerical differentiation
 - Regularization
   - [ ] Remember initial conditions
   - [ ] Add prior residuals
   - [ ] Sample normalization
 - [ ] Multi-sensor measurements: Sensor * -> std::vector<Sensor *>
 - [ ] Multi-phase calibration: jointly fit multiple movement splines. Use the same sensor objects but different Measurements and Samples.
-- Math:
+- Math stuff:
   - [ ] Derivatives of spline velocity w.r.t. control pts
   - [ ] Derivatives of spline acceleration w.r.t. control pts
-- [ ] Lie groups usage: SE(3) or R3 x SO(3). Latter has nicer derivatives, but former better velocities
-  - Should use SE3 for spline (body velocity)
-  - Should use SE3 for adjoints
-  - Should maybe use R3 x SO3 for P\_BS variables (easier to freeze rot or pos)
+  - [ ] Lie groups usage: SE(3) or R3 x SO(3). Latter has nicer derivatives, but former better velocities
+    - Should use SE3 for spline (body velocity)
+    - Should use SE3 for adjoints
+    - Should maybe use R3 x SO3 for P\_BS variables (easier to freeze rot or pos)
 
 FOR ALL SENSORS
 ===============
@@ -51,8 +53,8 @@ GYRO
 
 ACCELEROMETER
 
-* Sensor acceleration
 * Sensor orientation
+* Sensor acceleration
 * Intrinsics
 
 CAMERA
