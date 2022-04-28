@@ -56,7 +56,7 @@ AccelerometerMeasurement::AccelerometerMeasurement(double g) : m_g(g) {}
 
 double AccelerometerMeasurement::g() const { return m_g; }
 
-int AccelerometerMeasurement::n_res() const { return 3; }
+int AccelerometerMeasurement::n_y() const { return 3; }
 
 Eigen::VectorXd AccelerometerMeasurement::h(const EvalData & data) const
 {

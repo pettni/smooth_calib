@@ -43,7 +43,7 @@ class GyroMeasurement : public Measurement
 public:
   GyroMeasurement();
 
-  int n_res() const override;
+  int n_y() const override;
 
   Eigen::VectorXd h(const EvalData & data) const override;
 

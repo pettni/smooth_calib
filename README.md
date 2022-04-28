@@ -11,7 +11,12 @@ ROADMAP
   - [ ] Pointcloud
   - [ ] Vehicle dynamics
 - [x] Data generation spline in test (Vehicle + Gyro + landmarks + Accelerometer)
-- [ ] Make sure calibration routine is correct (DERIVATIVES...)
+- [ ] Make sure calibration routine is correct (NEED DERIVATIVES...)
+  - Make class:
+    - Constructor: take samples, store varinfo
+    - get_x0():    get variables as three manifoldvectors (Rn, SO3, SE3)
+    - functor:     evaluate r(x) as a fcn of manifoldvectors
+    - jac:         evaluate J(x) as a fcn of manifoldvectors
 - Regularization
   - [ ] Remember initial conditions
   - [ ] Add prior residuals

@@ -51,7 +51,7 @@ Gyro::Gyro(std::string name) : Sensor(std::move(name), 12) {}
 
 GyroMeasurement::GyroMeasurement() {}
 
-int GyroMeasurement::n_res() const { return 3; }
+int GyroMeasurement::n_y() const { return 3; }
 
 Eigen::VectorXd GyroMeasurement::h(const EvalData & data) const
 {

@@ -27,20 +27,65 @@
 #define SMOOTH__CALIB__CALIBRATE_HPP_
 
 #include <memory>
-#include <vector>
+
+#include <smooth/manifold_vector.hpp>
 
 #include "sensors/sensor.hpp"
 
 namespace smooth::calib {
 
 /**
- * @brief A Sample represents a measurement associated with a particular sensor.
- *
- * @param samples measurement samples.
- *
- * @note Every sample in samples must be associated with a sensor in sensors.
+ * @brief Calibrator.
  */
-void calibrate(const std::vector<Sample> & samples);
+class Calibrator final
+{
+public:
+  using Variables =
+    std::tuple<ManifoldVector<Eigen::VectorXd>, ManifoldVector<SO3d>, ManifoldVector<SE3d>>;
+
+  /**
+   * @brief Construct empty Calibrator.
+   */
+  Calibrator();
+
+  /**
+   * @brief Construct calibrator from samples.
+   */
+  Calibrator(const std::vector<Sample> & samples);
+
+  /**
+   * @brief Destructor.
+   */
+  ~Calibrator();
+
+  /**
+   * @brief Add sample to Calibrator.
+   *
+   * @note This invalidates previous variables, residuals, and Jacobians.
+   */
+  void add_sample(const Sample & sample);
+
+  /**
+   * @brief Get initial optimization variable initial condition.
+   *
+   * @brief Non-const because internal variable information is re-computed.
+   */
+  Variables get_x0();
+
+  /**
+   * @brief Evaluate calibration objective function.
+   */
+  Eigen::VectorXd operator()(const Variables & vars) const;
+
+  /**
+   * @brief Evaluate calibration objective Jacobian.
+   */
+  Eigen::VectorXd J(const Variables & vars) const;
+
+private:
+  struct Impl;
+  std::unique_ptr<Impl> m_pimpl;
+};
 
 }  // namespace smooth::calib
 

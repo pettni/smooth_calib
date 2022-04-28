@@ -40,7 +40,7 @@ public:
 
   CameraLandmarkMeasurement(const Eigen::Vector3d & lm);
 
-  int n_res() const override;
+  int n_y() const override;
 
   Eigen::VectorXd h(const EvalData & data) const override;
 

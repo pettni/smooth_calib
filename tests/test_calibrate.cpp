@@ -62,14 +62,14 @@ TEST(Calibrate, SplineData)
     smooth::Tangent<smooth::SE3d> vel_B, acc_B;
     const auto P_WB = spline(t_B, vel_B, acc_B);
 
-    const auto kin_S1 = smooth::calib::Kinematics{
+    const auto kin_S1 = smooth::calib::EvalData::Kinematics{
       .t_S  = t_B,
       .P_WS = P_WB * P_BS1,
       .v_S  = P_BS1.inverse().Ad() * vel_B,
       .a_S  = P_BS1.inverse().Ad() * acc_B,
     };
 
-    const auto kin_S2 = smooth::calib::Kinematics{
+    const auto kin_S2 = smooth::calib::EvalData::Kinematics{
       .t_S  = t_B,
       .P_WS = P_WB * P_BS2,
       .v_S  = P_BS2.inverse().Ad() * vel_B,
@@ -84,7 +84,7 @@ TEST(Calibrate, SplineData)
     smooth::Tangent<smooth::SE3d> vel_B, acc_B;
     const auto P_WB = spline(t_B, vel_B, acc_B);
 
-    const auto kin_S3 = smooth::calib::Kinematics{
+    const auto kin_S3 = smooth::calib::EvalData::Kinematics{
       .t_S  = t_B,
       .P_WS = P_WB * P_BS3,
       .v_S  = P_BS3.inverse().Ad() * vel_B,
@@ -94,8 +94,11 @@ TEST(Calibrate, SplineData)
     samples.push_back(smooth::calib::sample_sensor(s3, m3, kin_S3, Eigen::Vector2d::Ones()));
   }
 
-  std::vector<std::shared_ptr<smooth::calib::Sensor>> sensors{s1, s2};
-  std::vector<std::shared_ptr<smooth::calib::Measurement>> measurements{m1, m2};
+  smooth::calib::Calibrator cal(samples);
 
-  smooth::calib::calibrate(samples);
+  const auto [v_rn, v_so3, v_se3] = cal.get_x0();
+
+  std::cout << "n_rn  " << v_rn.size() << std::endl;
+  std::cout << "n_so3 " << v_so3.size() << std::endl;
+  std::cout << "n_se3 " << v_se3.size() << std::endl;
 }

@@ -64,10 +64,10 @@ std::optional<Eigen::MatrixXd> Measurement::dh_dmeas(const EvalData &) const
 Sample sample_sensor(
   const std::shared_ptr<const Sensor> & sensor,
   const std::shared_ptr<const Measurement> & measurement,
-  const Kinematics & kin,
+  const EvalData::Kinematics & kin,
   const Eigen::VectorXd & std)
 {
-  if (std.size() != measurement->n_res()) {
+  if (std.size() != measurement->n_y()) {
     throw std::invalid_argument("sample_sensor: std wrong size");
   }
 

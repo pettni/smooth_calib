@@ -70,25 +70,23 @@ protected:
   std::string m_name;
 };
 
-struct Kinematics
-{
-  /// @brief Evaluation sensor time.
-  double t_S;
-  /// @brief Sensor pose.
-  SE3d P_WS;
-  /// @brief Sensor velocity.
-  Tangent<SE3d> v_S;
-  /// @brief Sensor acceleration.
-  Tangent<SE3d> a_S;
-};
-
 /**
  * @brief Data for evaluating measurement functions.
  */
 struct EvalData
 {
   /// @brief Sensor kinematics.
-  Kinematics kin;
+  struct Kinematics
+  {
+    /// @brief Evaluation sensor time.
+    double t_S;
+    /// @brief Sensor pose in body frame.
+    SE3d P_WS;
+    /// @brief Sensor velocity.
+    Tangent<SE3d> v_S;
+    /// @brief Sensor acceleration.
+    Tangent<SE3d> a_S;
+  } kin;
   /// @brief Sensor intrinsics.
   Eigen::VectorXd intr;
   /// @brief Measurement variable.
@@ -106,66 +104,60 @@ public:
   /**
    * @brief Number of measurement function outputs.
    */
-  virtual int n_res() const = 0;
+  virtual int n_y() const = 0;
 
   /**
    * @brief Evaluate measurement function.
    *
-   * @param sensor Sensor performing Measurement.
-   * @param spatial measurement function variables
-   * @return residual vector of size n_res()
+   * @param data measurement function variables
+   * @return residual vector of size n_y()
    */
   virtual Eigen::VectorXd h(const EvalData & data) const = 0;
 
   /**
    * @brief Derivative w.r.t. sensor pose.
    *
-   * @param sensor Sensor performing Measurement.
-   * @param spatial movement of Sensor.
+   * @param data movement of Sensor.
    *
-   * @return matrix of size n_res x 6, or nullopt if h does not depend on velocity.
+   * @return matrix of size n_y x 6, or nullopt if h does not depend on velocity.
    */
-  virtual std::optional<Eigen::MatrixXd> dh_dPS(const EvalData & spatial) const;
+  virtual std::optional<Eigen::MatrixXd> dh_dPS(const EvalData & data) const;
 
   /**
    * @brief Derivative w.r.t. sensor velocity.
    *
-   * @param sensor Sensor performing Measurement.
-   * @param spatial movement of Sensor.
+   * @param data movement of Sensor.
    *
-   * @return matrix of size n_res x 6, or nullopt if h does not depend on velocity.
+   * @return matrix of size n_y x 6, or nullopt if h does not depend on velocity.
    */
-  virtual std::optional<Eigen::MatrixXd> dh_dvS(const EvalData & spatial) const;
+  virtual std::optional<Eigen::MatrixXd> dh_dvS(const EvalData & data) const;
 
   /**
    * @brief Derivative w.r.t. sensor acceleration.
    *
-   * @param sensor Sensor performing Measurement.
-   * @param spatial movement of Sensor.
+   * @param data movement of Sensor.
    *
-   * @return matrix of size n_res x 6, or nullopt if h does not depend on acceleration.
+   * @return matrix of size n_y x 6, or nullopt if h does not depend on acceleration.
    */
-  virtual std::optional<Eigen::MatrixXd> dh_daS(const EvalData & spatial) const;
+  virtual std::optional<Eigen::MatrixXd> dh_daS(const EvalData & data) const;
 
   /**
    * @brief Derivative w.r.t. intrinsics.
    *
-   * @param sensor Sensor performing Measurement.
-   * @param spatial movement of Sensor.
+   * @param data movement of Sensor.
    *
-   * @return matrix of size n_res x n_int, or nullopt if h does not depend on intrinsics.
+   * @return matrix of size n_y x n_int, or nullopt if h does not depend on intrinsics.
    */
-  virtual std::optional<Eigen::MatrixXd> dh_dintr(const EvalData & spatial) const;
+  virtual std::optional<Eigen::MatrixXd> dh_dintr(const EvalData & data) const;
 
   /**
    * @brief Derivative w.r.t. additional variables.
    *
-   * @param sensor Sensor performing Measurement.
    * @param vars movement of Sensor.
    *
    * @return matrix of size n_additional x n_int, or nullopt if h does not depend on intrinsics.
    */
-  virtual std::optional<Eigen::MatrixXd> dh_dmeas(const EvalData & spatial) const;
+  virtual std::optional<Eigen::MatrixXd> dh_dmeas(const EvalData & data) const;
 
 public:
   /// @brief prior of var_meas
@@ -205,13 +197,13 @@ struct Sample
  * @param sensor sensor that generates sample
  * @param measurement measurement function
  * @param t_S sensor sampling time
- * @param spatial_S spatial information
+ * @param spatial_S data information
  * @param std standard deviation for measurement
  */
 Sample sample_sensor(
   const std::shared_ptr<const Sensor> & sensor,
   const std::shared_ptr<const Measurement> & measurement,
-  const Kinematics & kin,
+  const EvalData::Kinematics & kin,
   const Eigen::VectorXd & std);
 
 }  // namespace smooth::calib

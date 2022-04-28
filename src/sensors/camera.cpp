@@ -69,7 +69,7 @@ CameraLandmarkMeasurement::CameraLandmarkMeasurement(const Eigen::Vector3d & lm)
   var_meas_prior = lm;
 }
 
-int CameraLandmarkMeasurement::n_res() const { return 2; }
+int CameraLandmarkMeasurement::n_y() const { return 2; }
 
 Eigen::VectorXd CameraLandmarkMeasurement::h(const EvalData & data) const
 {
