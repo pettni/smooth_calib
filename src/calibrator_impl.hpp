@@ -33,28 +33,28 @@ struct Calibrator::Impl
     Eigen::Index dof{0};
   };
 
-  // variable information
-  std::vector<VarInfo> vars;  // all variable blocks in order
+  /// @brief information for all variables
+  std::vector<VarInfo> vars;
 
-  // residual information
+  /// @brief residual information
   std::unordered_map<const Sample *, ResidualInfo> residuals;
 
-  // total number of vars of different types
+  /// @brief total number of reduced vars of different types
   std::size_t n_rn, n_se3, n_so3;
-  // total number of variable dofs
+  /// @brief total number of reduced variable dofs
   Eigen::Index n_var;
-  // total number of residuals dofs
+  /// @brief total number of residuals dofs
   Eigen::Index m_res;
 
-  // indices of spline coefficient vars
+  /// @brief indices in vars of spline coefficient variables
   std::unordered_map<std::size_t, std::size_t> varidx_spline;
-  // indices of extrinsic time vars
+  /// @brief indices in vars of extrinsic time variables
   std::unordered_map<const Sensor *, std::size_t> varidx_extr_t;
-  // indices of extrinsic pose vars
+  /// @brief indices in vars of extrinsic pose variables
   std::unordered_map<const Sensor *, std::size_t> varidx_extr_p;
-  // indices of intrinsic vars
+  /// @brief indices in vars of intrinsic variables
   std::unordered_map<const Sensor *, std::size_t> varidx_intr;
-  // indices of measurement vars
+  /// @brief indices in vars of measurement variables
   std::unordered_map<const Measurement *, std::size_t> varidx_meas;
 
   /// @brief Update internal data for variable bookkeeping.
@@ -63,6 +63,7 @@ struct Calibrator::Impl
   /// @brief Update internal (full) variable values from optimization variable.
   void fill_variables(const Variables & x);
 };
+
 }  // namespace smooth::calib
 
 #endif

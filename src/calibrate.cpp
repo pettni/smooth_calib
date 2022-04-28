@@ -133,7 +133,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
     const auto Ad_SB                  = var_P_BS.inverse().Ad();
     [[maybe_unused]] const double t_B = var_t_BS + sample.t_S;
 
-    // TODO: figure spline indices
+    // TODO: figure spline indices from t_B
     // TODO: grab correct spline variables
     // TODO: evaluate spline at t_B
 
