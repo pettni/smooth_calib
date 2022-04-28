@@ -75,14 +75,18 @@ public:
   /**
    * @brief Evaluate calibration objective function.
    */
-  Eigen::VectorXd operator()(const Variables & vars) const;
+  Eigen::VectorXd operator()(const Variables & x) const;
 
   /**
-   * @brief Evaluate calibration objective Jacobian.
+   * @brief Evaluate Jacobian of calibration objective.
    */
-  Eigen::VectorXd J(const Variables & vars) const;
+  Eigen::SparseMatrix<double, Eigen::RowMajor> J(const Variables & x) const;
 
 private:
+  // problem data
+  std::vector<Sample> m_samples{};
+
+  // implementation does variable bookkeeping
   struct Impl;
   std::unique_ptr<Impl> m_pimpl;
 };

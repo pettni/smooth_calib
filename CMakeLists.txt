@@ -21,6 +21,7 @@ add_library(calib SHARED
   src/sensors/gyro.cpp
   src/sensors/sensor.cpp
   src/calibrate.cpp
+  src/calibrator_impl.cpp
 )
 target_include_directories(calib
 PUBLIC

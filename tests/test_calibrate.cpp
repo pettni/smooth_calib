@@ -101,4 +101,7 @@ TEST(Calibrate, SplineData)
   std::cout << "n_rn  " << v_rn.size() << std::endl;
   std::cout << "n_so3 " << v_so3.size() << std::endl;
   std::cout << "n_se3 " << v_se3.size() << std::endl;
+
+  std::cout << "val: " << cal({v_rn, v_so3, v_se3}).transpose() << std::endl;
+  std::cout << "jac: " << cal.J({v_rn, v_so3, v_se3}).transpose() << std::endl;
 }
