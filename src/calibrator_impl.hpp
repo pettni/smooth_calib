@@ -13,18 +13,18 @@ struct Calibrator::Impl
 {
   struct VarInfo
   {
-    /// @brief Start index in jacobian vector
-    Eigen::Index beg{0};
-    /// @brief Active dof's
-    Eigen::VectorXi I{};
-    /// @brief Position in appropriate Variables Manifoldvector
-    std::size_t x_pos;
     /// @brief Value of full variable
     FullVariant val{};
+    /// @brief Active dof's
+    Eigen::VectorXi I{};
+    /// @brief Start index in jacobian vector
+    Eigen::Index beg{0};
+    /// @brief Position in appropriate Manifoldvector x
+    std::size_t x_pos;
     /// @brief Reduced variable type
-    enum class PTypes { Rn, SO3, SE3 } red_type;
+    enum class PTypes { Rn, SO3, SE3 } x_type;
     /// @brief Degrees of freedom of reduced variable
-    inline int dof() const { return I.size(); }
+    inline Eigen::Index dof() const { return I.size(); }
   };
 
   struct ResidualInfo

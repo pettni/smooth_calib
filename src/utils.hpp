@@ -8,7 +8,7 @@ namespace smooth::calib {
 template<typename Derived>
 Eigen::VectorXi idx_of_positives(const Eigen::MatrixBase<Derived> & C)
 {
-  Eigen::VectorXi I = Eigen::VectorXi::LinSpaced(C.size(), 0, C.size() - 1);
+  Eigen::VectorXi I = Eigen::VectorXi::LinSpaced(C.size(), 0, static_cast<int>(C.size()) - 1);
   I.conservativeResize(
     std::stable_partition(I.data(), I.data() + I.size(), [&C](int i) { return C(i) > 0; })
     - I.data());

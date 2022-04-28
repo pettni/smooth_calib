@@ -34,6 +34,24 @@ PUBLIC
   autodiff::autodiff
   smooth::smooth
 )
+target_compile_options(calib
+PRIVATE
+  -Wall
+  -Wcast-align
+  -Wconversion
+  -Wdouble-promotion
+  -Werror
+  -Wextra
+  -Wimplicit-fallthrough
+  -Wnon-virtual-dtor
+  -Wnull-dereference
+  -Wold-style-cast
+  -Woverloaded-virtual
+  -Wpedantic
+  -Wshadow
+  -Wsign-conversion
+  -Wunused
+)
 
 # ---------------------------------------------------------------------------------------
 # INSTALLATION

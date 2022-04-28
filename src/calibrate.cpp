@@ -28,8 +28,6 @@
 #include <Eigen/Sparse>
 #include <smooth/spline/cumulative_spline.hpp>
 
-#include <ranges>
-
 #include "calibrator_impl.hpp"
 #include "types.hpp"
 #include "utils.hpp"
@@ -39,7 +37,7 @@ namespace smooth::calib {
 Calibrator::Calibrator() : m_pimpl(std::make_unique<Impl>()) {}
 
 Calibrator::Calibrator(const std::vector<Sample> & samples)
-    : m_pimpl(std::make_unique<Impl>()), m_samples(samples)
+    : m_samples(samples), m_pimpl(std::make_unique<Impl>())
 {}
 
 Calibrator::~Calibrator() = default;
@@ -75,9 +73,6 @@ VecXd Calibrator::operator()(const Variables & x) const
 
   VecXd r(m_pimpl->m_res);
 
-  Eigen::SparseMatrix<double, Eigen::RowMajor> J(
-    m_pimpl->m_res, m_pimpl->n_var);  // rowmajor to preserve zero count
-
   for (const auto & sample : m_samples) {
     const Eigen::Index sample_row0 = m_pimpl->residuals[&sample].beg;
     const Eigen::Index sample_dof  = m_pimpl->residuals[&sample].dof;
@@ -90,8 +85,8 @@ VecXd Calibrator::operator()(const Variables & x) const
     const double var_t_BS =
       std::get<VecXd>(m_pimpl->vars[m_pimpl->varidx_extr_t[sens_ptr]].val).x();
 
-    const auto Ad_SB = var_P_BS.inverse().Ad();
-    const double t_B = var_t_BS + sample.t_S;
+    const auto Ad_SB                  = var_P_BS.inverse().Ad();
+    [[maybe_unused]] const double t_B = var_t_BS + sample.t_S;
 
     // TODO: evaluate spline at t_B
     const SE3d P_WB         = SE3d::Identity();
@@ -124,7 +119,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
   Eigen::SparseMatrix<double, Eigen::RowMajor> J(m_pimpl->m_res, m_pimpl->n_var);
 
   for (const auto & sample : m_samples) {
-    const Eigen::Index sample_row0 = m_pimpl->residuals[&sample].beg;
+    [[maybe_unused]] const Eigen::Index sample_row0 = m_pimpl->residuals[&sample].beg;
     const Eigen::Index sample_dof  = m_pimpl->residuals[&sample].dof;
 
     const auto & measurement = sample.measurement;
@@ -135,8 +130,8 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
     const double var_t_BS =
       std::get<VecXd>(m_pimpl->vars[m_pimpl->varidx_extr_t[sens_ptr]].val).x();
 
-    const auto Ad_SB = var_P_BS.inverse().Ad();
-    const double t_B = var_t_BS + sample.t_S;
+    const auto Ad_SB                  = var_P_BS.inverse().Ad();
+    [[maybe_unused]] const double t_B = var_t_BS + sample.t_S;
 
     // TODO: evaluate spline at t_B
     const SE3d P_WB         = SE3d::Identity();
@@ -195,7 +190,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
     /// ADD KINEMATICS DERIVATIVES
 
     if (dh_dP_WB.has_value()) {
-      int col0 = m_pimpl->vars[m_pimpl->varidx_extr_p[sens_ptr]].beg;
+      [[maybe_unused]] Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_extr_p[sens_ptr]].beg;
       // dh_dP_WB is a function of t_BS and the coefficients
 
       // TODO get derivative w.r.t. t_BS and coefficients and add sqrt_inv * block
@@ -216,7 +211,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
     /// ADD EXSTRINSIC DERIVATIVES
 
     if (dh_dP_BS.has_value()) {
-      Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_extr_p[sens_ptr]].beg;
+      [[maybe_unused]] Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_extr_p[sens_ptr]].beg;
 
       // TODO need something to only add active rows...
 
@@ -226,7 +221,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
     /// ADD INTRINSIC DERIVATIVES
 
     if (dh_d_intr.has_value()) {
-      Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_intr[sens_ptr]].beg;
+      [[maybe_unused]] Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_intr[sens_ptr]].beg;
 
       // TODO need something to only add active rows...
 
@@ -234,7 +229,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
     }
 
     if (dh_d_local.has_value()) {
-      Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_meas[meas_ptr]].beg;
+      [[maybe_unused]] Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_meas[meas_ptr]].beg;
 
       // TODO need something to only add active rows...
 

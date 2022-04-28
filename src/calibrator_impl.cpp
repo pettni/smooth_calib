@@ -49,8 +49,11 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
 
   for (auto i = 0u; i < n_knots; ++i) {
     vars.push_back({
-      .I   = Eigen::VectorXi{{0, 1, 2, 3, 4, 5}},
-      .val = SE3d::Identity(),
+      .val    = SE3d::Identity(),
+      .I      = Eigen::VectorXi{{0, 1, 2, 3, 4, 5}},
+      .beg    = -1,                   // specified below
+      .x_pos  = 0,                    // specified below
+      .x_type = VarInfo::PTypes::Rn,  // specified below
     });
   }
 
@@ -58,14 +61,20 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
 
   for (auto & sensor : sensors) {
     vars.push_back({
-      .I   = idx_of_positives(VecXd{{sensor->var_t_BS_std}}),
-      .val = VecXd{{sensor->var_t_BS_prior}},
+      .val    = VecXd{{sensor->var_t_BS_prior}},
+      .I      = idx_of_positives(VecXd{{sensor->var_t_BS_std}}),
+      .beg    = -1,                   // specified below
+      .x_pos  = 0,                    // specified below
+      .x_type = VarInfo::PTypes::Rn,  // specified below
     });
     varidx_extr_t[sensor.get()] = vars.size() - 1;
 
     vars.push_back({
-      .I   = idx_of_positives(sensor->var_P_BS_std),
-      .val = sensor->var_P_BS_prior,
+      .val    = sensor->var_P_BS_prior,
+      .I      = idx_of_positives(sensor->var_P_BS_std),
+      .beg    = -1,                   // specified below
+      .x_pos  = 0,                    // specified below
+      .x_type = VarInfo::PTypes::Rn,  // specified below
     });
     varidx_extr_p[sensor.get()] = vars.size() - 1;
   }
@@ -74,8 +83,11 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
 
   for (auto & sensor : sensors) {
     vars.push_back({
-      .I   = idx_of_positives(sensor->var_intr_std),
-      .val = sensor->var_intr_prior,
+      .val    = sensor->var_intr_prior,
+      .I      = idx_of_positives(sensor->var_intr_std),
+      .beg    = -1,                   // specified below
+      .x_pos  = 0,                    // specified below
+      .x_type = VarInfo::PTypes::Rn,  // specified below
     });
     varidx_intr[sensor.get()] = vars.size() - 1;
   }
@@ -84,8 +96,11 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
 
   for (const auto & measurement : measurements) {
     vars.push_back({
-      .I   = idx_of_positives(measurement->var_meas_std),
-      .val = measurement->var_meas_prior,
+      .val    = measurement->var_meas_prior,
+      .I      = idx_of_positives(measurement->var_meas_std),
+      .beg    = -1,                   // specified below
+      .x_pos  = 0,                    // specified below
+      .x_type = VarInfo::PTypes::Rn,  // specified below
     });
     varidx_meas[measurement.get()] = vars.size() - 1;
   }
@@ -109,24 +124,24 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
     // store position of reduced value in Variable vectors
     std::visit(
       overloaded{
-        [&](const VecXd & x) {
-          var.x_pos    = n_rn;
-          var.beg      = dof_rn;
-          var.red_type = VarInfo::PTypes::Rn;
+        [&](const VecXd &) {
+          var.x_pos  = n_rn;
+          var.beg    = dof_rn;
+          var.x_type = VarInfo::PTypes::Rn;
           ++n_rn;
           dof_rn += var.dof();
         },
-        [&](const SO3d & x) {
-          var.x_pos    = n_so3;
-          var.beg      = dof_so3;
-          var.red_type = VarInfo::PTypes::SO3;
+        [&](const SO3d &) {
+          var.x_pos  = n_so3;
+          var.beg    = dof_so3;
+          var.x_type = VarInfo::PTypes::SO3;
           ++n_so3;
           dof_so3 += var.dof();
         },
-        [&](const SE3d & x) {
-          var.x_pos    = n_se3;
-          var.beg      = dof_se3;
-          var.red_type = VarInfo::PTypes::SE3;
+        [&](const SE3d &) {
+          var.x_pos  = n_se3;
+          var.beg    = dof_se3;
+          var.x_type = VarInfo::PTypes::SE3;
           ++n_se3;
           dof_se3 += var.dof();
         },
@@ -137,7 +152,7 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
 
   // increment starting indices
   for (auto & var : vars) {
-    switch (var.red_type) {
+    switch (var.x_type) {
     case VarInfo::PTypes::Rn: {
       // do nothing
       break;
@@ -173,7 +188,7 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
 void Calibrator::Impl::fill_variables(const Variables & x)
 {
   for (auto & var : vars) {
-    switch (var.red_type) {
+    switch (var.x_type) {
     case Impl::VarInfo::PTypes::Rn: {
       red_to_full(var.val, std::get<0>(x)[var.x_pos], var.I);
       break;
