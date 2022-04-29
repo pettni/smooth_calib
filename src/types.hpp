@@ -10,6 +10,7 @@
 namespace smooth::calib {
 
 using VecXd = Eigen::VectorXd;
+using MatXd = Eigen::MatrixXd;
 
 using FullVariant = std::variant<std::monostate, VecXd, SE3d>;
 

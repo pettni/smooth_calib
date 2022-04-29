@@ -36,7 +36,7 @@ TEST(Calibrate, SplineData)
 {
   std::vector<smooth::SE3d> pp{smooth::SE3d::Identity()};
 
-  for (auto i = 0u; i < 20; ++i) {
+  for (auto i = 0u; i < 5; ++i) {
     pp.push_back(pp.back() + 0.3 * Eigen::Vector<double, 6>::Random());
   }
 

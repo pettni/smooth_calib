@@ -26,7 +26,9 @@
 #include "smooth/calib/calibrate.hpp"
 
 #include <Eigen/Sparse>
-#include <smooth/spline/cumulative_spline.hpp>
+
+#include <exception>
+#include <iostream>
 
 #include "calibrator_impl.hpp"
 #include "types.hpp"
@@ -48,11 +50,11 @@ Calibrator::Variables Calibrator::get_x0()
 {
   m_pimpl->update_varinfo(m_samples);
 
-  ManifoldVector<SE3d> var_se3(m_pimpl->n_se3);
-  ManifoldVector<SO3d> var_so3(m_pimpl->n_so3);
-  ManifoldVector<VecXd> var_rn(m_pimpl->n_rn);
+  ManifoldVector<SE3d> var_se3(m_pimpl->m_n_se3);
+  ManifoldVector<SO3d> var_so3(m_pimpl->m_n_so3);
+  ManifoldVector<VecXd> var_rn(m_pimpl->m_n_rn);
 
-  for (auto & var : m_pimpl->vars) {
+  for (auto & var : m_pimpl->m_vars) {
     const auto var_red = full_to_red(var.val, var.I);
     std::visit(
       overloaded{
@@ -71,40 +73,13 @@ VecXd Calibrator::operator()(const Variables & x) const
 {
   m_pimpl->fill_variables(x);
 
-  VecXd r(m_pimpl->m_res);
+  VecXd r = VecXd::Zero(m_pimpl->m_m_res);
 
   for (const auto & sample : m_samples) {
-    const Eigen::Index sample_row0 = m_pimpl->residuals[&sample].beg;
-    const Eigen::Index sample_dof  = m_pimpl->residuals[&sample].dof;
-
-    const auto & measurement = sample.measurement;
-    const auto & sens_ptr    = sample.sensor.get();
-    const auto & meas_ptr    = measurement.get();
-
-    const SE3d var_P_BS = std::get<SE3d>(m_pimpl->vars[m_pimpl->varidx_extr_p[sens_ptr]].val);
-    const double var_t_BS =
-      std::get<VecXd>(m_pimpl->vars[m_pimpl->varidx_extr_t[sens_ptr]].val).x();
-
-    const auto Ad_SB                  = var_P_BS.inverse().Ad();
-    [[maybe_unused]] const double t_B = var_t_BS + sample.t_S;
-
-    // TODO: evaluate spline at t_B
-    const SE3d P_WB         = SE3d::Identity();
-    const Tangent<SE3d> v_B = Tangent<SE3d>::Zero();
-    const Tangent<SE3d> a_B = Tangent<SE3d>::Zero();
-
-    const EvalData data{
-      .kin =
-        {
-          .t_S  = sample.t_S,
-          .P_WS = P_WB * var_P_BS,
-          .v_S  = Ad_SB * v_B,
-          .a_S  = Ad_SB * a_B,
-        },
-      .intr = std::get<VecXd>(m_pimpl->vars[m_pimpl->varidx_intr[sens_ptr]].val),
-      .meas = std::get<VecXd>(m_pimpl->vars[m_pimpl->varidx_meas[meas_ptr]].val),
-    };
-
+    const auto sample_row0             = m_pimpl->m_residuals[&sample].beg;
+    const auto sample_dof              = m_pimpl->m_residuals[&sample].dof;
+    const auto & measurement           = sample.measurement;
+    const auto [data, unused]          = m_pimpl->get_data(sample);
     r.segment(sample_row0, sample_dof) = sample.sqrt_inv * (measurement->h(data) - sample.y);
   }
 
@@ -116,127 +91,105 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
   m_pimpl->fill_variables(x);
 
   // rowmajor to preserve zero count
-  Eigen::SparseMatrix<double, Eigen::RowMajor> J(m_pimpl->m_res, m_pimpl->n_var);
+  Eigen::SparseMatrix<double, Eigen::RowMajor> J(m_pimpl->m_m_res, m_pimpl->m_n_var);
 
   for (const auto & sample : m_samples) {
-    [[maybe_unused]] const Eigen::Index sample_row0 = m_pimpl->residuals[&sample].beg;
-    const Eigen::Index sample_dof                   = m_pimpl->residuals[&sample].dof;
+    const Eigen::Index sample_row0 = m_pimpl->m_residuals[&sample].beg;
+    const Eigen::Index sample_dof  = m_pimpl->m_residuals[&sample].dof;
+    const auto & measurement       = sample.measurement;
+    const auto & sens_ptr          = sample.sensor.get();
+    const auto & meas_ptr          = measurement.get();
 
-    const auto & measurement = sample.measurement;
-    const auto & sens_ptr    = sample.sensor.get();
-    const auto & meas_ptr    = measurement.get();
-
-    const SE3d var_P_BS = std::get<SE3d>(m_pimpl->vars[m_pimpl->varidx_extr_p[sens_ptr]].val);
-    const double var_t_BS =
-      std::get<VecXd>(m_pimpl->vars[m_pimpl->varidx_extr_t[sens_ptr]].val).x();
-
-    const auto Ad_SB                  = var_P_BS.inverse().Ad();
-    [[maybe_unused]] const double t_B = var_t_BS + sample.t_S;
-
-    // TODO: figure spline indices from t_B
-    // TODO: grab correct spline variables
-    // TODO: evaluate spline at t_B
-
-    const SE3d P_WB         = SE3d::Identity();
-    const Tangent<SE3d> v_B = Tangent<SE3d>::Zero();
-    const Tangent<SE3d> a_B = Tangent<SE3d>::Zero();
-
-    const EvalData data{
-      .kin =
-        {
-          .t_S  = sample.t_S,
-          .P_WS = P_WB * var_P_BS,
-          .v_S  = Ad_SB * v_B,
-          .a_S  = Ad_SB * a_B,
-        },
-      .intr = std::get<VecXd>(m_pimpl->vars[m_pimpl->varidx_intr[sens_ptr]].val),
-      .meas = std::get<VecXd>(m_pimpl->vars[m_pimpl->varidx_meas[meas_ptr]].val),
-    };
+    // TODO also need spline derivatives w.r.t. coefficients...
+    const auto [data, extra] = m_pimpl->get_data(sample);
 
     // DERIVATIVES
 
     // evaluate measurement derivatives
-    const std::optional<Eigen::MatrixXd> dh_dP_WS   = measurement->dh_dPS(data);
-    const std::optional<Eigen::MatrixXd> dh_dv_S    = measurement->dh_dvS(data);
-    const std::optional<Eigen::MatrixXd> dh_da_S    = measurement->dh_daS(data);
-    const std::optional<Eigen::MatrixXd> dh_d_intr  = measurement->dh_dintr(data);
-    const std::optional<Eigen::MatrixXd> dh_d_local = measurement->dh_dmeas(data);
+    const std::optional<MatXd> dh_dP_WS   = measurement->dh_dPS(data);
+    const std::optional<MatXd> dh_dv_S    = measurement->dh_dvS(data);
+    const std::optional<MatXd> dh_da_S    = measurement->dh_daS(data);
+    const std::optional<MatXd> dh_dintr  = measurement->dh_dintr(data);
+    const std::optional<MatXd> dh_dmeas = measurement->dh_dmeas(data);
 
-    std::optional<Eigen::MatrixXd> dh_dP_BS{};
-    std::optional<Eigen::MatrixXd> dh_dP_WB{};
-    std::optional<Eigen::MatrixXd> dh_dv_B{};
-    std::optional<Eigen::MatrixXd> dh_da_B{};
+    std::optional<MatXd> dh_dP_BS{};
+    std::optional<MatXd> dh_dP_WB{};
+    std::optional<MatXd> dh_dv_B{};
+    std::optional<MatXd> dh_da_B{};
 
     if (dh_dP_WS.has_value()) {
       // P_WS = P_WB * P_BS
       // <==> dh_dP_BS = dh_dP_WS,
       //      dh_dP_WB = dh_dP_WS * Ad_SB
-      dh_dP_BS = dh_dP_BS.value_or(Eigen::MatrixXd::Zero(sample_dof, 6)) + dh_dP_WS.value();
-      dh_dP_WB = dh_dP_WS.value() * Ad_SB;
+      dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(sample_dof, 6)) + *dh_dP_WS;
+      dh_dP_WB = *dh_dP_WS * extra.Ad_SB;
     }
 
     if (dh_dv_S.has_value()) {
       // v_S = Ad_SB * v_B
-      // d (Ad_X b)_X = -ad_(Ad_X b) * Ad_X
-      dh_dP_BS = dh_dP_BS.value_or(Eigen::MatrixXd::Zero(sample_dof, 6))
-               + dh_dv_S.value() * (-ad<SE3d>(Ad_SB * v_B) * Ad_SB) * (-var_P_BS.Ad());
-      dh_dv_B = dh_dv_S.value() * Ad_SB;
+      // d (Ad_X b)_X = -ad_(Ad_X b) * Ad_X,
+      // ==> d (Ad_{P_SB} v_B)_{P_SB} = -ad_{Ad_{P_SB} v_B} Ad_{P_SB} = -ad_{v_S} Ad_{P_SB}
+      // ==> d (Ad_{P_SB} v_B)_{P_BS} = -ad_{v_S} Ad_{P_SB} * (-Ad_{P_BS}) = ad_{v_S}      [inverse]
+      dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(sample_dof, 6)) + *dh_dv_S * ad<SE3d>(data.kin.v_S);
+      dh_dv_B  = *dh_dv_S * extra.Ad_SB;
     }
 
     if (dh_da_S.has_value()) {
       // a_S = Ad_SB * a_B
-      dh_dP_BS = dh_dP_BS.value_or(Eigen::MatrixXd::Zero(sample_dof, 6))
-               + dh_da_S.value() * (-ad<SE3d>(Ad_SB * a_B) * Ad_SB) * (-var_P_BS.Ad());
-      dh_da_B = dh_da_S.value() * Ad_SB;
+      dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(sample_dof, 6)) + *dh_da_S * ad<SE3d>(data.kin.a_S);
+      dh_da_B  = *dh_da_S * extra.Ad_SB;
     }
 
     /// ADD KINEMATICS DERIVATIVES
 
     if (dh_dP_WB.has_value()) {
-      [[maybe_unused]] Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_extr_p[sens_ptr]].beg;
-      // dh_dP_WB is a function of t_BS and the coefficients
+      Eigen::Index col0 = m_pimpl->m_vars[m_pimpl->m_varidx_extr_p.at(sens_ptr)].beg;
 
-      // TODO get derivative w.r.t. t_BS and coefficients and add sqrt_inv * block
+      // P_WB = spline(t_B) = spline(t_BS + t_S)
+      //  ==>  dP_WB_dt_BS = spline'(t_BS + t_S) = spline'(t_B) = v_B
+
+      const MatXd dh_dcoef = *dh_dP_WB * extra.dP_WB_dcoef;
+      const MatXd dh_t_BS  = *dh_dP_WB * extra.v_B;
     }
 
     if (dh_dv_B.has_value()) {
-      // dh_dv_B is a function of t_BS and the coefficients
-
-      // TODO get derivative w.r.t. t_BS and coefficients and add sqrt_inv * block
+      const MatXd dh_dcoef = *dh_dv_B * extra.dv_B_dcoef;
+      const MatXd dh_t_BS  = *dh_dv_B * extra.a_B;
     }
 
     if (dh_da_B.has_value()) {
-      // dh_da_B is a function of t_BS and the coefficients
-
-      // TODO get derivative w.r.t. t_BS and coefficients and add sqrt_inv * block
+      const MatXd dh_dcoef = *dh_da_B * extra.da_B_dcoef;
+      // const MatXd dh_t_BS  = *dh_da_B * extra.j_B;  // TODO don't have snap..
     }
 
     /// ADD EXSTRINSIC DERIVATIVES
 
     if (dh_dP_BS.has_value()) {
-      [[maybe_unused]] Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_extr_p[sens_ptr]].beg;
+      Eigen::Index col0 = m_pimpl->m_vars[m_pimpl->m_varidx_extr_p.at(sens_ptr)].beg;
 
-      // TODO need something to only add active rows...
+      // TODO need something to only add reduced cols...
 
       // TODO block_add(J, row0, col0, dh_dP_BS.value())
     }
 
     /// ADD INTRINSIC DERIVATIVES
 
-    if (dh_d_intr.has_value()) {
-      [[maybe_unused]] Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_intr[sens_ptr]].beg;
+    if (dh_dintr.has_value()) {
+      Eigen::Index col0 = m_pimpl->m_vars[m_pimpl->m_varidx_intr.at(sens_ptr)].beg;
 
-      // TODO need something to only add active rows...
+      // TODO need something to only add reduced cols...
 
-      // add_block(J, row0, col0, sqrt_inv * dh_d_intr.value());
+      // add_block(J, row0, col0, sqrt_inv * dh_dintr.value());
     }
 
-    if (dh_d_local.has_value()) {
-      [[maybe_unused]] Eigen::Index col0 = m_pimpl->vars[m_pimpl->varidx_meas[meas_ptr]].beg;
+    /// ADD MEASUREMENT DERIVATIVES
 
-      // TODO need something to only add active rows...
+    if (dh_dmeas.has_value()) {
+      Eigen::Index col0 = m_pimpl->m_vars[m_pimpl->m_varidx_meas.at(meas_ptr)].beg;
 
-      // add_block(J, row0, col0, sqrt_inv * dh_d_local.value());
+      // TODO need something to only add reduced cols...
+
+      // add_block(J, row0, col0, sqrt_inv * dh_dmeas.value());
     }
   }
 
