@@ -25,6 +25,7 @@
 
 #include <gtest/gtest.h>
 
+#include <smooth/diff.hpp>
 #include <smooth/spline/bspline.hpp>
 
 #include <smooth/calib/calibrate.hpp>
@@ -36,11 +37,11 @@ TEST(Calibrate, SplineData)
 {
   std::vector<smooth::SE3d> pp{smooth::SE3d::Identity()};
 
-  for (auto i = 0u; i < 5; ++i) {
+  for (auto i = 0u; i < 10; ++i) {
     pp.push_back(pp.back() + 0.3 * Eigen::Vector<double, 6>::Random());
   }
 
-  smooth::BSpline<5, smooth::SE3d> spline(0, 3, pp);
+  smooth::BSpline<5, smooth::SE3d> spline(0, 0.1, pp);
 
   auto s1 = std::make_shared<smooth::calib::Accelerometer>();
   auto s2 = std::make_shared<smooth::calib::Gyro>();
@@ -103,5 +104,13 @@ TEST(Calibrate, SplineData)
   std::cout << "n_se3 " << v_se3.size() << std::endl;
 
   std::cout << "val: " << cal({v_rn, v_so3, v_se3}).transpose() << std::endl;
-  std::cout << "jac: " << cal.J({v_rn, v_so3, v_se3}).transpose() << std::endl;
+  const auto J_ana = cal.J({v_rn, v_so3, v_se3});
+
+  auto f_diff = [&](auto &&... xs) { return std::invoke(cal, std::make_tuple(xs...)); };
+
+  const auto [unused, J_num] =
+    smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(v_rn, v_so3, v_se3));
+
+  std::cout << "ANALYTIC\n" << Eigen::MatrixXd(J_ana) << '\n';
+  std::cout << "NUMERICAL\n" << Eigen::MatrixXd(J_num) << '\n';
 }

@@ -1,6 +1,8 @@
 #ifndef UTILS_HPP_
 #define UTILS_HPP_
 
+#include <Eigen/Sparse>
+
 #include "types.hpp"
 
 namespace smooth::calib {
@@ -71,6 +73,41 @@ red_to_full(FullVariant & full_val, const ReduVariant & redu_val, const Eigen::V
       [](std::monostate) { throw std::runtime_error("Invalid variant"); },
     },
     full_val);
+}
+
+/**
+ * @brief Add block into a sparse matrix.
+ *
+ * After this function the output variable dest is s.t.
+ *
+ * dest[row0 + r, col0 + c] += scale * source[r, c]
+ *
+ * @param dest destination
+ * @param row0 starting row for block
+ * @param col0 starting column for block
+ * @param source block values
+ * @param scale scaling parameter
+ * @param upper_only only add into upper triangular part
+ *
+ * @note Values are accessed with coeffRef().
+ */
+template<typename Source, int Options>
+  requires(std::is_base_of_v<Eigen::EigenBase<Source>, Source>)
+inline void block_add(
+  Eigen::SparseMatrix<double, Options> & dest,
+  Eigen::Index row0,
+  Eigen::Index col0,
+  const Source & source,
+  double scale      = 1,
+  double upper_only = false)
+{
+  for (auto c = 0; c < source.outerSize(); ++c) {
+    for (Eigen::InnerIterator it(source, c); it; ++it) {
+      if (!upper_only || row0 + it.row() <= col0 + it.col()) {
+        dest.coeffRef(row0 + it.row(), col0 + it.col()) += scale * it.value();
+      }
+    }
+  }
 }
 
 }  // namespace smooth::calib

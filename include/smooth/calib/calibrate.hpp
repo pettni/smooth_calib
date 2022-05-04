@@ -34,8 +34,8 @@
 
 namespace smooth::calib {
 
-static constexpr int kSplineDeg        = 5;
-static constexpr double kSplineDt      = 0.1;
+static constexpr int kSplineDeg   = 3;
+static constexpr double kSplineDt = 0.5;
 
 /**
  * @brief Calibrator.

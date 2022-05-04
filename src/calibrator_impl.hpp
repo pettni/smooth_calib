@@ -36,6 +36,7 @@ struct Calibrator::Impl
 
   struct OtherData
   {
+    std::size_t istar;
     Tangent<SE3d> v_B;
     Tangent<SE3d> a_B;
     TangentMap<SE3d> Ad_SB;
@@ -78,7 +79,7 @@ struct Calibrator::Impl
   void fill_variables(const Variables & x);
 
   /// @brief Get evaluation data for a sample.
-  std::pair<EvalData, OtherData> get_data(const Sample & sample, bool calc_other = false);
+  std::pair<EvalData, OtherData> get_data(const Sample & sample);
 };
 
 }  // namespace smooth::calib

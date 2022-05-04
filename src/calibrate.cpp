@@ -100,16 +100,15 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
     const auto & sens_ptr          = sample.sensor.get();
     const auto & meas_ptr          = measurement.get();
 
-    // TODO also need spline derivatives w.r.t. coefficients...
     const auto [data, extra] = m_pimpl->get_data(sample);
 
     // DERIVATIVES
 
     // evaluate measurement derivatives
-    const std::optional<MatXd> dh_dP_WS   = measurement->dh_dPS(data);
-    const std::optional<MatXd> dh_dv_S    = measurement->dh_dvS(data);
-    const std::optional<MatXd> dh_da_S    = measurement->dh_daS(data);
-    const std::optional<MatXd> dh_dintr  = measurement->dh_dintr(data);
+    const std::optional<MatXd> dh_dP_WS = measurement->dh_dPS(data);
+    const std::optional<MatXd> dh_dv_S  = measurement->dh_dvS(data);
+    const std::optional<MatXd> dh_da_S  = measurement->dh_daS(data);
+    const std::optional<MatXd> dh_dintr = measurement->dh_dintr(data);
     const std::optional<MatXd> dh_dmeas = measurement->dh_dmeas(data);
 
     std::optional<MatXd> dh_dP_BS{};
@@ -142,54 +141,63 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
 
     /// ADD KINEMATICS DERIVATIVES
 
-    if (dh_dP_WB.has_value()) {
-      Eigen::Index col0 = m_pimpl->m_vars[m_pimpl->m_varidx_extr_p.at(sens_ptr)].beg;
+    const auto col0_coef = m_pimpl->m_vars[extra.istar].beg;
+    const auto col0_t_BS = m_pimpl->m_vars[m_pimpl->m_varidx_extr_t.at(sens_ptr)].beg;
+    const auto & I_t_BS  = m_pimpl->m_vars[m_pimpl->m_varidx_extr_t.at(sens_ptr)].I;
 
+    if (dh_dP_WB.has_value()) {
       // P_WB = spline(t_B) = spline(t_BS + t_S)
       //  ==>  dP_WB_dt_BS = spline'(t_BS + t_S) = spline'(t_B) = v_B
 
       const MatXd dh_dcoef = *dh_dP_WB * extra.dP_WB_dcoef;
-      const MatXd dh_t_BS  = *dh_dP_WB * extra.v_B;
+      const MatXd dh_dt_BS = *dh_dP_WB * extra.v_B;
+
+      block_add(J, sample_row0, col0_coef, dh_dcoef);
+      block_add(J, sample_row0, col0_t_BS, dh_dt_BS(Eigen::all, I_t_BS));
     }
 
     if (dh_dv_B.has_value()) {
       const MatXd dh_dcoef = *dh_dv_B * extra.dv_B_dcoef;
-      const MatXd dh_t_BS  = *dh_dv_B * extra.a_B;
+      const MatXd dh_dt_BS = *dh_dv_B * extra.a_B;
+
+      block_add(J, sample_row0, col0_coef, dh_dcoef);
+      block_add(J, sample_row0, col0_t_BS, dh_dt_BS(Eigen::all, I_t_BS));
     }
 
     if (dh_da_B.has_value()) {
       const MatXd dh_dcoef = *dh_da_B * extra.da_B_dcoef;
+      block_add(J, sample_row0, col0_coef, dh_dcoef);
+
+      // TODO don't have snap..
       // const MatXd dh_t_BS  = *dh_da_B * extra.j_B;  // TODO don't have snap..
+      // block_add(J, sample_row0, col0_t_BS, dh_dt_BS(Eigen::all, I_t_BS));
     }
 
     /// ADD EXSTRINSIC DERIVATIVES
 
     if (dh_dP_BS.has_value()) {
-      Eigen::Index col0 = m_pimpl->m_vars[m_pimpl->m_varidx_extr_p.at(sens_ptr)].beg;
+      const auto & col0 = m_pimpl->m_vars[m_pimpl->m_varidx_extr_p.at(sens_ptr)].beg;
+      const auto & I    = m_pimpl->m_vars[m_pimpl->m_varidx_extr_p.at(sens_ptr)].I;
 
-      // TODO need something to only add reduced cols...
-
-      // TODO block_add(J, row0, col0, dh_dP_BS.value())
+      block_add(J, sample_row0, col0, dh_dP_BS.value()(Eigen::all, I));
     }
 
     /// ADD INTRINSIC DERIVATIVES
 
     if (dh_dintr.has_value()) {
-      Eigen::Index col0 = m_pimpl->m_vars[m_pimpl->m_varidx_intr.at(sens_ptr)].beg;
+      const auto & col0 = m_pimpl->m_vars[m_pimpl->m_varidx_intr.at(sens_ptr)].beg;
+      const auto & I    = m_pimpl->m_vars[m_pimpl->m_varidx_intr.at(sens_ptr)].I;
 
-      // TODO need something to only add reduced cols...
-
-      // add_block(J, row0, col0, sqrt_inv * dh_dintr.value());
+      block_add(J, sample_row0, col0, dh_dintr.value()(Eigen::all, I));
     }
 
     /// ADD MEASUREMENT DERIVATIVES
 
     if (dh_dmeas.has_value()) {
-      Eigen::Index col0 = m_pimpl->m_vars[m_pimpl->m_varidx_meas.at(meas_ptr)].beg;
+      const auto & col0 = m_pimpl->m_vars[m_pimpl->m_varidx_meas.at(meas_ptr)].beg;
+      const auto & I    = m_pimpl->m_vars[m_pimpl->m_varidx_meas.at(meas_ptr)].I;
 
-      // TODO need something to only add reduced cols...
-
-      // add_block(J, row0, col0, sqrt_inv * dh_dmeas.value());
+      block_add(J, sample_row0, col0, dh_dmeas.value()(Eigen::all, I));
     }
   }
 
