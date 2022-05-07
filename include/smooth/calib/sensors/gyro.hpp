@@ -23,12 +23,12 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef SMOOTH__CALIB__GYRO_HPP_
-#define SMOOTH__CALIB__GYRO_HPP_
+#pragma once
 
 #include <memory>
 
-#include "sensor.hpp"
+#include "../sensor.hpp"
+#include "../measurement.hpp"
 
 namespace smooth::calib {
 
@@ -53,5 +53,3 @@ public:
 };
 
 }  // namespace smooth::calib
-
-#endif  // SMOOTH__CALIB__GYRO_HPP_

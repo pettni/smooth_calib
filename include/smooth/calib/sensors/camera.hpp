@@ -23,7 +23,10 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include "sensor.hpp"
+#pragma once
+
+#include "../sensor.hpp"
+#include "../measurement.hpp"
 
 namespace smooth::calib {
 

@@ -23,8 +23,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef SMOOTH__CALIB__SENSOR_HPP_
-#define SMOOTH__CALIB__SENSOR_HPP_
+#pragma once
 
 #include <Eigen/Core>
 #include <smooth/se3.hpp>
@@ -32,45 +31,9 @@
 #include <memory>
 #include <optional>
 
+#include "sensor.hpp"
+
 namespace smooth::calib {
-
-/**
- * @brief A sensor has a position and intrinsic parameters.
- */
-class Sensor
-{
-public:
-  virtual ~Sensor();
-
-  /// @brief prior of var_t_BS
-  double var_t_BS_prior{0};
-  /// @brief Standard deviation of var_t_BS
-  double var_t_BS_std{1};
-
-  /// @brief Prior of var_P_BS
-  SE3d var_P_BS_prior{smooth::SE3d::Identity()};
-  /// @brief Standard deviation of var_P_BS
-  Tangent<SE3d> var_P_BS_std{Tangent<SE3d>::Ones()};
-
-  /// @brief Prior of var_t_BS
-  Eigen::VectorXd var_intr_prior;
-  /// @brief Standard deviation of var_intr
-  Eigen::VectorXd var_intr_std;
-
-  /// @brief Get sensor name
-  std::string name() const;
-
-protected:
-  /**
-   * @brief Constructor.
-   *
-   * @param name sensor identifier
-   * @param n_intr Number of intrinsic calibration parameters.
-   */
-  Sensor(std::string name, int n_intr);
-
-  std::string m_name;
-};
 
 /**
  * @brief Data for evaluating measurement functions.
@@ -193,21 +156,4 @@ struct Sample
   Eigen::MatrixXd sqrt_inv;
 };
 
-/**
- * @brief Generate a sample from a Sensor / Measurement pair.
- *
- * @param sensor sensor that generates sample
- * @param measurement measurement function
- * @param t_S sensor sampling time
- * @param data kinematics and parameters
- * @param std standard deviation for measurement
- */
-Sample sample_sensor(
-  const std::shared_ptr<const Sensor> & sensor,
-  const std::shared_ptr<const Measurement> & measurement,
-  const EvalData & data,
-  const Eigen::VectorXd & std);
-
 }  // namespace smooth::calib
-
-#endif  // SMOOTH__CALIB__SENSOR_HPP_

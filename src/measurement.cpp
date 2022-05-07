@@ -23,21 +23,11 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include "smooth/calib/sensors/sensor.hpp"
+#include "smooth/calib/measurement.hpp"
 
 #include <random>
 
 namespace smooth::calib {
-
-Sensor::Sensor(std::string name, int n_intr) : m_name(std::move(name))
-{
-  var_intr_prior.setZero(n_intr);
-  var_intr_std.setOnes(n_intr);
-}
-
-Sensor::~Sensor() = default;
-
-std::string Sensor::name() const { return m_name; }
 
 Measurement::Measurement(int n_meas)
 {
@@ -61,29 +51,6 @@ std::optional<Eigen::MatrixXd> Measurement::dh_dintr(const EvalData &) const
 std::optional<Eigen::MatrixXd> Measurement::dh_dmeas(const EvalData &) const
 {
   return std::nullopt;
-}
-
-Sample sample_sensor(
-  const std::shared_ptr<const Sensor> & sens,
-  const std::shared_ptr<const Measurement> & meas,
-  const EvalData & data,
-  const Eigen::VectorXd & std)
-{
-  if (std.size() != meas->n_y()) { throw std::invalid_argument("sample_sensor: std wrong size"); }
-
-  static std::mt19937 gen{std::random_device{}()};
-  static std::normal_distribution<> dist;
-
-  const Eigen::VectorXd noise =
-    std.asDiagonal() * Eigen::VectorXd(meas->n_y()).unaryExpr([&](auto) { return dist(gen); });
-
-  return Sample{
-    .sensor      = sens,
-    .measurement = meas,
-    .t_S         = data.kin.t_S,
-    .y           = meas->h(data) + noise,
-    .sqrt_inv    = std.cwiseMax(1e-10).cwiseInverse().asDiagonal(),
-  };
 }
 
 }  // namespace smooth::calib

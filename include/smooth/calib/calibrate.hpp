@@ -30,7 +30,7 @@
 
 #include <smooth/manifold_vector.hpp>
 
-#include "sensors/sensor.hpp"
+#include "measurement.hpp"
 
 namespace smooth::calib {
 

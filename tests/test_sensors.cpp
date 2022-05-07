@@ -32,6 +32,8 @@
 #include <smooth/calib/sensors/camera.hpp>
 #include <smooth/calib/sensors/gyro.hpp>
 
+#include "sample.hpp"
+
 using namespace smooth::calib;
 
 namespace {

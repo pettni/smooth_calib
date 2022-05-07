@@ -33,6 +33,8 @@
 #include <smooth/calib/sensors/camera.hpp>
 #include <smooth/calib/sensors/gyro.hpp>
 
+#include "sample.hpp"
+
 TEST(Calibrate, SplineData)
 {
   std::vector<smooth::SE3d> pp{smooth::SE3d::Identity()};
