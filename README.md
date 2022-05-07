@@ -28,8 +28,12 @@ ROADMAP
 - [ ] Multi-sensor measurements: Sensor * -> std::vector<Sensor *>
 - [ ] Multi-phase calibration: jointly fit multiple movement splines. Use the same sensor objects but different Measurements and Samples.
 - Math stuff:
-  - [ ] Derivatives of spline velocity w.r.t. control pts
-  - [ ] Derivatives of spline acceleration w.r.t. control pts
+  - [x] Derivatives of spline velocity and acceleration w.r.t. control pts
+      - Book has derivatives of Ad
+      - Update spline secion
+      - Create new functions for dvel_dcoef and dacc_dcoef
+  - [x] Derivatives of spline acceleration w.r.t. control pts
+  - [ ] Spline jerk
   - [ ] Lie groups usage: SE(3) or R3 x SO(3). Latter has nicer derivatives, but former better velocities
     - Should use SE3 for spline (body velocity)
     - Should use SE3 for adjoints

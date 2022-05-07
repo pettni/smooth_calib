@@ -76,11 +76,12 @@ VecXd Calibrator::operator()(const Variables & x) const
   VecXd r = VecXd::Zero(m_pimpl->m_m_res);
 
   for (const auto & sample : m_samples) {
-    const auto sample_row0             = m_pimpl->m_residuals[&sample].beg;
-    const auto sample_dof              = m_pimpl->m_residuals[&sample].dof;
-    const auto & measurement           = sample.measurement;
-    const auto [data, unused]          = m_pimpl->get_data(sample);
-    r.segment(sample_row0, sample_dof) = sample.sqrt_inv * (measurement->h(data) - sample.y);
+    const auto sample_row0    = m_pimpl->m_residuals[&sample].beg;
+    const auto sample_dof     = m_pimpl->m_residuals[&sample].dof;
+    const auto & meas         = sample.measurement;
+    const auto [data, unused] = m_pimpl->get_data(sample);
+    const auto yhat           = meas->h(data);
+    r.segment(sample_row0, sample_dof) = sample.sqrt_inv * (yhat - sample.y);
   }
 
   return r;
@@ -96,20 +97,20 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
   for (const auto & sample : m_samples) {
     const Eigen::Index sample_row0 = m_pimpl->m_residuals[&sample].beg;
     const Eigen::Index sample_dof  = m_pimpl->m_residuals[&sample].dof;
-    const auto & measurement       = sample.measurement;
+    const auto & meas              = sample.measurement;
     const auto & sens_ptr          = sample.sensor.get();
-    const auto & meas_ptr          = measurement.get();
+    const auto & meas_ptr          = meas.get();
 
     const auto [data, extra] = m_pimpl->get_data(sample);
 
     // DERIVATIVES
 
     // evaluate measurement derivatives
-    const std::optional<MatXd> dh_dP_WS = measurement->dh_dPS(data);
-    const std::optional<MatXd> dh_dv_S  = measurement->dh_dvS(data);
-    const std::optional<MatXd> dh_da_S  = measurement->dh_daS(data);
-    const std::optional<MatXd> dh_dintr = measurement->dh_dintr(data);
-    const std::optional<MatXd> dh_dmeas = measurement->dh_dmeas(data);
+    const std::optional<MatXd> dh_dP_WS = meas->dh_dPS(data);
+    const std::optional<MatXd> dh_dv_S  = meas->dh_dvS(data);
+    const std::optional<MatXd> dh_da_S  = meas->dh_daS(data);
+    const std::optional<MatXd> dh_dintr = meas->dh_dintr(data);
+    const std::optional<MatXd> dh_dmeas = meas->dh_dmeas(data);
 
     std::optional<MatXd> dh_dP_BS{};
     std::optional<MatXd> dh_dP_WB{};
@@ -152,21 +153,21 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
       const MatXd dh_dcoef = *dh_dP_WB * extra.dP_WB_dcoef;
       const MatXd dh_dt_BS = *dh_dP_WB * extra.v_B;
 
-      block_add(J, sample_row0, col0_coef, dh_dcoef);
-      block_add(J, sample_row0, col0_t_BS, dh_dt_BS(Eigen::all, I_t_BS));
+      block_add(J, sample_row0, col0_coef, sample.sqrt_inv * dh_dcoef);
+      block_add(J, sample_row0, col0_t_BS, sample.sqrt_inv * dh_dt_BS(Eigen::all, I_t_BS));
     }
 
     if (dh_dv_B.has_value()) {
       const MatXd dh_dcoef = *dh_dv_B * extra.dv_B_dcoef;
       const MatXd dh_dt_BS = *dh_dv_B * extra.a_B;
 
-      block_add(J, sample_row0, col0_coef, dh_dcoef);
-      block_add(J, sample_row0, col0_t_BS, dh_dt_BS(Eigen::all, I_t_BS));
+      block_add(J, sample_row0, col0_coef, sample.sqrt_inv * dh_dcoef);
+      block_add(J, sample_row0, col0_t_BS, sample.sqrt_inv * dh_dt_BS(Eigen::all, I_t_BS));
     }
 
     if (dh_da_B.has_value()) {
       const MatXd dh_dcoef = *dh_da_B * extra.da_B_dcoef;
-      block_add(J, sample_row0, col0_coef, dh_dcoef);
+      block_add(J, sample_row0, col0_coef, sample.sqrt_inv * dh_dcoef);
 
       // TODO don't have snap..
       // const MatXd dh_t_BS  = *dh_da_B * extra.j_B;  // TODO don't have snap..
@@ -179,7 +180,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
       const auto & col0 = m_pimpl->m_vars[m_pimpl->m_varidx_extr_p.at(sens_ptr)].beg;
       const auto & I    = m_pimpl->m_vars[m_pimpl->m_varidx_extr_p.at(sens_ptr)].I;
 
-      block_add(J, sample_row0, col0, dh_dP_BS.value()(Eigen::all, I));
+      block_add(J, sample_row0, col0, sample.sqrt_inv * dh_dP_BS.value()(Eigen::all, I));
     }
 
     /// ADD INTRINSIC DERIVATIVES
@@ -188,7 +189,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
       const auto & col0 = m_pimpl->m_vars[m_pimpl->m_varidx_intr.at(sens_ptr)].beg;
       const auto & I    = m_pimpl->m_vars[m_pimpl->m_varidx_intr.at(sens_ptr)].I;
 
-      block_add(J, sample_row0, col0, dh_dintr.value()(Eigen::all, I));
+      block_add(J, sample_row0, col0, sample.sqrt_inv * dh_dintr.value()(Eigen::all, I));
     }
 
     /// ADD MEASUREMENT DERIVATIVES
@@ -197,7 +198,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
       const auto & col0 = m_pimpl->m_vars[m_pimpl->m_varidx_meas.at(meas_ptr)].beg;
       const auto & I    = m_pimpl->m_vars[m_pimpl->m_varidx_meas.at(meas_ptr)].I;
 
-      block_add(J, sample_row0, col0, dh_dmeas.value()(Eigen::all, I));
+      block_add(J, sample_row0, col0, sample.sqrt_inv * dh_dmeas.value()(Eigen::all, I));
     }
   }
 

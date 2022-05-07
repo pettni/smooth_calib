@@ -29,18 +29,18 @@
 
 namespace smooth::calib {
 
-Sensor::~Sensor() = default;
-
-Sensor::Sensor(std::string name, int n_int) : m_name(std::move(name))
+Sensor::Sensor(std::string name, int n_intr) : m_name(std::move(name))
 {
-  var_intr_prior.setZero(n_int);
-  var_intr_std.setOnes(n_int);
+  var_intr_prior.setZero(n_intr);
+  var_intr_std.setOnes(n_intr);
 }
 
-Measurement::Measurement(int n_extra)
+Sensor::~Sensor() = default;
+
+Measurement::Measurement(int n_meas)
 {
-  var_meas_prior.setZero(n_extra);
-  var_meas_std.setOnes(n_extra);
+  var_meas_prior.setZero(n_meas);
+  var_meas_std.setOnes(n_meas);
 }
 
 Measurement::~Measurement() = default;

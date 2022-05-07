@@ -47,9 +47,9 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
   //////////////////////////////
 
   // SPLINE COEFFICIENTS
-
-  const auto [tmin, tmax] =
-    std::ranges::minmax(std::views::transform(samples, [](const Sample & x) { return x.t_S; }));
+  //
+  const auto get_t        = [](const Sample & x) { return x.t_S; };
+  const auto [tmin, tmax] = std::ranges::minmax(std::views::transform(samples, get_t));
 
   static_assert(std::is_same_v<decltype(tmin), const double>);
   static_assert(std::is_same_v<decltype(tmax), const double>);
@@ -190,7 +190,7 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
   m_m_res = 0;
 
   for (const auto & sample : samples) {
-    m_residuals[&sample] = Impl::ResidualInfo{
+    m_residuals[&sample] = {
       .beg = m_m_res,
       .dof = sample.measurement->n_y(),
     };
@@ -246,33 +246,18 @@ std::pair<EvalData, Calibrator::Impl::OtherData> Calibrator::Impl::get_data(cons
   const auto istar = static_cast<std::size_t>((t_B - m_spline_tmin) / kSplineDt);
   const double u   = (t_B - m_spline_tmin - static_cast<double>(istar) * kSplineDt) / kSplineDt;
 
-  ManifoldVector<SE3d> spline_coefs(kSplineDeg + 1);
+  ManifoldVector<SE3d> gs(kSplineDeg + 1);
   for (std::size_t i = istar; i < istar + kSplineDeg + 1; ++i) {
     const auto varidx = m_varidx_spline.at(i);
     if (varidx >= m_vars.size()) { throw std::out_of_range("Var idx out of bounds"); }
-    spline_coefs[i - istar] = std::get<SE3d>(m_vars[varidx].val);
+    gs[i - istar] = std::get<SE3d>(m_vars[varidx].val);
   }
 
   Tangent<SE3d> v_B, a_B;
-  Eigen::Matrix<double, 6, (kSplineDeg + 1) * 6> dP_WB_dcoef;
-  const SE3d P_WB = cspline_eval<kSplineDeg>(spline_coefs, cum_basis, u, v_B, a_B, dP_WB_dcoef);
+  SplineJacobian<SE3d, kSplineDeg> dv_B_dgs, da_B_dgs;
 
-  const auto f_diff1 = [&]<typename T>(const ManifoldVector<SE3<T>> & x) {
-    Tangent<SE3<T>> ret;
-    cspline_eval<kSplineDeg>(x, cum_basis.template cast<T>(), T(u), ret);
-    return ret;
-  };
-
-  const auto f_diff2 = [&]<typename T>(const ManifoldVector<SE3<T>> & x) {
-    Tangent<SE3<T>> unused, ret;
-    cspline_eval<kSplineDeg>(x, cum_basis.template cast<T>(), T(u), unused, ret);
-    return ret;
-  };
-
-  const auto [unused1, dv_B_dcoef] = diff::dr<1, diff::Type::Autodiff>(f_diff1, wrt(spline_coefs));
-  const auto [unused2, da_B_dcoef] = diff::dr<1, diff::Type::Autodiff>(f_diff2, wrt(spline_coefs));
-
-  // TODO need derivatives of v_B, a_B w.r.t. spline_coefs (ONLY AD IS FEASIBLE)
+  const SE3d P_WB      = cspline_eval_gs<kSplineDeg>(gs, cum_basis, u, v_B, a_B);
+  const auto dP_WB_dgs = cspline_eval_dg_dgs<kSplineDeg>(gs, cum_basis, u, dv_B_dgs, da_B_dgs);
 
   return std::make_pair(
     EvalData{
@@ -291,9 +276,9 @@ std::pair<EvalData, Calibrator::Impl::OtherData> Calibrator::Impl::get_data(cons
       .v_B         = v_B,
       .a_B         = a_B,
       .Ad_SB       = Ad_SB,
-      .dP_WB_dcoef = dP_WB_dcoef,
-      .dv_B_dcoef  = dv_B_dcoef,
-      .da_B_dcoef  = da_B_dcoef,
+      .dP_WB_dcoef = dP_WB_dgs,
+      .dv_B_dcoef  = dv_B_dgs,
+      .da_B_dcoef  = da_B_dgs,
     });
 }
 

@@ -57,12 +57,18 @@ camera_h(const SE3<T> & P_WS, const Eigen::Vector3<T> & lm_W, const Eigen::Vecto
   const T xpp   = xp * ratio + 2 * d2 * xp * yp + d3 * (r2 + 2 * xp * xp);
   const T ypp   = yp * ratio + d2 * (r2 + 2 * yp * yp) + 2 * d3 * xp * yp;
 
-  return Eigen::Vector2<T>(fx * xpp + cx, fy * ypp + cy);
+  return Eigen::Vector2<T>{
+    fx * xpp + cx,
+    fy * ypp + cy,
+  };
 }
 
 Camera::Camera(std::string name) : Sensor(std::move(name), 9) {}
 
-CameraLandmarkMeasurement::CameraLandmarkMeasurement() {}
+CameraLandmarkMeasurement::CameraLandmarkMeasurement() : Measurement(3)
+{
+  var_meas_prior.setZero(3);
+}
 
 CameraLandmarkMeasurement::CameraLandmarkMeasurement(const Eigen::Vector3d & lm) : Measurement(3)
 {

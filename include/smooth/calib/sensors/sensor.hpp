@@ -63,9 +63,9 @@ protected:
    * @brief Constructor.
    *
    * @param name sensor identifier
-   * @param n_int Number of intrinsic calibration parameters.
+   * @param n_intr Number of intrinsic calibration parameters.
    */
-  Sensor(std::string name, int n_int);
+  Sensor(std::string name, int n_intr);
 
   std::string m_name;
 };
