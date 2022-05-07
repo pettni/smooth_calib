@@ -37,6 +37,8 @@ Sensor::Sensor(std::string name, int n_intr) : m_name(std::move(name))
 
 Sensor::~Sensor() = default;
 
+std::string Sensor::name() const { return m_name; }
+
 Measurement::Measurement(int n_meas)
 {
   var_meas_prior.setZero(n_meas);
@@ -62,34 +64,24 @@ std::optional<Eigen::MatrixXd> Measurement::dh_dmeas(const EvalData &) const
 }
 
 Sample sample_sensor(
-  const std::shared_ptr<const Sensor> & sensor,
-  const std::shared_ptr<const Measurement> & measurement,
-  const EvalData::Kinematics & kin,
+  const std::shared_ptr<const Sensor> & sens,
+  const std::shared_ptr<const Measurement> & meas,
+  const EvalData & data,
   const Eigen::VectorXd & std)
 {
-  if (std.size() != measurement->n_y()) {
-    throw std::invalid_argument("sample_sensor: std wrong size");
-  }
+  if (std.size() != meas->n_y()) { throw std::invalid_argument("sample_sensor: std wrong size"); }
 
   static std::mt19937 gen{std::random_device{}()};
   static std::normal_distribution<> dist;
 
-  EvalData data{
-    .kin  = kin,
-    .intr = sensor->var_intr_prior,
-    .meas = measurement->var_meas_prior,
-  };
-
-  // noise-free measurement
-  Eigen::VectorXd result = measurement->h(data);
-  // add noise
-  result += Eigen::VectorXd(result.size()).unaryExpr([&](auto) { return dist(gen); });
+  const Eigen::VectorXd noise =
+    std.asDiagonal() * Eigen::VectorXd(meas->n_y()).unaryExpr([&](auto) { return dist(gen); });
 
   return Sample{
-    .sensor      = sensor,
-    .measurement = measurement,
-    .t_S         = kin.t_S,
-    .y           = result,
+    .sensor      = sens,
+    .measurement = meas,
+    .t_S         = data.kin.t_S,
+    .y           = meas->h(data) + noise,
     .sqrt_inv    = std.cwiseMax(1e-10).cwiseInverse().asDiagonal(),
   };
 }

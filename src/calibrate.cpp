@@ -76,12 +76,11 @@ VecXd Calibrator::operator()(const Variables & x) const
   VecXd r = VecXd::Zero(m_pimpl->m_m_res);
 
   for (const auto & sample : m_samples) {
-    const auto sample_row0    = m_pimpl->m_residuals[&sample].beg;
-    const auto sample_dof     = m_pimpl->m_residuals[&sample].dof;
-    const auto & meas         = sample.measurement;
+    const auto & res          = m_pimpl->m_residuals[&sample];
     const auto [data, unused] = m_pimpl->get_data(sample);
-    const auto yhat           = meas->h(data);
-    r.segment(sample_row0, sample_dof) = sample.sqrt_inv * (yhat - sample.y);
+    const auto yhat           = sample.measurement->h(data);
+
+    r.segment(res.beg, res.dof) = sample.sqrt_inv * (yhat - sample.y);
   }
 
   return r;
@@ -169,8 +168,8 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
       block_add(J, sample_row0, col0_coef, sample.sqrt_inv * dh_dcoef);
 
       // TODO don't have snap..
-      // const MatXd dh_t_BS  = *dh_da_B * extra.j_B;  // TODO don't have snap..
-      // block_add(J, sample_row0, col0_t_BS, dh_dt_BS(Eigen::all, I_t_BS));
+      // const MatXd dh_t_BS  = *dh_da_B * extra.s_B;
+      // block_add(J, sample_row0, col0_t_BS, sample.sqrt_inv * dh_dt_BS(Eigen::all, I_t_BS));
     }
 
     /// ADD EXSTRINSIC DERIVATIVES

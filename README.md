@@ -22,11 +22,17 @@ ROADMAP
     - Tests with a single sample
     - IMU won't work because already using autodiff...
 - Regularization
-  - [ ] Remember initial conditions
+  - [x] Remember initial conditions
   - [ ] Add prior residuals
-  - [ ] Sample normalization
+  - [x] Sample normalization
+  - [ ] Freeze x0 of spline
+- [ ] Solve optimization problem
+  - Internal solver
+  - Ceres wrapper (already have the block structure..)?
 - [ ] Multi-sensor measurements: Sensor * -> std::vector<Sensor *>
 - [ ] Multi-phase calibration: jointly fit multiple movement splines. Use the same sensor objects but different Measurements and Samples.
+- [ ] LIDAR.....
+- [ ] Initialization: iteratively add samples by order of time
 - Math stuff:
   - [x] Derivatives of spline velocity and acceleration w.r.t. control pts
       - Book has derivatives of Ad
@@ -34,40 +40,47 @@ ROADMAP
       - Create new functions for dvel_dcoef and dacc_dcoef
   - [x] Derivatives of spline acceleration w.r.t. control pts
   - [ ] Spline jerk
-  - [ ] Lie groups usage: SE(3) or R3 x SO(3). Latter has nicer derivatives, but former better velocities
+  - [ ] Lie groups usage: SE(3) or R3 x SO(3). Latter has nicer derivatives, but former proper velocity transforms
     - Should use SE3 for spline (body velocity)
     - Should use SE3 for adjoints
     - Should maybe use R3 x SO3 for P\_BS variables (easier to freeze rot or pos)
 
-FOR ALL SENSORS
-===============
+MEASUREMENT FUNCTIONS
+=====================
 
-Time offset
-Pose in body frame
+Current:  (kin, intr, meas)  ->  yhat,  r = yhat - y   --- data is y
+Lidar  :  ({kin}, data)      ->  r
 
-SENSOR-SPECIFIC
-===============
+Add base class Residual
 
-DYNAMICS
+    Residual
+    |       |
+LidarRes  SensorRes
 
-* Intrinsics
+Where SensorRes ~ Sample evaluates what I currently have, and LidarRes does the lidar
 
-GYRO
+Residual needs:
+  - operator(xs, extr, intr, meas)
+  - d/dxs
+  - d/extr
+  - d/dintr
+  - d/meas
 
-* Sensor velocity
-* Intrinsics
+PROBLEM: xs is body frame...
 
-ACCELEROMETER
-
-* Sensor orientation
-* Sensor acceleration
-* Intrinsics
-
-CAMERA
-
-* Intrinsics
-* Landmarks
 
 LIDAR
+=====
 
-* Sensor position
+Derivative of eigenvalue algorithm: https://math.stackexchange.com/questions/2588473/derivatives-of-eigenvalues
+
+Option 1: wrangle into current structure
+
+Measurement:
+  * must store m_data {(t, x, y, z)} pointcloud
+  * {kin} + m_data -> smallest eigenvalue of NDT in each cell
+
+Problem: h currently just takes a single kin
+
+Option 2: handle lidar separately..
+

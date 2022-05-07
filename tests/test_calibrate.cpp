@@ -43,9 +43,9 @@ TEST(Calibrate, SplineData)
 
   smooth::BSpline<5, smooth::SE3d> spline(0, 0.1, pp);
 
-  auto s1 = std::make_shared<smooth::calib::Accelerometer>();
-  auto s2 = std::make_shared<smooth::calib::Gyro>();
-  auto s3 = std::make_shared<smooth::calib::Camera>();
+  auto s1          = std::make_shared<smooth::calib::Accelerometer>();
+  auto s2          = std::make_shared<smooth::calib::Gyro>();
+  auto s3          = std::make_shared<smooth::calib::Camera>();
   s1->var_t_BS_std = -1;
   s2->var_t_BS_std = -1;
   s3->var_t_BS_std = -1;
@@ -66,36 +66,51 @@ TEST(Calibrate, SplineData)
     smooth::Tangent<smooth::SE3d> vel_B, acc_B;
     const auto P_WB = spline(t_B, vel_B, acc_B);
 
-    const auto kin_S1 = smooth::calib::EvalData::Kinematics{
-      .t_S  = t_B,
-      .P_WS = P_WB * P_BS1,
-      .v_S  = P_BS1.inverse().Ad() * vel_B,
-      .a_S  = P_BS1.inverse().Ad() * acc_B,
+    const auto data_S1 = smooth::calib::EvalData{
+      .kin =
+        {
+          .t_S  = t_B,
+          .P_WS = P_WB * P_BS1,
+          .v_S  = P_BS1.inverse().Ad() * vel_B,
+          .a_S  = P_BS1.inverse().Ad() * acc_B,
+        },
+      .intr = s1->var_intr_prior,
+      .meas = m1->var_meas_prior,
     };
 
-    const auto kin_S2 = smooth::calib::EvalData::Kinematics{
-      .t_S  = t_B,
-      .P_WS = P_WB * P_BS2,
-      .v_S  = P_BS2.inverse().Ad() * vel_B,
-      .a_S  = P_BS2.inverse().Ad() * acc_B,
+    const auto data_S2 = smooth::calib::EvalData{
+      .kin =
+        {
+          .t_S  = t_B,
+          .P_WS = P_WB * P_BS2,
+          .v_S  = P_BS2.inverse().Ad() * vel_B,
+          .a_S  = P_BS2.inverse().Ad() * acc_B,
+        },
+      .intr = s2->var_intr_prior,
+      .meas = m2->var_meas_prior,
     };
 
-    samples.push_back(smooth::calib::sample_sensor(s1, m1, kin_S1, std));
-    samples.push_back(smooth::calib::sample_sensor(s2, m2, kin_S2, std));
+    samples.push_back(smooth::calib::sample_sensor(s1, m1, data_S1, std));
+    samples.push_back(smooth::calib::sample_sensor(s2, m2, data_S2, std));
   }
 
   for (auto t_B = spline.t_min(); t_B < spline.t_max(); t_B += 2) {
     smooth::Tangent<smooth::SE3d> vel_B, acc_B;
     const auto P_WB = spline(t_B, vel_B, acc_B);
 
-    const auto kin_S3 = smooth::calib::EvalData::Kinematics{
-      .t_S  = t_B,
-      .P_WS = P_WB * P_BS3,
-      .v_S  = P_BS3.inverse().Ad() * vel_B,
-      .a_S  = P_BS3.inverse().Ad() * acc_B,
+    const auto data_S3 = smooth::calib::EvalData{
+      .kin =
+        {
+          .t_S  = t_B,
+          .P_WS = P_WB * P_BS3,
+          .v_S  = P_BS3.inverse().Ad() * vel_B,
+          .a_S  = P_BS3.inverse().Ad() * acc_B,
+        },
+      .intr = s3->var_intr_prior,
+      .meas = m3->var_meas_prior,
     };
 
-    samples.push_back(smooth::calib::sample_sensor(s3, m3, kin_S3, Eigen::Vector2d::Ones()));
+    samples.push_back(smooth::calib::sample_sensor(s3, m3, data_S3, Eigen::Vector2d::Ones()));
   }
 
   smooth::calib::Calibrator cal(samples);

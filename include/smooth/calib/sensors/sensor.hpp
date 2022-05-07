@@ -31,7 +31,6 @@
 
 #include <memory>
 #include <optional>
-#include <ranges>
 
 namespace smooth::calib {
 
@@ -59,7 +58,7 @@ public:
   Eigen::VectorXd var_intr_std;
 
   /// @brief Get sensor name
-  std::string name() const { return m_name; }
+  std::string name() const;
 
 protected:
   /**
@@ -200,13 +199,13 @@ struct Sample
  * @param sensor sensor that generates sample
  * @param measurement measurement function
  * @param t_S sensor sampling time
- * @param spatial_S data information
+ * @param data kinematics and parameters
  * @param std standard deviation for measurement
  */
 Sample sample_sensor(
   const std::shared_ptr<const Sensor> & sensor,
   const std::shared_ptr<const Measurement> & measurement,
-  const EvalData::Kinematics & kin,
+  const EvalData & data,
   const Eigen::VectorXd & std);
 
 }  // namespace smooth::calib

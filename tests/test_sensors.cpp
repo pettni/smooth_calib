@@ -46,16 +46,21 @@ public:
     std::tie(meas, sens) = GetParam();
     ny                   = meas->n_y();
 
-    kin = {
-      .t_S  = 0,
-      .P_WS = smooth::SE3d::Random(),
-      .v_S  = smooth::Tangent<smooth::SE3d>::Random(),
-      .a_S  = smooth::Tangent<smooth::SE3d>::Random(),
+    data = {
+      .kin =
+        {
+          .t_S  = 0,
+          .P_WS = smooth::SE3d::Random(),
+          .v_S  = smooth::Tangent<smooth::SE3d>::Random(),
+          .a_S  = smooth::Tangent<smooth::SE3d>::Random(),
+        },
+      .intr = sens->var_intr_prior,
+      .meas = meas->var_meas_prior,
     };
   }
 
 protected:
-  EvalData::Kinematics kin;
+  EvalData data;
   std::shared_ptr<Measurement> meas;
   std::shared_ptr<Sensor> sens;
   int ny;
@@ -63,10 +68,10 @@ protected:
 
 TEST_P(SensorTest, Sample)
 {
-  ASSERT_ANY_THROW(sample_sensor(sens, meas, kin, Eigen::VectorXd::Ones(ny + 1)));
-  ASSERT_NO_THROW(sample_sensor(sens, meas, kin, Eigen::VectorXd::Ones(ny)));
+  ASSERT_ANY_THROW(sample_sensor(sens, meas, data, Eigen::VectorXd::Ones(ny + 1)));
+  ASSERT_NO_THROW(sample_sensor(sens, meas, data, Eigen::VectorXd::Ones(ny)));
 
-  auto sample = sample_sensor(sens, meas, kin, Eigen::VectorXd::Ones(ny));
+  auto sample = sample_sensor(sens, meas, data, Eigen::VectorXd::Ones(ny));
   ASSERT_EQ(sample.y.size(), ny);
   ASSERT_EQ(sample.sqrt_inv.cols(), ny);
   ASSERT_EQ(sample.sqrt_inv.rows(), ny);
@@ -81,7 +86,7 @@ TEST_P(SensorTest, CalibDerivative)
   // freeze dt's to not mess up spline
   sens->var_t_BS_std = -1;
 
-  Calibrator cal({sample_sensor(sens, meas, kin, Eigen::VectorXd::Constant(ny, 0.1))});
+  Calibrator cal({sample_sensor(sens, meas, data, Eigen::VectorXd::Constant(ny, 0.1))});
 
   // extract variables
   auto [v_rn, v_so3, v_se3] = cal.get_x0();
