@@ -46,6 +46,9 @@ TEST(Calibrate, SplineData)
   auto s1 = std::make_shared<smooth::calib::Accelerometer>();
   auto s2 = std::make_shared<smooth::calib::Gyro>();
   auto s3 = std::make_shared<smooth::calib::Camera>();
+  s1->var_t_BS_std = -1;
+  s2->var_t_BS_std = -1;
+  s3->var_t_BS_std = -1;
 
   auto m1 = std::make_shared<smooth::calib::AccelerometerMeasurement>();
   auto m2 = std::make_shared<smooth::calib::GyroMeasurement>();
@@ -97,13 +100,11 @@ TEST(Calibrate, SplineData)
 
   smooth::calib::Calibrator cal(samples);
 
-  const auto [v_rn, v_so3, v_se3] = cal.get_x0();
+  auto [v_rn, v_so3, v_se3] = cal.get_x0();
+  for (auto & x : v_se3) { x.setRandom(); }
+  for (auto & x : v_so3) { x.setRandom(); }
+  for (auto & x : v_rn) { x.setRandom(); }
 
-  std::cout << "n_rn  " << v_rn.size() << std::endl;
-  std::cout << "n_so3 " << v_so3.size() << std::endl;
-  std::cout << "n_se3 " << v_se3.size() << std::endl;
-
-  std::cout << "val: " << cal({v_rn, v_so3, v_se3}).transpose() << std::endl;
   const auto J_ana = cal.J({v_rn, v_so3, v_se3});
 
   auto f_diff = [&](auto &&... xs) { return std::invoke(cal, std::make_tuple(xs...)); };
@@ -111,6 +112,7 @@ TEST(Calibrate, SplineData)
   const auto [unused, J_num] =
     smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(v_rn, v_so3, v_se3));
 
+  ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-6));
   std::cout << "ANALYTIC\n" << Eigen::MatrixXd(J_ana) << '\n';
   std::cout << "NUMERICAL\n" << Eigen::MatrixXd(J_num) << '\n';
 }

@@ -149,7 +149,6 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x) 
     if (dh_dP_WB.has_value()) {
       // P_WB = spline(t_B) = spline(t_BS + t_S)
       //  ==>  dP_WB_dt_BS = spline'(t_BS + t_S) = spline'(t_B) = v_B
-
       const MatXd dh_dcoef = *dh_dP_WB * extra.dP_WB_dcoef;
       const MatXd dh_dt_BS = *dh_dP_WB * extra.v_B;
 

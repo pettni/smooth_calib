@@ -23,31 +23,46 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include "smooth/calib/calibrate.hpp"
 #include <gtest/gtest.h>
 
 #include <smooth/diff.hpp>
 
+#include <smooth/calib/calibrate.hpp>
 #include <smooth/calib/sensors/accelerometer.hpp>
 #include <smooth/calib/sensors/camera.hpp>
 #include <smooth/calib/sensors/gyro.hpp>
 
 using namespace smooth::calib;
 
-TEST(Sensors, CreateGyro) { ASSERT_NO_THROW(std::make_shared<Gyro>()); }
+namespace {
 
-TEST(Sensors, CreateAccelerometer) { ASSERT_NO_THROW(std::make_shared<Accelerometer>()); }
+using TestValueType = std::pair<std::shared_ptr<Measurement>, std::shared_ptr<Sensor>>;
 
-void test_sample(std::shared_ptr<Sensor> sens, std::shared_ptr<Measurement> meas)
+class SensorTest : public ::testing::TestWithParam<TestValueType>
 {
-  EvalData::Kinematics kin{
-    .t_S  = 0,
-    .P_WS = smooth::SE3d::Identity(),
-    .v_S  = smooth::Tangent<smooth::SE3d>::Zero(),
-    .a_S  = smooth::Tangent<smooth::SE3d>::Zero(),
-  };
-  const auto ny = meas->n_y();
+public:
+  void SetUp() override
+  {
+    std::tie(meas, sens) = GetParam();
+    ny                   = meas->n_y();
 
+    kin = {
+      .t_S  = 0,
+      .P_WS = smooth::SE3d::Random(),
+      .v_S  = smooth::Tangent<smooth::SE3d>::Random(),
+      .a_S  = smooth::Tangent<smooth::SE3d>::Random(),
+    };
+  }
+
+protected:
+  EvalData::Kinematics kin;
+  std::shared_ptr<Measurement> meas;
+  std::shared_ptr<Sensor> sens;
+  int ny;
+};
+
+TEST_P(SensorTest, Sample)
+{
   ASSERT_ANY_THROW(sample_sensor(sens, meas, kin, Eigen::VectorXd::Ones(ny + 1)));
   ASSERT_NO_THROW(sample_sensor(sens, meas, kin, Eigen::VectorXd::Ones(ny)));
 
@@ -59,92 +74,55 @@ void test_sample(std::shared_ptr<Sensor> sens, std::shared_ptr<Measurement> meas
   ASSERT_FALSE(sample.y.hasNaN());
 }
 
-TEST(SampleSensor, Gyro)
-{
-  auto sens = std::make_shared<Gyro>();
-  auto meas = std::make_shared<GyroMeasurement>();
-
-  test_sample(sens, meas);
-}
-
-TEST(SampleSensor, Accelerometer)
-{
-  auto sens = std::make_shared<Accelerometer>();
-  auto meas = std::make_shared<AccelerometerMeasurement>();
-
-  test_sample(sens, meas);
-}
-
-TEST(SampleSensor, Camera)
-{
-  auto sens = std::make_shared<Camera>();
-  auto meas = std::make_shared<CameraLandmarkMeasurement>(Eigen::Vector3d{1, 2, 3});
-
-  test_sample(sens, meas);
-}
-
-void test_calib(std::shared_ptr<Sensor> sens, std::shared_ptr<Measurement> meas)
+TEST_P(SensorTest, CalibDerivative)
 {
   using namespace smooth;
 
-  const auto ny = meas->n_y();
+  // freeze dt's to not mess up spline
+  sens->var_t_BS_std = -1;
 
-  EvalData::Kinematics kin{
-    .t_S  = 0,
-    .P_WS = smooth::SE3d::Identity(),
-    .v_S  = smooth::Tangent<smooth::SE3d>::Zero(),
-    .a_S  = smooth::Tangent<smooth::SE3d>::Zero(),
-  };
+  Calibrator cal({sample_sensor(sens, meas, kin, Eigen::VectorXd::Constant(ny, 0.1))});
 
-  std::vector<Sample> samples{
-    sample_sensor(sens, meas, kin, Eigen::VectorXd::Constant(ny, 0.1)),
-  };
-
-  std::cout << "SAMPLE: " << samples[0].y << std::endl;
-
-  sens->var_t_BS_std = -1;  // don't touch dt's to not mess up spline
-
-  Calibrator cal(samples);
-
+  // extract variables
   auto [v_rn, v_so3, v_se3] = cal.get_x0();
 
-  // randomize variables
-  for (auto & x : v_se3) { x.setRandom(); }
-  for (auto & x : v_so3) { x.setRandom(); }
-  for (auto & x : v_rn) { x.setRandom(); }
+  for (auto i = 0u; i < 5; ++i) {
+    // randomize variables
+    for (auto & x : v_se3) { x.setRandom(); }
+    for (auto & x : v_so3) { x.setRandom(); }
+    for (auto & x : v_rn) { x.setRandom(); }
 
-  const auto J_ana = cal.J({v_rn, v_so3, v_se3});
-  std::cout << "Analyic:" << std::endl;
-  std::cout << Eigen::MatrixXd(J_ana) << std::endl;
+    const auto J_ana = cal.J({v_rn, v_so3, v_se3});
 
-  const auto f_diff      = [&](auto &&... xs) { return std::invoke(cal, std::make_tuple(xs...)); };
-  const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(f_diff, wrt(v_rn, v_so3, v_se3));
+    const auto f_diff = [&cal](auto &&... xs) { return std::invoke(cal, std::make_tuple(xs...)); };
+    const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(f_diff, wrt(v_rn, v_so3, v_se3));
 
-  std::cout << "Numerical:" << std::endl;
-  std::cout << J_num << std::endl;
-  ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-6));
+    ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-6));
+  }
 }
 
-TEST(SensorCalib, Gyro)
-{
-  auto sens = std::make_shared<Gyro>();
-  auto meas = std::make_shared<GyroMeasurement>();
+const auto test_values = []() -> std::vector<TestValueType> {
+  return {
+    {
+      std::make_shared<GyroMeasurement>(),
+      std::make_shared<Gyro>("Gyro"),
+    },
+    {
+      std::make_shared<AccelerometerMeasurement>(),
+      std::make_shared<Accelerometer>("Accelerometer"),
+    },
+    {
+      std::make_shared<CameraLandmarkMeasurement>(Eigen::Vector3d{1, 2, 3}),
+      std::make_shared<Camera>("Camera"),
+    },
+  };
+}();
 
-  test_calib(sens, meas);
-}
+const auto test_names = [](const testing::TestParamInfo<SensorTest::ParamType> & info) {
+  const auto sens = std::get<1>(info.param);
+  return sens->name();
+};
 
-TEST(SensorCalib, Accelerometer)
-{
-  auto sens = std::make_shared<Accelerometer>();
-  auto meas = std::make_shared<AccelerometerMeasurement>();
+INSTANTIATE_TEST_SUITE_P(MySuite, SensorTest, testing::ValuesIn(test_values), test_names);
 
-  test_calib(sens, meas);
-}
-
-TEST(SensorCalib, Camera)
-{
-  auto sens = std::make_shared<Camera>();
-  auto meas = std::make_shared<CameraLandmarkMeasurement>(Eigen::Vector3d{1, 2, 3});
-
-  test_calib(sens, meas);
-}
+}  // namespace

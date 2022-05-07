@@ -11,14 +11,14 @@ ROADMAP
   - [ ] Pointcloud
   - [ ] Vehicle dynamics
 - [x] Data generation spline in test (Vehicle + Gyro + landmarks + Accelerometer)
-- [ ] Make sure calibration routine is correct 
+- [x] Make sure calibration routine is correct 
   - [x] Make class:
     - Constructor: take samples, store varinfo
     - get_x0():    get variables as three manifoldvectors (Rn, SO3, SE3)
     - functor:     evaluate r(x) as a fcn of manifoldvectors
     - jac:         evaluate J(x) as a fcn of manifoldvectors
   - [x] Finalize derivatives
-  - [ ] Test derivatives with numerical differentiation
+  - [x] Test derivatives with numerical differentiation
     - Tests with a single sample
     - IMU won't work because already using autodiff...
 - Regularization

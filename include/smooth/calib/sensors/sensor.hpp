@@ -58,6 +58,9 @@ public:
   /// @brief Standard deviation of var_intr
   Eigen::VectorXd var_intr_std;
 
+  /// @brief Get sensor name
+  std::string name() const { return m_name; }
+
 protected:
   /**
    * @brief Constructor.

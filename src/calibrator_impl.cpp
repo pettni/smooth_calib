@@ -5,7 +5,6 @@
 #include <smooth/diff.hpp>
 #include <smooth/spline/cumulative_spline.hpp>
 
-#include <iostream>
 #include <unordered_set>
 
 #include "utils.hpp"
@@ -39,8 +38,6 @@ void Calibrator::Impl::update_varinfo(const std::vector<Sample> & samples)
     sensors.insert(sample.sensor);
     measurements.insert(sample.measurement);
   }
-
-  std::cout << "Analyzing " << samples.size() << " samples" << std::endl;
 
   //////////////////////////////
   //// DEFINE ALL VARIABLES ////
