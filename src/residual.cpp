@@ -2,12 +2,12 @@
 
 namespace smooth::calib {
 
-Residual::Residual(int n_y) : m_n_y(n_y) {}
+Residual::Residual() = default;
 
 Residual::~Residual() = default;
 
-int Residual::n_y() const { return m_n_y; }
+std::optional<std::pair<double, double>> Residual::t_lim() const { return {}; }
 
-VarPriorVariant Residual::var() const { return std::monostate{}; }
+std::vector<const VarBase *> Residual::variables() const { return {}; }
 
 }  // namespace smooth::calib

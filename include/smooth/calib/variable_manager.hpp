@@ -1,86 +1,55 @@
 #pragma once
 
-#include <Eigen/Core>
-#include <smooth/se3.hpp>
-#include <smooth/so3.hpp>
-
 #include <memory>
 #include <span>
-#include <variant>
+#include <unordered_map>
+
+#include "types.hpp"
+#include "variable.hpp"
 
 namespace smooth::calib {
-
-/**
- * @brief Variable information
- */
-template<typename T>
-struct VarPrior
-{
-  /// @brief Variable prior value.
-  T prior_val;
-  /// @brief Variable prior standard deviation.
-  Tangent<T> prior_std;
-};
-
-using SE3VarPrior = VarPrior<SO3d>;
-using SO3VarPrior = VarPrior<SO3d>;
-using RnVarPrior  = VarPrior<Eigen::VectorXd>;
-
-using VarPriorVariant = std::variant<std::monostate, SE3VarPrior, SO3VarPrior, RnVarPrior>;
-
-/**
- * @brief Variable information
- */
-template<typename T>
-struct Var
-{
-  /// @brief Variable idx
-  std::size_t id;
-  /// @brief Variable prior information
-  VarPrior<T> prior;
-};
-
-using SE3Var = Var<SO3d>;
-using SO3Var = Var<SO3d>;
-using RnVar  = Var<Eigen::VectorXd>;
-
-using VarVariant = std::variant<std::monostate, SE3Var, SO3Var, RnVar>;
-
-class Residual;
-class ResidualGroup;
-class Sensor;
 
 class VariableManager
 {
 public:
   /**
-   * @brief Range of spline coefficients that define spline value at time t.
+   * @brief Constructor.
    */
-  std::span<SE3Var> get_spline_vars(double t) const;
+  VariableManager(double kin_dt);
 
   /**
-   * @brief Get sensor extrinsics.
+   * @brief Update t bounds.
    */
-  const SE3Var & get_sensor_extr_pose_var(const Sensor * sens) const;
+  void update_tlim(double t0, double t1);
 
   /**
-   * @brief Get sensor extrinsics.
+   * @brief Insert a variable.
    */
-  const RnVar & get_sensor_extr_time_var(const Sensor * sens) const;
+  template<typename T>
+  void insert(const Var<T> & var, T val)
+  {
+    m_var_val.insert({&var, val});
+  }
 
   /**
-   * @brief Get sensor intrinsics.
+   * @brief Range of spline coefficients that define spline value at time t_B.
    */
-  const RnVar & get_sensor_intr_var(const Sensor * sens) const;
+  std::tuple<double, std::vector<const VarBase *>> get_kin(double t_B) const;
 
   /**
-   * @brief Get residual extra vars for specific residual.
+   * @brief Get value of optimization variable.
    */
-  const VarVariant & get_group_var(const ResidualGroup * resg) const;
+  template<typename T>
+  const T & get_val(const VarBase * var) const
+  {
+    return std::get<T>(m_var_val.at(var));
+  }
 
 private:
-  struct Impl;
-  std::unique_ptr<Impl> m_impl;
+  double m_kin_t0;
+  double m_kin_dt;
+  std::vector<Var<SE3d>> m_kin_var;
+  std::unordered_map<const VarBase *, std::variant<double, VecX, SE3d>> m_var_val;
 };
 
 }  // namespace smooth::calib

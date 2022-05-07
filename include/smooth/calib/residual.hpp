@@ -2,7 +2,6 @@
 
 #include <optional>
 
-#include "residual_group.hpp"
 #include "variable_manager.hpp"
 
 namespace smooth::calib {
@@ -11,20 +10,14 @@ namespace smooth::calib {
  * @brief A residual is a function
  *  h : X -> Rn,
  * where X is the set of all optimization variables.
- *
- *  - spline coefficients
- *  - sensor extrinsics
- *  - sensor intrinsics
- *  - residual group variables
- *  - residual variables
  */
 class Residual
 {
 public:
   struct JacobianBlock
   {
-    /// @brief Variable index \f$ x_i \f$.
-    std::size_t idx;
+    /// @brief Variable x_i.
+    const VarBase * var;
     /// @brief Derivative of residual w.r.t. xi: \f$ \mathrm{d}^r h_{x_i} \f$. Must be of size n_y x
     /// dof(xi)
     Eigen::MatrixXd J;
@@ -38,30 +31,29 @@ public:
   virtual int n_y() const = 0;
 
   /**
-   * @brief Return associated Sensors.
+   * @brief Smallest and largest time that Residual needs kinematics.
+   *
+   * Returns nullopt if not kinematics information is needed.
    */
-  virtual std::vector<std::shared_ptr<Sensor>> sensors() const;
+  virtual std::optional<std::pair<double, double>> t_lim() const;
 
   /**
-   * @brief Return associated residual groups.
+   * @brief Return associated variables.
    */
-  virtual std::vector<std::shared_ptr<ResidualGroup>> groups() const;
+  virtual std::vector<const VarBase *> variables() const;
 
   /**
    * @brief Residual value r(x).
    */
-  virtual Eigen::VectorXd operator()(const VariableManager & vm) = 0;
+  virtual Eigen::VectorXd operator()(const VariableManager & vm) const = 0;
 
   /**
    * @brief Residual jacobian blocks dr_x.
    */
-  virtual std::vector<JacobianBlock> blocks(const VariableManager & vm) = 0;
+  virtual std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const = 0;
 
 protected:
-  Residual(int n_y);
-
-private:
-  int m_n_y;
+  Residual();
 };
 
 }  // namespace smooth::calib

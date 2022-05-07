@@ -1,26 +1,26 @@
 #pragma once
 
-#include <Eigen/Core>
-#include <smooth/se3.hpp>
-
 #include "residual.hpp"
+#include "sensor.hpp"
 
 namespace smooth::calib {
 
 /**
- * @brief A Measurement is a function that models the sensor output.
+ * @brief A SimpleMeasurement is a function that models the sensor output.
  */
-class SimpleResidual : public Residual
+class SimpleMeasurement : public smooth::calib::Residual
 {
 public:
   /**
-   * @brief Data for evaluating SimpleResidual
+   * @brief Data for evaluating measurement functions.
    */
   struct EvalData
   {
     /// @brief Sensor kinematics.
     struct Kinematics
     {
+      /// @brief Evaluation sensor time.
+      double t_S;
       /// @brief Sensor pose in body frame.
       SE3d P_WS;
       /// @brief Sensor velocity.
@@ -29,12 +29,25 @@ public:
       Tangent<SE3d> a_S;
     } kin;
     /// @brief Sensor intrinsics.
-    Eigen::VectorXd intr;
-    /// @brief Measurement variable.
-    Eigen::VectorXd meas;
+    VecX intr;
+    /// @brief Extra variable.
+    VecX extra;
   };
 
-  virtual ~SimpleResidual();
+  virtual ~SimpleMeasurement();
+
+  /**
+   * @brief Overrides
+   */
+  int n_y() const override;
+
+  std::optional<std::pair<double, double>> t_lim() const override;
+
+  std::vector<const VarBase *> variables() const override;
+
+  VecX operator()(const VariableManager & vm) const override;
+
+  std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const override;
 
   /**
    * @brief Evaluate measurement function.
@@ -42,7 +55,7 @@ public:
    * @param data measurement function variables
    * @return residual vector of size n_y()
    */
-  virtual Eigen::VectorXd h(const EvalData & data) const = 0;
+  virtual VecX h(const EvalData & data) const = 0;
 
   /**
    * @brief Derivative w.r.t. sensor pose.
@@ -92,18 +105,25 @@ public:
 protected:
   /**
    * @brief Constructor.
-   *
-   * @param n_meas Number of measurement variables.
    */
-  SimpleResidual(int n_meas = 0);
+  SimpleMeasurement(
+    std::shared_ptr<const Sensor> sensor,
+    double t_S,
+    VecX y,
+    VecX sqrtinf,
+    std::shared_ptr<const Var<VecX>> extravar);
 
 private:
-  /// @brief Number of extra variables.
-  int m_n_meas;
-  /// @brief prior of var_meas.
-  Eigen::VectorXd var_meas_prior;
-  /// @brief Standard deviation of var_meas.
-  Eigen::VectorXd var_meas_std;
+  /// @brief Sensor that performed measurement.
+  std::shared_ptr<const Sensor> m_sensor;
+  /// @brief Measurement time (sensor time).
+  double m_t_S;
+  /// @brief Measurement result.
+  VecX m_y;
+  /// @brief Measurement square root information.
+  VecX m_sqrt_inf;
+  /// @brief Extra variable
+  std::shared_ptr<const Var<VecX>> m_extravar;
 };
 
 }  // namespace smooth::calib

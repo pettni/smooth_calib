@@ -21,13 +21,13 @@ inline Sample sample_sensor(
   const Eigen::VectorXd noise =
     std.asDiagonal() * Eigen::VectorXd(meas->n_y()).unaryExpr([&](auto) { return dist(gen); });
 
-  return Sample{
-    .sensor      = sens,
-    .measurement = meas,
-    .t_S         = data.kin.t_S,
-    .y           = meas->h(data) + noise,
-    .sqrt_inv    = std.cwiseMax(1e-10).cwiseInverse().asDiagonal(),
-  };
+  Sample ret(meas->n_y());
+  ret.sensor = sens;
+  ret.measurement = meas;
+  ret.t_S = data.kin.t_S;
+  ret.y = meas->h(data) + noise;
+  ret.sqrt_inv = std.cwiseMax(1e-10).cwiseInverse().asDiagonal();
+  return ret;
 }
 
 }  // namespace smooth::calib
