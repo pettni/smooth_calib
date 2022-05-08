@@ -35,7 +35,7 @@ template<typename T>
 Eigen::Vector3<T> accel_h(
   const SE3<T> & P_WS, const Tangent<SE3<T>> & a_S, const Eigen::VectorX<T> & intr, const T & g)
 {
-  assert(intr.size() >= 12);
+  assert(intr.size() == 12);
 
   const Eigen::Vector3<T> s = Eigen::Vector3<T>::Ones() + intr.template segment<3>(0);
   const Eigen::Vector3<T> b = intr.template segment<3>(3);
@@ -50,13 +50,12 @@ Eigen::Vector3<T> accel_h(
   return s.asDiagonal() * CS * (a_S.template head<3>() + P_WS.so3().inverse() * g_W + b);
 }
 
-Accelerometer::Accelerometer(std::string name) : Sensor(std::move(name), 12) {}
-
-AccelerometerMeasurement::AccelerometerMeasurement(double g) : m_g(g) {}
+AccelerometerMeasurement::AccelerometerMeasurement(
+  std::shared_ptr<const Sensor> sensor, double t_S, const VecX & y, const VecX & sqrtinf, double g)
+    : SimpleMeasurement(sensor, t_S, y, sqrtinf), m_g(g)
+{}
 
 double AccelerometerMeasurement::g() const { return m_g; }
-
-int AccelerometerMeasurement::n_y() const { return 3; }
 
 Eigen::VectorXd AccelerometerMeasurement::h(const EvalData & data) const
 {

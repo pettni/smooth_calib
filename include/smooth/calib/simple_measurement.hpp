@@ -1,5 +1,7 @@
 #pragma once
 
+#include <random>
+
 #include "residual.hpp"
 #include "sensor.hpp"
 
@@ -48,6 +50,14 @@ public:
   VecX operator()(const VariableManager & vm) const override;
 
   std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const override;
+
+  /**
+   * @brief Accessors
+   */
+  std::shared_ptr<const Sensor> sensor() const { return m_sensor; }
+  std::shared_ptr<const Var<VecX>> extravar() const { return m_extravar; }
+  const VecX & y() const { return m_y; }
+  const MatX & sqrt_inf() const { return m_sqrt_inf; }
 
   /**
    * @brief Evaluate measurement function.
@@ -100,7 +110,16 @@ public:
    *
    * @return matrix of size n_additional x n_int, or nullopt if h does not depend on intrinsics.
    */
-  virtual std::optional<Eigen::MatrixXd> dh_dmeas(const EvalData & data) const;
+  virtual std::optional<Eigen::MatrixXd> dh_dextra(const EvalData & data) const;
+
+  /**
+   * @brief Update measurement with a randomized result from the internal measurement model
+   *
+   * @note Uses the prior values for sensor and extra variables.
+   *
+   * @note For testing purposes.
+   */
+  void sample_inplace(const EvalData::Kinematics & kin, const VecX & std);
 
 protected:
   /**
@@ -109,9 +128,9 @@ protected:
   SimpleMeasurement(
     std::shared_ptr<const Sensor> sensor,
     double t_S,
-    VecX y,
-    VecX sqrtinf,
-    std::shared_ptr<const Var<VecX>> extravar);
+    const VecX & y,
+    const MatX & sqrt_inf,
+    std::shared_ptr<const Var<VecX>> extravar = nullptr);
 
 private:
   /// @brief Sensor that performed measurement.
@@ -121,7 +140,7 @@ private:
   /// @brief Measurement result.
   VecX m_y;
   /// @brief Measurement square root information.
-  VecX m_sqrt_inf;
+  MatX m_sqrt_inf;
   /// @brief Extra variable
   std::shared_ptr<const Var<VecX>> m_extravar;
 };

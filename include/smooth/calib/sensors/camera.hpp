@@ -25,25 +25,21 @@
 
 #pragma once
 
-#include "../sensor.hpp"
-#include "../measurement.hpp"
+#include "../simple_measurement.hpp"
 
 namespace smooth::calib {
 
-class Camera : public Sensor
+class CameraLandmarkMeasurement : public SimpleMeasurement
 {
 public:
-  Camera(std::string name = "camera");
-};
+  static constexpr int Ny = 2;
 
-class CameraLandmarkMeasurement : public Measurement
-{
-public:
-  CameraLandmarkMeasurement();
-
-  CameraLandmarkMeasurement(const Eigen::Vector3d & lm);
-
-  int n_y() const override;
+  CameraLandmarkMeasurement(
+    std::shared_ptr<const Sensor> sensor,
+    const std::shared_ptr<Var<VecX>> & lm,
+    double t_S            = 0,
+    const VecX & y        = VecX{{0, 0}},
+    const VecX & sqrt_inf = VecX::Ones(2));
 
   Eigen::VectorXd h(const EvalData & data) const override;
 
@@ -51,7 +47,7 @@ public:
 
   std::optional<Eigen::MatrixXd> dh_dintr(const EvalData & data) const override;
 
-  std::optional<Eigen::MatrixXd> dh_dmeas(const EvalData & data) const override;
+  std::optional<Eigen::MatrixXd> dh_dextra(const EvalData & data) const override;
 };
 
 }  // namespace smooth::calib

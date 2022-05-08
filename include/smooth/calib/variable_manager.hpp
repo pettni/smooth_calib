@@ -23,13 +23,9 @@ public:
   void update_tlim(double t0, double t1);
 
   /**
-   * @brief Insert a variable.
+   * @brief Insert variable into manager.
    */
-  template<typename T>
-  void insert(const Var<T> & var, T val)
-  {
-    m_var_val.insert({&var, val});
-  }
+  void insert(const VarBase * var) { m_var_val.insert({var, var->prior_val_variant()}); }
 
   /**
    * @brief Range of spline coefficients that define spline value at time t_B.
@@ -42,14 +38,59 @@ public:
   template<typename T>
   const T & get_val(const VarBase * var) const
   {
+    check(var);
     return std::get<T>(m_var_val.at(var));
   }
 
+  /**
+   * @brief Get value of optimization variable.
+   */
+  template<typename T>
+  T & get_val(const VarBase * var)
+  {
+    check(var);
+    return std::get<T>(m_var_val.at(var));
+  }
+
+  /**
+   * @brief Get value of optimization variable.
+   */
+  const VarVariant & get_val_variant(const VarBase * var) const
+  {
+    check(var);
+    return m_var_val.at(var);
+  }
+
+  /**
+   * @brief Get value of optimization variable (mutable).
+   */
+  VarVariant & get_val_variant(const VarBase * var)
+  {
+    check(var);
+    return m_var_val.at(var);
+  }
+
+  /**
+   * @brief Access kinematics variables.
+   */
+  const std::vector<Var<SE3d>> & kin_vars() const {
+    return m_kin_vars;
+  }
+
 private:
+  void check(const VarBase * var) const
+  {
+    if (!m_var_val.contains(var)) {
+      std::stringstream ss;
+      ss << "Variable " << var << " not in manager";
+      throw std::runtime_error(ss.str());
+    }
+  }
+
   double m_kin_t0;
   double m_kin_dt;
-  std::vector<Var<SE3d>> m_kin_var;
-  std::unordered_map<const VarBase *, std::variant<double, VecX, SE3d>> m_var_val;
+  std::vector<Var<SE3d>> m_kin_vars;
+  std::unordered_map<const VarBase *, VarVariant> m_var_val;
 };
 
 }  // namespace smooth::calib

@@ -16,9 +16,13 @@ find_package(smooth REQUIRED)
 # ---------------------------------------------------------------------------------------
 
 add_library(calib SHARED
+  src/calibrator.cpp
   src/residual.cpp
-  src/simple_measurement.cpp
   src/sensor.cpp
+  src/sensors/accelerometer.cpp
+  src/sensors/camera.cpp
+  src/sensors/gyro.cpp
+  src/simple_measurement.cpp
   src/variable_manager.cpp
 )
 target_include_directories(calib
@@ -115,7 +119,7 @@ install(
 #   add_subdirectory(examples)
 # endif()
 
-# if(BUILD_TESTS)
-#   enable_testing()
-#   add_subdirectory(tests)
-# endif()
+if(BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()

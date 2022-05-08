@@ -27,68 +27,58 @@
 
 #include <smooth/diff.hpp>
 
-#include <smooth/calib/calibrate.hpp>
+#include <smooth/calib/calibrator.hpp>
 #include <smooth/calib/sensors/accelerometer.hpp>
 #include <smooth/calib/sensors/camera.hpp>
 #include <smooth/calib/sensors/gyro.hpp>
-
-#include "sample.hpp"
 
 using namespace smooth::calib;
 
 namespace {
 
-using TestValueType = std::pair<std::shared_ptr<Measurement>, std::shared_ptr<Sensor>>;
+using TestValueType = std::shared_ptr<SimpleMeasurement>;
 
 class SensorTest : public ::testing::TestWithParam<TestValueType>
 {
 public:
   void SetUp() override
   {
-    std::tie(meas, sens) = GetParam();
-    ny                   = meas->n_y();
+    meas = GetParam();
+    ny   = meas->n_y();
 
-    data = {
-      .kin =
-        {
-          .t_S  = 0,
-          .P_WS = smooth::SE3d::Random(),
-          .v_S  = smooth::Tangent<smooth::SE3d>::Random(),
-          .a_S  = smooth::Tangent<smooth::SE3d>::Random(),
-        },
-      .intr = sens->var_intr_prior,
-      .meas = meas->var_meas_prior,
+    kin = {
+      .t_S  = 0,
+      .P_WS = smooth::SE3d::Random(),
+      .v_S  = smooth::Tangent<smooth::SE3d>::Random(),
+      .a_S  = smooth::Tangent<smooth::SE3d>::Random(),
     };
   }
 
 protected:
-  EvalData data;
-  std::shared_ptr<Measurement> meas;
-  std::shared_ptr<Sensor> sens;
+  SimpleMeasurement::EvalData::Kinematics kin;
+  std::shared_ptr<SimpleMeasurement> meas;
   int ny;
 };
 
 TEST_P(SensorTest, Sample)
 {
-  ASSERT_ANY_THROW(sample_sensor(sens, meas, data, Eigen::VectorXd::Ones(ny + 1)));
-  ASSERT_NO_THROW(sample_sensor(sens, meas, data, Eigen::VectorXd::Ones(ny)));
+  ASSERT_ANY_THROW(meas->sample_inplace(kin, Eigen::VectorXd::Ones(ny + 1)));
+  ASSERT_NO_THROW(meas->sample_inplace(kin, Eigen::VectorXd::Ones(ny)));
 
-  auto sample = sample_sensor(sens, meas, data, Eigen::VectorXd::Ones(ny));
-  ASSERT_EQ(sample.y.size(), ny);
-  ASSERT_EQ(sample.sqrt_inv.cols(), ny);
-  ASSERT_EQ(sample.sqrt_inv.rows(), ny);
-
-  ASSERT_FALSE(sample.y.hasNaN());
+  meas->sample_inplace(kin, Eigen::VectorXd::Ones(ny));
+  ASSERT_EQ(meas->y().size(), ny);
+  ASSERT_FALSE(meas->y().hasNaN());
+  ASSERT_EQ(meas->sqrt_inf().cols(), ny);
+  ASSERT_EQ(meas->sqrt_inf().rows(), ny);
 }
 
 TEST_P(SensorTest, CalibDerivative)
 {
   using namespace smooth;
 
-  // freeze dt's to not mess up spline
-  sens->var_t_BS_std = -1;
+  meas->sample_inplace(kin, Eigen::VectorXd::Ones(ny));
 
-  Calibrator cal({sample_sensor(sens, meas, data, Eigen::VectorXd::Constant(ny, 0.1))});
+  Calibrator cal({meas});
 
   // extract variables
   auto [v_rn, v_so3, v_se3] = cal.get_x0();
@@ -109,27 +99,25 @@ TEST_P(SensorTest, CalibDerivative)
 }
 
 const auto test_values = []() -> std::vector<TestValueType> {
+  auto imu = std::make_shared<Sensor>("imu", 12);
+  auto cam = std::make_shared<Sensor>("camera", 9);
+
+  // freeze dt's to not mess up spline
+  imu->t_BS().prior_std().setConstant(-1);
+  cam->t_BS().prior_std().setConstant(-1);
+
+  auto lm = std::make_shared<Var<VecX>>(VecX{{1, 2, 3}}, VecX::Ones(3));
   return {
-    {
-      std::make_shared<GyroMeasurement>(),
-      std::make_shared<Gyro>("Gyro"),
-    },
-    {
-      std::make_shared<AccelerometerMeasurement>(),
-      std::make_shared<Accelerometer>("Accelerometer"),
-    },
-    {
-      std::make_shared<CameraLandmarkMeasurement>(Eigen::Vector3d{1, 2, 3}),
-      std::make_shared<Camera>("Camera"),
-    },
+    std::make_shared<GyroMeasurement>(imu),
+    std::make_shared<AccelerometerMeasurement>(imu),
+    std::make_shared<CameraLandmarkMeasurement>(cam, lm),
   };
 }();
 
-const auto test_names = [](const testing::TestParamInfo<SensorTest::ParamType> & info) {
-  const auto sens = std::get<1>(info.param);
-  return sens->name();
-};
+// const auto test_names = [](const testing::TestParamInfo<SensorTest::ParamType> & info) {
+//   return info.param->();
+// };
 
-INSTANTIATE_TEST_SUITE_P(MySuite, SensorTest, testing::ValuesIn(test_values), test_names);
+INSTANTIATE_TEST_SUITE_P(MySuite, SensorTest, testing::ValuesIn(test_values));
 
 }  // namespace

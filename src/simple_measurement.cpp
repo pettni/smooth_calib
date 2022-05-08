@@ -2,18 +2,22 @@
 
 #include <smooth/spline/cumulative_spline.hpp>
 
-#include <cassert>
+#include <ranges>
 
 namespace smooth::calib {
 
 SimpleMeasurement::SimpleMeasurement(
   std::shared_ptr<const Sensor> sensor,
   double t_S,
-  VecX y,
-  VecX sqrt_inf,
+  const VecX & y,
+  const MatX & sqrt_inf,
   std::shared_ptr<const Var<VecX>> extravar)
     : Residual(), m_sensor(sensor), m_t_S(t_S), m_y(y), m_sqrt_inf(sqrt_inf), m_extravar(extravar)
-{}
+{
+  if (m_y.size() != m_sqrt_inf.size()) {
+    throw std::invalid_argument("y and sqrt_inf must have same size");
+  }
+}
 
 SimpleMeasurement::~SimpleMeasurement() = default;
 
@@ -54,9 +58,8 @@ VecX SimpleMeasurement::operator()(const VariableManager & vm) const
   const double t_B = var_t_BS + m_t_S;
 
   const auto [u, xs_var] = vm.get_kin(t_B);
-  assert(xs_var.size() == kSplineDeg + 1);
-  std::vector<SE3d> xs(kSplineDeg + 1);
-  for (auto i = 0u; i < kSplineDeg + 1; ++i) { xs[i] = vm.get_val<SE3d>(xs_var[i]); }
+  const auto getvar = [&vm](const VarBase * ptr) -> const SE3d & { return vm.get_val<SE3d>(ptr); };
+  const auto xs     = std::views::transform(xs_var, getvar);
 
   Tangent<SE3d> v_B, a_B;
   const SE3d P_WB = cspline_eval_gs<kSplineDeg>(xs, cum_basis, u, v_B, a_B);
@@ -82,13 +85,15 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
   const auto & var_t_BS = vm.get_val<double>(&m_sensor->t_BS());
   const auto & var_intr = vm.get_val<VecX>(&m_sensor->intr());
 
+  VecX var_extra = VecX::Zero(0);
+  if (m_extravar != nullptr) { var_extra = vm.get_val<VecX>(m_extravar.get()); }
+
   const auto Ad_SB = var_P_BS.inverse().Ad();
   const double t_B = var_t_BS + m_t_S;
 
   const auto [u, xs_var] = vm.get_kin(t_B);
-  assert(xs_var.size() == kSplineDeg + 1);
-  std::vector<SE3d> xs(kSplineDeg + 1);
-  for (auto i = 0u; i < kSplineDeg + 1; ++i) { xs[i] = vm.get_val<SE3d>(xs_var[i]); }
+  const auto getvar = [&vm](const VarBase * ptr) -> const SE3d & { return vm.get_val<SE3d>(ptr); };
+  const auto xs     = std::views::transform(xs_var, getvar);
 
   Tangent<SE3d> v_B, a_B;
   const SE3d P_WB = cspline_eval_gs<kSplineDeg>(xs, cum_basis, u, v_B, a_B);
@@ -102,17 +107,17 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
         .a_S  = Ad_SB * a_B,
       },
     .intr  = var_intr,
-    .extra = m_extravar ? vm.get_val<VecX>(m_extravar.get()) : VecX::Zero(0),
+    .extra = var_extra,
   };
 
   SplineJacobian<SE3d, kSplineDeg> dv_B_dxs, da_B_dxs;
   const auto dP_WB_dxs = cspline_eval_dg_dgs<kSplineDeg>(xs, cum_basis, u, dv_B_dxs, da_B_dxs);
 
-  const auto dh_dP_WS = this->dh_dPS(data);
-  const auto dh_dv_S  = this->dh_dvS(data);
-  const auto dh_da_S  = this->dh_daS(data);
-  const auto dh_dintr = this->dh_dintr(data);
-  const auto dh_dmeas = this->dh_dmeas(data);
+  const auto dh_dP_WS  = this->dh_dPS(data);
+  const auto dh_dv_S   = this->dh_dvS(data);
+  const auto dh_da_S   = this->dh_daS(data);
+  const auto dh_dintr  = this->dh_dintr(data);
+  const auto dh_dextra = this->dh_dextra(data);
 
   std::optional<Eigen::MatrixXd> dh_dP_BS{};
   std::optional<Eigen::MatrixXd> dh_dP_WB{};
@@ -157,7 +162,7 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
     for (auto i = 0u; i < xs.size(); ++i) {
       res.push_back(JacobianBlock{
         .var = xs_var[i],
-        .J   = m_sqrt_inf * dh_dxs.middleCols(6 * i, i),
+        .J   = m_sqrt_inf * dh_dxs.middleCols<6>(6 * i),
       });
     }
     res.push_back(JacobianBlock{
@@ -173,7 +178,7 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
     for (auto i = 0u; i < xs.size(); ++i) {
       res.push_back(JacobianBlock{
         .var = xs_var[i],
-        .J   = m_sqrt_inf * dh_dxs.middleCols(6 * i, i),
+        .J   = m_sqrt_inf * dh_dxs.middleCols<6>(6 * i),
       });
     }
     res.push_back(JacobianBlock{
@@ -187,7 +192,7 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
     for (auto i = 0u; i < xs.size(); ++i) {
       res.push_back(JacobianBlock{
         .var = xs_var[i],
-        .J   = m_sqrt_inf * dh_dxs.middleCols(6 * i, i),
+        .J   = m_sqrt_inf * dh_dxs.middleCols<6>(6 * i),
       });
     }
 
@@ -216,14 +221,45 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
 
   /// ADD EXTRA DERIVATIVES
 
-  if (dh_dmeas.has_value()) {
+  if (dh_dextra.has_value()) {
     res.push_back(JacobianBlock{
       .var = m_extravar.get(),
-      .J   = m_sqrt_inf * dh_dmeas.value(),
+      .J   = m_sqrt_inf * dh_dextra.value(),
     });
   }
 
   return res;
+}
+
+std::optional<MatX> SimpleMeasurement::dh_dPS(const EvalData &) const { return {}; }
+
+std::optional<MatX> SimpleMeasurement::dh_dvS(const EvalData &) const { return {}; }
+
+std::optional<MatX> SimpleMeasurement::dh_daS(const EvalData &) const { return {}; }
+
+std::optional<MatX> SimpleMeasurement::dh_dintr(const EvalData &) const { return {}; }
+
+std::optional<MatX> SimpleMeasurement::dh_dextra(const EvalData &) const { return {}; }
+
+void SimpleMeasurement::sample_inplace(const EvalData::Kinematics & kin, const VecX & std)
+{
+  if (n_y() != std.size()) { throw std::runtime_error("Invalid noise size"); }
+
+  EvalData data{
+    .kin   = kin,
+    .intr  = m_sensor->intr().prior_val(),
+    .extra = m_extravar ? m_extravar->prior_val() : Eigen::VectorXd::Zero(0),
+  };
+
+  static std::mt19937 gen{std::random_device{}()};
+  static std::normal_distribution<> dist;
+
+  const Eigen::VectorXd noise =
+    std.asDiagonal() * Eigen::VectorXd(std.size()).unaryExpr([&](auto) { return dist(gen); });
+
+  m_t_S      = kin.t_S;
+  m_y        = h(data) + noise;
+  m_sqrt_inf = std.cwiseMax(1e-10).cwiseInverse().asDiagonal();
 }
 
 }  // namespace smooth::calib

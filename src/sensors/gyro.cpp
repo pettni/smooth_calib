@@ -34,7 +34,7 @@ namespace smooth::calib {
 template<typename T>
 Eigen::Vector3<T> gyro_h(const Tangent<SE3<T>> & v_S, const Eigen::VectorX<T> & intr)
 {
-  assert(intr.size() >= 12);
+  assert(intr.size() == 12);
 
   const Eigen::Vector3<T> s = Eigen::Vector3<T>::Ones() + intr.template segment<3>(0);
   const Eigen::Vector3<T> b = intr.template segment<3>(3);
@@ -47,11 +47,10 @@ Eigen::Vector3<T> gyro_h(const Tangent<SE3<T>> & v_S, const Eigen::VectorX<T> & 
   return s.asDiagonal() * CS * (v_S.template tail<3>() + b);
 }
 
-Gyro::Gyro(std::string name) : Sensor(std::move(name), 12) {}
-
-GyroMeasurement::GyroMeasurement() {}
-
-int GyroMeasurement::n_y() const { return 3; }
+GyroMeasurement::GyroMeasurement(
+  std::shared_ptr<const Sensor> sensor, double t_S, const VecX & y, const VecX & sqrtinf)
+    : SimpleMeasurement(sensor, t_S, y, sqrtinf)
+{}
 
 Eigen::VectorXd GyroMeasurement::h(const EvalData & data) const
 {

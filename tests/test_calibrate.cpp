@@ -130,6 +130,4 @@ TEST(Calibrate, SplineData)
     smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(v_rn, v_so3, v_se3));
 
   ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-6));
-  std::cout << "ANALYTIC\n" << Eigen::MatrixXd(J_ana) << '\n';
-  std::cout << "NUMERICAL\n" << Eigen::MatrixXd(J_num) << '\n';
 }

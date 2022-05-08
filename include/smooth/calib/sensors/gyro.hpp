@@ -27,23 +27,20 @@
 
 #include <memory>
 
-#include "../sensor.hpp"
-#include "../measurement.hpp"
+#include "../simple_measurement.hpp"
 
 namespace smooth::calib {
 
-class Gyro : public Sensor
+class GyroMeasurement : public SimpleMeasurement
 {
 public:
-  Gyro(std::string name = "gyro");
-};
+  static constexpr int Ny = 2;
 
-class GyroMeasurement : public Measurement
-{
-public:
-  GyroMeasurement();
-
-  int n_y() const override;
+  GyroMeasurement(
+    std::shared_ptr<const Sensor> sensor,
+    double t_S           = 0,
+    const VecX & y       = VecX::Zero(3),
+    const VecX & sqrtinf = VecX::Ones(3));
 
   Eigen::VectorXd h(const EvalData & data) const override;
 

@@ -29,7 +29,6 @@ public:
   Var<SE3d> & P_BS();
   Var<VecX> & intr();
 
-protected:
   /**
    * @brief Constructor.
    *

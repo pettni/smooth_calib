@@ -25,25 +25,21 @@
 
 #pragma once
 
-#include "../sensor.hpp"
-#include "../measurement.hpp"
+#include "../simple_measurement.hpp"
 
 namespace smooth::calib {
 
-class Accelerometer : public Sensor
+class AccelerometerMeasurement : public SimpleMeasurement
 {
 public:
-  Accelerometer(std::string name = "accelerometer");
-};
-
-class AccelerometerMeasurement : public Measurement
-{
-public:
-  AccelerometerMeasurement(double g = 9.81);
+  AccelerometerMeasurement(
+    std::shared_ptr<const Sensor> sensor,
+    double t_S           = 0,
+    const VecX & y       = VecX::Zero(3),
+    const VecX & sqrtinf = VecX::Ones(3),
+    double g             = 9.81);
 
   double g() const;
-
-  int n_y() const override;
 
   Eigen::VectorXd h(const EvalData & data) const override;
 
