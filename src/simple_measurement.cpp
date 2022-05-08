@@ -14,7 +14,7 @@ SimpleMeasurement::SimpleMeasurement(
   std::shared_ptr<const Var<VecX>> extravar)
     : Residual(), m_sensor(sensor), m_t_S(t_S), m_y(y), m_sqrt_inf(sqrt_inf), m_extravar(extravar)
 {
-  if (m_y.size() != m_sqrt_inf.size()) {
+  if (m_y.size() != m_sqrt_inf.cols() || m_y.size() != m_sqrt_inf.rows()) {
     throw std::invalid_argument("y and sqrt_inf must have same size");
   }
 }
@@ -23,10 +23,7 @@ SimpleMeasurement::~SimpleMeasurement() = default;
 
 int SimpleMeasurement::n_y() const { return static_cast<int>(m_y.size()); }
 
-std::optional<std::pair<double, double>> SimpleMeasurement::t_lim() const
-{
-  return std::make_pair(m_t_S, m_t_S);
-}
+std::pair<double, double> SimpleMeasurement::t_lim() const { return std::make_pair(m_t_S, m_t_S); }
 
 std::vector<const VarBase *> SimpleMeasurement::variables() const
 {
@@ -64,7 +61,7 @@ VecX SimpleMeasurement::operator()(const VariableManager & vm) const
   Tangent<SE3d> v_B, a_B;
   const SE3d P_WB = cspline_eval_gs<kSplineDeg>(xs, cum_basis, u, v_B, a_B);
 
-  EvalData data{
+  const EvalData data{
     .kin =
       {
         .t_S  = m_t_S,
@@ -85,9 +82,6 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
   const auto & var_t_BS = vm.get_val<double>(&m_sensor->t_BS());
   const auto & var_intr = vm.get_val<VecX>(&m_sensor->intr());
 
-  VecX var_extra = VecX::Zero(0);
-  if (m_extravar != nullptr) { var_extra = vm.get_val<VecX>(m_extravar.get()); }
-
   const auto Ad_SB = var_P_BS.inverse().Ad();
   const double t_B = var_t_BS + m_t_S;
 
@@ -98,7 +92,7 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
   Tangent<SE3d> v_B, a_B;
   const SE3d P_WB = cspline_eval_gs<kSplineDeg>(xs, cum_basis, u, v_B, a_B);
 
-  EvalData data{
+  const EvalData data{
     .kin =
       {
         .t_S  = m_t_S,
@@ -107,7 +101,7 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
         .a_S  = Ad_SB * a_B,
       },
     .intr  = var_intr,
-    .extra = var_extra,
+    .extra = m_extravar ? vm.get_val<VecX>(m_extravar.get()) : VecX::Zero(0),
   };
 
   SplineJacobian<SE3d, kSplineDeg> dv_B_dxs, da_B_dxs;
@@ -119,16 +113,16 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
   const auto dh_dintr  = this->dh_dintr(data);
   const auto dh_dextra = this->dh_dextra(data);
 
-  std::optional<Eigen::MatrixXd> dh_dP_BS{};
-  std::optional<Eigen::MatrixXd> dh_dP_WB{};
-  std::optional<Eigen::MatrixXd> dh_dv_B{};
-  std::optional<Eigen::MatrixXd> dh_da_B{};
+  std::optional<MatX> dh_dP_BS{};
+  std::optional<MatX> dh_dP_WB{};
+  std::optional<MatX> dh_dv_B{};
+  std::optional<MatX> dh_da_B{};
 
   if (dh_dP_WS.has_value()) {
     // P_WS = P_WB * P_BS
     // <==> dh_dP_BS = dh_dP_WS,
     //      dh_dP_WB = dh_dP_WS * Ad_SB
-    dh_dP_BS = dh_dP_BS.value_or(Eigen::MatrixXd::Zero(n_y(), 6)) + *dh_dP_WS;
+    dh_dP_BS = dh_dP_BS.value_or(MatX::Zero(n_y(), 6)) + *dh_dP_WS;
     dh_dP_WB = *dh_dP_WS * Ad_SB;
   }
 
@@ -137,68 +131,53 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
     // d (Ad_X b)_X = -ad_(Ad_X b) * Ad_X,
     // ==> d (Ad_{P_SB} v_B)_{P_SB} = -ad_{Ad_{P_SB} v_B} Ad_{P_SB} = -ad_{v_S} Ad_{P_SB}
     // ==> d (Ad_{P_SB} v_B)_{P_BS} = -ad_{v_S} Ad_{P_SB} * (-Ad_{P_BS}) = ad_{v_S}      [inverse]
-    dh_dP_BS =
-      dh_dP_BS.value_or(Eigen::MatrixXd::Zero(n_y(), 6)) + *dh_dv_S * ad<SE3d>(data.kin.v_S);
-    dh_dv_B = *dh_dv_S * Ad_SB;
+    dh_dP_BS = dh_dP_BS.value_or(MatX::Zero(n_y(), 6)) + *dh_dv_S * ad<SE3d>(data.kin.v_S);
+    dh_dv_B  = *dh_dv_S * Ad_SB;
   }
 
   if (dh_da_S.has_value()) {
     // a_S = Ad_SB * a_B
-    dh_dP_BS =
-      dh_dP_BS.value_or(Eigen::MatrixXd::Zero(n_y(), 6)) + *dh_da_S * ad<SE3d>(data.kin.a_S);
-    dh_da_B = *dh_da_S * Ad_SB;
+    dh_dP_BS = dh_dP_BS.value_or(MatX::Zero(n_y(), 6)) + *dh_da_S * ad<SE3d>(data.kin.a_S);
+    dh_da_B  = *dh_da_S * Ad_SB;
   }
 
   std::vector<Residual::JacobianBlock> res;
 
   /// ADD KINEMATICS DERIVATIVES
 
-  if (dh_dP_WB.has_value()) {
-    // P_WB = spline(t_B) = spline(t_BS + t_S)
-    //  ==>  dP_WB_dt_BS = spline'(t_BS + t_S) = spline'(t_B) = v_B
-    const Eigen::MatrixXd dh_dxs   = *dh_dP_WB * dP_WB_dxs;
-    const Eigen::MatrixXd dh_dt_BS = *dh_dP_WB * v_B;
+  std::optional<MatX> dh_dxs{};
+  std::optional<MatX> dh_dt_BS{};
 
-    for (auto i = 0u; i < xs.size(); ++i) {
-      res.push_back(JacobianBlock{
-        .var = xs_var[i],
-        .J   = m_sqrt_inf * dh_dxs.middleCols<6>(6 * i),
-      });
-    }
-    res.push_back(JacobianBlock{
-      .var = &m_sensor->t_BS(),
-      .J   = m_sqrt_inf * dh_dt_BS,
-    });
+  if (dh_dP_WB.has_value()) {
+    dh_dxs   = dh_dxs.value_or(MatX::Zero(n_y(), 6 * xs.size())) + *dh_dP_WB * dP_WB_dxs;
+    dh_dt_BS = dh_dt_BS.value_or(MatX::Zero(n_y(), 1)) + *dh_dP_WB * v_B;
   }
 
   if (dh_dv_B.has_value()) {
-    const Eigen::MatrixXd dh_dxs   = *dh_dv_B * dv_B_dxs;
-    const Eigen::MatrixXd dh_dt_BS = *dh_dv_B * a_B;
-
-    for (auto i = 0u; i < xs.size(); ++i) {
-      res.push_back(JacobianBlock{
-        .var = xs_var[i],
-        .J   = m_sqrt_inf * dh_dxs.middleCols<6>(6 * i),
-      });
-    }
-    res.push_back(JacobianBlock{
-      .var = &m_sensor->t_BS(),
-      .J   = m_sqrt_inf * dh_dt_BS,
-    });
+    dh_dxs   = dh_dxs.value_or(MatX::Zero(n_y(), 6 * xs.size())) + *dh_dv_B * dv_B_dxs;
+    dh_dt_BS = dh_dt_BS.value_or(MatX::Zero(n_y(), 1)) + *dh_dv_B * a_B;
   }
 
   if (dh_da_B.has_value()) {
-    const Eigen::MatrixXd dh_dxs = *dh_da_B * da_B_dxs;
+    dh_dxs = dh_dxs.value_or(MatX::Zero(n_y(), 6 * xs.size())) + *dh_da_B * da_B_dxs;
+    // TODO don't have snap..
+    // dh_dt_BS          = dh_dt_BS.value_or(MatX::Zero(n_y(), 1)) + *dh_da_B * s_B;
+  }
+
+  if (dh_dxs.has_value()) {
     for (auto i = 0u; i < xs.size(); ++i) {
       res.push_back(JacobianBlock{
         .var = xs_var[i],
-        .J   = m_sqrt_inf * dh_dxs.middleCols<6>(6 * i),
+        .J   = m_sqrt_inf * dh_dxs->middleCols<6>(6 * i),
       });
     }
+  }
 
-    // TODO don't have snap..
-    // const Eigen::MatrixXd dh_t_BS  = *dh_da_B * s_B;
-    // res.push_back(JacobianBlock{.idx = var_t_BS.id, .J = dh_dt_BS});
+  if (dh_dt_BS.has_value()) {
+    res.push_back(JacobianBlock{
+      .var = &m_sensor->t_BS(),
+      .J   = m_sqrt_inf * *dh_dt_BS,
+    });
   }
 
   /// ADD EXSTRINSIC DERIVATIVES

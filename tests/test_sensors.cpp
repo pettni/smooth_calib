@@ -89,10 +89,8 @@ TEST_P(SensorTest, CalibDerivative)
     for (auto & x : v_so3) { x.setRandom(); }
     for (auto & x : v_rn) { x.setRandom(); }
 
-    const auto J_ana = cal.J({v_rn, v_so3, v_se3});
-
-    const auto f_diff = [&cal](auto &&... xs) { return std::invoke(cal, std::make_tuple(xs...)); };
-    const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(f_diff, wrt(v_rn, v_so3, v_se3));
+    const auto J_ana       = cal.J(v_rn, v_so3, v_se3);
+    const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(cal, wrt(v_rn, v_so3, v_se3));
 
     ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-6));
   }

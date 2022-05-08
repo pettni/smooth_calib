@@ -9,6 +9,11 @@ namespace smooth::calib {
 
 /**
  * @brief A SimpleMeasurement is a function that models the sensor output.
+ *
+ * A SimpleMeasurement is a function h : X -> Rn, where X contains the following:
+ *   * Kinematics (position, velocity, acceleration) of the sensor at a time instant.
+ *   * Sensor intrinsics.
+ *   * One optional extra variable.
  */
 class SimpleMeasurement : public smooth::calib::Residual
 {
@@ -21,15 +26,18 @@ public:
     /// @brief Sensor kinematics.
     struct Kinematics
     {
-      /// @brief Evaluation sensor time.
+      /// @brief Time of measurement on sensor clock.
       double t_S;
       /// @brief Sensor pose in body frame.
       SE3d P_WS;
-      /// @brief Sensor velocity.
+      /// @brief Sensor body velocity.
       Tangent<SE3d> v_S;
-      /// @brief Sensor acceleration.
+      /// @brief Sensor body acceleration.
       Tangent<SE3d> a_S;
-    } kin;
+    };
+
+    /// @brief Sensor kinematics.
+    Kinematics kin;
     /// @brief Sensor intrinsics.
     VecX intr;
     /// @brief Extra variable.
@@ -38,26 +46,23 @@ public:
 
   virtual ~SimpleMeasurement();
 
-  /**
-   * @brief Overrides
-   */
+  //!@{
+  //! Overrides
+  void glob_func();
   int n_y() const override;
-
-  std::optional<std::pair<double, double>> t_lim() const override;
-
+  std::pair<double, double> t_lim() const override;
   std::vector<const VarBase *> variables() const override;
-
   VecX operator()(const VariableManager & vm) const override;
-
   std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const override;
+  //!@}
 
-  /**
-   * @brief Accessors
-   */
+  //!@{
+  //! Accessors
   std::shared_ptr<const Sensor> sensor() const { return m_sensor; }
   std::shared_ptr<const Var<VecX>> extravar() const { return m_extravar; }
   const VecX & y() const { return m_y; }
   const MatX & sqrt_inf() const { return m_sqrt_inf; }
+  //!@}
 
   /**
    * @brief Evaluate measurement function.
@@ -70,7 +75,7 @@ public:
   /**
    * @brief Derivative w.r.t. sensor pose.
    *
-   * @param data movement of Sensor.
+   * @param data sensor data.
    *
    * @return matrix of size n_y x 6, or nullopt if h does not depend on velocity.
    */
@@ -79,7 +84,7 @@ public:
   /**
    * @brief Derivative w.r.t. sensor velocity.
    *
-   * @param data movement of Sensor.
+   * @param data sensor data.
    *
    * @return matrix of size n_y x 6, or nullopt if h does not depend on velocity.
    */
@@ -88,7 +93,7 @@ public:
   /**
    * @brief Derivative w.r.t. sensor acceleration.
    *
-   * @param data movement of Sensor.
+   * @param data sensor data.
    *
    * @return matrix of size n_y x 6, or nullopt if h does not depend on acceleration.
    */
@@ -97,7 +102,7 @@ public:
   /**
    * @brief Derivative w.r.t. intrinsics.
    *
-   * @param data movement of Sensor.
+   * @param data sensor data.
    *
    * @return matrix of size n_y x n_int, or nullopt if h does not depend on intrinsics.
    */
@@ -106,7 +111,7 @@ public:
   /**
    * @brief Derivative w.r.t. additional variables.
    *
-   * @param vars movement of Sensor.
+   * @param data sensor data.
    *
    * @return matrix of size n_additional x n_int, or nullopt if h does not depend on intrinsics.
    */

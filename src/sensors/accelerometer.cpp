@@ -51,8 +51,8 @@ Eigen::Vector3<T> accel_h(
 }
 
 AccelerometerMeasurement::AccelerometerMeasurement(
-  std::shared_ptr<const Sensor> sensor, double t_S, const VecX & y, const VecX & sqrtinf, double g)
-    : SimpleMeasurement(sensor, t_S, y, sqrtinf), m_g(g)
+  std::shared_ptr<const Sensor> sensor, double t_S, const VecX & y, const MatX & sqrt_inf, double g)
+    : SimpleMeasurement(sensor, t_S, y, sqrt_inf), m_g(g)
 {}
 
 double AccelerometerMeasurement::g() const { return m_g; }

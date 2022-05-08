@@ -8,27 +8,11 @@
 namespace smooth::calib {
 
 /**
- * @brief A sensor has a position and intrinsic parameters.
+ * @brief A sensor has a position, clock offset, and intrinsic parameters.
  */
 class Sensor
 {
 public:
-  /// @brief Destructor
-  virtual ~Sensor();
-
-  /// @brief Get sensor name
-  const std::string & name() const;
-
-  /// @brief Access variables
-  const Var<double> & t_BS() const;
-  const Var<SE3d> & P_BS() const;
-  const Var<VecX> & intr() const;
-
-  /// @brief Access variables (mutable)
-  Var<double> & t_BS();
-  Var<SE3d> & P_BS();
-  Var<VecX> & intr();
-
   /**
    * @brief Constructor.
    *
@@ -36,6 +20,26 @@ public:
    * @param n_intr Number of intrinsic calibration parameters.
    */
   Sensor(std::string name, int n_intr);
+
+  /// @brief Destructor
+  virtual ~Sensor();
+
+  /// @brief Get sensor name
+  const std::string & name() const;
+
+  //!@{
+  //! Non-mutable accessor.
+  const Var<double> & t_BS() const;
+  const Var<SE3d> & P_BS() const;
+  const Var<VecX> & intr() const;
+  //!@}
+
+  //!@{
+  //! Mutable accessor
+  Var<double> & t_BS();
+  Var<SE3d> & P_BS();
+  Var<VecX> & intr();
+  //!@}
 
 private:
   std::string m_name;

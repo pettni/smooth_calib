@@ -16,41 +16,64 @@ using VarVariant = std::variant<std::monostate, double, VecX, SE3d>;
 class VarBase
 {
 public:
+  /// @brief Destructor
   virtual ~VarBase() = default;
 
+  /// @brief Variable degrees of freedom.
   virtual Eigen::Index dof() const = 0;
 
-  template<typename T>
-  T prior_val_t() const
-  {
-    return std::get<T>(this->prior_val_variant());
-  }
-
+  /// @brief Get variable prior value.
   virtual VarVariant prior_val_variant() const = 0;
 
-  virtual Eigen::VectorXd & prior_std()             = 0;
+  /// @brief Get variable prior standard deviation.
   virtual const Eigen::VectorXd & prior_std() const = 0;
+
+  /// @brief Get variable prior standard deviation (mutable).
+  virtual Eigen::VectorXd & prior_std() = 0;
 
 protected:
   VarBase() = default;
 };
 
 /**
- * @brief Variables
+ * @brief Variables type.
  */
 template<typename T>
 class Var : public VarBase
 {
 public:
+  /**
+   * @brief Constructor.
+   *
+   * @param prior_val variable prior value.
+   * @param prior_std variable prior standard deviation.
+   *
+   * A negative standard deviation entry means that the corresponding degree of freedom will not be
+   * optimized.
+   */
   Var(const T & prior_val, const Eigen::VectorXd & prior_std)
       : m_prior_val(prior_val), m_prior_std(prior_std)
   {}
 
+  /**
+   * @brief Get variable prior value.
+   */
   const T & prior_val() const { return m_prior_val; }
+
+  /**
+   * @brief Get variable prior value (mutable).
+   */
   T & prior_val() { return m_prior_val; }
 
-  Eigen::VectorXd & prior_std() override { return m_prior_std; }
+  /**
+   * @brief Get variable prior standard deviation.
+   */
   const Eigen::VectorXd & prior_std() const override { return m_prior_std; }
+
+  /**
+   * @brief Get variable prior standard deviation (mutable).
+   */
+  Eigen::VectorXd & prior_std() override { return m_prior_std; }
 
   Eigen::Index dof() const override { return ::smooth::dof(m_prior_val); }
 

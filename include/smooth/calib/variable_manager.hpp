@@ -9,6 +9,11 @@
 
 namespace smooth::calib {
 
+/**
+ * @brief Variable manageement object.
+ *
+ * Used by Residual objects to get variable values for evaluateion.
+ */
 class VariableManager
 {
 public:
@@ -43,7 +48,7 @@ public:
   }
 
   /**
-   * @brief Get value of optimization variable.
+   * @brief Get value of optimization variable (mutable).
    */
   template<typename T>
   T & get_val(const VarBase * var)
@@ -73,9 +78,7 @@ public:
   /**
    * @brief Access kinematics variables.
    */
-  const std::vector<Var<SE3d>> & kin_vars() const {
-    return m_kin_vars;
-  }
+  const std::vector<Var<SE3d>> & kin_vars() const { return m_kin_vars; }
 
 private:
   void check(const VarBase * var) const

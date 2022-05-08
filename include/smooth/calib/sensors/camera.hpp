@@ -29,24 +29,31 @@
 
 namespace smooth::calib {
 
+/**
+ * @brief Pixel measurement of a world landmark
+ */
 class CameraLandmarkMeasurement : public SimpleMeasurement
 {
 public:
-  static constexpr int Ny = 2;
-
+  /**
+   * @brief Constructor.
+   *
+   * @param sensor Sensor that performed the measurement. Must have exactly 9 intrinsic parameters.
+   * @param lm variable for world landmark.
+   * @param t_S time of measurement.
+   * @param y measurement result (pixel location of landmark).
+   * @param sqrt_inf square root information of measurement.
+   */
   CameraLandmarkMeasurement(
     std::shared_ptr<const Sensor> sensor,
     const std::shared_ptr<Var<VecX>> & lm,
     double t_S            = 0,
     const VecX & y        = VecX{{0, 0}},
-    const VecX & sqrt_inf = VecX::Ones(2));
+    const MatX & sqrt_inf = MatX::Identity(2, 2));
 
   Eigen::VectorXd h(const EvalData & data) const override;
-
   std::optional<Eigen::MatrixXd> dh_dPS(const EvalData & data) const override;
-
   std::optional<Eigen::MatrixXd> dh_dintr(const EvalData & data) const override;
-
   std::optional<Eigen::MatrixXd> dh_dextra(const EvalData & data) const override;
 };
 

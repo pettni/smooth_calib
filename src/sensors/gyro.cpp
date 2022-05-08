@@ -48,8 +48,8 @@ Eigen::Vector3<T> gyro_h(const Tangent<SE3<T>> & v_S, const Eigen::VectorX<T> & 
 }
 
 GyroMeasurement::GyroMeasurement(
-  std::shared_ptr<const Sensor> sensor, double t_S, const VecX & y, const VecX & sqrtinf)
-    : SimpleMeasurement(sensor, t_S, y, sqrtinf)
+  std::shared_ptr<const Sensor> sensor, double t_S, const VecX & y, const MatX & sqrt_inf)
+    : SimpleMeasurement(sensor, t_S, y, sqrt_inf)
 {}
 
 Eigen::VectorXd GyroMeasurement::h(const EvalData & data) const

@@ -70,8 +70,8 @@ CameraLandmarkMeasurement::CameraLandmarkMeasurement(
   const std::shared_ptr<Var<VecX>> & lm,
   double t_S,
   const VecX & y,
-  const VecX & sqrtinf)
-    : SimpleMeasurement(sensor, t_S, y, sqrtinf, lm)
+  const MatX & sqrt_inf)
+    : SimpleMeasurement(sensor, t_S, y, sqrt_inf, lm)
 {}
 
 Eigen::VectorXd CameraLandmarkMeasurement::h(const EvalData & data) const

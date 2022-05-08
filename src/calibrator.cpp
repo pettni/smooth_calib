@@ -61,31 +61,13 @@ Calibrator::Calibrator() : m_vm(0.5), m_impl(std::make_unique<Impl>()) {}
 Calibrator::Calibrator(const std::vector<std::shared_ptr<Residual>> & residuals)
     : m_residuals(residuals), m_vm(0.5), m_impl(std::make_unique<Impl>())
 {
-  /// COMPUTE TOTAL NUMBER OF RESIDUALS
-  m_impl->n_res =
-    std::accumulate(m_residuals.begin(), m_residuals.end(), 0, [](auto sum, const auto & r) {
-      return sum + r->n_y();
-    });
-
   /// CREATE SPLINE VARIABLES
 
   // find min and max
-  const auto get_tmin = [](const auto & x) {
-    if (x->t_lim().has_value()) {
-      return x->t_lim()->first;
-    } else {
-      return std::numeric_limits<double>::infinity();
-    }
-  };
-  const auto get_tmax = [](const auto & x) {
-    if (x->t_lim().has_value()) {
-      return x->t_lim()->second;
-    } else {
-      return -std::numeric_limits<double>::infinity();
-    }
-  };
-  const auto tmin = std::ranges::min(std::views::transform(m_residuals, get_tmin));
-  const auto tmax = std::ranges::max(std::views::transform(m_residuals, get_tmax));
+  const auto get_tmin = [](const auto & x) { return x->t_lim().first; };
+  const auto get_tmax = [](const auto & x) { return x->t_lim().second; };
+  const auto tmin     = std::ranges::min(std::views::transform(m_residuals, get_tmin));
+  const auto tmax     = std::ranges::max(std::views::transform(m_residuals, get_tmax));
 
   m_vm.update_tlim(tmin, tmax);  // creates spline variables in variable manager
 
@@ -162,7 +144,6 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<Residual>> & residuals)
   m_impl->n_rn  = n_rn;
   m_impl->n_so3 = n_so3;
   m_impl->n_se3 = n_se3;
-  m_impl->n_var = dof_rn + dof_so3 + dof_se3;
 
   // must update beg with stuff before
   for (auto & [var, info] : m_impl->var_info) {
@@ -182,14 +163,22 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<Residual>> & residuals)
     };
   }
 
-  // add all variables to the manager. the spline variables are already there, but this is not an
-  // issue for correctness
+  /// TOTAL NUMBER OF RESIDUALS AND VARIABLES DOF
+
+  const auto get_ny = [](auto sum, const auto & r) { return sum + r->n_y(); };
+  m_impl->n_res     = std::accumulate(m_residuals.begin(), m_residuals.end(), 0, get_ny);
+  m_impl->n_var     = dof_rn + dof_so3 + dof_se3;
+
+  // ADD ALL VARIABLES TO THE MANAGER.
+
+  // the spline variables are already there, but this is not an issue for correctness
   for (const auto & [var, info] : m_impl->var_info) { m_vm.insert(var); }
 }
 
 Calibrator::~Calibrator() = default;
 
-Calibrator::Variables Calibrator::get_x0()
+std::tuple<ManifoldVector<Eigen::VectorXd>, ManifoldVector<SO3d>, ManifoldVector<SE3d>>
+Calibrator::get_x0()
 {
   ManifoldVector<SE3d> var_se3(m_impl->n_se3);
   ManifoldVector<SO3d> var_so3(m_impl->n_so3);
@@ -212,14 +201,17 @@ Calibrator::Variables Calibrator::get_x0()
   return std::make_tuple(var_rn, var_so3, var_se3);
 }
 
-VecX Calibrator::operator()(const Variables & x)
+VecX Calibrator::operator()(
+  const ManifoldVector<Eigen::VectorXd> & x_rn,
+  const ManifoldVector<SO3d> & x_so3,
+  const ManifoldVector<SE3d> & x_se3)
 {
-  update_variables(x);
+  update_variables(x_rn, x_so3, x_se3);
 
   VecX r = VecX::Zero(m_impl->n_res);
 
   for (Eigen::Index row = 0u; const auto & residual : m_residuals) {
-    const auto ny = residual->n_y();
+    const auto ny      = residual->n_y();
     r.segment(row, ny) = (*residual)(m_vm);
     row += ny;
   }
@@ -227,9 +219,12 @@ VecX Calibrator::operator()(const Variables & x)
   return r;
 }
 
-Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x)
+Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(
+  const ManifoldVector<Eigen::VectorXd> & x_rn,
+  const ManifoldVector<SO3d> & x_so3,
+  const ManifoldVector<SE3d> & x_se3)
 {
-  update_variables(x);
+  update_variables(x_rn, x_so3, x_se3);
 
   Eigen::SparseMatrix<double, Eigen::RowMajor> J(m_impl->n_res, m_impl->n_var);
 
@@ -245,21 +240,24 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const Variables & x)
   return J;
 }
 
-void Calibrator::update_variables(const Variables & x)
+void Calibrator::update_variables(
+  const ManifoldVector<Eigen::VectorXd> & x_rn,
+  const ManifoldVector<SO3d> & x_so3,
+  const ManifoldVector<SE3d> & x_se3)
 {
   for (auto & [var, info] : m_impl->var_info) {
     auto & full_val = m_vm.get_val_variant(var);
     switch (info.x_type) {
     case Impl::VarInfo::PTypes::Rn: {
-      red_to_full(full_val, std::get<0>(x)[info.x_pos], info.I);
+      red_to_full(full_val, x_rn[info.x_pos], info.I);
       break;
     }
     case Impl::VarInfo::PTypes::SO3: {
-      red_to_full(full_val, std::get<1>(x)[info.x_pos], info.I);
+      red_to_full(full_val, x_so3[info.x_pos], info.I);
       break;
     }
     case Impl::VarInfo::PTypes::SE3: {
-      red_to_full(full_val, std::get<2>(x)[info.x_pos], info.I);
+      red_to_full(full_val, x_se3[info.x_pos], info.I);
       break;
     }
     };

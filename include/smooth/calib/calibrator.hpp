@@ -38,14 +38,11 @@
 namespace smooth::calib {
 
 /**
- * @brief Calibrator.
+ * @brief Calibration of sensors and extra variables.
  */
 class Calibrator final
 {
 public:
-  using Variables =
-    std::tuple<ManifoldVector<Eigen::VectorXd>, ManifoldVector<SO3d>, ManifoldVector<SE3d>>;
-
   /**
    * @brief Construct empty Calibrator.
    */
@@ -66,20 +63,29 @@ public:
    *
    * @brief Non-const because internal variable information is re-computed.
    */
-  Variables get_x0();
+  std::tuple<ManifoldVector<Eigen::VectorXd>, ManifoldVector<SO3d>, ManifoldVector<SE3d>> get_x0();
 
   /**
    * @brief Evaluate calibration objective function.
    */
-  Eigen::VectorXd operator()(const Variables & x);
+  Eigen::VectorXd operator()(
+    const ManifoldVector<Eigen::VectorXd> & x_rn,
+    const ManifoldVector<SO3d> & x_so3,
+    const ManifoldVector<SE3d> & x_se3);
 
   /**
    * @brief Evaluate Jacobian of calibration objective.
    */
-  Eigen::SparseMatrix<double, Eigen::RowMajor> J(const Variables & x);
+  Eigen::SparseMatrix<double, Eigen::RowMajor>
+  J(const ManifoldVector<Eigen::VectorXd> & x_rn,
+    const ManifoldVector<SO3d> & x_so3,
+    const ManifoldVector<SE3d> & x_se3);
 
 private:
-  void update_variables(const Variables & x);
+  void update_variables(
+    const ManifoldVector<Eigen::VectorXd> & x_rn,
+    const ManifoldVector<SO3d> & x_so3,
+    const ManifoldVector<SE3d> & x_se3);
 
   // problem data
   std::vector<std::shared_ptr<Residual>> m_residuals{};

@@ -31,21 +31,32 @@
 
 namespace smooth::calib {
 
+/**
+ * @brief Gyro measurement with 12 intrinsic parameters for bias, scaling, and cross
+ * sensitivity.
+ *  * intr[0..2]  : scaling
+ *  * intr[3..5]  : bias
+ *  * intr[6..11] : cross-sensitivity
+ */
 class GyroMeasurement : public SimpleMeasurement
 {
 public:
-  static constexpr int Ny = 2;
-
+  /**
+   * @brief Constructor.
+   *
+   * @param sensor Sensor that performed the measurement. Must have exactly 9 intrinsic parameters.
+   * @param t_S time of measurement.
+   * @param y measurement result (pixel location of landmark).
+   * @param sqrt_inf square root information of measurement.
+   */
   GyroMeasurement(
     std::shared_ptr<const Sensor> sensor,
-    double t_S           = 0,
-    const VecX & y       = VecX::Zero(3),
-    const VecX & sqrtinf = VecX::Ones(3));
+    double t_S            = 0,
+    const VecX & y        = VecX::Zero(3),
+    const MatX & sqrt_inf = MatX::Identity(3, 3));
 
   Eigen::VectorXd h(const EvalData & data) const override;
-
   std::optional<Eigen::MatrixXd> dh_dvS(const EvalData & data) const override;
-
   std::optional<Eigen::MatrixXd> dh_dintr(const EvalData & data) const override;
 };
 
