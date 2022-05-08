@@ -1,3 +1,5 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #include "smooth/calib/sensor.hpp"
 
 namespace smooth::calib {

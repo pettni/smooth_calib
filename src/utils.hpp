@@ -1,5 +1,6 @@
-#ifndef UTILS_HPP_
-#define UTILS_HPP_
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
+#pragma once
 
 #include <Eigen/Sparse>
 #include <smooth/se3.hpp>
@@ -133,5 +134,3 @@ inline void block_add(
 }
 
 }  // namespace smooth::calib
-
-#endif  // UTILS_HPP_

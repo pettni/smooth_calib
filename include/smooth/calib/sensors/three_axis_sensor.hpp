@@ -1,3 +1,5 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #pragma once
 
 #include "../sensor.hpp"
@@ -82,6 +84,7 @@ public:
   Eigen::Ref<Eigen::Vector<double, 6>> cross_sensitivity_prior_std();
 
 protected:
+  /// @brief Constructor.
   ThreeAxisSensor(std::string name);
 };
 

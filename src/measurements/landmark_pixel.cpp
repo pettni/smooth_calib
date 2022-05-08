@@ -1,3 +1,5 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #include "smooth/calib/measurements/landmark_pixel.hpp"
 
 #include <smooth/compat/autodiff.hpp>

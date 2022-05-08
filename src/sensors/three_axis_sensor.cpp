@@ -1,8 +1,10 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #include "smooth/calib/sensors/three_axis_sensor.hpp"
 
 namespace smooth::calib {
 
-ThreeAxisSensor::ThreeAxisSensor(std::string name) : Sensor(name, 12)
+ThreeAxisSensor::ThreeAxisSensor(std::string name) : Sensor(std::move(name), 12)
 {
   // set scaling prior to identity
   scaling_prior_val().setIdentity();

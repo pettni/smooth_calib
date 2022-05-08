@@ -1,3 +1,14 @@
+# smooth\_calib: Sensor Calibration for Mobile Robots
+
+One-shot calibration for:
+ * Sensor extrinsics (pose and time offset)
+ * Sensor intrinsics
+ * Parameters of a motion model
+
+Currently supported sensors include:
+ * Gyro
+ * Accelerometer
+
 ROADMAP
 =======
 
@@ -44,43 +55,30 @@ ROADMAP
     - Should use SE3 for spline (body velocity)
     - Should use SE3 for adjoints
     - Should maybe use R3 x SO3 for P\_BS variables (easier to freeze rot or pos)
+- Smooth stuff:
+  - [ ] Differentiate 'at' member like autodiff...
 
 MEASUREMENT FUNCTIONS
 =====================
 
-Current:  (kin, intr, meas)  ->  yhat,  r = yhat - y   --- data is y
-Lidar  :  ({kin}, data)      ->  r
+Measurement : (kin, extr, intr, extr)  -> yhat,  r = yhat - y   --- data is y
+Lidar       : ({kin}, data)            -> r
+Pose        : (extr1, extr2)           -> r = P1 \ominus P2
 
 Add base class Residual
 
     Residual
     |       |
-LidarRes  SensorRes
-
-Where SensorRes ~ Sample evaluates what I currently have, and LidarRes does the lidar
-
-Residual needs:
-  - operator(xs, extr, intr, meas)
-  - d/dxs
-  - d/extr
-  - d/dintr
-  - d/meas
-
-PROBLEM: xs is body frame...
-
+LidarRes  Measurement
+          |    |    |
+        Acc   Rate PixelLm
 
 LIDAR
 =====
 
 Derivative of eigenvalue algorithm: https://math.stackexchange.com/questions/2588473/derivatives-of-eigenvalues
 
-Option 1: wrangle into current structure
-
-Measurement:
-  * must store m_data {(t, x, y, z)} pointcloud
-  * {kin} + m_data -> smallest eigenvalue of NDT in each cell
-
-Problem: h currently just takes a single kin
-
-Option 2: handle lidar separately..
+LidarResidual:
+  * store m_data {(t, x, y, z)} pointcloud
+  * operator(): {kin} + m_data -> smallest eigenvalue of NDT in each cell
 

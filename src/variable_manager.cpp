@@ -1,3 +1,5 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #include "smooth/calib/variable_manager.hpp"
 
 namespace smooth::calib {
