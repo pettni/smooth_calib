@@ -1,0 +1,35 @@
+#pragma once
+
+#include <memory>
+
+#include "../sensors/gyro.hpp"
+#include "../measurement.hpp"
+
+namespace smooth::calib {
+
+/**
+ * @brief Rate measurement from a gyro sensor.
+ */
+class Rate : public Measurement
+{
+public:
+  /**
+   * @brief Constructor.
+   *
+   * @param sensor Sensor that performed the measurement. Must have exactly 9 intrinsic parameters.
+   * @param t_S time of measurement.
+   * @param y measurement result (pixel location of landmark).
+   * @param sqrt_inf square root information of measurement.
+   */
+  Rate(
+    std::shared_ptr<const Gyro> sensor,
+    double t_S            = 0,
+    const VecX & y        = VecX::Zero(3),
+    const MatX & sqrt_inf = MatX::Identity(3, 3));
+
+  Eigen::VectorXd h(const EvalData & data) const override;
+  std::optional<Eigen::MatrixXd> dh_dvS(const EvalData & data) const override;
+  std::optional<Eigen::MatrixXd> dh_dintr(const EvalData & data) const override;
+};
+
+}  // namespace smooth::calib

@@ -25,49 +25,14 @@
 
 #pragma once
 
-#include "../simple_measurement.hpp"
+#include "three_axis_sensor.hpp"
 
 namespace smooth::calib {
 
-/**
- * @brief Acceleration measurement with 12 intrinsic parameters for bias, scaling, and cross
- * sensitivity.
- *  * intr[0..2]  : scaling
- *  * intr[3..5]  : bias
- *  * intr[6..11] : cross-sensitivity
- *
- */
-class AccelerometerMeasurement : public SimpleMeasurement
+class Accelerometer : public ThreeAxisSensor
 {
 public:
-  /**
-   * @brief Constructor.
-   *
-   * @param sensor Sensor that performed the measurement. Must have exactly 9 intrinsic parameters.
-   * @param t_S time of measurement.
-   * @param y measurement result (pixel location of landmark).
-   * @param sqrt_inf square root information of measurement.
-   * @param g gravity constant.
-   */
-  AccelerometerMeasurement(
-    std::shared_ptr<const Sensor> sensor,
-    double t_S            = 0,
-    const VecX & y        = VecX::Zero(3),
-    const MatX & sqrt_inf = MatX::Identity(3, 3),
-    double g              = 9.81);
-
-  /**
-   * @brief Access acceleration.
-   */
-  double g() const;
-
-  Eigen::VectorXd h(const EvalData & data) const override;
-  std::optional<Eigen::MatrixXd> dh_dPS(const EvalData & data) const override;
-  std::optional<Eigen::MatrixXd> dh_daS(const EvalData & data) const override;
-  std::optional<Eigen::MatrixXd> dh_dintr(const EvalData & data) const override;
-
-private:
-  double m_g;
+  Accelerometer(std::string name);
 };
 
 }  // namespace smooth::calib

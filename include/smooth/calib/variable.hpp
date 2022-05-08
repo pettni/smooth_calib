@@ -8,8 +8,6 @@
 
 namespace smooth::calib {
 
-using VarVariant = std::variant<std::monostate, double, VecX, SE3d>;
-
 /**
  * @brief Variable base class to use VarBase * as unique Var identifier.
  */

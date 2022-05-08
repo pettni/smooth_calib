@@ -28,15 +28,39 @@
 #include <smooth/diff.hpp>
 
 #include <smooth/calib/calibrator.hpp>
-#include <smooth/calib/sensors/accelerometer.hpp>
-#include <smooth/calib/sensors/camera.hpp>
-#include <smooth/calib/sensors/gyro.hpp>
+#include <smooth/calib/measurements/acceleration.hpp>
+#include <smooth/calib/measurements/landmark_pixel.hpp>
+#include <smooth/calib/measurements/rate.hpp>
 
 using namespace smooth::calib;
 
 namespace {
 
-using TestValueType = std::shared_ptr<SimpleMeasurement>;
+TEST(Camera, Statics)
+{
+  auto cam = std::make_shared<Camera>("cam");
+
+  Eigen::VectorXd intr        = Eigen::VectorXd::Random(9);
+  const Eigen::VectorXd cintr = intr;
+
+  static_assert(std::is_same_v<decltype(Camera::Fx(intr)), double &>);
+  static_assert(std::is_same_v<decltype(Camera::Fx(cintr)), const double &>);
+
+  static_assert(
+    std::
+      is_same_v<decltype(Camera::Distortion(cintr)), Eigen::Ref<const Eigen::Vector<double, 5>>>);
+
+  static_assert(
+    std::is_same_v<decltype(Camera::Distortion(intr)), Eigen::Ref<Eigen::Vector<double, 5>>>);
+
+  static_assert(
+    std::
+      is_same_v<decltype(Camera::Distortion(cintr)), Eigen::Ref<const Eigen::Vector<double, 5>>>);
+
+  ASSERT_TRUE(Camera::Distortion(intr).isApprox(Camera::Distortion(cintr)));
+}
+
+using TestValueType = std::shared_ptr<Measurement>;
 
 class SensorTest : public ::testing::TestWithParam<TestValueType>
 {
@@ -55,8 +79,8 @@ public:
   }
 
 protected:
-  SimpleMeasurement::EvalData::Kinematics kin;
-  std::shared_ptr<SimpleMeasurement> meas;
+  Measurement::EvalData::Kinematics kin;
+  std::shared_ptr<Measurement> meas;
   int ny;
 };
 
@@ -72,7 +96,7 @@ TEST_P(SensorTest, Sample)
   ASSERT_EQ(meas->sqrt_inf().rows(), ny);
 }
 
-TEST_P(SensorTest, CalibDerivative)
+TEST_P(SensorTest, ResidualValue)
 {
   using namespace smooth;
 
@@ -82,6 +106,32 @@ TEST_P(SensorTest, CalibDerivative)
 
   // extract variables
   auto [v_rn, v_so3, v_se3] = cal.get_x0();
+
+  std::srand(5);
+
+  for (auto i = 0u; i < 5; ++i) {
+    // randomize variables
+    for (auto & x : v_se3) { x.setRandom(); }
+    for (auto & x : v_so3) { x.setRandom(); }
+    for (auto & x : v_rn) { x.setRandom(); }
+
+    const auto r = cal(v_rn, v_so3, v_se3);
+    ASSERT_TRUE(!r.hasNaN());
+  }
+}
+
+TEST_P(SensorTest, ResidualDerivative)
+{
+  using namespace smooth;
+
+  meas->sample_inplace(kin, Eigen::VectorXd::Ones(ny));
+
+  Calibrator cal({meas});
+
+  // extract variables
+  auto [v_rn, v_so3, v_se3] = cal.get_x0();
+
+  std::srand(5);
 
   for (auto i = 0u; i < 5; ++i) {
     // randomize variables
@@ -97,18 +147,21 @@ TEST_P(SensorTest, CalibDerivative)
 }
 
 const auto test_values = []() -> std::vector<TestValueType> {
-  auto imu = std::make_shared<Sensor>("imu", 12);
-  auto cam = std::make_shared<Sensor>("camera", 9);
+  auto acc = std::make_shared<Accelerometer>("acc");
+  auto gyr = std::make_shared<Gyro>("gyro");
+  auto cam = std::make_shared<Camera>("camera");
 
   // freeze dt's to not mess up spline
-  imu->t_BS().prior_std().setConstant(-1);
-  cam->t_BS().prior_std().setConstant(-1);
+  acc->t_BS()->prior_std().setConstant(-1);
+  gyr->t_BS()->prior_std().setConstant(-1);
+  cam->t_BS()->prior_std().setConstant(-1);
 
   auto lm = std::make_shared<Var<VecX>>(VecX{{1, 2, 3}}, VecX::Ones(3));
+
   return {
-    std::make_shared<GyroMeasurement>(imu),
-    std::make_shared<AccelerometerMeasurement>(imu),
-    std::make_shared<CameraLandmarkMeasurement>(cam, lm),
+    std::make_shared<Rate>(gyr),
+    std::make_shared<Acceleration>(acc),
+    std::make_shared<LandMarkPixel>(cam, lm),
   };
 }();
 

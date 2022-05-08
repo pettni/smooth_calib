@@ -15,7 +15,7 @@ namespace smooth::calib {
  *   * Sensor intrinsics.
  *   * One optional extra variable.
  */
-class SimpleMeasurement : public smooth::calib::Residual
+class Measurement : public smooth::calib::Residual
 {
 public:
   /**
@@ -44,7 +44,7 @@ public:
     VecX extra;
   };
 
-  virtual ~SimpleMeasurement();
+  virtual ~Measurement();
 
   //!@{
   //! Overrides
@@ -130,7 +130,7 @@ protected:
   /**
    * @brief Constructor.
    */
-  SimpleMeasurement(
+  Measurement(
     std::shared_ptr<const Sensor> sensor,
     double t_S,
     const VecX & y,

@@ -178,7 +178,7 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<Residual>> & residuals)
 Calibrator::~Calibrator() = default;
 
 std::tuple<ManifoldVector<Eigen::VectorXd>, ManifoldVector<SO3d>, ManifoldVector<SE3d>>
-Calibrator::get_x0()
+Calibrator::get_x0() const
 {
   ManifoldVector<SE3d> var_se3(m_impl->n_se3);
   ManifoldVector<SO3d> var_so3(m_impl->n_so3);

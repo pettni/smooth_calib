@@ -25,58 +25,8 @@
 
 #include "smooth/calib/sensors/gyro.hpp"
 
-#include <smooth/compat/autodiff.hpp>
-
-#include <smooth/diff.hpp>
-
 namespace smooth::calib {
 
-template<typename T>
-Eigen::Vector3<T> gyro_h(const Tangent<SE3<T>> & v_S, const Eigen::VectorX<T> & intr)
-{
-  assert(intr.size() == 12);
-
-  const Eigen::Vector3<T> s = Eigen::Vector3<T>::Ones() + intr.template segment<3>(0);
-  const Eigen::Vector3<T> b = intr.template segment<3>(3);
-  const Eigen::Matrix3<T> CS{
-    {T(1.), intr(6), intr(7)},
-    {intr(8), T(1.), intr(9)},
-    {intr(10), intr(11), T(1.)},
-  };
-
-  return s.asDiagonal() * CS * (v_S.template tail<3>() + b);
-}
-
-GyroMeasurement::GyroMeasurement(
-  std::shared_ptr<const Sensor> sensor, double t_S, const VecX & y, const MatX & sqrt_inf)
-    : SimpleMeasurement(sensor, t_S, y, sqrt_inf)
-{}
-
-Eigen::VectorXd GyroMeasurement::h(const EvalData & data) const
-{
-  return gyro_h(data.kin.v_S, data.intr);
-}
-
-std::optional<Eigen::MatrixXd> GyroMeasurement::dh_dvS(const EvalData & data) const
-{
-  const auto f_diff = [&]<typename T>(const Eigen::Vector<T, 6> & v_S) -> Eigen::Vector3<T> {
-    const Eigen::VectorX<T> intr = data.intr.template cast<T>();
-    return gyro_h(v_S, intr);
-  };
-
-  const Tangent<SE3d> v_S = data.kin.v_S;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(v_S)));
-}
-
-std::optional<Eigen::MatrixXd> GyroMeasurement::dh_dintr(const EvalData & data) const
-{
-  const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & intr) -> Eigen::Vector3<T> {
-    const Tangent<SE3<T>> v_S = data.kin.v_S.template cast<T>();
-    return gyro_h(v_S, intr);
-  };
-
-  const Eigen::VectorXd intr = data.intr;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(intr)));
-}
+Gyro::Gyro(std::string name) : ThreeAxisSensor(std::move(name)) {}
 
 }  // namespace smooth::calib

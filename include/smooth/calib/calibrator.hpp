@@ -60,13 +60,13 @@ public:
 
   /**
    * @brief Get initial optimization variable initial condition.
-   *
-   * @brief Non-const because internal variable information is re-computed.
    */
-  std::tuple<ManifoldVector<Eigen::VectorXd>, ManifoldVector<SO3d>, ManifoldVector<SE3d>> get_x0();
+  std::tuple<ManifoldVector<Eigen::VectorXd>, ManifoldVector<SO3d>, ManifoldVector<SE3d>> get_x0() const;
 
   /**
    * @brief Evaluate calibration objective function.
+   *
+   * @brief Non-const because internal variable information is updated.
    */
   Eigen::VectorXd operator()(
     const ManifoldVector<Eigen::VectorXd> & x_rn,
@@ -75,6 +75,8 @@ public:
 
   /**
    * @brief Evaluate Jacobian of calibration objective.
+   *
+   * @brief Non-const because internal variable information is updated.
    */
   Eigen::SparseMatrix<double, Eigen::RowMajor>
   J(const ManifoldVector<Eigen::VectorXd> & x_rn,

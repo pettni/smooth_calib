@@ -25,101 +25,11 @@
 
 #include "smooth/calib/sensors/camera.hpp"
 
-#include <smooth/compat/autodiff.hpp>
-
-#include <smooth/diff.hpp>
-
 namespace smooth::calib {
 
-template<typename T>
-Eigen::Vector2<T>
-camera_h(const SE3<T> & P_WS, const Eigen::Vector3<T> & lm_W, const Eigen::VectorX<T> & intr)
-{
-  assert(intr.size() == 9);
-
-  const Eigen::Vector3<T> lm_S = P_WS.inverse() * lm_W;
-
-  const T xp = lm_S.x() / lm_S.z();
-  const T yp = lm_S.y() / lm_S.z();
-
-  const T fx = intr(0);
-  const T fy = intr(1);
-  const T cx = intr(2);
-  const T cy = intr(3);
-
-  const T d0 = intr(4);
-  const T d1 = intr(5);
-  const T d2 = intr(6);
-  const T d3 = intr(7);
-  const T d4 = intr(8);
-
-  const T r2    = xp * xp + yp * yp;
-  const T r4    = r2 * r2;
-  const T ratio = 1. + d0 * r2 + d1 * r4 + d4 * (r2 * r4);
-  const T xpp   = xp * ratio + 2 * d2 * xp * yp + d3 * (r2 + 2 * xp * xp);
-  const T ypp   = yp * ratio + d2 * (r2 + 2 * yp * yp) + 2 * d3 * xp * yp;
-
-  return Eigen::Vector2<T>{
-    fx * xpp + cx,
-    fy * ypp + cy,
-  };
-}
-
-CameraLandmarkMeasurement::CameraLandmarkMeasurement(
-  std::shared_ptr<const Sensor> sensor,
-  const std::shared_ptr<Var<VecX>> & lm,
-  double t_S,
-  const VecX & y,
-  const MatX & sqrt_inf)
-    : SimpleMeasurement(sensor, t_S, y, sqrt_inf, lm)
-{}
-
-Eigen::VectorXd CameraLandmarkMeasurement::h(const EvalData & data) const
-{
-  const SE3d P_WS             = data.kin.P_WS;
-  const Eigen::VectorXd intr  = data.intr;
-  const Eigen::Vector3d extra = data.extra;
-
-  return camera_h(P_WS, extra, intr);
-}
-
-std::optional<Eigen::MatrixXd> CameraLandmarkMeasurement::dh_dPS(const EvalData & data) const
-{
-  const auto f_diff = [&]<typename T>(const SE3<T> & P_WS) -> Eigen::Vector2<T> {
-    const Eigen::VectorX<T> intr = data.intr.template cast<T>();
-    const Eigen::Vector3<T> lm   = data.extra.template cast<T>();
-
-    return camera_h(P_WS, lm, intr);
-  };
-
-  const SE3d P_WS = data.kin.P_WS;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(P_WS)));
-}
-
-std::optional<Eigen::MatrixXd> CameraLandmarkMeasurement::dh_dintr(const EvalData & data) const
-{
-  const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & intr) -> Eigen::Vector2<T> {
-    const SE3<T> P_WS          = data.kin.P_WS.template cast<T>();
-    const Eigen::Vector3<T> lm = data.extra.template cast<T>();
-
-    return camera_h(P_WS, lm, intr);
-  };
-
-  const Eigen::VectorXd intr = data.intr;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(intr)));
-}
-
-std::optional<Eigen::MatrixXd> CameraLandmarkMeasurement::dh_dextra(const EvalData & data) const
-{
-  const auto f_diff = [&]<typename T>(const Eigen::Vector3<T> & lm) -> Eigen::Vector2<T> {
-    const SE3<T> P_WS            = data.kin.P_WS.template cast<T>();
-    const Eigen::VectorX<T> intr = data.intr.template cast<T>();
-
-    return camera_h(P_WS, lm, intr);
-  };
-
-  const Eigen::Vector3d lm = data.extra;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(lm)));
+Camera::Camera(std::string name) : Sensor(std::move(name), 9) {
+  Fx(intr()->prior_val()) = 1.;
+  Fy(intr()->prior_val()) = 1.;
 }
 
 }  // namespace smooth::calib

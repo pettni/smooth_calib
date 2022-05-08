@@ -1,4 +1,4 @@
-#include "smooth/calib/simple_measurement.hpp"
+#include "smooth/calib/measurement.hpp"
 
 #include <smooth/spline/cumulative_spline.hpp>
 
@@ -6,7 +6,7 @@
 
 namespace smooth::calib {
 
-SimpleMeasurement::SimpleMeasurement(
+Measurement::Measurement(
   std::shared_ptr<const Sensor> sensor,
   double t_S,
   const VecX & y,
@@ -19,13 +19,13 @@ SimpleMeasurement::SimpleMeasurement(
   }
 }
 
-SimpleMeasurement::~SimpleMeasurement() = default;
+Measurement::~Measurement() = default;
 
-int SimpleMeasurement::n_y() const { return static_cast<int>(m_y.size()); }
+int Measurement::n_y() const { return static_cast<int>(m_y.size()); }
 
-std::pair<double, double> SimpleMeasurement::t_lim() const { return std::make_pair(m_t_S, m_t_S); }
+std::pair<double, double> Measurement::t_lim() const { return std::make_pair(m_t_S, m_t_S); }
 
-std::vector<const VarBase *> SimpleMeasurement::variables() const
+std::vector<const VarBase *> Measurement::variables() const
 {
   std::vector<const VarBase *> ret{
     &m_sensor->t_BS(),
@@ -45,7 +45,7 @@ inline static const Eigen::Map<
     Eigen::Map<const Eigen::Matrix<double, kSplineDeg + 1, kSplineDeg + 1, Eigen::RowMajor>>(
       cum_basis_pre[0].data());
 
-VecX SimpleMeasurement::operator()(const VariableManager & vm) const
+VecX Measurement::operator()(const VariableManager & vm) const
 {
   const auto & var_P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
   const auto & var_t_BS = vm.get_val<double>(&m_sensor->t_BS());
@@ -76,7 +76,7 @@ VecX SimpleMeasurement::operator()(const VariableManager & vm) const
   return m_sqrt_inf * (this->h(data) - m_y);
 }
 
-std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableManager & vm) const
+std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager & vm) const
 {
   const auto & var_P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
   const auto & var_t_BS = vm.get_val<double>(&m_sensor->t_BS());
@@ -210,17 +210,17 @@ std::vector<Residual::JacobianBlock> SimpleMeasurement::Jblocks(const VariableMa
   return res;
 }
 
-std::optional<MatX> SimpleMeasurement::dh_dPS(const EvalData &) const { return {}; }
+std::optional<MatX> Measurement::dh_dPS(const EvalData &) const { return {}; }
 
-std::optional<MatX> SimpleMeasurement::dh_dvS(const EvalData &) const { return {}; }
+std::optional<MatX> Measurement::dh_dvS(const EvalData &) const { return {}; }
 
-std::optional<MatX> SimpleMeasurement::dh_daS(const EvalData &) const { return {}; }
+std::optional<MatX> Measurement::dh_daS(const EvalData &) const { return {}; }
 
-std::optional<MatX> SimpleMeasurement::dh_dintr(const EvalData &) const { return {}; }
+std::optional<MatX> Measurement::dh_dintr(const EvalData &) const { return {}; }
 
-std::optional<MatX> SimpleMeasurement::dh_dextra(const EvalData &) const { return {}; }
+std::optional<MatX> Measurement::dh_dextra(const EvalData &) const { return {}; }
 
-void SimpleMeasurement::sample_inplace(const EvalData::Kinematics & kin, const VecX & std)
+void Measurement::sample_inplace(const EvalData::Kinematics & kin, const VecX & std)
 {
   if (n_y() != std.size()) { throw std::runtime_error("Invalid noise size"); }
 

@@ -9,18 +9,12 @@ namespace smooth::calib {
 
 /**
  * @brief A sensor has a position, clock offset, and intrinsic parameters.
+ *
+ * This is a base class that is not intended for direct usage.
  */
 class Sensor
 {
 public:
-  /**
-   * @brief Constructor.
-   *
-   * @param name sensor identifier
-   * @param n_intr Number of intrinsic calibration parameters.
-   */
-  Sensor(std::string name, int n_intr);
-
   /// @brief Destructor
   virtual ~Sensor();
 
@@ -36,16 +30,27 @@ public:
 
   //!@{
   //! Mutable accessor
-  Var<double> & t_BS();
-  Var<SE3d> & P_BS();
-  Var<VecX> & intr();
+  std::shared_ptr<Var<double>> & t_BS();
+  std::shared_ptr<Var<SE3d>> & P_BS();
+  std::shared_ptr<Var<VecX>> & intr();
   //!@}
+
+protected:
+  /**
+   * @brief Constructor.
+   *
+   * @param name sensor identifier
+   * @param n_intr Number of intrinsic calibration parameters.
+   *
+   * On construction new variables are created. They can be updated by calling the mutable accessors.
+   */
+  Sensor(std::string name, int n_intr);
 
 private:
   std::string m_name;
-  Var<double> m_t_BS;
-  Var<SE3d> m_P_BS;
-  Var<VecX> m_intr;
+  std::shared_ptr<Var<double>> m_t_BS;
+  std::shared_ptr<Var<SE3d>> m_P_BS;
+  std::shared_ptr<Var<VecX>> m_intr;
 };
 
 }  // namespace smooth::calib
