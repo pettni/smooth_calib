@@ -4,8 +4,8 @@
 
 #include <memory>
 
-#include "../measurement.hpp"
-#include "../sensors/accelerometer.hpp"
+#include "../../sensors/accelerometer.hpp"
+#include "measurement.hpp"
 
 namespace smooth::calib {
 
@@ -26,10 +26,10 @@ public:
    */
   Acceleration(
     std::shared_ptr<const Accelerometer> sensor,
-    double t_S            = 0,
-    const VecX & y        = VecX::Zero(3),
-    const MatX & sqrt_inf = MatX::Identity(3, 3),
-    double g              = 9.81);
+    double t_S             = 0,
+    const VecXd & y        = VecXd::Zero(3),
+    const MatXd & sqrt_inf = MatXd::Identity(3, 3),
+    double g               = 9.81);
 
   /**
    * @brief Access acceleration.

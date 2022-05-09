@@ -1,18 +1,21 @@
-#include "smooth/calib/measurement.hpp"
+#include "smooth/calib/residuals/measurements/measurement.hpp"
 
 #include <smooth/spline/cumulative_spline.hpp>
 
 #include <ranges>
+
+#include "../../common.hpp"
 
 namespace smooth::calib {
 
 Measurement::Measurement(
   std::shared_ptr<const Sensor> sensor,
   double t_S,
-  const VecX & y,
-  const MatX & sqrt_inf,
-  std::shared_ptr<const Var<VecX>> extravar)
-    : Residual(), m_sensor(sensor), m_t_S(t_S), m_y(y), m_sqrt_inf(sqrt_inf), m_extravar(extravar)
+  const VecXd & y,
+  const MatXd & sqrt_inf,
+  std::shared_ptr<const Var<VecXd>> extravar)
+    : Residual(), m_sensor(std::move(sensor)), m_t_S(t_S), m_y(y), m_sqrt_inf(sqrt_inf),
+      m_extravar(std::move(extravar))
 {
   if (m_y.size() != m_sqrt_inf.cols() || m_y.size() != m_sqrt_inf.rows()) {
     throw std::invalid_argument("y and sqrt_inf must have same size");
@@ -36,20 +39,11 @@ std::vector<const VarBase *> Measurement::variables() const
   return ret;
 }
 
-static constexpr auto cum_basis_pre =
-  polynomial_cumulative_basis<PolynomialBasis::Bspline, kSplineDeg, double>();
-
-inline static const Eigen::Map<
-  const Eigen::Matrix<double, kSplineDeg + 1, kSplineDeg + 1, Eigen::RowMajor>>
-  cum_basis =
-    Eigen::Map<const Eigen::Matrix<double, kSplineDeg + 1, kSplineDeg + 1, Eigen::RowMajor>>(
-      cum_basis_pre[0].data());
-
-VecX Measurement::operator()(const VariableManager & vm) const
+VecXd Measurement::operator()(const VariableManager & vm) const
 {
   const auto & var_P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
   const auto & var_t_BS = vm.get_val<double>(&m_sensor->t_BS());
-  const auto & var_intr = vm.get_val<VecX>(&m_sensor->intr());
+  const auto & var_intr = vm.get_val<VecXd>(&m_sensor->intr());
 
   const auto Ad_SB = var_P_BS.inverse().Ad();
   const double t_B = var_t_BS + m_t_S;
@@ -70,7 +64,7 @@ VecX Measurement::operator()(const VariableManager & vm) const
         .a_S  = Ad_SB * a_B,
       },
     .intr  = var_intr,
-    .extra = m_extravar ? vm.get_val<VecX>(m_extravar.get()) : VecX::Zero(0),
+    .extra = m_extravar ? vm.get_val<VecXd>(m_extravar.get()) : VecXd::Zero(0),
   };
 
   return m_sqrt_inf * (this->h(data) - m_y);
@@ -80,7 +74,7 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
 {
   const auto & var_P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
   const auto & var_t_BS = vm.get_val<double>(&m_sensor->t_BS());
-  const auto & var_intr = vm.get_val<VecX>(&m_sensor->intr());
+  const auto & var_intr = vm.get_val<VecXd>(&m_sensor->intr());
 
   const auto Ad_SB = var_P_BS.inverse().Ad();
   const double t_B = var_t_BS + m_t_S;
@@ -88,6 +82,7 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
   const auto [u, xs_var] = vm.get_kin(t_B);
   const auto getvar = [&vm](const VarBase * ptr) -> const SE3d & { return vm.get_val<SE3d>(ptr); };
   const auto xs     = std::views::transform(xs_var, getvar);
+  const auto n_xs   = static_cast<Eigen::Index>(std::ranges::size(xs));
 
   Tangent<SE3d> v_B, a_B;
   const SE3d P_WB = cspline_eval_gs<kSplineDeg>(xs, cum_basis, u, v_B, a_B);
@@ -101,7 +96,7 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
         .a_S  = Ad_SB * a_B,
       },
     .intr  = var_intr,
-    .extra = m_extravar ? vm.get_val<VecX>(m_extravar.get()) : VecX::Zero(0),
+    .extra = m_extravar ? vm.get_val<VecXd>(m_extravar.get()) : VecXd::Zero(0),
   };
 
   SplineJacobian<SE3d, kSplineDeg> dv_B_dxs, da_B_dxs;
@@ -113,16 +108,16 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
   const auto dh_dintr  = this->dh_dintr(data);
   const auto dh_dextra = this->dh_dextra(data);
 
-  std::optional<MatX> dh_dP_BS{};
-  std::optional<MatX> dh_dP_WB{};
-  std::optional<MatX> dh_dv_B{};
-  std::optional<MatX> dh_da_B{};
+  std::optional<MatXd> dh_dP_BS{};
+  std::optional<MatXd> dh_dP_WB{};
+  std::optional<MatXd> dh_dv_B{};
+  std::optional<MatXd> dh_da_B{};
 
   if (dh_dP_WS.has_value()) {
     // P_WS = P_WB * P_BS
     // <==> dh_dP_BS = dh_dP_WS,
     //      dh_dP_WB = dh_dP_WS * Ad_SB
-    dh_dP_BS = dh_dP_BS.value_or(MatX::Zero(n_y(), 6)) + *dh_dP_WS;
+    dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(n_y(), 6)) + *dh_dP_WS;
     dh_dP_WB = *dh_dP_WS * Ad_SB;
   }
 
@@ -131,13 +126,13 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
     // d (Ad_X b)_X = -ad_(Ad_X b) * Ad_X,
     // ==> d (Ad_{P_SB} v_B)_{P_SB} = -ad_{Ad_{P_SB} v_B} Ad_{P_SB} = -ad_{v_S} Ad_{P_SB}
     // ==> d (Ad_{P_SB} v_B)_{P_BS} = -ad_{v_S} Ad_{P_SB} * (-Ad_{P_BS}) = ad_{v_S}      [inverse]
-    dh_dP_BS = dh_dP_BS.value_or(MatX::Zero(n_y(), 6)) + *dh_dv_S * ad<SE3d>(data.kin.v_S);
+    dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(n_y(), 6)) + *dh_dv_S * ad<SE3d>(data.kin.v_S);
     dh_dv_B  = *dh_dv_S * Ad_SB;
   }
 
   if (dh_da_S.has_value()) {
     // a_S = Ad_SB * a_B
-    dh_dP_BS = dh_dP_BS.value_or(MatX::Zero(n_y(), 6)) + *dh_da_S * ad<SE3d>(data.kin.a_S);
+    dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(n_y(), 6)) + *dh_da_S * ad<SE3d>(data.kin.a_S);
     dh_da_B  = *dh_da_S * Ad_SB;
   }
 
@@ -145,27 +140,27 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
 
   /// ADD KINEMATICS DERIVATIVES
 
-  std::optional<MatX> dh_dxs{};
-  std::optional<MatX> dh_dt_BS{};
+  std::optional<MatXd> dh_dxs{};
+  std::optional<MatXd> dh_dt_BS{};
 
   if (dh_dP_WB.has_value()) {
-    dh_dxs   = dh_dxs.value_or(MatX::Zero(n_y(), 6 * xs.size())) + *dh_dP_WB * dP_WB_dxs;
-    dh_dt_BS = dh_dt_BS.value_or(MatX::Zero(n_y(), 1)) + *dh_dP_WB * v_B;
+    dh_dxs   = dh_dxs.value_or(MatXd::Zero(n_y(), 6 * n_xs)) + *dh_dP_WB * dP_WB_dxs;
+    dh_dt_BS = dh_dt_BS.value_or(MatXd::Zero(n_y(), 1)) + *dh_dP_WB * v_B;
   }
 
   if (dh_dv_B.has_value()) {
-    dh_dxs   = dh_dxs.value_or(MatX::Zero(n_y(), 6 * xs.size())) + *dh_dv_B * dv_B_dxs;
-    dh_dt_BS = dh_dt_BS.value_or(MatX::Zero(n_y(), 1)) + *dh_dv_B * a_B;
+    dh_dxs   = dh_dxs.value_or(MatXd::Zero(n_y(), 6 * n_xs)) + *dh_dv_B * dv_B_dxs;
+    dh_dt_BS = dh_dt_BS.value_or(MatXd::Zero(n_y(), 1)) + *dh_dv_B * a_B;
   }
 
   if (dh_da_B.has_value()) {
-    dh_dxs = dh_dxs.value_or(MatX::Zero(n_y(), 6 * xs.size())) + *dh_da_B * da_B_dxs;
+    dh_dxs = dh_dxs.value_or(MatXd::Zero(n_y(), 6 * n_xs)) + *dh_da_B * da_B_dxs;
     // TODO don't have snap..
-    // dh_dt_BS          = dh_dt_BS.value_or(MatX::Zero(n_y(), 1)) + *dh_da_B * s_B;
+    // dh_dt_BS          = dh_dt_BS.value_or(MatXd::Zero(n_y(), 1)) + *dh_da_B * s_B;
   }
 
   if (dh_dxs.has_value()) {
-    for (auto i = 0u; i < xs.size(); ++i) {
+    for (auto i = 0u; i < n_xs; ++i) {
       res.push_back(JacobianBlock{
         .var = xs_var[i],
         .J   = m_sqrt_inf * dh_dxs->middleCols<6>(6 * i),
@@ -210,17 +205,17 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
   return res;
 }
 
-std::optional<MatX> Measurement::dh_dPS(const EvalData &) const { return {}; }
+std::optional<MatXd> Measurement::dh_dPS(const EvalData &) const { return {}; }
 
-std::optional<MatX> Measurement::dh_dvS(const EvalData &) const { return {}; }
+std::optional<MatXd> Measurement::dh_dvS(const EvalData &) const { return {}; }
 
-std::optional<MatX> Measurement::dh_daS(const EvalData &) const { return {}; }
+std::optional<MatXd> Measurement::dh_daS(const EvalData &) const { return {}; }
 
-std::optional<MatX> Measurement::dh_dintr(const EvalData &) const { return {}; }
+std::optional<MatXd> Measurement::dh_dintr(const EvalData &) const { return {}; }
 
-std::optional<MatX> Measurement::dh_dextra(const EvalData &) const { return {}; }
+std::optional<MatXd> Measurement::dh_dextra(const EvalData &) const { return {}; }
 
-void Measurement::sample_inplace(const EvalData::Kinematics & kin, const VecX & std)
+void Measurement::sample_inplace(const EvalData::Kinematics & kin, const VecXd & std)
 {
   if (n_y() != std.size()) { throw std::runtime_error("Invalid noise size"); }
 

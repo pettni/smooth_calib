@@ -12,7 +12,7 @@
 
 namespace smooth::calib {
 
-using ReduVariant = std::variant<std::monostate, VecX, SO3d, SE3d>;
+using ReduVariant = std::variant<std::monostate, VecXd, SO3d, SE3d>;
 
 /// @brief Helper type for std::visit
 template<class... Ts>
@@ -41,7 +41,7 @@ inline ReduVariant full_to_red(const VarVariant & full_val, const Eigen::VectorX
         if (dof == 6) {
           return x;
         } else if (dof == 0) {
-          return VecX{{}};
+          return VecXd{{}};
         } else if (I == Eigen::VectorXi{{0, 1, 2}}) {
           return x.r3();
         } else if (I == Eigen::VectorXi{{3, 4, 5}}) {
@@ -50,13 +50,13 @@ inline ReduVariant full_to_red(const VarVariant & full_val, const Eigen::VectorX
           throw std::runtime_error("Invalid param of SE3");
         }
       },
-      [&](const VecX & x) -> ReduVariant {
-        VecX var_red(dof);
+      [&](const VecXd & x) -> ReduVariant {
+        VecXd var_red(dof);
         for (auto i = 0u; i < dof; ++i) { var_red(i) = x(I(i)); }
         return var_red;
       },
       [&](const double & x) -> ReduVariant {
-        VecX var_red(dof);
+        VecXd var_red(dof);
         if (I.size() == 1) { var_red(0) = x; }
         return var_red;
       },
@@ -78,19 +78,19 @@ red_to_full(VarVariant & full_val, const ReduVariant & redu_val, const Eigen::Ve
         } else if (dof == 0) {
           // do nothing
         } else if (I == Eigen::VectorXi{{0, 1, 2}}) {
-          x.r3() = std::get<VecX>(redu_val);
+          x.r3() = std::get<VecXd>(redu_val);
         } else if (I == Eigen::VectorXi{{3, 4, 5}}) {
           x.so3() = std::get<SO3d>(redu_val);
         } else {
           throw std::runtime_error("Invalid param of SE3");
         }
       },
-      [&](VecX & x) {
-        const auto & var_red = std::get<VecX>(redu_val);
+      [&](VecXd & x) {
+        const auto & var_red = std::get<VecXd>(redu_val);
         for (auto i = 0u; i < dof; ++i) { x(I(i)) = var_red(i); }
       },
       [&](double & x) {
-        const auto & var_red = std::get<VecX>(redu_val);
+        const auto & var_red = std::get<VecXd>(redu_val);
         if (I.size() == 1) { x = var_red(0); }
       },
       [](std::monostate) { throw std::runtime_error("Invalid variant"); },

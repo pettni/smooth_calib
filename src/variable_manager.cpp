@@ -2,6 +2,8 @@
 
 #include "smooth/calib/variable_manager.hpp"
 
+#include "common.hpp"
+
 namespace smooth::calib {
 
 VariableManager::VariableManager(double kin_dt)
@@ -23,7 +25,7 @@ void VariableManager::update_tlim(double t0, double t1)
     kSplineDeg + static_cast<std::size_t>((t1 + m_kin_dt - m_kin_t0) / m_kin_dt);
 
   // add new variables (priors and stdev doesn't matter)
-  m_kin_vars.resize(n_knots, Var<SE3d>{SE3d::Identity(), VecX::Zero(6)});
+  m_kin_vars.resize(n_knots, Var<SE3d>{SE3d::Identity(), VecXd::Zero(6)});
 
   for (const auto & x : m_kin_vars) { m_var_val.insert({&x, SE3d::Identity()}); }
 }

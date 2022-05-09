@@ -4,8 +4,8 @@
 
 #include <memory>
 
-#include "types.hpp"
-#include "variable.hpp"
+#include "../types.hpp"
+#include "../variable.hpp"
 
 namespace smooth::calib {
 
@@ -27,14 +27,14 @@ public:
   //! Non-mutable accessor.
   const Var<double> & t_BS() const;
   const Var<SE3d> & P_BS() const;
-  const Var<VecX> & intr() const;
+  const Var<VecXd> & intr() const;
   //!@}
 
   //!@{
   //! Mutable accessor
   std::shared_ptr<Var<double>> & t_BS();
   std::shared_ptr<Var<SE3d>> & P_BS();
-  std::shared_ptr<Var<VecX>> & intr();
+  std::shared_ptr<Var<VecXd>> & intr();
   //!@}
 
 protected:
@@ -44,7 +44,8 @@ protected:
    * @param name sensor identifier
    * @param n_intr Number of intrinsic calibration parameters.
    *
-   * On construction new variables are created. They can be updated by calling the mutable accessors.
+   * On construction new variables are created. They can be updated by calling the mutable
+   * accessors.
    */
   Sensor(std::string name, int n_intr);
 
@@ -52,7 +53,7 @@ private:
   std::string m_name;
   std::shared_ptr<Var<double>> m_t_BS;
   std::shared_ptr<Var<SE3d>> m_P_BS;
-  std::shared_ptr<Var<VecX>> m_intr;
+  std::shared_ptr<Var<VecXd>> m_intr;
 };
 
 }  // namespace smooth::calib

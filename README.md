@@ -19,8 +19,8 @@ ROADMAP
   - [x] Gyro
   - [x] Projected landmarks (pinhole)
   - [ ] Calibration board (pinhole)
-  - [ ] Pointcloud
-  - [ ] Vehicle dynamics
+  - [/] Pointcloud
+  - [/] Vehicle dynamics
 - [x] Data generation spline in test (Vehicle + Gyro + landmarks + Accelerometer)
 - [x] Make sure calibration routine is correct 
   - [x] Make class:
@@ -31,18 +31,20 @@ ROADMAP
   - [x] Finalize derivatives
   - [x] Test derivatives with numerical differentiation
     - Tests with a single sample
-    - IMU won't work because already using autodiff...
+    - ~~IMU won't work because already using autodiff...~~
 - Regularization
   - [x] Remember initial conditions
   - [ ] Add prior residuals
   - [x] Sample normalization
   - [ ] Freeze x0 of spline
+- [ ] Move ideal measurement models to Sensors?
 - [ ] Solve optimization problem
   - Internal solver
   - Ceres wrapper (already have the block structure..)?
-- [ ] Multi-sensor measurements: Sensor * -> std::vector<Sensor *>
 - [ ] Multi-phase calibration: jointly fit multiple movement splines. Use the same sensor objects but different Measurements and Samples.
 - [ ] LIDAR.....
+  - [x] Objective
+  - [ ] Derivative
 - [ ] Initialization: iteratively add samples by order of time
 - Math stuff:
   - [x] Derivatives of spline velocity and acceleration w.r.t. control pts
@@ -64,14 +66,15 @@ MEASUREMENT FUNCTIONS
 Measurement : (kin, extr, intr, extr)  -> yhat,  r = yhat - y   --- data is y
 Lidar       : ({kin}, data)            -> r
 Pose        : (extr1, extr2)           -> r = P1 \ominus P2
+Dyn         : (kin, intr, t)           -> r = a - f(t,x,v,intr)
 
-Add base class Residual
-
-    Residual
-    |       |
-LidarRes  Measurement
-          |    |    |
-        Acc   Rate PixelLm
+```
+  Residual
+  |     |
+ NDT Measurement
+     |    |    |
+   Acc   Rate PixelLm
+```
 
 LIDAR
 =====

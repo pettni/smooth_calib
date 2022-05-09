@@ -1,6 +1,6 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include "smooth/calib/measurements/acceleration.hpp"
+#include "smooth/calib/residuals/measurements/acceleration.hpp"
 
 #include <smooth/compat/autodiff.hpp>
 
@@ -24,8 +24,8 @@ Eigen::Vector3<T> accel_h(
 Acceleration::Acceleration(
   std::shared_ptr<const Accelerometer> sensor,
   double t_S,
-  const VecX & y,
-  const MatX & sqrt_inf,
+  const VecXd & y,
+  const MatXd & sqrt_inf,
   double g)
     : Measurement(sensor, t_S, y, sqrt_inf), m_g(g)
 {

@@ -1,6 +1,6 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include "smooth/calib/measurements/rate.hpp"
+#include "smooth/calib/residuals/measurements/rate.hpp"
 
 #include <smooth/compat/autodiff.hpp>
 
@@ -20,7 +20,7 @@ Eigen::Vector3<T> gyro_h(const Tangent<SE3<T>> & v_S, const Eigen::VectorX<T> & 
   return s.asDiagonal() * CS * (v_S.template tail<3>() + b);
 }
 
-Rate::Rate(std::shared_ptr<const Gyro> sensor, double t_S, const VecX & y, const MatX & sqrt_inf)
+Rate::Rate(std::shared_ptr<const Gyro> sensor, double t_S, const VecXd & y, const MatXd & sqrt_inf)
     : Measurement(sensor, t_S, y, sqrt_inf)
 {}
 

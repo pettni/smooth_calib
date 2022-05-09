@@ -1,6 +1,6 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include "smooth/calib/residual.hpp"
+#include "smooth/calib/residuals/residual.hpp"
 
 namespace smooth::calib {
 

@@ -1,6 +1,6 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include "smooth/calib/measurements/landmark_pixel.hpp"
+#include "smooth/calib/residuals/measurements/landmark_pixel.hpp"
 
 #include <smooth/compat/autodiff.hpp>
 
@@ -39,12 +39,16 @@ camera_h(const SE3<T> & P_WS, const Eigen::Vector3<T> & lm_W, const Eigen::Vecto
 
 LandMarkPixel::LandMarkPixel(
   std::shared_ptr<const Camera> sensor,
-  const std::shared_ptr<Var<VecX>> & lm,
+  std::shared_ptr<Var<VecXd>> lm,
   double t_S,
-  const VecX & y,
-  const MatX & sqrt_inf)
-    : Measurement(sensor, t_S, y, sqrt_inf, lm)
-{}
+  const VecXd & y,
+  const MatXd & sqrt_inf)
+    : Measurement(sensor, t_S, y, sqrt_inf, std::move(lm))
+{
+  if (extravar()->dof() != 3) {
+    throw std::runtime_error("LandMarkPixel: Landmark variable must be a 3-vector");
+  }
+}
 
 Eigen::VectorXd LandMarkPixel::h(const EvalData & data) const
 {

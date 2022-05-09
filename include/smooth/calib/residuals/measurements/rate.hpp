@@ -4,8 +4,8 @@
 
 #include <memory>
 
-#include "../sensors/gyro.hpp"
-#include "../measurement.hpp"
+#include "../../sensors/gyro.hpp"
+#include "measurement.hpp"
 
 namespace smooth::calib {
 
@@ -25,9 +25,9 @@ public:
    */
   Rate(
     std::shared_ptr<const Gyro> sensor,
-    double t_S            = 0,
-    const VecX & y        = VecX::Zero(3),
-    const MatX & sqrt_inf = MatX::Identity(3, 3));
+    double t_S             = 0,
+    const VecXd & y        = VecXd::Zero(3),
+    const MatXd & sqrt_inf = MatXd::Identity(3, 3));
 
   Eigen::VectorXd h(const EvalData & data) const override;
   std::optional<Eigen::MatrixXd> dh_dvS(const EvalData & data) const override;

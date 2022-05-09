@@ -80,7 +80,7 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & resi
 
         std::visit(
           overloaded{
-            [&](const VecX &) {
+            [&](const VecXd &) {
               x_type = Impl::VarInfo::PTypes::Rn;
               beg    = dof_rn;
               x_pos  = n_rn++;
@@ -159,7 +159,7 @@ Calibrator::get_x0() const
 {
   ManifoldVector<SE3d> var_se3(m_impl->n_se3);
   ManifoldVector<SO3d> var_so3(m_impl->n_so3);
-  ManifoldVector<VecX> var_rn(m_impl->n_rn);
+  ManifoldVector<VecXd> var_rn(m_impl->n_rn);
 
   for (auto & [var, info] : m_impl->var_info) {
     const auto & full_val = m_vm.get_val_variant(var);
@@ -167,7 +167,7 @@ Calibrator::get_x0() const
     const auto x_pos      = info.x_pos;
     std::visit(
       overloaded{
-        [&](const VecX & x) { var_rn[x_pos] = x; },
+        [&](const VecXd & x) { var_rn[x_pos] = x; },
         [&](const SO3d & x) { var_so3[x_pos] = x; },
         [&](const SE3d & x) { var_se3[x_pos] = x; },
         [](std::monostate) { throw std::runtime_error("Invalid variant"); },
@@ -178,14 +178,14 @@ Calibrator::get_x0() const
   return std::make_tuple(var_rn, var_so3, var_se3);
 }
 
-VecX Calibrator::operator()(
+VecXd Calibrator::operator()(
   const ManifoldVector<Eigen::VectorXd> & x_rn,
   const ManifoldVector<SO3d> & x_so3,
   const ManifoldVector<SE3d> & x_se3)
 {
   update_variables(x_rn, x_so3, x_se3);
 
-  VecX r = VecX::Zero(m_impl->n_res);
+  VecXd r = VecXd::Zero(m_impl->n_res);
 
   for (Eigen::Index row = 0u; const auto & residual : m_residuals) {
     const auto ny      = residual->n_y();

@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "../sensor.hpp"
+#include "sensor.hpp"
 
 namespace smooth::calib {
 

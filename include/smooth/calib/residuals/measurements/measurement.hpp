@@ -4,8 +4,8 @@
 
 #include <random>
 
-#include "residual.hpp"
-#include "sensor.hpp"
+#include "../residual.hpp"
+#include "../../sensors/sensor.hpp"
 
 namespace smooth::calib {
 
@@ -41,9 +41,9 @@ public:
     /// @brief Sensor kinematics.
     Kinematics kin;
     /// @brief Sensor intrinsics.
-    VecX intr;
+    VecXd intr;
     /// @brief Extra variable.
-    VecX extra;
+    VecXd extra;
   };
 
   virtual ~Measurement();
@@ -54,16 +54,16 @@ public:
   int n_y() const override;
   std::pair<double, double> t_lim() const override;
   std::vector<const VarBase *> variables() const override;
-  VecX operator()(const VariableManager & vm) const override;
+  VecXd operator()(const VariableManager & vm) const override;
   std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const override;
   //!@}
 
   //!@{
   //! Accessors
   std::shared_ptr<const Sensor> sensor() const { return m_sensor; }
-  std::shared_ptr<const Var<VecX>> extravar() const { return m_extravar; }
-  const VecX & y() const { return m_y; }
-  const MatX & sqrt_inf() const { return m_sqrt_inf; }
+  std::shared_ptr<const Var<VecXd>> extravar() const { return m_extravar; }
+  const VecXd & y() const { return m_y; }
+  const MatXd & sqrt_inf() const { return m_sqrt_inf; }
   //!@}
 
   /**
@@ -72,7 +72,7 @@ public:
    * @param data measurement function variables
    * @return residual vector of size n_y()
    */
-  virtual VecX h(const EvalData & data) const = 0;
+  virtual VecXd h(const EvalData & data) const = 0;
 
   /**
    * @brief Derivative w.r.t. sensor pose.
@@ -126,7 +126,7 @@ public:
    *
    * @note For testing purposes.
    */
-  void sample_inplace(const EvalData::Kinematics & kin, const VecX & std);
+  void sample_inplace(const EvalData::Kinematics & kin, const VecXd & std);
 
 protected:
   /**
@@ -135,9 +135,9 @@ protected:
   Measurement(
     std::shared_ptr<const Sensor> sensor,
     double t_S,
-    const VecX & y,
-    const MatX & sqrt_inf,
-    std::shared_ptr<const Var<VecX>> extravar = nullptr);
+    const VecXd & y,
+    const MatXd & sqrt_inf,
+    std::shared_ptr<const Var<VecXd>> extravar = nullptr);
 
 private:
   /// @brief Sensor that performed measurement.
@@ -145,11 +145,11 @@ private:
   /// @brief Measurement time (sensor time).
   double m_t_S;
   /// @brief Measurement result.
-  VecX m_y;
+  VecXd m_y;
   /// @brief Measurement square root information.
-  MatX m_sqrt_inf;
+  MatXd m_sqrt_inf;
   /// @brief Extra variable
-  std::shared_ptr<const Var<VecX>> m_extravar;
+  std::shared_ptr<const Var<VecXd>> m_extravar;
 };
 
 }  // namespace smooth::calib

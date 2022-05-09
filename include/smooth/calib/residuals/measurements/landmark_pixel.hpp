@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "../sensors/camera.hpp"
-#include "../measurement.hpp"
+#include "../../sensors/camera.hpp"
+#include "measurement.hpp"
 
 namespace smooth::calib {
 
@@ -24,10 +24,10 @@ public:
    */
   LandMarkPixel(
     std::shared_ptr<const Camera> sensor,
-    const std::shared_ptr<Var<VecX>> & lm,
-    double t_S            = 0,
-    const VecX & y        = VecX{{0, 0}},
-    const MatX & sqrt_inf = MatX::Identity(2, 2));
+    std::shared_ptr<Var<VecXd>> lm,
+    double t_S             = 0,
+    const VecXd & y        = VecXd{{0, 0}},
+    const MatXd & sqrt_inf = MatXd::Identity(2, 2));
 
   Eigen::VectorXd h(const EvalData & data) const override;
   std::optional<Eigen::MatrixXd> dh_dPS(const EvalData & data) const override;

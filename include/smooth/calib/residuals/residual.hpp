@@ -4,7 +4,7 @@
 
 #include <optional>
 
-#include "variable_manager.hpp"
+#include "../variable_manager.hpp"
 
 namespace smooth::calib {
 

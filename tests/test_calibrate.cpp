@@ -1,27 +1,4 @@
-// smooth_calib: Sensor Calibration for Mobile Robots
-// https://github.com/pettni/smooth
-//
-// Licensed under the MIT License <http://opensource.org/licenses/MIT>.
-//
-// Copyright (c) 2021 Petter Nilsson
-//
-// Permission is hereby granted, free of charge, to any person obtaining a copy
-// of this software and associated documentation files (the "Software"), to deal
-// in the Software without restriction, including without limitation the rights
-// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-// copies of the Software, and to permit persons to whom the Software is
-// furnished to do so, subject to the following conditions:
-//
-// The above copyright notice and this permission notice shall be included in
-// all copies or substantial portions of the Software.
-//
-// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-// SOFTWARE.
+// Copyright (C) 2022 Petter Nilsson. MIT License.
 
 #include <gtest/gtest.h>
 
@@ -29,9 +6,9 @@
 #include <smooth/spline/bspline.hpp>
 
 #include <smooth/calib/calibrator.hpp>
-#include <smooth/calib/measurements/acceleration.hpp>
-#include <smooth/calib/measurements/landmark_pixel.hpp>
-#include <smooth/calib/measurements/rate.hpp>
+#include <smooth/calib/residuals/measurements/acceleration.hpp>
+#include <smooth/calib/residuals/measurements/landmark_pixel.hpp>
+#include <smooth/calib/residuals/measurements/rate.hpp>
 
 using namespace smooth::calib;
 
@@ -52,7 +29,7 @@ TEST(Calibrate, SplineData)
   s2->t_BS()->prior_std().setConstant(-1);
   s3->t_BS()->prior_std().setConstant(-1);
 
-  auto lm = std::make_shared<Var<VecX>>(VecX{{1, 2, 3}}, VecX::Ones(3));
+  auto lm = std::make_shared<Var<VecXd>>(VecXd{{1, 2, 3}}, VecXd::Ones(3));
 
   smooth::SE3d P_BS1(smooth::SO3d::Identity(), Eigen::Vector3d{1, 0, 0.5});
   smooth::SE3d P_BS2(smooth::SO3d::rot_x(0.5), Eigen::Vector3d{0, 0.2, 0});

@@ -7,7 +7,7 @@
 #include <Eigen/Sparse>
 #include <smooth/manifold_vector.hpp>
 
-#include "residual.hpp"
+#include "residuals/residual.hpp"
 #include "types.hpp"
 #include "variable_manager.hpp"
 

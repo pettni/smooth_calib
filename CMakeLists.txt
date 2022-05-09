@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
+
 project(smooth_calib VERSION 0.0.1)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -17,16 +18,20 @@ find_package(smooth REQUIRED)
 
 add_library(calib SHARED
   src/calibrator.cpp
-  src/measurements/acceleration.cpp
-  src/measurements/landmark_pixel.cpp
-  src/measurements/rate.cpp
-  src/residual.cpp
-  src/sensor.cpp
+  src/residuals/measurements/acceleration.cpp
+  src/residuals/measurements/landmark_pixel.cpp
+  src/residuals/measurements/measurement.cpp
+  src/residuals/measurements/rate.cpp
+  src/residuals/measurements/dynamics_measurement.cpp
+  src/residuals/ndt_residual.cpp
+  src/residuals/residual.cpp
   src/sensors/accelerometer.cpp
   src/sensors/camera.cpp
+  src/sensors/dynamics.cpp
   src/sensors/gyro.cpp
+  src/sensors/lidar.cpp
+  src/sensors/sensor.cpp
   src/sensors/three_axis_sensor.cpp
-  src/measurement.cpp
   src/variable_manager.cpp
 )
 target_include_directories(calib
