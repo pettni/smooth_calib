@@ -8,7 +8,7 @@ namespace smooth::calib {
  * @brief Compute size, mean, and population covariance of a point range.
  */
 std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d>
-covariance(const std::ranges::range auto & xs)
+covariance(std::ranges::range auto && xs)
 {
   std::size_t n      = 0u;
   Eigen::Vector3d mu = Eigen::Vector3d::Zero();
