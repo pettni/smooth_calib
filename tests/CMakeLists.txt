@@ -34,6 +34,10 @@ target_link_libraries(
   # -fsanitize=undefined,address
 )
 
+add_executable(test_math test_math.cpp)
+target_link_libraries(test_math PRIVATE TestConfig)
+gtest_discover_tests(test_math)
+
 add_executable(test_sensors test_sensors.cpp)
 target_link_libraries(test_sensors PRIVATE TestConfig)
 gtest_discover_tests(test_sensors)

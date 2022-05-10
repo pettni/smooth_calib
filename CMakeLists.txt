@@ -42,8 +42,9 @@ PUBLIC
 target_link_libraries(calib
 PUBLIC
   Eigen3::Eigen
-  autodiff::autodiff
   smooth::smooth
+PRIVATE
+  autodiff::autodiff
 )
 target_compile_options(calib
 PRIVATE
