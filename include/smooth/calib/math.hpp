@@ -1,26 +1,47 @@
+/**
+ * @file
+ * @brief Math utilities.
+ */
+
 #pragma once
 
 #include <Eigen/Core>
-#include <Eigen/Eigenvalues>
 
 #include <ranges>
 
 namespace smooth::calib {
 
 /**
- * @brief Compute mean μ and covariance Σ for n 3D points ps.
+ * @brief Compute mean μ and covariance Σ of 3D points.
  *
+ * @param ps range of n Vector3d-like points.
  * @return {n, μ, Σ}
+ *
+ * Usage:
+ * @code
+ * Eigen::MatrixXd M = Eigen::MatrixXd::Random(100, 3);
+ * const auto [n, mu, Sigma] = covariance(M.rowwise());
+ *
+ * std::vector<Eigen::Vector3d> ps;
+ * const auto [mu, Sigma] = covariance(ps);
+ * @endcode
  */
-std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges::range auto && xs);
+std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges::range auto && ps);
 
 /**
- * @brief Calculate smallest eigenvalue λ of the covariance matrix for a set of points ps, and the
- * derivative λ/dp w.r.t. each point p in ps.
+ * @brief Calculate smallest eigenvalue λ = λ_min(Σ) of the covariance matrix Σ for a set of points
+ * \p ps, and the derivative λ/dp w.r.t. each point p in \p ps.
  *
+ * @param ps range of Vector3d-like points.
  * @return {λ, {dλ/dp0, ..., dλ/dpk, ...}}
  *
- * @warning Unclear if accurate for degenerate eigenvalues.
+ * @warning Unclear if accurate for covariance matrices with repeated eigenvalues.
+ *
+ * Usage:
+ * @code
+ * Eigen::MatrixXd M = Eigen::MatrixXd::Random(100, 3);
+ * const auto [l, dldps] = dlambda_dps(M.rowwise());
+ * @endcode
  */
 std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps);
 

@@ -105,8 +105,7 @@ NdtResidual::bucketize(const VariableManager & vm) const
     const double t_B = t_BS + t_S;  // t_BS
 
     const auto [u, xs_var] = vm.get_kin(t_B);
-    const auto xs          = transform(xs_var, getvar);
-    const SE3d P_WB        = cspline_eval_gs<kSplineDeg>(xs, cum_basis, u);  // P_WB, t_BS
+    const SE3d P_WB        = cspline_eval_gs<kSplineDeg>(xs_var | transform(getvar), cum_basis, u);
 
     if (P_AW.has_value()) { P_AW = P_WB.inverse(); }
 

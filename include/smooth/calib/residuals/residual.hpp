@@ -10,7 +10,7 @@ namespace smooth::calib {
 
 /**
  * @brief A residual is a function
- *  h : X -> Rn,
+ *  h : X -> R^{n_y},
  * where X is the set of all optimization variables.
  */
 class Residual

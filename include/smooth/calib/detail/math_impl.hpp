@@ -2,6 +2,8 @@
 
 #include "../math.hpp"
 
+#include <Eigen/Eigenvalues>
+
 namespace smooth::calib {
 
 std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges::range auto && ps)
@@ -17,17 +19,15 @@ std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges
     c += (p.reshaped() - mu) * dx.transpose();
   }
 
-  return {n, mu, c / n};
+  return {n, mu, n == 0 ? c : c / n};
 }
 
 std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps)
 {
   const auto [n, mu, S] = covariance(ps);
 
-  Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver(S);
-  const auto lambda          = solver.eigenvalues().x();
-  const Eigen::Vector3d v    = solver.eigenvectors().col(0);
-  const Eigen::Matrix3d dldS = v * v.transpose();
+  Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> saes(S);
+  const Eigen::Matrix3d dldS = saes.eigenvectors().col(0) * saes.eigenvectors().col(0).transpose();
 
   const auto dldp = [n = n, mu = mu, &dldS](const Eigen::Vector3d & p) -> Eigen::RowVector3d {
     const Eigen::Vector3d dp = (p - mu) / static_cast<double>(n);
@@ -39,7 +39,7 @@ std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::rang
   };
   const auto dldps = ps | std::views::transform(dldp);
 
-  return {lambda, std::vector(std::ranges::begin(dldps), std::ranges::end(dldps))};
+  return {saes.eigenvalues().x(), std::vector(std::ranges::begin(dldps), std::ranges::end(dldps))};
 }
 
 }  // namespace smooth::calib

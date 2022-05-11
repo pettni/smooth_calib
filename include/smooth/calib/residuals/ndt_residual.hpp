@@ -13,6 +13,7 @@ namespace smooth::calib {
 class NdtResidual : public Residual
 {
 public:
+  /// @brief 3D point with time stamp.
   struct Point
   {
     /// @brief Measurement time on sensor clock.
@@ -25,9 +26,9 @@ public:
    * @brief Constructor.
    *
    * @param sensor lidar (or similar) sensor that collected the data
-   * @param data pointcloud data
+   * @param pcl time-stamped pointcloud data
    */
-  NdtResidual(std::shared_ptr<const Lidar> sensor, const std::vector<Point> & pointcloud);
+  NdtResidual(std::shared_ptr<const Lidar> sensor, const std::vector<Point> & pcl);
 
   int n_y() const override;
   std::pair<double, double> t_lim() const override;

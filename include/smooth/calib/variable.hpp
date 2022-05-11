@@ -36,9 +36,9 @@ protected:
 };
 
 /**
- * @brief Variables type.
+ * @brief Variable type.
  */
-template<typename T>
+template<LieGroup X>
 class Var : public VarBase
 {
 public:
@@ -51,36 +51,31 @@ public:
    * A negative standard deviation entry means that the corresponding degree of freedom will not be
    * optimized.
    */
-  Var(const T & prior_val, const Eigen::VectorXd & prior_std)
+  Var(const X & prior_val, const Eigen::VectorXd & prior_std)
       : m_prior_val(prior_val), m_prior_std(prior_std)
-  {}
+  {
+    if (::smooth::dof(m_prior_val) != ::smooth::dof(prior_std)) {
+      throw std::runtime_error("Invalid variable dimension: dof(val) != dof(std)");
+    }
+  }
 
   /**
    * @brief Get variable prior value.
    */
-  const T & prior_val() const { return m_prior_val; }
+  const X & prior_val() const { return m_prior_val; }
 
   /**
    * @brief Get variable prior value (mutable).
    */
-  T & prior_val() { return m_prior_val; }
-
-  /**
-   * @brief Get variable prior standard deviation.
-   */
-  const Eigen::VectorXd & prior_std() const override { return m_prior_std; }
-
-  /**
-   * @brief Get variable prior standard deviation (mutable).
-   */
-  Eigen::VectorXd & prior_std() override { return m_prior_std; }
+  X & prior_val() { return m_prior_val; }
 
   Eigen::Index dof() const override { return ::smooth::dof(m_prior_val); }
-
   VarVariant prior_val_variant() const override { return m_prior_val; }
+  const Eigen::VectorXd & prior_std() const override { return m_prior_std; }
+  Eigen::VectorXd & prior_std() override { return m_prior_std; }
 
 private:
-  T m_prior_val;
+  X m_prior_val;
   Eigen::VectorXd m_prior_std;
 };
 
