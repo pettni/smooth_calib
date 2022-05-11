@@ -4,12 +4,12 @@
 
 namespace smooth::calib {
 
-std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d>
-covariance(std::ranges::range auto && ps)
+std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges::range auto && ps)
 {
   std::size_t n      = 0u;
   Eigen::Vector3d mu = Eigen::Vector3d::Zero();
   Eigen::Matrix3d c  = Eigen::Matrix3d::Zero();
+
   for (const auto & p : ps) {
     ++n;
     const Eigen::Vector3d dx = p.reshaped() - mu;
@@ -20,21 +20,26 @@ covariance(std::ranges::range auto && ps)
   return {n, mu, c / n};
 }
 
-std::pair<double, std::vector<Eigen::RowVector3d>> lambda_min(std::ranges::range auto && ps)
+std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps)
 {
-  const auto n_mu_S = covariance(ps);
-  const auto l_dldS = dlambda_dSigma(std::get<2>(n_mu_S));
+  const auto [n, mu, S] = covariance(ps);
 
-  std::ranges::transform_view rout(ps, [&](const Eigen::Vector3d & p) -> Eigen::RowVector3d {
-    const auto [dS_dpx, dS_dpy, dS_dpz] = dSigma_dp(p, std::get<0>(n_mu_S), std::get<1>(n_mu_S));
-    return {
-      std::get<1>(l_dldS).cwiseProduct(dS_dpx).sum(),
-      std::get<1>(l_dldS).cwiseProduct(dS_dpy).sum(),
-      std::get<1>(l_dldS).cwiseProduct(dS_dpz).sum(),
-    };
-  });
+  Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver(S);
+  const auto lambda          = solver.eigenvalues().x();
+  const Eigen::Vector3d v    = solver.eigenvectors().col(0);
+  const Eigen::Matrix3d dldS = v * v.transpose();
 
-  return {std::get<0>(l_dldS), std::vector(std::ranges::begin(rout), std::ranges::end(rout))};
+  std::ranges::transform_view rout(
+    ps, [n = n, mu = mu, &dldS](const Eigen::Vector3d & p) -> Eigen::RowVector3d {
+      const Eigen::Vector3d dp = (p - mu) / static_cast<double>(n);
+      return {
+        dldS.col(0).cwiseProduct(dp).sum() + dldS.row(0).transpose().cwiseProduct(dp).sum(),
+        dldS.col(1).cwiseProduct(dp).sum() + dldS.row(1).transpose().cwiseProduct(dp).sum(),
+        dldS.col(2).cwiseProduct(dp).sum() + dldS.row(2).transpose().cwiseProduct(dp).sum(),
+      };
+    });
+
+  return {lambda, std::vector(std::ranges::begin(rout), std::ranges::end(rout))};
 }
 
 }  // namespace smooth::calib

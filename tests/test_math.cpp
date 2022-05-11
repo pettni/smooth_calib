@@ -29,79 +29,41 @@ TEST(Math, Sigma)
   }
 }
 
-TEST(Math, dSigma_dp)
-{
-  Eigen::Matrix<double, 10, 3> ps;
-  std::srand(5);
-  ps.setRandom();
-
-  const auto [n, mu, Sigma] = covariance(ps.rowwise());
-
-  for (auto row = 0; row < 10; ++row) {
-    const auto dS = dSigma_dp(ps.row(row), n, mu);
-
-    ASSERT_TRUE(dS[0].isApprox(dS[0].transpose()));
-    ASSERT_TRUE(dS[1].isApprox(dS[1].transpose()));
-    ASSERT_TRUE(dS[2].isApprox(dS[2].transpose()));
-
-    for (auto i = 0u; i < 3; ++i) {
-      const auto f_diff = [&](double var) -> Eigen::VectorXd {
-        Eigen::Matrix<double, 10, 3> ps_copy = ps;
-        ps_copy(row, i)                      = var;
-        return std::get<2>(covariance(ps_copy.rowwise())).reshaped();
-      };
-
-      const double z = ps(row, i);
-
-      const auto [unused, dS_n] =
-        smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(z));
-
-      ASSERT_TRUE(dS_n.reshaped(3, 3).isApprox(dS[i], 1e-6));
-    }
-  }
-}
-
-TEST(Math, dlambda_dSigma)
-{
-  Eigen::Matrix3d M;
-
-  for (auto i = 0u; i < 5; ++i) {
-    M.setRandom();
-    M += M.transpose().eval();
-
-    const auto [lambda, dlambda] = dlambda_dSigma(M);
-
-    auto f_diff = [&](const Eigen::VectorXd & var) {
-      return var.reshaped(3, 3).selfadjointView<Eigen::Upper>().eigenvalues().x();
-    };
-
-    const auto [unused, out] =
-      smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(M.reshaped()));
-
-    // due to the selfadjoint view off-diagonal derivatives end up being twice the magnitude
-    Eigen::MatrixXd dlambda_num = (out.reshaped(3, 3) + out.reshaped(3, 3).transpose()) / 2;
-
-    ASSERT_TRUE(dlambda.isApprox(dlambda_num, 1e-5));
-  }
-}
-
 TEST(Math, dlambda_dps)
 {
   Eigen::Matrix<double, 10, 3> ps;
-  std::srand(6);
-  ps.setRandom();
+  std::srand(5);
 
-  const auto [l_min, dl_dps] = lambda_min(ps.rowwise());
+  for (auto i = 0u; i < 5; ++i) {
+    ps.setRandom();
 
-  const auto f_diff = [&](const Eigen::VectorXd & var) -> double {
-    Eigen::Matrix<double, 10, 3> X = var.reshaped(10, 3);
-    return std::get<0>(lambda_min(X.rowwise()));
-  };
+    const auto [l_min, dl_dps] = dlambda_dps(ps.rowwise());
 
-  const auto [unused, dl] =
-    smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(ps.reshaped()));
+    const auto f_diff = [&](const Eigen::VectorXd & var) -> double {
+      Eigen::Matrix<double, 10, 3> X = var.reshaped(10, 3);
+      return std::get<0>(dlambda_dps(X.rowwise()));
+    };
 
-  Eigen::Matrix<double, 10, 3> dl_dps_num = dl.reshaped(10, 3);
+    const auto [unused, dl] =
+      smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(ps.reshaped()));
 
-  for (auto i = 0u; i < 10; ++i) { ASSERT_TRUE(dl_dps[i].isApprox(dl_dps_num.row(i), 1e-4)); }
+    Eigen::Matrix<double, 10, 3> dl_dps_num = dl.reshaped(10, 3);
+
+    for (auto j = 0u; j < 10; ++j) { ASSERT_TRUE(dl_dps[j].isApprox(dl_dps_num.row(j), 1e-3)); }
+  }
+}
+
+TEST(Math, dlambda_dps_small)
+{
+  // up to three points should yield a covariance matrix with a zero eigenvalue
+  for (auto rows = 1; rows < 4; ++rows) {
+    for (auto iter = 0u; iter < 10; ++iter) {
+      Eigen::Matrix<double, -1, 3> ps(rows, 3);
+      ps.setRandom();
+
+      const auto [l, dl] = dlambda_dps(ps.rowwise());
+      ASSERT_LE(std::abs(l), 1e-10);
+      for (const auto & x : dl) { ASSERT_LE(x.cwiseAbs().maxCoeff(), 1e-10); }
+    }
+  }
 }

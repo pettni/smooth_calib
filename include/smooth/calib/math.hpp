@@ -8,44 +8,21 @@
 namespace smooth::calib {
 
 /**
- * @brief Compute mean and covariance for n 3D points ps.
+ * @brief Compute mean μ and covariance Σ for n 3D points ps.
  *
- * @return {n, mu, Σ}
+ * @return {n, μ, Σ}
  */
 std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges::range auto && xs);
 
 /**
- * @brief Compute the derivatives of covariance Σ w.r.t. a point.
+ * @brief Calculate smallest eigenvalue λ of the covariance matrix for a set of points ps, and the
+ * derivative λ/dp w.r.t. each point p in ps.
  *
- * @param p point.
- * @param n number of points included in computation of covariance.
- * @param mu average among points.
+ * @return {λ, {dλ/dp0, ..., dλ/dpk, ...}}
  *
- * @return three 3x3 matrices {dΣ/dpx, dΣ/dpy, dΣ/dpz}
+ * @warning Unclear if accurate for degenerate eigenvalues.
  */
-std::array<Eigen::Matrix3d, 3>
-dSigma_dp(const Eigen::Vector3d & p, std::size_t n, const Eigen::Vector3d & mu);
-
-/**
- * @brief Derivative of smallest eigenvalue λ of symmetric matrix Σ w.r.t. its coefficients.
- *
- * @param Sigma input matrix
- *
- * @return {λ, dλ/dΣ}
- *
- * @warning Sigma must be symmetric
- * @warning Only correct when Σ has distinct eigenvalues. For degenerate cases the eigenvalues
- * may not be differentiable.
- */
-std::pair<double, Eigen::Matrix3d> dlambda_dSigma(const Eigen::Matrix3d & Sigma);
-
-/**
- * @brief Calculate smallest eigenvalue λl of the covariance matrix for a set of points, and the
- * derivative of λl w.r.t. each point.
- *
- * @return {λ, {dλ/dp0, ..., dλ/dpn}}
- */
-std::pair<double, std::vector<Eigen::RowVector3d>> lambda_min(std::ranges::range auto && ps);
+std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps);
 
 }  // namespace smooth::calib
 

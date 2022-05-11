@@ -18,7 +18,6 @@ find_package(smooth REQUIRED)
 
 add_library(calib SHARED
   src/calibrator.cpp
-  src/math.cpp
   src/residuals/measurements/acceleration.cpp
   src/residuals/measurements/dynamics_measurement.cpp
   src/residuals/measurements/landmark_pixel.cpp
