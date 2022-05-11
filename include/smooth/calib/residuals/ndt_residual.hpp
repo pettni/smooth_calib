@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "residual.hpp"
 #include "../sensors/lidar.hpp"
+#include "residual.hpp"
 
 namespace smooth::calib {
 
@@ -36,6 +36,17 @@ public:
   std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const override;
 
 private:
+  struct TransformedPoint
+  {
+    /// @brief Index in m_pcl
+    std::size_t idx;
+    /// @brief Measurement time on robot clock.
+    double t_B;
+    /// @brief Point in analysis frame.
+    Eigen::Vector3d p_A;
+  };
+  std::vector<std::vector<TransformedPoint>> bucketize(const VariableManager & vm) const;
+
   std::size_t n_buckets() const;
 
   double m_tmin, m_tmax;

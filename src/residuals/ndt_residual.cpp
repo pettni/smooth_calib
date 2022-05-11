@@ -7,7 +7,11 @@
 
 #include <ranges>
 
+#include "smooth/calib/math.hpp"
+
 #include "../common.hpp"
+
+using namespace std::views;
 
 namespace smooth::calib {
 
@@ -78,14 +82,8 @@ std::vector<const VarBase *> NdtResidual::variables() const
   };
 }
 
-struct TransformedPoint
-{
-  std::size_t point_idx;
-  double t_B;
-  Vec3d p_A;
-};
-
-Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
+std::vector<std::vector<NdtResidual::TransformedPoint>>
+NdtResidual::bucketize(const VariableManager & vm) const
 {
   Vec3d origin{-kRes * kNx / 2, -kRes * kNy / 2, -kRes * kNz / 2};
 
@@ -107,7 +105,7 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
     const double t_B = t_BS + t_S;  // t_BS
 
     const auto [u, xs_var] = vm.get_kin(t_B);
-    const auto xs          = std::views::transform(xs_var, getvar);
+    const auto xs          = transform(xs_var, getvar);
     const SE3d P_WB        = cspline_eval_gs<kSplineDeg>(xs, cum_basis, u);  // P_WB, t_BS
 
     if (P_AW.has_value()) { P_AW = P_WB.inverse(); }
@@ -118,50 +116,44 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
     if (midx.has_value()) {
       const auto idx = midx_to_idx(*midx, IJK);
       buckets[idx].push_back(TransformedPoint{
-        .point_idx = i,
-        .t_B       = t_B,
-        .p_A       = p_A,  // P_WB0, P_WBi, t_BS, P_BS
+        .idx = i,
+        .t_B = t_B,
+        .p_A = p_A,  // P_WB0, P_WBi, t_BS, P_BS
       });
     }
   }
 
-  // COMPUTE DENSITY IN EACH 2x2x2 BUCKET CLUSTER. RESIDUAL IS LOWEST EIGENVALUE
+  return buckets;
+}
+
+Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
+{
+  const Vec3i IJK{kNx, kNy, kNz};
+
+  const auto buckets = bucketize(vm);
+
+  // Compute density in each 2x2x2 bucket cluster. residual is lowest eigenvalue
 
   Eigen::VectorXd r = Eigen::VectorXd::Zero((kNx - 1) * (kNy - 1) * (kNz - 1));
 
   for (auto nx = 0; nx + 1 < kNx; ++nx) {
     for (auto ny = 0; ny + 1 < kNy; ++ny) {
       for (auto nz = 0; nz + 1 < kNz; ++nz) {
-
         const auto bucket_cluster = {
-          std::views::all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),
-          std::views::all(buckets[midx_to_idx({nx + 1, ny + 0, nz + 0}, IJK)]),
-          std::views::all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 0}, IJK)]),
-          std::views::all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 0}, IJK)]),
-          std::views::all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 1}, IJK)]),
-          std::views::all(buckets[midx_to_idx({nx + 1, ny + 0, nz + 1}, IJK)]),
-          std::views::all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 1}, IJK)]),
-          std::views::all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 1}, IJK)]),
+          all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),
+          all(buckets[midx_to_idx({nx + 1, ny + 0, nz + 0}, IJK)]),
+          all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 0}, IJK)]),
+          all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 0}, IJK)]),
+          all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 1}, IJK)]),
+          all(buckets[midx_to_idx({nx + 1, ny + 0, nz + 1}, IJK)]),
+          all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 1}, IJK)]),
+          all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 1}, IJK)]),
         };
-
-        // online average and covariance
-        // https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance#Online
-        std::size_t n = 0u;
-        Vec3d mu      = Vec3d::Zero();
-        Mat3d c       = Mat3d::Zero();
-        for (const auto & x : std::ranges::join_view(bucket_cluster)
-                                | std::views::transform(&TransformedPoint::p_A)) {
-          ++n;
-          const Vec3d dx = x - mu;
-          mu += (x - mu) / n;
-          c += (x - mu) * dx.transpose();
-        }
-
-        // Now covariance Sigma = c / n
-
-        if (n > 0) {
-          // add residual
-          Eigen::SelfAdjointEigenSolver<Mat3d> solver(c / n);
+        const auto npts = std::ranges::size(bucket_cluster);
+        if (npts > 3) {  // three points or fewer gives a smallest eigenvalue = 0
+          const auto point_view = bucket_cluster | join | transform(&TransformedPoint::p_A);
+          const auto [n, mu, S] = covariance(point_view);
+          Eigen::SelfAdjointEigenSolver<Mat3d> solver(S);
           const auto r_idx                    = midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones());
           r(static_cast<Eigen::Index>(r_idx)) = std::max(0., solver.eigenvalues().x());
         }
@@ -174,17 +166,45 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 
 std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager & vm) const
 {
-  [[maybe_unused]] const auto P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
-  [[maybe_unused]] const auto t_BS = vm.get_val<double>(&m_sensor->t_BS());
+  const Vec3i IJK{kNx, kNy, kNz};
+  const auto buckets = bucketize(vm);
 
-  // must compute for each bucket:
-  //
-  // d lambda / dP_WB0
-  // d lambda / dP_WBi    for all points i in bucket
-  // d lambda / dt_BS
-  // d lambda / dP_BS
+  for (auto nx = 0; nx + 1 < kNx; ++nx) {
+    for (auto ny = 0; ny + 1 < kNy; ++ny) {
+      for (auto nz = 0; nz + 1 < kNz; ++nz) {
+        const auto bucket_cluster = {
+          all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),
+          all(buckets[midx_to_idx({nx + 1, ny + 0, nz + 0}, IJK)]),
+          all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 0}, IJK)]),
+          all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 0}, IJK)]),
+          all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 1}, IJK)]),
+          all(buckets[midx_to_idx({nx + 1, ny + 0, nz + 1}, IJK)]),
+          all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 1}, IJK)]),
+          all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 1}, IJK)]),
+        };
+        const auto npts = std::ranges::size(bucket_cluster);
+        if (npts > 3) {  // three points or fewer gives a smallest eigenvalue = 0
+          const auto point_view = bucket_cluster | join | transform(&TransformedPoint::p_A);
+          [[maybe_unused]] const auto [l, dldp] = dlambda_dps(point_view);
 
-  // d (P x)_P = [R -R hat(p)]
+          // need:
+          //  dl/dWB0coefs = dl/dp * dp/dWB0coefs
+          //  dl/dWBicoefs = dl/dp * dp/dWBicoefs
+          //  dl/dtBS = dl/dp * dp/dtBS
+          //  dl/dPBS = dl/dp * dp/dPBS
+          //
+          //  p = P_WB0^{-1} * P_WBi * P_BS * p_S
+          //
+          // note: d (P x)_P = [R -R hat(p)]
+          //
+          //  dp_dWB0coefs = ?
+          //  dp_dWBicoefs = ?
+          //  dp_dtBS = ?
+          //  dp_dPBS = ?
+        }
+      }
+    }
+  }
 
   return {};
 }

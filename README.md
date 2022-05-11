@@ -44,6 +44,7 @@ ROADMAP
 - [ ] Multi-phase calibration: jointly fit multiple movement splines. Use the same sensor objects but different Measurements and Samples.
 - [ ] LIDAR.....
   - [x] Objective
+  - [x] Math: derivatives of smallest eigenvalue
   - [ ] Derivative
 - [ ] Initialization: iteratively add samples by order of time
 - Math stuff:
