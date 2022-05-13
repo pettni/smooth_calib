@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <optional>
-
 #include "../variable_manager.hpp"
 
 namespace smooth::calib {
@@ -23,9 +21,9 @@ public:
   {
     /// @brief Variable x_i.
     const VarBase * var;
-    /// @brief Derivative of residual w.r.t. xi: \f$ \mathrm{d}^r h_{x_i} \f$ of size n_y x dof(xi)
+    /// @brief Derivative of residual w.r.t. xi: \f$ \mathrm{d}^r r_{x_i} \f$ of size n_y x dof(xi)
     Eigen::MatrixXd J;
-    /// @brief Start row of block
+    /// @brief Start row of block. Leave as 0 if derivative is w.r.t all elements in the residual.
     Eigen::Index row0 = 0;
   };
 

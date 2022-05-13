@@ -6,8 +6,6 @@
 
 #include <smooth/diff.hpp>
 
-#include <iostream>
-
 namespace smooth::calib {
 
 template<typename T>

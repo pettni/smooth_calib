@@ -9,39 +9,74 @@
 
 using namespace smooth::calib;
 
-TEST(Ndt, Evaluate)
+class NdtTest : public ::testing::Test
+{
+protected:
+  void SetUp() override
+  {
+    auto lidar = std::make_shared<Lidar>();
+
+    std::vector<NdtResidual::Point> pcl;
+    for (auto i = 0u; i < 200; ++i) {
+      pcl.push_back(NdtResidual::Point{
+        .t_S = 0.001 * i,
+        .p_S = Eigen::Vector3d::Random(),
+      });
+    }
+
+    VariableManager vm(0.2);
+    vm.insert(lidar->P_BS().get());
+    vm.insert(lidar->t_BS().get());
+
+    vm.update_tlim(0, 2);
+
+    auto res = std::make_shared<NdtResidual>(lidar, pcl);
+
+    calib = std::make_shared<Calibrator>(std::vector<std::shared_ptr<const Residual>>{res});
+    std::tie(x_rn, x_so3, x_se3) = calib->get_x0();
+  }
+
+  std::shared_ptr<Calibrator> calib;
+  smooth::ManifoldVector<VecXd> x_rn;
+  smooth::ManifoldVector<smooth::SO3d> x_so3;
+  smooth::ManifoldVector<smooth::SE3d> x_se3;
+};
+
+TEST_F(NdtTest, ResidualValue)
 {
   std::srand(5);
 
-  auto lidar = std::make_shared<Lidar>("lidar");
+  for (auto i = 0u; i < 3; ++i) {
+    for (auto & x : x_rn) {
+      x.setRandom();
+      x *= 0.1;
+    }
+    for (auto & x : x_so3) { x.setRandom(); }
+    for (auto & x : x_se3) { x.setRandom(); }
 
-  std::vector<NdtResidual::Point> pcl;
-  for (auto i = 0u; i < 100; ++i) {
-    pcl.push_back(NdtResidual::Point{
-      .t_S = 0.001 * i,
-      .p_S = Eigen::Vector3d::Random(),
-    });
+    const auto r = (*calib)(x_rn, x_so3, x_se3);
+
+    ASSERT_TRUE(!r.hasNaN());
   }
+}
 
-  VariableManager vm(0.2);
-  vm.insert(lidar->P_BS().get());
-  vm.insert(lidar->t_BS().get());
+TEST_F(NdtTest, ResidualDerivative)
+{
+  using namespace smooth;
 
-  vm.update_tlim(0, 2);
+  std::srand(5);
 
-  auto res = std::make_shared<NdtResidual>(lidar, pcl);
+  for (auto i = 0u; i < 3; ++i) {
+    for (auto & x : x_rn) {
+      x.setRandom();
+      x *= 0.1;
+    }
+    for (auto & x : x_so3) { x.setRandom(); }
+    for (auto & x : x_se3) { x.setRandom(); }
 
-  Calibrator calib(std::vector<std::shared_ptr<const Residual>>{res});
+    const auto [r, J_num] = diff::dr<1, diff::Type::Numerical>(*calib, wrt(x_rn, x_so3, x_se3));
+    const auto J_ana      = (*calib).J(x_rn, x_so3, x_se3);
 
-  auto [x_rn, x_so3, x_se3] = calib.get_x0();
-  for (auto & x : x_rn) { x.setRandom(); x *= 0.1; }
-  for (auto & x : x_so3) { x.setRandom(); }
-  for (auto & x : x_se3) { x.setRandom(); }
-
-  const auto [r, J_num] =
-    smooth::diff::dr<1, smooth::diff::Type::Numerical>(calib, smooth::wrt(x_rn, x_so3, x_se3));
-
-  const auto J_ana = calib.J(x_rn, x_so3, x_se3);
-
-  ASSERT_TRUE(J_num.isApprox(Eigen::MatrixXd(J_ana), 1e-5));
+    ASSERT_TRUE(J_num.isApprox(Eigen::MatrixXd(J_ana), 1e-5));
+  }
 }

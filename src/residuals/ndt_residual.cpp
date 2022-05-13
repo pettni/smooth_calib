@@ -2,10 +2,9 @@
 
 #include "smooth/calib/residuals/ndt_residual.hpp"
 
-#include <Eigen/Eigenvalues>
+#include <smooth/detail/utils.hpp>
 #include <smooth/spline/cumulative_spline.hpp>
 
-#include <iostream>
 #include <ranges>
 
 #include "smooth/calib/math.hpp"
@@ -76,10 +75,7 @@ std::pair<double, double> NdtResidual::t_lim() const { return {m_tmin, m_tmax}; 
 
 std::vector<const VarBase *> NdtResidual::variables() const
 {
-  return {
-    &m_sensor->P_BS(),
-    &m_sensor->t_BS(),
-  };
+  return {&m_sensor->P_BS(), &m_sensor->t_BS()};
 }
 
 std::vector<std::vector<NdtResidual::TransformedPoint>>
@@ -128,7 +124,7 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
     for (auto ny = 0; ny + 1 < kNy; ++ny) {
       for (auto nz = 0; nz + 1 < kNz; ++nz) {
         const auto row0 = static_cast<Eigen::Index>(midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones()));
-        const auto bucket_cluster = {
+        const auto bcluster = {
           all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),
           all(buckets[midx_to_idx({nx + 1, ny + 0, nz + 0}, IJK)]),
           all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 0}, IJK)]),
@@ -138,9 +134,9 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
           all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 1}, IJK)]),
           all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 1}, IJK)]),
         };
-        const auto npts = std::ranges::size(bucket_cluster);
+        const auto npts = std::ranges::size(bcluster);
         if (npts <= 3) { continue; }  // three points or fewer gives a smallest eigenvalue = 0
-        const auto point_view = bucket_cluster | join | transform(&TransformedPoint::p_A);
+        const auto point_view = bcluster | join | transform(&TransformedPoint::p_A);
         const auto [n, mu, S] = covariance(point_view);
         Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver(S);
         r(static_cast<Eigen::Index>(row0)) = std::max(0., solver.eigenvalues().x());
@@ -174,7 +170,7 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
     for (auto ny = 0; ny + 1 < kNy; ++ny) {
       for (auto nz = 0; nz + 1 < kNz; ++nz) {
         const auto row0 = static_cast<Eigen::Index>(midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones()));
-        const auto bucket_cluster = {
+        const auto bcluster = {
           all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),
           all(buckets[midx_to_idx({nx + 1, ny + 0, nz + 0}, IJK)]),
           all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 0}, IJK)]),
@@ -184,39 +180,42 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
           all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 1}, IJK)]),
           all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 1}, IJK)]),
         };
-        const auto npts = std::ranges::size(bucket_cluster);
+        const auto npts = std::ranges::size(bcluster);
         if (npts <= 3) { continue; }
-        const auto point_view = bucket_cluster | join | transform(&TransformedPoint::p_A);
-        const auto [l, dl_dp] = dlambda_dps(point_view);
+
+        const auto point_view = bcluster | join | transform(&TransformedPoint::p_A);
+        const auto idx_view   = bcluster | join | transform(&TransformedPoint::idx);
+
+        const auto [l, dl_dps] = dlambda_dps(point_view);
         if (l < 0) { continue; }
 
         Eigen::RowVector<double, 1> dr_dt_BS = Eigen::RowVector<double, 1>::Zero();
         RVec6d dr_dP_BS                      = RVec6d::Zero();
         std::unordered_map<const VarBase *, RVec6d> dr_dxs;
 
-        for (auto i = 0u; const auto & p_A : bucket_cluster | join) {
-          const auto [u, xs_var] = vm.get_kin(t_BS + m_pcl[p_A.idx].t_S);
-          Tangent<SE3d> dP_WB_du_BS;
-          const SE3d P_WB = cspline_eval_gs<kSplDeg>(xs_var | transform(Fvar), Bt, u, dP_WB_du_BS);
-          Tangent<SE3d> dP_WB_dt_BS = dP_WB_du_BS / std::get<1>(vm.t0_and_dt());
-          const auto dP_WB_dxs      = cspline_eval_dg_dgs<kSplDeg>(xs_var | transform(Fvar), Bt, u);
+        for (const auto & [dl_dp, idx] : utils::zip(dl_dps, idx_view)) {
+          const auto & [t_S, p_S] = m_pcl[idx];
 
-          const RVec6d dr_dP_AS =
-            dl_dp[i] * dXp_dX(P_WB0.inverse() * P_WB * P_BS, m_pcl[p_A.idx].p_S);
+          // calculate derivatives for this point
+          const auto [u, xs_var] = vm.get_kin(t_BS + t_S);
+          Tangent<SE3d> dP_WB_dt_BS;
+          const SE3d P_WB = cspline_eval_gs<kSplDeg>(xs_var | transform(Fvar), Bt, u, dP_WB_dt_BS);
+          dP_WB_dt_BS /= std::get<1>(vm.t0_and_dt());
+          const auto dP_WB_dxs = cspline_eval_dg_dgs<kSplDeg>(xs_var | transform(Fvar), Bt, u);
+
+          const RVec6d dr_dP_AS = dl_dp * dXp_dX(P_WB0.inverse() * P_WB * P_BS, p_S);
           const RVec6d dr_dP_WB = dr_dP_AS * Ad(P_BS.inverse());
-          const Eigen::RowVector<double, 6 * (kSplDeg + 1)> dr_dxs_i = dr_dP_WB * dP_WB_dxs;
 
+          // update cumulative derivatives
           dr_dt_BS += dr_dP_WB * dP_WB_dt_BS;
           dr_dP_BS += dr_dP_AS;
-
           for (auto j = 0u; j < kSplDeg + 1; ++j) {
             if (dr_dxs.contains(xs_var[j])) {
-              dr_dxs.at(xs_var[j]) += dr_dxs_i.middleCols<6>(j * 6);
+              dr_dxs.at(xs_var[j]) += dr_dP_WB * dP_WB_dxs.middleCols<6>(j * 6);
             } else {
-              dr_dxs.insert({xs_var[j], dr_dxs_i.middleCols<6>(j * 6)});
+              dr_dxs.insert({xs_var[j], dr_dP_WB * dP_WB_dxs.middleCols<6>(j * 6)});
             }
           }
-          ++i;
         }
 
         blocks.push_back({.var = &m_sensor->P_BS(), .J = dr_dP_BS, .row0 = row0});

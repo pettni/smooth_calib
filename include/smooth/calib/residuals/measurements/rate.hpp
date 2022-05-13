@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <memory>
-
 #include "../../sensors/gyro.hpp"
 #include "measurement.hpp"
 

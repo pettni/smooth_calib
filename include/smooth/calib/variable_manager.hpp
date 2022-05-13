@@ -2,9 +2,8 @@
 
 #pragma once
 
-#include <memory>
-#include <span>
 #include <unordered_map>
+#include <vector>
 
 #include "types.hpp"
 #include "variable.hpp"

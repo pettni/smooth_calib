@@ -1,3 +1,5 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #pragma once
 
 #include "../math.hpp"
@@ -27,16 +29,11 @@ std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::rang
 {
   const auto [n, mu, S] = covariance(ps);
 
-  Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> saes(S);
+  const Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> saes(S);
   const Eigen::Matrix3d dldS = saes.eigenvectors().col(0) * saes.eigenvectors().col(0).transpose();
 
   const auto dldp = [n = n, mu = mu, &dldS](const Eigen::Vector3d & p) -> Eigen::RowVector3d {
-    const Eigen::Vector3d dp = (p - mu) / static_cast<double>(n);
-    return {
-      dldS.col(0).cwiseProduct(dp).sum() + dldS.row(0).transpose().cwiseProduct(dp).sum(),
-      dldS.col(1).cwiseProduct(dp).sum() + dldS.row(1).transpose().cwiseProduct(dp).sum(),
-      dldS.col(2).cwiseProduct(dp).sum() + dldS.row(2).transpose().cwiseProduct(dp).sum(),
-    };
+    return 2 * (p - mu).transpose() * dldS / static_cast<double>(n);
   };
   const auto dldps = ps | std::views::transform(dldp);
 

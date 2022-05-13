@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include <random>
+#include <optional>
 
 #include "../../sensors/sensor.hpp"
 #include "../residual.hpp"

@@ -32,6 +32,9 @@ ROADMAP
     - jac:         evaluate J(x) as a fcn of manifoldvectors
   - [x] Finalize derivatives
   - [x] Test derivatives with numerical differentiation
+- Clean up VariableManager:
+  - [ ] Move spline evaluation inside
+  - [ ] Move out implementaitons
 - Regularization
   - [x] Remember initial conditions
   - [ ] Add prior residuals

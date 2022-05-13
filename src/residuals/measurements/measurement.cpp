@@ -1,8 +1,11 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #include "smooth/calib/residuals/measurements/measurement.hpp"
 
 #include <smooth/spline/cumulative_spline.hpp>
 
 #include <ranges>
+#include <random>
 
 #include "../../common.hpp"
 

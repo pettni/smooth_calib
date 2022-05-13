@@ -2,8 +2,6 @@
 
 #pragma once
 
-#include <memory>
-
 #include "../../sensors/accelerometer.hpp"
 #include "measurement.hpp"
 
