@@ -46,6 +46,7 @@ private:
     /// @brief Point in analysis frame.
     Eigen::Vector3d p_A;
   };
+
   std::vector<std::vector<TransformedPoint>> bucketize(const VariableManager & vm) const;
 
   std::size_t n_buckets() const;

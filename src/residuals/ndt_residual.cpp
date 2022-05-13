@@ -85,9 +85,9 @@ std::vector<const VarBase *> NdtResidual::variables() const
 std::vector<std::vector<NdtResidual::TransformedPoint>>
 NdtResidual::bucketize(const VariableManager & vm) const
 {
-  Vec3d origin{-kRes * kNx / 2, -kRes * kNy / 2, -kRes * kNz / 2};
-
   const Vec3i IJK{kNx, kNy, kNz};
+
+  const Vec3d origin{-kRes * kNx / 2, -kRes * kNy / 2, -kRes * kNz / 2};
 
   const auto P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
   const auto t_BS = vm.get_val<double>(&m_sensor->t_BS());
@@ -98,7 +98,12 @@ NdtResidual::bucketize(const VariableManager & vm) const
 
   std::vector<std::vector<TransformedPoint>> buckets(n_buckets());
 
-  std::optional<smooth::SE3d> P_AW;  // NDT frame (use first body pose)
+  // analysis frame A = P_WB0.inverse()
+  const double t_S0        = m_pcl[0].t_S;
+  const double t_B0        = t_BS + t_S0;  // t_BS
+  const auto [u0, xs0_var] = vm.get_kin(t_B0);
+  const SE3d P_WB0 =
+    cspline_eval_gs<kSplineDeg>(xs0_var | transform(getvar), cum_basis, u0).inverse();
 
   for (auto i = 0u; i < m_pcl.size(); ++i) {
     const double t_S = m_pcl[i].t_S;
@@ -107,9 +112,7 @@ NdtResidual::bucketize(const VariableManager & vm) const
     const auto [u, xs_var] = vm.get_kin(t_B);
     const SE3d P_WB        = cspline_eval_gs<kSplineDeg>(xs_var | transform(getvar), cum_basis, u);
 
-    if (P_AW.has_value()) { P_AW = P_WB.inverse(); }
-
-    const Vec3d p_A = *P_AW * P_WB * P_BS * m_pcl[i].p_S;  // P_WB0, P_WBi, t_BS, P_BS
+    const Vec3d p_A = P_WB0.inverse() * P_WB * P_BS * m_pcl[i].p_S;  // P_WB0, P_WBi, t_BS, P_BS
 
     const auto midx = world_to_midx(p_A, IJK);
     if (midx.has_value()) {
@@ -149,13 +152,14 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
           all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 1}, IJK)]),
         };
         const auto npts = std::ranges::size(bucket_cluster);
-        if (npts > 3) {  // three points or fewer gives a smallest eigenvalue = 0
-          const auto point_view = bucket_cluster | join | transform(&TransformedPoint::p_A);
-          const auto [n, mu, S] = covariance(point_view);
-          Eigen::SelfAdjointEigenSolver<Mat3d> solver(S);
-          const auto r_idx                    = midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones());
-          r(static_cast<Eigen::Index>(r_idx)) = std::max(0., solver.eigenvalues().x());
+        if (npts <= 3) {  // three points or fewer gives a smallest eigenvalue = 0
+          continue;
         }
+        const auto point_view = bucket_cluster | join | transform(&TransformedPoint::p_A);
+        const auto [n, mu, S] = covariance(point_view);
+        Eigen::SelfAdjointEigenSolver<Mat3d> solver(S);
+        const auto r_idx                    = midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones());
+        r(static_cast<Eigen::Index>(r_idx)) = std::max(0., solver.eigenvalues().x());
       }
     }
   }
@@ -165,12 +169,38 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 
 std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager & vm) const
 {
+  using Mat11 = Eigen::Matrix<double, 1, 1>;
+  using Mat16 = Eigen::Matrix<double, 1, 6>;
+  using Mat36 = Eigen::Matrix<double, 3, 6>;
+  using Mat31 = Eigen::Matrix<double, 3, 1>;
+
+  using Mat3k = Eigen::Matrix<double, 3, 6 * (kSplineDeg + 1)>;
+
   const Vec3i IJK{kNx, kNy, kNz};
+
   const auto buckets = bucketize(vm);
+
+  const auto P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
+  const auto t_BS = vm.get_val<double>(&m_sensor->t_BS());
+
+  const auto getvar = [&vm](const VarBase * ptr) -> const SE3d & { return vm.get_val<SE3d>(ptr); };
+
+  // analysis frame A
+  const double t_S0        = m_pcl[0].t_S;
+  const double t_B0        = t_BS + t_S0;  // t_BS
+  const auto [u0, xs0_var] = vm.get_kin(t_B0);
+  const SE3d P_WB0 = cspline_eval_gs<kSplineDeg>(xs0_var | transform(getvar), cum_basis, u0);
+  const auto dP_WB0_dxs0 =
+    cspline_eval_dg_dgs<kSplineDeg>(xs0_var | transform(getvar), cum_basis, u0);
 
   for (auto nx = 0; nx + 1 < kNx; ++nx) {
     for (auto ny = 0; ny + 1 < kNy; ++ny) {
       for (auto nz = 0; nz + 1 < kNz; ++nz) {
+
+        std::unordered_map<const VarBase *, Mat16> dr_dxs;
+        Mat16 dr_dP_BS = Mat16::Zero();
+        Mat11 dr_dt_BS = Mat11::Zero();
+
         const auto bucket_cluster = {
           all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),
           all(buckets[midx_to_idx({nx + 1, ny + 0, nz + 0}, IJK)]),
@@ -182,29 +212,62 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
           all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 1}, IJK)]),
         };
         const auto npts = std::ranges::size(bucket_cluster);
-        if (npts > 3) {  // three points or fewer gives a smallest eigenvalue = 0
-          const auto point_view = bucket_cluster | join | transform(&TransformedPoint::p_A);
-          [[maybe_unused]] const auto [l, dldp] = dlambda_dps(point_view);
+        if (npts <= 3) {  // three points or fewer gives a smallest eigenvalue = 0
+          continue;
+        }
+        const auto point_view = bucket_cluster | join | transform(&TransformedPoint::p_A);
+        const auto [l, dl_dp] = dlambda_dps(point_view);
 
-          // need:
-          //  dl/dWB0coefs = dl/dp * dp/dWB0coefs
-          //  dl/dWBicoefs = dl/dp * dp/dWBicoefs
-          //  dl/dtBS = dl/dp * dp/dtBS
-          //  dl/dPBS = dl/dp * dp/dPBS
-          //
-          //  p = P_WB0^{-1} * P_WBi * P_BS * p_S
-          //
-          // note: d (P x)_P = [R -R hat(p)]
-          //
-          //  dp_dWB0coefs = ?
-          //  dp_dWBicoefs = ?
-          //  dp_dtBS = ?
-          //  dp_dPBS = ?
+        for (auto i = 0u; const auto & p_A : bucket_cluster | join) {
+          const double t_S = m_pcl[p_A.idx].t_S;
+          const double t_B = t_BS + t_S;
+
+          const auto [u, xs_var] = vm.get_kin(t_B);
+          Tangent<SE3d> dP_WB_dt_BS;
+          const SE3d P_WB =
+            cspline_eval_gs<kSplineDeg>(xs_var | transform(getvar), cum_basis, u, dP_WB_dt_BS);
+          const auto dP_WB_dxs =
+            cspline_eval_dg_dgs<kSplineDeg>(xs_var | transform(getvar), cum_basis, u);
+
+          SE3d P_B0S = P_WB0.inverse() * P_WB * P_BS;
+
+          Mat36 dp_dP_B0S;
+          dp_dP_B0S.leftCols<3>()  = P_B0S.so3().matrix();
+          dp_dP_B0S.rightCols<3>() = -P_B0S.so3().matrix() * SO3d::hat(P_B0S.r3());
+
+          const Mat36 dp_dP_BS = dp_dP_B0S;
+          const Mat36 dp_dP_WB = dp_dP_B0S * Ad(P_BS.inverse());
+          const Mat3k dp_dxs0  = dp_dP_B0S * Ad((P_WB * P_BS).inverse()) * -Ad(P_WB0) * dP_WB0_dxs0;
+
+          const Mat31 dp_dt_BS = dp_dP_WB * dP_WB_dt_BS;
+          const Mat3k dp_dxs   = dp_dP_WB * dP_WB_dxs;
+
+          dr_dt_BS += dl_dp[i] * dp_dt_BS;
+          dr_dP_BS += dl_dp[i] * dp_dP_BS;
+
+          for (auto j = 0u; const auto & var : xs0_var) {
+            if (dr_dxs.contains(var)) {
+              dr_dxs.at(var) += dl_dp[i] * dp_dxs0.middleCols<6>(j * 6);
+            } else {
+              dr_dxs[var] = dl_dp[i] * dp_dxs0.middleCols<6>(j * 6);
+            }
+            ++j;
+          }
+
+          for (auto j = 0u; const auto & var : xs_var) {
+            if (dr_dxs.contains(var)) {
+              dr_dxs.at(var) += dl_dp[i] * dp_dxs.middleCols<6>(j * 6);
+            } else {
+              dr_dxs[var] = dl_dp[i] * dp_dxs.middleCols<6>(j * 6);
+            }
+            ++j;
+          }
+
+          ++i;
         }
       }
     }
   }
-
   return {};
 }
 
