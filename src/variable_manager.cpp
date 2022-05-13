@@ -22,7 +22,7 @@ void VariableManager::update_tlim(double t0, double t1)
   m_kin_t0 = t0;
 
   const std::size_t n_knots =
-    kSplineDeg + static_cast<std::size_t>((t1 + m_kin_dt - m_kin_t0) / m_kin_dt);
+    kSplDeg + static_cast<std::size_t>((t1 + m_kin_dt - m_kin_t0) / m_kin_dt);
 
   // add new variables (priors and stdev doesn't matter)
   m_kin_vars.resize(n_knots, Var<SE3d>{SE3d::Identity(), VecXd::Zero(6)});
@@ -33,15 +33,15 @@ void VariableManager::update_tlim(double t0, double t1)
 std::tuple<double, std::vector<const VarBase *>> VariableManager::get_kin(double t_B) const
 {
   if (t_B < m_kin_t0) { throw std::runtime_error("Time too small"); }
-  if (t_B >= m_kin_t0 + m_kin_dt * static_cast<double>(m_kin_vars.size() - kSplineDeg)) {
+  if (t_B >= m_kin_t0 + m_kin_dt * static_cast<double>(m_kin_vars.size() - kSplDeg)) {
     throw std::runtime_error("Time too large");
   }
 
   const auto istar = static_cast<std::size_t>((t_B - m_kin_t0) / m_kin_dt);
   const double u   = (t_B - m_kin_t0 - static_cast<double>(istar) * m_kin_dt) / m_kin_dt;
 
-  std::vector<const VarBase *> ret(kSplineDeg + 1);
-  for (auto i = 0u; i < kSplineDeg + 1; ++i) { ret[i] = &m_kin_vars[istar + i]; }
+  std::vector<const VarBase *> ret(kSplDeg + 1);
+  for (auto i = 0u; i < kSplDeg + 1; ++i) { ret[i] = &m_kin_vars[istar + i]; }
   return {u, ret};
 }
 

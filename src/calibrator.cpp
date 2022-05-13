@@ -209,7 +209,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(
     const auto ny = residual->n_y();
     for (const auto & block : residual->Jblocks(m_vm)) {
       const auto vinf = m_impl->var_info.at(block.var);
-      block_add(J, row, vinf.beg, block.J(Eigen::all, vinf.I));
+      block_add(J, row + block.row0, vinf.beg, block.J(Eigen::all, vinf.I));
     }
     row += ny;
   }

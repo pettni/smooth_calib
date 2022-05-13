@@ -44,8 +44,9 @@ protected:
    * @param name sensor identifier
    * @param n_intr Number of intrinsic calibration parameters.
    *
-   * On construction new variables are created. They can be updated by calling the mutable
-   * accessors.
+   * On construction new variables are created. They can be replaced by calling the mutable
+   * accessors to share variables between sensors. An IMU can for example be represented as a
+   * collocated accelerometer and gyro that share the same optimization variables.
    */
   Sensor(std::string name, int n_intr);
 

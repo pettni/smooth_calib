@@ -3,6 +3,7 @@
 #include "../math.hpp"
 
 #include <Eigen/Eigenvalues>
+#include <smooth/so3.hpp>
 
 namespace smooth::calib {
 
@@ -40,6 +41,15 @@ std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::rang
   const auto dldps = ps | std::views::transform(dldp);
 
   return {saes.eigenvalues().x(), std::vector(std::ranges::begin(dldps), std::ranges::end(dldps))};
+}
+
+template<typename T>
+Eigen::Matrix<T, 3, 6> dXp_dX(const SE3<T> & X, const Eigen::Vector3<T> & p)
+{
+  Eigen::Matrix<T, 3, 6> ret;
+  ret.template leftCols<3>()  = X.so3().matrix();
+  ret.template rightCols<3>() = -ret.template leftCols<3>() * SO3<T>::hat(p);
+  return ret;
 }
 
 }  // namespace smooth::calib

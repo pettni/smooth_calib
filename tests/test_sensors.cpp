@@ -90,7 +90,10 @@ TEST_P(SensorTest, ResidualValue)
     // randomize variables
     for (auto & x : v_se3) { x.setRandom(); }
     for (auto & x : v_so3) { x.setRandom(); }
-    for (auto & x : v_rn) { x.setRandom(); }
+    for (auto & x : v_rn) {
+      x.setRandom();
+      x *= 0.2;  // limits time deviation
+    }
 
     const auto r = cal(v_rn, v_so3, v_se3);
     ASSERT_TRUE(!r.hasNaN());
@@ -114,7 +117,10 @@ TEST_P(SensorTest, ResidualDerivative)
     // randomize variables
     for (auto & x : v_se3) { x.setRandom(); }
     for (auto & x : v_so3) { x.setRandom(); }
-    for (auto & x : v_rn) { x.setRandom(); }
+    for (auto & x : v_rn) {
+      x.setRandom();
+      x *= 0.2;  // limits time deviation
+    }
 
     const auto J_ana       = cal.J(v_rn, v_so3, v_se3);
     const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(cal, wrt(v_rn, v_so3, v_se3));
@@ -128,10 +134,9 @@ const auto test_values = []() -> std::vector<TestValueType> {
   auto gyr = std::make_shared<Gyro>("gyro");
   auto cam = std::make_shared<Camera>("camera");
 
-  // freeze dt's to not mess up spline
+  // don't have spline jerk---derivative w.r.t. time for measurement that depend on acceleration
+  // are not correct
   acc->t_BS()->prior_std().setConstant(-1);
-  gyr->t_BS()->prior_std().setConstant(-1);
-  cam->t_BS()->prior_std().setConstant(-1);
 
   auto lm = std::make_shared<Var<VecXd>>(VecXd{{1, 2, 3}}, VecXd::Ones(3));
 
@@ -142,10 +147,10 @@ const auto test_values = []() -> std::vector<TestValueType> {
   };
 }();
 
-// const auto test_names = [](const testing::TestParamInfo<SensorTest::ParamType> & info) {
-//   return info.param->();
-// };
+const auto test_names = [](const testing::TestParamInfo<SensorTest::ParamType> & info) {
+  return info.param->sensor()->name();
+};
 
-INSTANTIATE_TEST_SUITE_P(MySuite, SensorTest, testing::ValuesIn(test_values));
+INSTANTIATE_TEST_SUITE_P(MySuite, SensorTest, testing::ValuesIn(test_values), test_names);
 
 }  // namespace

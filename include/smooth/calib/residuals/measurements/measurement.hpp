@@ -4,18 +4,26 @@
 
 #include <random>
 
-#include "../residual.hpp"
 #include "../../sensors/sensor.hpp"
+#include "../residual.hpp"
 
 namespace smooth::calib {
 
 /**
- * @brief A SimpleMeasurement is a function that models the sensor output.
+ * @brief A Measurement is a function that models output of a sensor from kinematics information.
  *
- * A SimpleMeasurement is a function h : X -> Rn, where X contains the following:
- *   * Kinematics (position, velocity, acceleration) of the sensor at a time instant.
- *   * Sensor intrinsics.
- *   * One optional extra variable.
+ * The measurement function is on the form
+ *
+ *  h(x, v, a, intr, extra) -> R^{n_y}
+ *
+ * with arguments being sensor kinematics (x, v, a), intrinsic sensor paramters \p
+ * intr, and a potential extra variable \p extra.
+ *
+ * A measurement implements a residual
+ *
+ *  r(x, v, a, intr, extra) = h(x, v, a, intr, extra) - y,
+ *
+ * where y is the measured sensor output.
  */
 class Measurement : public smooth::calib::Residual
 {

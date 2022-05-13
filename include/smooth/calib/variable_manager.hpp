@@ -82,6 +82,11 @@ public:
    */
   const std::vector<Var<SE3d>> & kin_vars() const { return m_kin_vars; }
 
+  /**
+   * @brief Access spline charracteristics.
+   */
+  std::pair<double, double> t0_and_dt() const { return {m_kin_t0, m_kin_dt}; }
+
 private:
   void check(const VarBase * var) const
   {

@@ -23,9 +23,10 @@ public:
   {
     /// @brief Variable x_i.
     const VarBase * var;
-    /// @brief Derivative of residual w.r.t. xi: \f$ \mathrm{d}^r h_{x_i} \f$. Must be of size n_y x
-    /// dof(xi)
+    /// @brief Derivative of residual w.r.t. xi: \f$ \mathrm{d}^r h_{x_i} \f$ of size n_y x dof(xi)
     Eigen::MatrixXd J;
+    /// @brief Start row of block
+    Eigen::Index row0 = 0;
   };
 
   virtual ~Residual();

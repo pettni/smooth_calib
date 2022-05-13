@@ -9,6 +9,8 @@ namespace smooth::calib {
 
 /**
  * @brief Residual that aligns pointcloud via the Normal Distribution Transform.
+ *
+ * TODO add settings struct
  */
 class NdtResidual : public Residual
 {
@@ -41,8 +43,6 @@ private:
   {
     /// @brief Index in m_pcl
     std::size_t idx;
-    /// @brief Measurement time on robot clock.
-    double t_B;
     /// @brief Point in analysis frame.
     Eigen::Vector3d p_A;
   };
