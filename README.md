@@ -39,8 +39,11 @@ ROADMAP
   - [x] Remember initial conditions
   - [x] Sample normalization
 - [ ] Solve optimization problem
+  - [ ] Prior residuals type
+     - [x] Implementation
+     - [ ] Testing
+     - [ ] Add to calib
   - [ ] Freeze x0 translation of spline
-  - [ ] Add prior residuals
   - [ ] Internal solver
 - [x] LIDAR.....
   - [x] Objective
@@ -88,3 +91,15 @@ Dyn         : (kin, intr, t)           -> r = a - f(t,x,v,intr)
      |    |    |
    Acc   Rate PixelLm
 ```
+
+NDT SCALE INVARIANCE
+====================
+
+* Want NDT to represent something like "average variability across volumne"
+  * Invariance w.r.t. resolution
+  * Invariance w.r.t. volume size
+
+If data is scaled: kp_i  ->  k^2 lambda
+
+If cells is sub-divided: does not affect smallest lambda for flat surface
+

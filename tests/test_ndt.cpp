@@ -30,10 +30,11 @@ protected:
 
     vm.update_tlim(0, 2);
     NdtResidualSettings ndt_settings{
-      .Nx  = 10,
-      .Ny  = 10,
-      .Nz  = 10,
-      .res = 0.5,
+      .single = true,
+      .Nx     = 4,
+      .Ny     = 4,
+      .Nz     = 4,
+      .delta  = 0.5,
     };
     auto res = std::make_shared<NdtResidual>(lidar, pcl, ndt_settings);
 

@@ -100,7 +100,6 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & resi
 
               dof_se3 += I.size();
             },
-            [](std::monostate) { throw std::runtime_error("Variable not initialized."); },
           },
           redu_val);
 
@@ -169,7 +168,6 @@ Calibrator::get_x0() const
         [&](const VecXd & x) { var_rn[x_pos] = x; },
         [&](const SO3d & x) { var_so3[x_pos] = x; },
         [&](const SE3d & x) { var_se3[x_pos] = x; },
-        [](std::monostate) { throw std::runtime_error("Invalid variant"); },
       },
       var_red);
   }

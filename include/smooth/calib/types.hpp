@@ -19,7 +19,7 @@ using VecXd = Eigen::VectorXd;
 /// @brief Matrix
 using MatXd = Eigen::MatrixXd;
 /// @brief Allowed variables
-using VarVariant = std::variant<std::monostate, double, VecXd, SE3d>;
+using VarVariant = std::variant<double, VecXd, SE3d>;
 /// @brief 3-Vector
 using Vec3d = Eigen::Vector3d;
 /// @brief 6-Vector

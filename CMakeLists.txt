@@ -24,6 +24,7 @@ add_library(calib SHARED
   src/residuals/measurements/measurement.cpp
   src/residuals/measurements/rate.cpp
   src/residuals/ndt_residual.cpp
+  src/residuals/prior_residual.cpp
   src/residuals/residual.cpp
   src/sensors/accelerometer.cpp
   src/sensors/camera.cpp

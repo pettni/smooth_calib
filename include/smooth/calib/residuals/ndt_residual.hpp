@@ -7,9 +7,12 @@
 
 namespace smooth::calib {
 
-/// @breif Settings
+/// @brief Settings
 struct NdtResidualSettings
 {
+  /// @brief If true, sum eigenvalues across all buckets into a single residual, If false, each
+  /// eigenvalues is a separate residual.
+  bool single{false};
   //!@{
   /// @brief Number of point buckets along each dimension.
   std::size_t Nx{10};
@@ -17,12 +20,33 @@ struct NdtResidualSettings
   std::size_t Nz{10};
   //!@}
 
-  /// @brief Bucket size
-  double res{1};
+  /// @brief Bucket resolution
+  double delta{1};
 };
 
 /**
  * @brief Residual that aligns pointcloud via the Normal Distribution Transform.
+ *
+ * The residual takes in a time-stamped pointcloud \f$ \{ (t^i_S, p^i_S) \}_i \f$. 3D space is
+ * partitioned into \f$ N_x N_y N_z \f$ buckets and each point is transformed into an into an
+ * analysis frame \f$ A \f$ via  \f$ p_A^i = P_{AW} P_{WB}(t_{BS} + t^i_S) P_{BS} p^i_S \f$ and
+ * assigned to a bucket. For each 2x2x2 bucket cluster \f$ (i,j,k) \f$ a normal distribution \f$
+ * (\mu_{ijk}, \Sigma_{ijk}) \f$ is estimated. The residual is then the sum of smallest eigenvalues
+ * of the covariance estimate across all 2x2x2 buckets.
+ *
+ * \f[
+ *  r = \frac{1}{\delta N_x N_y N_z} \sum_{ijk} \lambda_{min} (\Sigma_{ijk})
+ * \f]
+ *
+ * The rationale for the scaling factor is to make the residual invariant to resolution and total
+ * volume.
+ *
+ * * Assuming a flat surface measured with some noise, resolution does not affect the smallest
+ * eigenvalue in buckets that contain the surface. However, resolution does affect the number of
+ * buckets that the surface passes through. The number of buckets scales as \f$ \sim \delta^2 \f$.
+ * This warrants a scaling factor of \f$ \delta^2 \f$.
+ * * Total volume is \f$ V = N_x N_y N_z \delta^3 \f$. Doubling the volume doubles the number of
+ * cells a flat surface passes through. Dividing by volume results in the scaling factor.
  */
 class NdtResidual : public Residual
 {

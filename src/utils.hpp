@@ -12,7 +12,7 @@
 
 namespace smooth::calib {
 
-using ReduVariant = std::variant<std::monostate, VecXd, SO3d, SE3d>;
+using ReduVariant = std::variant<VecXd, SO3d, SE3d>;
 
 /// @brief Helper type for std::visit
 template<class... Ts>
@@ -60,7 +60,6 @@ inline ReduVariant full_to_red(const VarVariant & full_val, const Eigen::VectorX
         if (I.size() == 1) { var_red(0) = x; }
         return var_red;
       },
-      [](std::monostate) -> ReduVariant { throw std::runtime_error("Invalid variant"); },
     },
     full_val);
 }
@@ -93,7 +92,6 @@ red_to_full(VarVariant & full_val, const ReduVariant & redu_val, const Eigen::Ve
         const auto & var_red = std::get<VecXd>(redu_val);
         if (I.size() == 1) { x = var_red(0); }
       },
-      [](std::monostate) { throw std::runtime_error("Invalid variant"); },
     },
     full_val);
 }

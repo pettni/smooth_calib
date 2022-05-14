@@ -70,7 +70,11 @@ NdtResidual::NdtResidual(
 
 std::size_t NdtResidual::n_y() const
 {
-  return (m_settings.Nx - 1u) * (m_settings.Ny - 1u) * (m_settings.Nz - 1u);
+  if (m_settings.single) {
+    return 1;
+  } else {
+    return (m_settings.Nx - 1u) * (m_settings.Ny - 1u) * (m_settings.Nz - 1u);
+  }
 }
 
 std::size_t NdtResidual::n_buckets() const { return m_settings.Nx * m_settings.Ny * m_settings.Nz; }
@@ -97,10 +101,11 @@ NdtResidual::bucketize(const VariableManager & vm) const
   // analysis frame A = P_WB0.inverse()
   const auto [P_WB0, xs0_var] = vm.P_WB(t_BS + m_pcl[0].t_S);
 
+  // TODO: optimize by remembering last t_S and only update P_WB if t_S updated
   for (auto i = 0u; i < m_pcl.size(); ++i) {
     const auto [P_WB, xs_var] = vm.P_WB(t_BS + m_pcl[i].t_S);
     const Vec3d p_A           = P_WB0.inverse() * P_WB * P_BS * m_pcl[i].p_S;
-    const auto midx           = world_to_midx(p_A, IJK, m_settings.res);
+    const auto midx           = world_to_midx(p_A, IJK, m_settings.delta);
     if (midx.has_value()) {
       const auto idx = midx_to_idx(*midx, IJK);
       buckets[idx].push_back({.idx = i, .p_A = p_A});
@@ -112,6 +117,8 @@ NdtResidual::bucketize(const VariableManager & vm) const
 
 Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 {
+  const double scaling = 1. / (m_settings.delta * static_cast<double>(n_buckets()));
+
   const Vec3i IJK{m_settings.Nx, m_settings.Ny, m_settings.Nz};
 
   const auto buckets = bucketize(vm);
@@ -139,7 +146,12 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
         const auto point_view = bcluster | join | transform(&TransformedPoint::p_A);
         const auto [n, mu, S] = covariance(point_view);
         Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver(S);
-        r(static_cast<Eigen::Index>(row0)) = std::max(0., solver.eigenvalues().x());
+
+        if (m_settings.single) {
+          r(0) += scaling * std::max(0., solver.eigenvalues().x());
+        } else {
+          r(static_cast<Eigen::Index>(row0)) = scaling * std::max(0., solver.eigenvalues().x());
+        }
       }
     }
   }
@@ -150,6 +162,8 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager & vm) const
 {
   using RVec6d = Eigen::RowVector<double, 6>;
+
+  const double scaling = 1. / (m_settings.delta * static_cast<double>(n_buckets()));
 
   const Vec3i IJK{m_settings.Nx, m_settings.Ny, m_settings.Nz};
 
@@ -166,7 +180,11 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
   for (auto nx = 0u; nx + 1 < m_settings.Nx; ++nx) {
     for (auto ny = 0u; ny + 1 < m_settings.Ny; ++ny) {
       for (auto nz = 0u; nz + 1 < m_settings.Nz; ++nz) {
-        const auto row0 = static_cast<Eigen::Index>(midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones()));
+        const Eigen::Index row0 =
+          m_settings.single
+            ? 0
+            : static_cast<Eigen::Index>(midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones()));
+
         const auto bcluster = {
           all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),
           all(buckets[midx_to_idx({nx + 1, ny + 0, nz + 0}, IJK)]),
@@ -190,6 +208,7 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
         RVec6d dr_dP_BS                      = RVec6d::Zero();
         std::unordered_map<const VarBase *, RVec6d> dr_dxs;
 
+        // TODO: optimize by remembering last t_S and only update P_WB and dP_WB_dxs if t_S updated
         for (const auto & [dl_dp, idx] : utils::zip(dl_dps, idx_view)) {
           const auto & [t_S, p_S] = m_pcl[idx];
 
@@ -213,14 +232,15 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
           }
         }
 
-        blocks.push_back({.var = &m_sensor->P_BS(), .J = dr_dP_BS, .row0 = row0});
-        blocks.push_back({.var = &m_sensor->t_BS(), .J = dr_dt_BS, .row0 = row0});
+        blocks.push_back({.var = &m_sensor->P_BS(), .J = scaling * dr_dP_BS, .row0 = row0});
+        blocks.push_back({.var = &m_sensor->t_BS(), .J = scaling * dr_dt_BS, .row0 = row0});
         for (const auto & [var, block] : dr_dxs) {
-          blocks.push_back({.var = var, .J = block, .row0 = row0});
+          blocks.push_back({.var = var, .J = scaling * block, .row0 = row0});
         }
       }
     }
   }
+
   return blocks;
 }
 
