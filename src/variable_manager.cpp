@@ -2,6 +2,10 @@
 
 #include "smooth/calib/variable_manager.hpp"
 
+#include <smooth/spline/cumulative_spline.hpp>
+
+#include <ranges>
+
 #include "common.hpp"
 
 namespace smooth::calib {
@@ -30,6 +34,11 @@ void VariableManager::update_tlim(double t0, double t1)
   for (const auto & x : m_kin_vars) { m_var_val.insert({&x, SE3d::Identity()}); }
 }
 
+void VariableManager::insert(const VarBase * var)
+{
+  m_var_val.insert({var, var->prior_val_variant()});
+}
+
 std::tuple<double, std::vector<const VarBase *>> VariableManager::get_kin(double t_B) const
 {
   if (t_B < m_kin_t0) { throw std::runtime_error("Time too small"); }
@@ -44,5 +53,45 @@ std::tuple<double, std::vector<const VarBase *>> VariableManager::get_kin(double
   for (auto i = 0u; i < kSplDeg + 1; ++i) { ret[i] = &m_kin_vars[istar + i]; }
   return {u, ret};
 }
+
+std::pair<SE3d, std::vector<const VarBase *>>
+VariableManager::P_WB(double t_B, MaybeTangent v_B, MaybeTangent a_B) const
+{
+  const auto [u, xs_var] = get_kin(t_B);
+  const auto Fvar = [this](const VarBase * ptr) -> const SE3d & { return get_val<SE3d>(ptr); };
+
+  const auto xs = std::views::transform(xs_var, Fvar);
+  SE3d P_WB     = cspline_eval_gs<kSplDeg>(xs, Bt, u, v_B, a_B);
+
+  if (v_B.has_value()) { *v_B /= m_kin_dt; }
+  if (a_B.has_value()) { *a_B /= (m_kin_dt * m_kin_dt); }
+
+  return {P_WB, std::move(xs_var)};
+}
+
+std::pair<VariableManager::SplineDer, std::vector<const VarBase *>>
+VariableManager::dP_WB_dxs(double t_B, MaybeSplineDer dv_B_dxs, MaybeSplineDer da_B_dxs) const
+{
+  const auto [u, xs_var] = get_kin(t_B);
+  const auto Fvar = [this](const VarBase * ptr) -> const SE3d & { return get_val<SE3d>(ptr); };
+
+  const auto xs = std::views::transform(xs_var, Fvar);
+  Eigen::Matrix<double, 6, -1> dP_WB_dxs =
+    cspline_eval_dg_dgs<kSplDeg>(xs, Bt, u, dv_B_dxs, da_B_dxs);
+
+  if (dv_B_dxs.has_value()) { *dv_B_dxs /= m_kin_dt; }
+  if (da_B_dxs.has_value()) { *da_B_dxs /= (m_kin_dt * m_kin_dt); }
+
+  return {dP_WB_dxs, std::move(xs_var)};
+}
+
+const VarVariant & VariableManager::get_val_variant(const VarBase * var) const
+{
+  return m_var_val.at(var);
+}
+
+VarVariant & VariableManager::get_val_variant(const VarBase * var) { return m_var_val.at(var); }
+
+const std::vector<Var<SE3d>> & VariableManager::kin_vars() const { return m_kin_vars; }
 
 }  // namespace smooth::calib

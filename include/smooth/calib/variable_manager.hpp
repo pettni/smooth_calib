@@ -2,9 +2,11 @@
 
 #pragma once
 
+#include <optional>
 #include <unordered_map>
 #include <vector>
 
+#include "definitions.hpp"
 #include "types.hpp"
 #include "variable.hpp"
 
@@ -14,10 +16,17 @@ namespace smooth::calib {
  * @brief Variable manageement object.
  *
  * Used by Residual objects to get variable values for evaluateion.
+ *
+ * The VariableManager owns kinematic variables, and keeps track of pointers to other variables. It
+ * also keeps track of current values for all variables.
  */
 class VariableManager
 {
 public:
+  using MaybeTangent   = std::optional<Eigen::Ref<Tangent<SE3d>>>;
+  using SplineDer      = Eigen::Matrix<double, 6, 6 * (kSplDeg + 1)>;
+  using MaybeSplineDer = std::optional<Eigen::Ref<SplineDer>>;
+
   /**
    * @brief Constructor.
    */
@@ -29,22 +38,41 @@ public:
   void update_tlim(double t0, double t1);
 
   /**
-   * @brief Insert variable into manager.
+   * @brief Add variable to manager to make it accessible to residuals.
    */
-  void insert(const VarBase * var) { m_var_val.insert({var, var->prior_val_variant()}); }
+  void insert(const VarBase * var);
 
   /**
-   * @brief Range of spline coefficients that define spline value at time t_B.
+   * @brief Evaluate kinematics at time instant.
+   *
+   * @param[in] t_B time on global (robot) clock.
+   * @param[out] v_B body velocity.
+   * @param[out] a_B body acceleration.
+   *
+   * @return {P_WB, xs_var} world body pose and pointers to variables that define the spline at t_B.
    */
-  std::tuple<double, std::vector<const VarBase *>> get_kin(double t_B) const;
+  std::pair<SE3d, std::vector<const VarBase *>>
+  P_WB(double t_B, MaybeTangent v_B = {}, MaybeTangent a_B = {}) const;
 
   /**
-   * @brief Get value of optimization variable.
+   * @brief Evaluate derivative of kinematics w.r.t. variables at time instant.
+   *
+   * @param[in] t_B time on global (robot) clock.
+   * @param[out] dv_B_dxs derivative of body velocity w.r.t. xs.
+   * @param[out] da_B_dxs derivative of body acceleration w.r.t. xs.
+   *
+   * @return {dP_WB_dxs, xs_var} derivative of world body pose and pointers to variables that define
+   * the spline at t_B.
+   */
+  std::pair<SplineDer, std::vector<const VarBase *>>
+  dP_WB_dxs(double t_B, MaybeSplineDer dv_B_dxs = {}, MaybeSplineDer da_B_dxs = {}) const;
+
+  /**
+   * @brief Get value of optimization variable (non-mutable).
    */
   template<typename T>
   const T & get_val(const VarBase * var) const
   {
-    check(var);
     return std::get<T>(m_var_val.at(var));
   }
 
@@ -54,47 +82,29 @@ public:
   template<typename T>
   T & get_val(const VarBase * var)
   {
-    check(var);
     return std::get<T>(m_var_val.at(var));
   }
 
   /**
    * @brief Get value of optimization variable.
    */
-  const VarVariant & get_val_variant(const VarBase * var) const
-  {
-    check(var);
-    return m_var_val.at(var);
-  }
+  const VarVariant & get_val_variant(const VarBase * var) const;
 
   /**
    * @brief Get value of optimization variable (mutable).
    */
-  VarVariant & get_val_variant(const VarBase * var)
-  {
-    check(var);
-    return m_var_val.at(var);
-  }
+  VarVariant & get_val_variant(const VarBase * var);
 
   /**
    * @brief Access kinematics variables.
    */
-  const std::vector<Var<SE3d>> & kin_vars() const { return m_kin_vars; }
-
-  /**
-   * @brief Access spline charracteristics.
-   */
-  std::pair<double, double> t0_and_dt() const { return {m_kin_t0, m_kin_dt}; }
+  const std::vector<Var<SE3d>> & kin_vars() const;
 
 private:
-  void check(const VarBase * var) const
-  {
-    if (!m_var_val.contains(var)) {
-      std::stringstream ss;
-      ss << "Variable " << var << " not in manager";
-      throw std::runtime_error(ss.str());
-    }
-  }
+  /**
+   * @brief Range of spline coefficients that define spline value at time t_B.
+   */
+  std::tuple<double, std::vector<const VarBase *>> get_kin(double t_B) const;
 
   double m_kin_t0;
   double m_kin_dt;

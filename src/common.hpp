@@ -4,9 +4,9 @@
 
 #include <smooth/polynomial/basis.hpp>
 
-namespace smooth::calib {
+#include "smooth/calib/definitions.hpp"
 
-static constexpr int kSplDeg = 3;
+namespace smooth::calib {
 
 static constexpr auto Bt_pre =
   polynomial_cumulative_basis<PolynomialBasis::Bspline, kSplDeg, double>();
@@ -16,4 +16,4 @@ inline static const Eigen::Map<
   Bt = Eigen::Map<const Eigen::Matrix<double, kSplDeg + 1, kSplDeg + 1, Eigen::RowMajor>>(
     Bt_pre[0].data());
 
-};  // namespace smooth::calib
+}  // namespace smooth::calib

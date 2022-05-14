@@ -2,10 +2,8 @@
 
 #include "smooth/calib/residuals/measurements/measurement.hpp"
 
-#include <smooth/spline/cumulative_spline.hpp>
-
-#include <ranges>
 #include <random>
+#include <ranges>
 
 #include "../../common.hpp"
 
@@ -50,14 +48,8 @@ VecXd Measurement::operator()(const VariableManager & vm) const
 
   const auto Ad_SB = var_P_BS.inverse().Ad();
 
-  const auto [u, xs_var] = vm.get_kin(var_t_BS + m_t_S);
-  const auto Fvar = [&vm](const VarBase * ptr) -> const SE3d & { return vm.get_val<SE3d>(ptr); };
-  const auto xs   = std::views::transform(xs_var, Fvar);
-
   Tangent<SE3d> v_B, a_B;
-  const SE3d P_WB = cspline_eval_gs<kSplDeg>(xs, Bt, u, v_B, a_B);
-  v_B /= vm.t0_and_dt().second;
-  a_B /= (vm.t0_and_dt().second * vm.t0_and_dt().second);
+  const auto [P_WB, xs_var] = vm.P_WB(var_t_BS + m_t_S, v_B, a_B);
 
   const EvalData data{
     .kin =
@@ -82,14 +74,10 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
 
   const auto Ad_SB = var_P_BS.inverse().Ad();
 
-  const auto [u, xs_var] = vm.get_kin(var_t_BS + m_t_S);
-  const auto Fvar = [&vm](const VarBase * ptr) -> const SE3d & { return vm.get_val<SE3d>(ptr); };
-  const auto xs   = std::views::transform(xs_var, Fvar);
-
   Tangent<SE3d> v_B, a_B;
-  const SE3d P_WB = cspline_eval_gs<kSplDeg>(xs, Bt, u, v_B, a_B);
-  v_B /= vm.t0_and_dt().second;
-  a_B /= (vm.t0_and_dt().second * vm.t0_and_dt().second);
+  const auto [P_WB, xs_var] = vm.P_WB(var_t_BS + m_t_S, v_B, a_B);
+  VariableManager::SplineDer dv_B_dxs, da_B_dxs;
+  const auto [dP_WB_dxs, unused] = vm.dP_WB_dxs(var_t_BS + m_t_S, dv_B_dxs, da_B_dxs);
 
   const EvalData data{
     .kin =
@@ -102,11 +90,6 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
     .intr  = var_intr,
     .extra = m_extravar ? vm.get_val<VecXd>(m_extravar.get()) : VecXd::Zero(0),
   };
-
-  SplineJacobian<SE3d, kSplDeg> dv_B_dxs, da_B_dxs;
-  const auto dP_WB_dxs = cspline_eval_dg_dgs<kSplDeg>(xs, Bt, u, dv_B_dxs, da_B_dxs);
-  dv_B_dxs /= vm.t0_and_dt().second;
-  da_B_dxs /= (vm.t0_and_dt().second * vm.t0_and_dt().second);
 
   const auto dh_dP_WS  = this->dh_dPS(data);
   const auto dh_dv_S   = this->dh_dvS(data);

@@ -33,8 +33,8 @@ ROADMAP
   - [x] Finalize derivatives
   - [x] Test derivatives with numerical differentiation
 - Clean up VariableManager:
-  - [ ] Move spline evaluation inside
-  - [ ] Move out implementaitons
+  - [x] Move spline evaluation inside
+  - [x] Move out implementaitons
 - Regularization
   - [x] Remember initial conditions
   - [ ] Add prior residuals

@@ -3,7 +3,6 @@
 #include "smooth/calib/residuals/ndt_residual.hpp"
 
 #include <smooth/detail/utils.hpp>
-#include <smooth/spline/cumulative_spline.hpp>
 
 #include <ranges>
 
@@ -86,21 +85,17 @@ NdtResidual::bucketize(const VariableManager & vm) const
   const auto P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
   const auto t_BS = vm.get_val<double>(&m_sensor->t_BS());
 
-  const auto Fvar = [&vm](const VarBase * ptr) -> const SE3d & { return vm.get_val<SE3d>(ptr); };
-
   // TRANSFORM POINTS AND ASSIGN TO BUCKETS
 
   std::vector<std::vector<TransformedPoint>> buckets(n_buckets());
 
   // analysis frame A = P_WB0.inverse()
-  const auto [u0, xs0_var] = vm.get_kin(t_BS + m_pcl[0].t_S);
-  const SE3d P_WB0         = cspline_eval_gs<kSplDeg>(xs0_var | transform(Fvar), Bt, u0);
+  const auto [P_WB0, xs0_var] = vm.P_WB(t_BS + m_pcl[0].t_S);
 
   for (auto i = 0u; i < m_pcl.size(); ++i) {
-    const auto [u, xs_var] = vm.get_kin(t_BS + m_pcl[i].t_S);
-    const SE3d P_WB        = cspline_eval_gs<kSplDeg>(xs_var | transform(Fvar), Bt, u);
-    const Vec3d p_A        = P_WB0.inverse() * P_WB * P_BS * m_pcl[i].p_S;
-    const auto midx        = world_to_midx(p_A, IJK);
+    const auto [P_WB, xs_var] = vm.P_WB(t_BS + m_pcl[i].t_S);
+    const Vec3d p_A           = P_WB0.inverse() * P_WB * P_BS * m_pcl[i].p_S;
+    const auto midx           = world_to_midx(p_A, IJK);
     if (midx.has_value()) {
       const auto idx = midx_to_idx(*midx, IJK);
       buckets[idx].push_back({.idx = i, .p_A = p_A});
@@ -158,11 +153,8 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
   const auto P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
   const auto t_BS = vm.get_val<double>(&m_sensor->t_BS());
 
-  const auto Fvar = [&vm](const VarBase * ptr) -> const SE3d & { return vm.get_val<SE3d>(ptr); };
-
   // analysis frame A = P_WB0.inverse() (does not affect derivatives)
-  const auto [u0, xs0_var] = vm.get_kin(t_BS + m_pcl.front().t_S);
-  const SE3d P_WB0         = cspline_eval_gs<kSplDeg>(xs0_var | transform(Fvar), Bt, u0);
+  const auto [P_WB0, xs0_var] = vm.P_WB(t_BS + m_pcl[0].t_S);
 
   std::vector<JacobianBlock> blocks;
 
@@ -197,17 +189,15 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
           const auto & [t_S, p_S] = m_pcl[idx];
 
           // calculate derivatives for this point
-          const auto [u, xs_var] = vm.get_kin(t_BS + t_S);
-          Tangent<SE3d> dP_WB_dt_BS;
-          const SE3d P_WB = cspline_eval_gs<kSplDeg>(xs_var | transform(Fvar), Bt, u, dP_WB_dt_BS);
-          dP_WB_dt_BS /= std::get<1>(vm.t0_and_dt());
-          const auto dP_WB_dxs = cspline_eval_dg_dgs<kSplDeg>(xs_var | transform(Fvar), Bt, u);
+          Tangent<SE3d> v_B;
+          const auto [P_WB, xs_var]      = vm.P_WB(t_BS + t_S, v_B);
+          const auto [dP_WB_dxs, unused] = vm.dP_WB_dxs(t_BS + t_S);
 
           const RVec6d dr_dP_AS = dl_dp * dXp_dX(P_WB0.inverse() * P_WB * P_BS, p_S);
           const RVec6d dr_dP_WB = dr_dP_AS * Ad(P_BS.inverse());
 
           // update cumulative derivatives
-          dr_dt_BS += dr_dP_WB * dP_WB_dt_BS;
+          dr_dt_BS += dr_dP_WB * v_B;
           dr_dP_BS += dr_dP_AS;
           for (auto j = 0u; j < kSplDeg + 1; ++j) {
             if (dr_dxs.contains(xs_var[j])) {
