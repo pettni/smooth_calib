@@ -37,12 +37,11 @@ ROADMAP
   - [x] Move out implementaitons
 - Regularization
   - [x] Remember initial conditions
-  - [ ] Add prior residuals
   - [x] Sample normalization
-  - [ ] Freeze x0 translation of spline
 - [ ] Solve optimization problem
-  - Internal solver
-  - Ceres wrapper (already have the block structure, kind of..)?
+  - [ ] Freeze x0 translation of spline
+  - [ ] Add prior residuals
+  - [ ] Internal solver
 - [x] LIDAR.....
   - [x] Objective
   - [x] Math: derivatives of smallest eigenvalue
@@ -65,8 +64,14 @@ ROADMAP
 FUTURE
 ======
 
+ * NDT: Use sum of all eigenvalues instead of one residual per eigenvalue?
+   - l1^2 + l2^2 + ... + ln^2 
+   - (l1 + l2 + ... + ln)^2
+   This simplifies block structure a lot, residual basically becomes dense in xs
+ * Need robust loss fcns
  * Multi-phase calibration: jointly fit multiple movement splines. Use the same sensor objects but different Measurements and Samples.
  * Initialization: iteratively add samples by order of time
+ * More general solver? Using Ceres is difficult due to variable block structure.
 
 MEASUREMENT FUNCTIONS
 =====================

@@ -25,7 +25,7 @@ Measurement::Measurement(
 
 Measurement::~Measurement() = default;
 
-int Measurement::n_y() const { return static_cast<int>(m_y.size()); }
+std::size_t Measurement::n_y() const { return static_cast<std::size_t>(m_y.size()); }
 
 std::pair<double, double> Measurement::t_lim() const { return std::make_pair(m_t_S, m_t_S); }
 
@@ -102,11 +102,13 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
   std::optional<MatXd> dh_dv_B{};
   std::optional<MatXd> dh_da_B{};
 
+  const Eigen::Index ny = static_cast<Eigen::Index>(n_y());
+
   if (dh_dP_WS.has_value()) {
     // P_WS = P_WB * P_BS
     // <==> dh_dP_BS = dh_dP_WS,
     //      dh_dP_WB = dh_dP_WS * Ad_SB
-    dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(n_y(), 6)) + *dh_dP_WS;
+    dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(ny, 6)) + *dh_dP_WS;
     dh_dP_WB = *dh_dP_WS * Ad_SB;
   }
 
@@ -115,13 +117,13 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
     // d (Ad_X b)_X = -ad_(Ad_X b) * Ad_X,
     // ==> d (Ad_{P_SB} v_B)_{P_SB} = -ad_{Ad_{P_SB} v_B} Ad_{P_SB} = -ad_{v_S} Ad_{P_SB}
     // ==> d (Ad_{P_SB} v_B)_{P_BS} = -ad_{v_S} Ad_{P_SB} * (-Ad_{P_BS}) = ad_{v_S}      [inverse]
-    dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(n_y(), 6)) + *dh_dv_S * ad<SE3d>(data.kin.v_S);
+    dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(ny, 6)) + *dh_dv_S * ad<SE3d>(data.kin.v_S);
     dh_dv_B  = *dh_dv_S * Ad_SB;
   }
 
   if (dh_da_S.has_value()) {
     // a_S = Ad_SB * a_B
-    dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(n_y(), 6)) + *dh_da_S * ad<SE3d>(data.kin.a_S);
+    dh_dP_BS = dh_dP_BS.value_or(MatXd::Zero(ny, 6)) + *dh_da_S * ad<SE3d>(data.kin.a_S);
     dh_da_B  = *dh_da_S * Ad_SB;
   }
 
@@ -131,19 +133,19 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
   std::optional<MatXd> dh_dt_BS{};
 
   if (dh_dP_WB.has_value()) {
-    dh_dxs   = dh_dxs.value_or(MatXd::Zero(n_y(), 6 * (kSplDeg + 1))) + *dh_dP_WB * dP_WB_dxs;
-    dh_dt_BS = dh_dt_BS.value_or(MatXd::Zero(n_y(), 1)) + *dh_dP_WB * v_B;
+    dh_dxs   = dh_dxs.value_or(MatXd::Zero(ny, 6 * (kSplDeg + 1))) + *dh_dP_WB * dP_WB_dxs;
+    dh_dt_BS = dh_dt_BS.value_or(MatXd::Zero(ny, 1)) + *dh_dP_WB * v_B;
   }
 
   if (dh_dv_B.has_value()) {
-    dh_dxs   = dh_dxs.value_or(MatXd::Zero(n_y(), 6 * (kSplDeg + 1))) + *dh_dv_B * dv_B_dxs;
-    dh_dt_BS = dh_dt_BS.value_or(MatXd::Zero(n_y(), 1)) + *dh_dv_B * a_B;
+    dh_dxs   = dh_dxs.value_or(MatXd::Zero(ny, 6 * (kSplDeg + 1))) + *dh_dv_B * dv_B_dxs;
+    dh_dt_BS = dh_dt_BS.value_or(MatXd::Zero(ny, 1)) + *dh_dv_B * a_B;
   }
 
   if (dh_da_B.has_value()) {
-    dh_dxs = dh_dxs.value_or(MatXd::Zero(n_y(), 6 * (kSplDeg + 1))) + *dh_da_B * da_B_dxs;
+    dh_dxs = dh_dxs.value_or(MatXd::Zero(ny, 6 * (kSplDeg + 1))) + *dh_da_B * da_B_dxs;
     // TODO don't have snap..
-    // dh_dt_BS          = dh_dt_BS.value_or(MatXd::Zero(n_y(), 1)) + *dh_da_B * s_B;
+    // dh_dt_BS          = dh_dt_BS.value_or(MatXd::Zero(ny, 1)) + *dh_da_B * s_B;
   }
 
   std::vector<Residual::JacobianBlock> res;
@@ -194,7 +196,9 @@ std::optional<MatXd> Measurement::dh_dextra(const EvalData &) const { return {};
 
 void Measurement::sample_inplace(const EvalData::Kinematics & kin, const VecXd & std)
 {
-  if (n_y() != std.size()) { throw std::runtime_error("Invalid noise size"); }
+  if (n_y() != static_cast<std::size_t>(std.size())) {
+    throw std::runtime_error("Invalid noise size");
+  }
 
   EvalData data{
     .kin   = kin,

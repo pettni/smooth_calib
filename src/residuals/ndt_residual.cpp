@@ -15,12 +15,7 @@ using namespace std::views;
 namespace smooth::calib {
 
 using Vec3d = Eigen::Vector3d;
-using Vec3i = Eigen::Vector3i;
-
-constexpr auto kRes = 0.5;  // cell size
-constexpr auto kNx  = 4;    // number of cells in x
-constexpr auto kNy  = 4;    // number of cells in y
-constexpr auto kNz  = 4;    // number of cells in z
+using Vec3i = Eigen::Vector3<std::size_t>;
 
 /**
  * @brief Multiindex to index.
@@ -32,7 +27,7 @@ constexpr auto kNz  = 4;    // number of cells in z
  */
 std::size_t midx_to_idx(const Vec3i & ijk, const Vec3i & IJK)
 {
-  if (ijk.minCoeff() < 0 || (IJK - ijk).minCoeff() < 0) {
+  if ((ijk.array() >= IJK.array()).any()) {
     throw std::runtime_error("midx_to_idx: ijk outside of bounds");
   }
   return static_cast<std::size_t>(IJK.y() * IJK.z() * ijk.x() + IJK.z() * ijk.y() + ijk.z());
@@ -46,29 +41,39 @@ std::size_t midx_to_idx(const Vec3i & ijk, const Vec3i & IJK)
  *
  * @return multiindex ijk if pt is within bounds, nullopt otherwise.
  */
-std::optional<Vec3i> world_to_midx(const Vec3d & pt, const Vec3i & IJK)
+std::optional<Vec3i> world_to_midx(const Vec3d & pt, const Vec3i & IJK, double res)
 {
-  const Vec3d origin{-kRes * IJK.x() / 2, -kRes * IJK.y() / 2, -kRes * IJK.z() / 2};
+  const Vec3d origin = (-res / 2) * IJK.cast<double>();
 
   if ((pt - origin).minCoeff() < 0) { return {}; }
-  auto ijk = ((pt - origin) / kRes).cast<int>();
+  Vec3i ijk = ((pt - origin) / res).cast<std::size_t>();
   if (ijk.x() >= IJK.x() || ijk.y() >= IJK.y() || ijk.z() >= IJK.z()) { return {}; }
   return ijk;
 }
 
-NdtResidual::NdtResidual(std::shared_ptr<const Lidar> sensor, const std::vector<Point> & pointcloud)
-    : m_sensor(sensor), m_pcl(pointcloud)
+NdtResidual::NdtResidual(
+  std::shared_ptr<const Lidar> sensor,
+  const std::vector<Point> & pointcloud,
+  const NdtResidualSettings & settings)
+    : m_sensor(sensor), m_pcl(pointcloud), m_settings(settings)
 {
   std::ranges::sort(m_pcl, {}, &Point::t_S);
 
   if (m_pcl.size() < 2) { throw std::runtime_error("Pointcloud size less than 2"); }
   const auto [pmin, pmax]  = std::ranges::minmax_element(m_pcl, {}, &Point::t_S);
   std::tie(m_tmin, m_tmax) = {pmin->t_S, pmax->t_S};
+
+  if (m_settings.Nx <= 1 || m_settings.Ny <= 1 || m_settings.Nz <= 1) {
+    throw std::invalid_argument("At least two buckets along each dimension needed");
+  }
 }
 
-int NdtResidual::n_y() const { return (kNx - 1) * (kNy - 1) * (kNz - 1); }
+std::size_t NdtResidual::n_y() const
+{
+  return (m_settings.Nx - 1u) * (m_settings.Ny - 1u) * (m_settings.Nz - 1u);
+}
 
-std::size_t NdtResidual::n_buckets() const { return kNx * kNy * kNz; }
+std::size_t NdtResidual::n_buckets() const { return m_settings.Nx * m_settings.Ny * m_settings.Nz; }
 
 std::pair<double, double> NdtResidual::t_lim() const { return {m_tmin, m_tmax}; }
 
@@ -80,7 +85,7 @@ std::vector<const VarBase *> NdtResidual::variables() const
 std::vector<std::vector<NdtResidual::TransformedPoint>>
 NdtResidual::bucketize(const VariableManager & vm) const
 {
-  const Vec3i IJK{kNx, kNy, kNz};
+  const Vec3i IJK{m_settings.Nx, m_settings.Ny, m_settings.Nz};
 
   const auto P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
   const auto t_BS = vm.get_val<double>(&m_sensor->t_BS());
@@ -95,7 +100,7 @@ NdtResidual::bucketize(const VariableManager & vm) const
   for (auto i = 0u; i < m_pcl.size(); ++i) {
     const auto [P_WB, xs_var] = vm.P_WB(t_BS + m_pcl[i].t_S);
     const Vec3d p_A           = P_WB0.inverse() * P_WB * P_BS * m_pcl[i].p_S;
-    const auto midx           = world_to_midx(p_A, IJK);
+    const auto midx           = world_to_midx(p_A, IJK, m_settings.res);
     if (midx.has_value()) {
       const auto idx = midx_to_idx(*midx, IJK);
       buckets[idx].push_back({.idx = i, .p_A = p_A});
@@ -107,17 +112,17 @@ NdtResidual::bucketize(const VariableManager & vm) const
 
 Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 {
-  const Vec3i IJK{kNx, kNy, kNz};
+  const Vec3i IJK{m_settings.Nx, m_settings.Ny, m_settings.Nz};
 
   const auto buckets = bucketize(vm);
 
   // Compute density in each 2x2x2 bucket cluster. residual is lowest eigenvalue
 
-  Eigen::VectorXd r = Eigen::VectorXd::Zero((kNx - 1) * (kNy - 1) * (kNz - 1));
+  Eigen::VectorXd r = Eigen::VectorXd::Zero(static_cast<Eigen::Index>(n_y()));
 
-  for (auto nx = 0; nx + 1 < kNx; ++nx) {
-    for (auto ny = 0; ny + 1 < kNy; ++ny) {
-      for (auto nz = 0; nz + 1 < kNz; ++nz) {
+  for (auto nx = 0u; nx + 1 < m_settings.Nx; ++nx) {
+    for (auto ny = 0u; ny + 1 < m_settings.Ny; ++ny) {
+      for (auto nz = 0u; nz + 1 < m_settings.Nz; ++nz) {
         const auto row0 = static_cast<Eigen::Index>(midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones()));
         const auto bcluster = {
           all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),
@@ -146,7 +151,7 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
 {
   using RVec6d = Eigen::RowVector<double, 6>;
 
-  const Vec3i IJK{kNx, kNy, kNz};
+  const Vec3i IJK{m_settings.Nx, m_settings.Ny, m_settings.Nz};
 
   const auto buckets = bucketize(vm);
 
@@ -158,9 +163,9 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
 
   std::vector<JacobianBlock> blocks;
 
-  for (auto nx = 0; nx + 1 < kNx; ++nx) {
-    for (auto ny = 0; ny + 1 < kNy; ++ny) {
-      for (auto nz = 0; nz + 1 < kNz; ++nz) {
+  for (auto nx = 0u; nx + 1 < m_settings.Nx; ++nx) {
+    for (auto ny = 0u; ny + 1 < m_settings.Ny; ++ny) {
+      for (auto nz = 0u; nz + 1 < m_settings.Nz; ++nz) {
         const auto row0 = static_cast<Eigen::Index>(midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones()));
         const auto bcluster = {
           all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),

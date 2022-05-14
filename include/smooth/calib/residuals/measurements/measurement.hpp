@@ -59,7 +59,7 @@ public:
   //!@{
   //! Overrides
   void glob_func();
-  int n_y() const override;
+  std::size_t n_y() const override;
   std::pair<double, double> t_lim() const override;
   std::vector<const VarBase *> variables() const override;
   VecXd operator()(const VariableManager & vm) const override;

@@ -7,10 +7,22 @@
 
 namespace smooth::calib {
 
+/// @breif Settings
+struct NdtResidualSettings
+{
+  //!@{
+  /// @brief Number of point buckets along each dimension.
+  std::size_t Nx{10};
+  std::size_t Ny{10};
+  std::size_t Nz{10};
+  //!@}
+
+  /// @brief Bucket size
+  double res{1};
+};
+
 /**
  * @brief Residual that aligns pointcloud via the Normal Distribution Transform.
- *
- * TODO add settings struct
  */
 class NdtResidual : public Residual
 {
@@ -29,10 +41,14 @@ public:
    *
    * @param sensor lidar (or similar) sensor that collected the data
    * @param pcl time-stamped pointcloud data
+   * @param settings residual parameters
    */
-  NdtResidual(std::shared_ptr<const Lidar> sensor, const std::vector<Point> & pcl);
+  NdtResidual(
+    std::shared_ptr<const Lidar> sensor,
+    const std::vector<Point> & pcl,
+    const NdtResidualSettings & settings = NdtResidualSettings{});
 
-  int n_y() const override;
+  std::size_t n_y() const override;
   std::pair<double, double> t_lim() const override;
   std::vector<const VarBase *> variables() const override;
   Eigen::VectorXd operator()(const VariableManager & vm) const override;
@@ -54,6 +70,8 @@ private:
   double m_tmin, m_tmax;
   std::shared_ptr<const Lidar> m_sensor;
   std::vector<Point> m_pcl;
+
+  NdtResidualSettings m_settings;
 };
 
 }  // namespace smooth::calib

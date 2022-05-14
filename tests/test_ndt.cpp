@@ -29,8 +29,13 @@ protected:
     vm.insert(lidar->t_BS().get());
 
     vm.update_tlim(0, 2);
-
-    auto res = std::make_shared<NdtResidual>(lidar, pcl);
+    NdtResidualSettings ndt_settings{
+      .Nx  = 10,
+      .Ny  = 10,
+      .Nz  = 10,
+      .res = 0.5,
+    };
+    auto res = std::make_shared<NdtResidual>(lidar, pcl, ndt_settings);
 
     calib = std::make_shared<Calibrator>(std::vector<std::shared_ptr<const Residual>>{res});
     std::tie(x_rn, x_so3, x_se3) = calib->get_x0();

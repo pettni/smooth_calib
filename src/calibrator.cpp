@@ -73,9 +73,9 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & resi
         const auto I        = idx_of_positives(var->prior_std());
         const auto redu_val = full_to_red(var->prior_val_variant(), I);
 
+        Impl::VarInfo::PTypes x_type;
         Eigen::Index beg;
         std::size_t x_pos;
-        Impl::VarInfo::PTypes x_type;
 
         std::visit(
           overloaded{
@@ -107,7 +107,7 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & resi
         m_impl->var_info.insert({
           var,
           {
-            .I      = idx_of_positives(var->prior_std()),
+            .I      = I,
             .x_type = x_type,
             .beg    = beg,
             .x_pos  = x_pos,
@@ -147,7 +147,7 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & resi
 
   // ADD ALL VARIABLES TO THE MANAGER.
 
-  // the spline variables are already there, but this is not an issue for correctness
+  // the spline variables are already there and will be skipped
   for (const auto & [var, info] : m_impl->var_info) { m_vm.insert(var); }
 }
 

@@ -45,7 +45,7 @@ public:
   void SetUp() override
   {
     meas = GetParam();
-    ny   = meas->n_y();
+    ny   = static_cast<int>(meas->n_y());
 
     kin = {
       .t_S  = 0,
