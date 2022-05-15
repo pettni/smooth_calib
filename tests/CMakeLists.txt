@@ -42,6 +42,10 @@ add_executable(test_sensors test_sensors.cpp)
 target_link_libraries(test_sensors PRIVATE TestConfig)
 gtest_discover_tests(test_sensors)
 
+add_executable(test_residuals test_residuals.cpp)
+target_link_libraries(test_residuals PRIVATE TestConfig)
+gtest_discover_tests(test_residuals)
+
 add_executable(test_calibrate test_calibrate.cpp)
 target_link_libraries(test_calibrate PRIVATE TestConfig)
 gtest_discover_tests(test_calibrate)

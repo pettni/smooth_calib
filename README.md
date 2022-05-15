@@ -39,10 +39,9 @@ ROADMAP
   - [x] Remember initial conditions
   - [x] Sample normalization
 - [ ] Solve optimization problem
-  - [ ] Prior residuals type
+  - [x] Prior residuals type
      - [x] Implementation
-     - [ ] Testing
-     - [ ] Add to calib
+     - [x] Testing
   - [ ] Freeze x0 translation of spline
   - [ ] Internal solver
 - [x] LIDAR.....

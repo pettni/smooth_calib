@@ -8,14 +8,9 @@
 
 namespace smooth::calib {
 
-PriorResidual::PriorResidual(std::shared_ptr<const VarBase> var, const Eigen::MatrixXd & sqrt_inf)
-    : m_var(std::move(var)), m_sqrt_inf(sqrt_inf)
+PriorResidual::PriorResidual(std::shared_ptr<const VarBase> var) : m_var(std::move(var))
 {
-  if (
-    n_y() != static_cast<std::size_t>(m_sqrt_inf.rows())
-    || n_y() != static_cast<std::size_t>(m_sqrt_inf.cols())) {
-    throw std::invalid_argument("PriorResidual: invalid size of sqrt_inf");
-  }
+  m_sqrt_inf = m_var->prior_std().cwiseInverse().asDiagonal();
 }
 
 std::size_t PriorResidual::n_y() const { return static_cast<std::size_t>(m_var->dof()); }
@@ -34,12 +29,21 @@ Eigen::VectorXd PriorResidual::operator()(const VariableManager & vm) const
   return std::visit(visitor, value_variant);
 }
 
-std::vector<PriorResidual::JacobianBlock> PriorResidual::Jblocks(const VariableManager &) const
+std::vector<PriorResidual::JacobianBlock> PriorResidual::Jblocks(const VariableManager & vm) const
 {
+  const VarVariant & value_variant = vm.get_val_variant(m_var.get());
+  const VarVariant & prior_variant = m_var->prior_val_variant();
+
+  const auto visitor = [&]<LieGroup G>(const G & val) -> Eigen::MatrixXd {
+    Tangent<G> e    = smooth::rminus<G>(val, std::get<G>(prior_variant));
+    TangentMap<G> c = dr_expinv<G>(e);
+    return m_sqrt_inf * c;
+  };
+
   return {
     JacobianBlock{
       .var = m_var.get(),
-      .J   = m_sqrt_inf,
+      .J   = std::visit(visitor, value_variant),
     },
   };
 }

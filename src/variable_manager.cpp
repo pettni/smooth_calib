@@ -10,8 +10,13 @@
 
 namespace smooth::calib {
 
-VariableManager::VariableManager(double kin_dt)
-    : m_kin_t0{0}, m_kin_dt{kin_dt}, m_kin_vars{}, m_var_val{}
+VariableManager::VariableManager(double kin_dt, bool fix_tra0, bool fix_rot0)
+    : m_kin_t0{0},
+  m_kin_dt{kin_dt},
+  m_var_val{},
+  m_fix_tra0(fix_tra0),
+  m_fix_rot0(fix_rot0),
+  m_kin_vars{}
 {}
 
 void VariableManager::update_tlim(double t0, double t1)
@@ -23,13 +28,18 @@ void VariableManager::update_tlim(double t0, double t1)
   t0 -= 0.5;
   t1 += 0.5;
 
+  if (!(t0 < t1)) { return; }
+
   m_kin_t0 = t0;
 
   const std::size_t n_knots =
     kSplDeg + static_cast<std::size_t>((t1 + m_kin_dt - m_kin_t0) / m_kin_dt);
 
   // add new variables (priors and stdev doesn't matter)
-  m_kin_vars.resize(n_knots, Var<SE3d>{SE3d::Identity(), VecXd::Zero(6)});
+  m_kin_vars.resize(n_knots, Var<SE3d>{SE3d::Identity(), VecXd::Ones(6)});
+
+  if (m_fix_tra0) { m_kin_vars.front().prior_std().head(3).fill(-1); }
+  if (m_fix_rot0) { m_kin_vars.front().prior_std().tail(3).fill(-1); }
 
   for (const auto & x : m_kin_vars) { m_var_val.insert({&x, SE3d::Identity()}); }
 }

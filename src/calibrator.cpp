@@ -184,7 +184,7 @@ VecXd Calibrator::operator()(
 
   VecXd r = VecXd::Zero(m_impl->n_res);
 
-  for (Eigen::Index row = 0u; const auto & residual : m_residuals) {
+  for (auto row = 0u; const auto & residual : m_residuals) {
     const auto ny      = residual->n_y();
     r.segment(row, ny) = (*residual)(m_vm);
     row += ny;
@@ -202,7 +202,7 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(
 
   Eigen::SparseMatrix<double, Eigen::RowMajor> J(m_impl->n_res, m_impl->n_var);
 
-  for (Eigen::Index row = 0; const auto & residual : m_residuals) {
+  for (auto row = 0u; const auto & residual : m_residuals) {
     const auto ny = residual->n_y();
     for (const auto & block : residual->Jblocks(m_vm)) {
       const auto vinf = m_impl->var_info.at(block.var);

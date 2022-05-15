@@ -75,8 +75,6 @@ TEST_P(SensorTest, Sample)
 
 TEST_P(SensorTest, ResidualValue)
 {
-  using namespace smooth;
-
   meas->sample_inplace(kin, Eigen::VectorXd::Ones(ny));
 
   Calibrator cal({meas});
@@ -145,12 +143,12 @@ const auto test_values = []() -> std::vector<TestValueType> {
     std::make_shared<Acceleration>(acc),
     std::make_shared<LandMarkPixel>(cam, lm),
   };
-}();
+};
 
 const auto test_names = [](const testing::TestParamInfo<SensorTest::ParamType> & info) {
   return info.param->sensor()->name();
 };
 
-INSTANTIATE_TEST_SUITE_P(MySuite, SensorTest, testing::ValuesIn(test_values), test_names);
+INSTANTIATE_TEST_SUITE_P(SensorTestSuite, SensorTest, testing::ValuesIn(test_values()), test_names);
 
 }  // namespace

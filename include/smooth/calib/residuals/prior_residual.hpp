@@ -10,7 +10,8 @@ namespace smooth::calib {
 
 class PriorResidual : public Residual
 {
-  PriorResidual(std::shared_ptr<const VarBase> var, const Eigen::MatrixXd & sqrt_inf);
+public:
+  PriorResidual(std::shared_ptr<const VarBase> var);
 
   std::size_t n_y() const override;
   std::vector<const VarBase *> variables() const override;

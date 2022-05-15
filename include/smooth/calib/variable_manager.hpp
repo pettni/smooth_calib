@@ -29,8 +29,12 @@ public:
 
   /**
    * @brief Constructor.
+   *
+   * @param kin_dt time spacing between spline knots
+   * @param fix_tra0 fix first spline coefficient translation to 0
+   * @param fix_rot0 fix first spline coefficient rotatiton to identity
    */
-  VariableManager(double kin_dt);
+  VariableManager(double kin_dt, bool fix_tra0 = false, bool fix_rot0 = false);
 
   /**
    * @brief Update t bounds.
@@ -108,8 +112,10 @@ private:
 
   double m_kin_t0;
   double m_kin_dt;
-  std::vector<Var<SE3d>> m_kin_vars;
   std::unordered_map<const VarBase *, VarVariant> m_var_val;
+  bool m_fix_tra0, m_fix_rot0;
+
+  std::vector<Var<SE3d>> m_kin_vars;
 };
 
 }  // namespace smooth::calib
