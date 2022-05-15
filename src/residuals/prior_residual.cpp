@@ -13,7 +13,7 @@ PriorResidual::PriorResidual(std::shared_ptr<const VarBase> var) : m_var(std::mo
   m_sqrt_inf = m_var->prior_std().cwiseInverse().asDiagonal();
 }
 
-std::size_t PriorResidual::n_y() const { return static_cast<std::size_t>(m_var->dof()); }
+Eigen::Index PriorResidual::n_y() const { return m_var->dof(); }
 
 std::vector<const VarBase *> PriorResidual::variables() const { return {m_var.get()}; }
 

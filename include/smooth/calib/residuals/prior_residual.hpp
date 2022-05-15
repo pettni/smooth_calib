@@ -13,7 +13,7 @@ class PriorResidual : public Residual
 public:
   PriorResidual(std::shared_ptr<const VarBase> var);
 
-  std::size_t n_y() const override;
+  Eigen::Index n_y() const override;
   std::vector<const VarBase *> variables() const override;
   Eigen::VectorXd operator()(const VariableManager & vm) const override;
   std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const override;

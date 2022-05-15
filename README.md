@@ -42,7 +42,7 @@ ROADMAP
   - [x] Prior residuals type
      - [x] Implementation
      - [x] Testing
-  - [ ] Freeze x0 translation of spline
+  - [x] Freeze x0 translation of spline
   - [ ] Internal solver
 - [x] LIDAR.....
   - [x] Objective

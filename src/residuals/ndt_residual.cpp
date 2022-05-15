@@ -15,7 +15,7 @@ using namespace std::views;
 namespace smooth::calib {
 
 using Vec3d = Eigen::Vector3d;
-using Vec3i = Eigen::Vector3<std::size_t>;
+using Vec3i = Eigen::Vector3<Eigen::Index>;
 
 /**
  * @brief Multiindex to index.
@@ -27,7 +27,7 @@ using Vec3i = Eigen::Vector3<std::size_t>;
  */
 std::size_t midx_to_idx(const Vec3i & ijk, const Vec3i & IJK)
 {
-  if ((ijk.array() >= IJK.array()).any()) {
+  if (ijk.minCoeff() < 0 || (ijk.array() >= IJK.array()).any()) {
     throw std::runtime_error("midx_to_idx: ijk outside of bounds");
   }
   return static_cast<std::size_t>(IJK.y() * IJK.z() * ijk.x() + IJK.z() * ijk.y() + ijk.z());
@@ -46,7 +46,7 @@ std::optional<Vec3i> world_to_midx(const Vec3d & pt, const Vec3i & IJK, double r
   const Vec3d origin = (-res / 2) * IJK.cast<double>();
 
   if ((pt - origin).minCoeff() < 0) { return {}; }
-  Vec3i ijk = ((pt - origin) / res).cast<std::size_t>();
+  Vec3i ijk = ((pt - origin) / res).cast<Eigen::Index>();
   if (ijk.x() >= IJK.x() || ijk.y() >= IJK.y() || ijk.z() >= IJK.z()) { return {}; }
   return ijk;
 }
@@ -68,7 +68,7 @@ NdtResidual::NdtResidual(
   }
 }
 
-std::size_t NdtResidual::n_y() const
+Eigen::Index NdtResidual::n_y() const
 {
   if (m_settings.single) {
     return 1;
@@ -77,7 +77,10 @@ std::size_t NdtResidual::n_y() const
   }
 }
 
-std::size_t NdtResidual::n_buckets() const { return m_settings.Nx * m_settings.Ny * m_settings.Nz; }
+Eigen::Index NdtResidual::n_buckets() const
+{
+  return m_settings.Nx * m_settings.Ny * m_settings.Nz;
+}
 
 std::pair<double, double> NdtResidual::t_lim() const { return {m_tmin, m_tmax}; }
 
@@ -96,7 +99,7 @@ NdtResidual::bucketize(const VariableManager & vm) const
 
   // TRANSFORM POINTS AND ASSIGN TO BUCKETS
 
-  std::vector<std::vector<TransformedPoint>> buckets(n_buckets());
+  std::vector<std::vector<TransformedPoint>> buckets(static_cast<std::size_t>(n_buckets()));
 
   // analysis frame A = P_WB0.inverse()
   const auto [P_WB0, xs0_var] = vm.P_WB(t_BS + m_pcl[0].t_S);
@@ -210,7 +213,7 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
 
         // TODO: optimize by remembering last t_S and only update P_WB and dP_WB_dxs if t_S updated
         for (const auto & [dl_dp, idx] : utils::zip(dl_dps, idx_view)) {
-          const auto & [t_S, p_S] = m_pcl[idx];
+          const auto & [t_S, p_S] = m_pcl[static_cast<std::size_t>(idx)];
 
           // calculate derivatives for this point
           Tangent<SE3d> v_B;

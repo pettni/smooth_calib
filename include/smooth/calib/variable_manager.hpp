@@ -43,6 +43,8 @@ public:
 
   /**
    * @brief Add variable to manager to make it accessible to residuals.
+   *
+   * @note Does nothing if variable pointer already inserted.
    */
   void insert(const VarBase * var);
 
@@ -103,6 +105,11 @@ public:
    * @brief Access kinematics variables.
    */
   const std::vector<Var<SE3d>> & kin_vars() const;
+
+  /**
+   * @brief Access all variables.
+   */
+  std::vector<const VarBase *> all_vars() const;
 
 private:
   /**

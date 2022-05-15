@@ -15,9 +15,9 @@ struct NdtResidualSettings
   bool single{false};
   //!@{
   /// @brief Number of point buckets along each dimension.
-  std::size_t Nx{10};
-  std::size_t Ny{10};
-  std::size_t Nz{10};
+  Eigen::Index Nx{10};
+  Eigen::Index Ny{10};
+  Eigen::Index Nz{10};
   //!@}
 
   /// @brief Bucket resolution
@@ -72,7 +72,7 @@ public:
     const std::vector<Point> & pcl,
     const NdtResidualSettings & settings = NdtResidualSettings{});
 
-  std::size_t n_y() const override;
+  Eigen::Index n_y() const override;
   std::pair<double, double> t_lim() const override;
   std::vector<const VarBase *> variables() const override;
   Eigen::VectorXd operator()(const VariableManager & vm) const override;
@@ -82,14 +82,14 @@ private:
   struct TransformedPoint
   {
     /// @brief Index in m_pcl
-    std::size_t idx;
+    Eigen::Index idx;
     /// @brief Point in analysis frame.
     Eigen::Vector3d p_A;
   };
 
   std::vector<std::vector<TransformedPoint>> bucketize(const VariableManager & vm) const;
 
-  std::size_t n_buckets() const;
+  Eigen::Index n_buckets() const;
 
   double m_tmin, m_tmax;
   std::shared_ptr<const Lidar> m_sensor;

@@ -32,7 +32,7 @@ public:
   /**
    * @brief Number of residuals.
    */
-  virtual std::size_t n_y() const = 0;
+  virtual Eigen::Index n_y() const = 0;
 
   /**
    * @brief Smallest and largest time that Residual needs kinematics information.

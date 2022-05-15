@@ -11,12 +11,8 @@
 namespace smooth::calib {
 
 VariableManager::VariableManager(double kin_dt, bool fix_tra0, bool fix_rot0)
-    : m_kin_t0{0},
-  m_kin_dt{kin_dt},
-  m_var_val{},
-  m_fix_tra0(fix_tra0),
-  m_fix_rot0(fix_rot0),
-  m_kin_vars{}
+    : m_kin_t0{0}, m_kin_dt{kin_dt}, m_var_val{}, m_fix_tra0(fix_tra0),
+      m_fix_rot0(fix_rot0), m_kin_vars{}
 {}
 
 void VariableManager::update_tlim(double t0, double t1)
@@ -46,7 +42,7 @@ void VariableManager::update_tlim(double t0, double t1)
 
 void VariableManager::insert(const VarBase * var)
 {
-  m_var_val.insert({var, var->prior_val_variant()});
+  if (!m_var_val.contains(var)) { m_var_val.insert({var, var->prior_val_variant()}); }
 }
 
 std::tuple<double, std::vector<const VarBase *>> VariableManager::get_kin(double t_B) const
@@ -103,5 +99,11 @@ const VarVariant & VariableManager::get_val_variant(const VarBase * var) const
 VarVariant & VariableManager::get_val_variant(const VarBase * var) { return m_var_val.at(var); }
 
 const std::vector<Var<SE3d>> & VariableManager::kin_vars() const { return m_kin_vars; }
+
+std::vector<const VarBase *> VariableManager::all_vars() const
+{
+  auto key_view = std::views::transform(m_var_val, &decltype(m_var_val)::value_type::first);
+  return std::vector(std::begin(key_view), std::end(key_view));
+}
 
 }  // namespace smooth::calib

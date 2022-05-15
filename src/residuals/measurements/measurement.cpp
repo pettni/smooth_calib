@@ -25,7 +25,7 @@ Measurement::Measurement(
 
 Measurement::~Measurement() = default;
 
-std::size_t Measurement::n_y() const { return static_cast<std::size_t>(m_y.size()); }
+Eigen::Index Measurement::n_y() const { return static_cast<Eigen::Index>(m_y.size()); }
 
 std::pair<double, double> Measurement::t_lim() const { return std::make_pair(m_t_S, m_t_S); }
 
@@ -196,7 +196,7 @@ std::optional<MatXd> Measurement::dh_dextra(const EvalData &) const { return {};
 
 void Measurement::sample_inplace(const EvalData::Kinematics & kin, const VecXd & std)
 {
-  if (n_y() != static_cast<std::size_t>(std.size())) {
+  if (n_y() != static_cast<Eigen::Index>(std.size())) {
     throw std::runtime_error("Invalid noise size");
   }
 
