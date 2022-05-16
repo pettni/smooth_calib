@@ -86,7 +86,7 @@ std::pair<double, double> NdtResidual::t_lim() const { return {m_tmin, m_tmax}; 
 
 std::vector<const VarBase *> NdtResidual::variables() const
 {
-  return {&m_sensor->P_BS(), &m_sensor->t_BS()};
+  return {m_sensor->P_BS().get(), m_sensor->t_BS().get()};
 }
 
 std::vector<std::vector<NdtResidual::TransformedPoint>>
@@ -94,8 +94,8 @@ NdtResidual::bucketize(const VariableManager & vm) const
 {
   const Vec3i IJK{m_settings.Nx, m_settings.Ny, m_settings.Nz};
 
-  const auto P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
-  const auto t_BS = vm.get_val<double>(&m_sensor->t_BS());
+  const auto P_BS = vm.get_val<SE3d>(m_sensor->P_BS().get());
+  const auto t_BS = vm.get_val<double>(m_sensor->t_BS().get());
 
   // TRANSFORM POINTS AND ASSIGN TO BUCKETS
 
@@ -172,8 +172,8 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
 
   const auto buckets = bucketize(vm);
 
-  const auto P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
-  const auto t_BS = vm.get_val<double>(&m_sensor->t_BS());
+  const auto P_BS = vm.get_val<SE3d>(m_sensor->P_BS().get());
+  const auto t_BS = vm.get_val<double>(m_sensor->t_BS().get());
 
   // analysis frame A = P_WB0.inverse() (does not affect derivatives)
   const auto [P_WB0, xs0_var] = vm.P_WB(t_BS + m_pcl[0].t_S);
@@ -235,8 +235,8 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
           }
         }
 
-        blocks.push_back({.var = &m_sensor->P_BS(), .J = scaling * dr_dP_BS, .row0 = row0});
-        blocks.push_back({.var = &m_sensor->t_BS(), .J = scaling * dr_dt_BS, .row0 = row0});
+        blocks.push_back({.var = m_sensor->P_BS().get(), .J = scaling * dr_dP_BS, .row0 = row0});
+        blocks.push_back({.var = m_sensor->t_BS().get(), .J = scaling * dr_dt_BS, .row0 = row0});
         for (const auto & [var, block] : dr_dxs) {
           blocks.push_back({.var = var, .J = scaling * block, .row0 = row0});
         }

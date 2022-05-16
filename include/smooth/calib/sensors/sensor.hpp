@@ -17,25 +17,22 @@ namespace smooth::calib {
 class Sensor
 {
 public:
-  /// @brief Destructor
+  /// @brief Destructor.
   virtual ~Sensor();
 
-  /// @brief Get sensor name
+  /// @brief Get sensor name.
   const std::string & name() const;
 
   //!@{
-  //! Non-mutable accessor.
-  const Var<double> & t_BS() const;
-  const Var<SE3d> & P_BS() const;
-  const Var<VecXd> & intr() const;
+  //! Accessors.
+  const std::shared_ptr<Var<double>> & t_BS() const;
+  const std::shared_ptr<Var<SE3d>> & P_BS() const;
+  const std::shared_ptr<Var<VecXd>> & intr() const;
   //!@}
 
-  //!@{
-  //! Mutable accessor
-  std::shared_ptr<Var<double>> & t_BS();
-  std::shared_ptr<Var<SE3d>> & P_BS();
-  std::shared_ptr<Var<VecXd>> & intr();
-  //!@}
+  void set_t_BS(std::shared_ptr<Var<double>> var);
+  void set_P_BS(std::shared_ptr<Var<SE3d>> var);
+  void set_intr(std::shared_ptr<Var<VecXd>> var);
 
 protected:
   /**

@@ -32,9 +32,9 @@ std::pair<double, double> Measurement::t_lim() const { return std::make_pair(m_t
 std::vector<const VarBase *> Measurement::variables() const
 {
   std::vector<const VarBase *> ret{
-    &m_sensor->t_BS(),
-    &m_sensor->P_BS(),
-    &m_sensor->intr(),
+    m_sensor->t_BS().get(),
+    m_sensor->P_BS().get(),
+    m_sensor->intr().get(),
   };
   if (m_extravar != nullptr) { ret.push_back(m_extravar.get()); }
   return ret;
@@ -42,9 +42,9 @@ std::vector<const VarBase *> Measurement::variables() const
 
 VecXd Measurement::operator()(const VariableManager & vm) const
 {
-  const auto & var_P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
-  const auto & var_t_BS = vm.get_val<double>(&m_sensor->t_BS());
-  const auto & var_intr = vm.get_val<VecXd>(&m_sensor->intr());
+  const auto & var_P_BS = vm.get_val<SE3d>(m_sensor->P_BS().get());
+  const auto & var_t_BS = vm.get_val<double>(m_sensor->t_BS().get());
+  const auto & var_intr = vm.get_val<VecXd>(m_sensor->intr().get());
 
   const auto Ad_SB = var_P_BS.inverse().Ad();
 
@@ -68,9 +68,9 @@ VecXd Measurement::operator()(const VariableManager & vm) const
 
 std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager & vm) const
 {
-  const auto & var_P_BS = vm.get_val<SE3d>(&m_sensor->P_BS());
-  const auto & var_t_BS = vm.get_val<double>(&m_sensor->t_BS());
-  const auto & var_intr = vm.get_val<VecXd>(&m_sensor->intr());
+  const auto & var_P_BS = vm.get_val<SE3d>(m_sensor->P_BS().get());
+  const auto & var_t_BS = vm.get_val<double>(m_sensor->t_BS().get());
+  const auto & var_intr = vm.get_val<VecXd>(m_sensor->intr().get());
 
   const auto Ad_SB = var_P_BS.inverse().Ad();
 
@@ -160,19 +160,19 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
   }
 
   if (dh_dt_BS.has_value()) {
-    res.push_back(JacobianBlock{.var = &m_sensor->t_BS(), .J = m_sqrt_inf * *dh_dt_BS});
+    res.push_back(JacobianBlock{.var = m_sensor->t_BS().get(), .J = m_sqrt_inf * *dh_dt_BS});
   }
 
   /// ADD EXSTRINSIC DERIVATIVES
 
   if (dh_dP_BS.has_value()) {
-    res.push_back(JacobianBlock{.var = &m_sensor->P_BS(), .J = m_sqrt_inf * dh_dP_BS.value()});
+    res.push_back(JacobianBlock{.var = m_sensor->P_BS().get(), .J = m_sqrt_inf * dh_dP_BS.value()});
   }
 
   /// ADD INTRINSIC DERIVATIVES
 
   if (dh_dintr.has_value()) {
-    res.push_back(JacobianBlock{.var = &m_sensor->intr(), .J = m_sqrt_inf * dh_dintr.value()});
+    res.push_back(JacobianBlock{.var = m_sensor->intr().get(), .J = m_sqrt_inf * dh_dintr.value()});
   }
 
   /// ADD EXTRA DERIVATIVES
@@ -202,7 +202,7 @@ void Measurement::sample_inplace(const EvalData::Kinematics & kin, const VecXd &
 
   EvalData data{
     .kin   = kin,
-    .intr  = m_sensor->intr().prior_val(),
+    .intr  = m_sensor->intr()->prior_val(),
     .extra = m_extravar ? m_extravar->prior_val() : Eigen::VectorXd::Zero(0),
   };
 

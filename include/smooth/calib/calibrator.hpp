@@ -20,11 +20,6 @@ class Calibrator final
 {
 public:
   /**
-   * @brief Construct empty Calibrator.
-   */
-  Calibrator();
-
-  /**
    * @brief Construct calibrator from residuals.
    */
   Calibrator(const std::vector<std::shared_ptr<const Residual>> & residuals);

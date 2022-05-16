@@ -33,7 +33,7 @@ std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges
 
 /**
  * @brief Calculate smallest eigenvalue λ = λ_min(Σ) of the covariance matrix Σ for a set of points
- * \p ps, and the derivative λ/dp w.r.t. each point p in \p ps.
+ * \p ps, and the derivative dλ/dp w.r.t. each point p in \p ps.
  *
  * @param ps range of Vector3d-like points.
  * @return {λ, {dλ/dp0, ..., dλ/dpk, ...}}
@@ -49,7 +49,7 @@ std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges
 std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps);
 
 /**
- * @brief Derivative of X * p w.r.t. X
+ * @brief Derivative of X*p w.r.t. X
  */
 template<typename T>
 Eigen::Matrix<T, 3, 6> dXp_dX(const SE3<T> & X, const Eigen::Vector3<T> & p);

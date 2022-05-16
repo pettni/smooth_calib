@@ -119,6 +119,9 @@ const auto test_values = []() -> std::vector<TestValueType> {
   auto acc = std::make_shared<Accelerometer>();
   auto gyr = std::make_shared<Gyro>();
   auto cam = std::make_shared<Camera>();
+  gyr->set_P_BS(acc->P_BS());
+  gyr->set_t_BS(acc->t_BS());
+  gyr->set_intr(acc->intr());
 
   acc->t_BS()->prior_std().setConstant(-1);  // don't have jerk, so this derivative is incorrect
 

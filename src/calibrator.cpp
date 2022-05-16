@@ -32,8 +32,6 @@ struct Calibrator::Impl
   std::unordered_map<const VarBase *, VarInfo> var_info;
 };
 
-Calibrator::Calibrator() : m_vm(0.5), m_impl(std::make_unique<Impl>()) {}
-
 Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & residuals)
     : m_residuals(residuals), m_vm(0.5), m_impl(std::make_unique<Impl>())
 {

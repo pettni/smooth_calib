@@ -14,12 +14,12 @@ Sensor::~Sensor() = default;
 
 const std::string & Sensor::name() const { return m_name; }
 
-const Var<double> & Sensor::t_BS() const { return *m_t_BS; }
-const Var<SE3d> & Sensor::P_BS() const { return *m_P_BS; }
-const Var<VecXd> & Sensor::intr() const { return *m_intr; }
+const std::shared_ptr<Var<double>> & Sensor::t_BS() const { return m_t_BS; }
+const std::shared_ptr<Var<SE3d>> & Sensor::P_BS() const { return m_P_BS; }
+const std::shared_ptr<Var<VecXd>> & Sensor::intr() const { return m_intr; }
 
-std::shared_ptr<Var<double>> & Sensor::t_BS() { return m_t_BS; }
-std::shared_ptr<Var<SE3d>> & Sensor::P_BS() { return m_P_BS; }
-std::shared_ptr<Var<VecXd>> & Sensor::intr() { return m_intr; }
+void Sensor::set_t_BS(std::shared_ptr<Var<double>> var) { m_t_BS = var; }
+void Sensor::set_P_BS(std::shared_ptr<Var<SE3d>> var) { m_P_BS = var; }
+void Sensor::set_intr(std::shared_ptr<Var<VecXd>> var) { m_intr = var; }
 
 }  // namespace smooth::calib
