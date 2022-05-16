@@ -6,7 +6,7 @@ namespace smooth::calib {
 
 Dynamics::Dynamics(std::string name, int n_intr) : Sensor(std::move(name), n_intr)
 {
-  t_BS()->prior_std().setConstant(-1, n_intr);
+  t_BS()->prior_std().setConstant(1, -1);
 }
 
 }  // namespace smooth::calib

@@ -34,13 +34,13 @@ public:
   virtual Vec6d f(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const = 0;
 
   /// @brief (Right) derivative of f w.r.t. x
-  virtual Vec6d df_dP(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const = 0;
+  virtual Mat6d df_dx(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const = 0;
 
   /// @brief Derivative of f w.r.t. v
-  virtual Vec6d df_dv(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const = 0;
+  virtual Mat6d df_dv(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const = 0;
 
   /// @brief Derivative of f w.r.t. phi
-  virtual Vec6d df_dintr(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const = 0;
+  virtual Mat6x df_dphi(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const = 0;
 
 protected:
   /**
@@ -49,7 +49,7 @@ protected:
    * Optimization of t_BS is deactivated by setting its standard deviation to zero in the
    * constructor.
    */
-  Dynamics(std::string name, int num_intr);
+  Dynamics(std::string name, int n_phi);
 };
 
 }  // namespace smooth::calib

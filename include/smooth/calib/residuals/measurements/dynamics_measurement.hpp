@@ -32,7 +32,7 @@ public:
    */
   DynamicsMeasurement(
     std::shared_ptr<const Dynamics> sensor,
-    double t               = 0,
+    double t,
     const MatXd & sqrt_inf = MatXd::Identity(6, 6));
 
   VecXd h(const EvalData & data) const override;

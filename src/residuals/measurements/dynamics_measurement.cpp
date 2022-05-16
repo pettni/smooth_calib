@@ -18,7 +18,7 @@ VecXd DynamicsMeasurement::h(const EvalData & data) const
 std::optional<MatXd> DynamicsMeasurement::dh_dPS(const EvalData & data) const
 {
   auto dynamics = std::dynamic_pointer_cast<const Dynamics>(sensor());
-  return -dynamics->df_dP(data.kin.t_S, data.kin.P_WS, data.kin.v_S, data.intr);
+  return -dynamics->df_dx(data.kin.t_S, data.kin.P_WS, data.kin.v_S, data.intr);
 }
 
 std::optional<MatXd> DynamicsMeasurement::dh_dvS(const EvalData & data) const
@@ -35,7 +35,7 @@ std::optional<MatXd> DynamicsMeasurement::dh_daS(const EvalData &) const
 std::optional<MatXd> DynamicsMeasurement::dh_dintr(const EvalData & data) const
 {
   auto dynamics = std::dynamic_pointer_cast<const Dynamics>(sensor());
-  return -dynamics->df_dintr(data.kin.t_S, data.kin.P_WS, data.kin.v_S, data.intr);
+  return -dynamics->df_dphi(data.kin.t_S, data.kin.P_WS, data.kin.v_S, data.intr);
 }
 
 }  // namespace smooth::calib
