@@ -49,6 +49,7 @@ ROADMAP
   - [x] Freeze x0 translation of spline
   - [ ] Solve w/ smooth LM solver
 - [ ] Add loss function to Residual (NLS, TNLS, Huber, ...)
+- [ ] Sensitivity from gradient at solution..
 - Math stuff:
   - [x] Derivatives of spline velocity and acceleration w.r.t. control pts
       - Book has derivatives of Ad

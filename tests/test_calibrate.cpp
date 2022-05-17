@@ -84,15 +84,13 @@ TEST(Calibrate, SplineData)
 
   Calibrator cal(residuals);
 
-  auto [v_rn, v_so3, v_se3] = cal.get_x0();
-  for (auto & x : v_se3) { x.setRandom(); }
-  for (auto & x : v_so3) { x.setRandom(); }
-  for (auto & x : v_rn) { x.setRandom(); }
+  auto xs = cal.get_x0();
+  for (auto & x : xs) {
+    std::visit([](auto & var) { var.setRandom(); }, x);
+  }
 
-  const auto J_ana = cal.J(v_rn, v_so3, v_se3);
-
-  const auto [unused, J_num] =
-    smooth::diff::dr<1, smooth::diff::Type::Numerical>(cal, smooth::wrt(v_rn, v_so3, v_se3));
+  const auto J_ana      = cal.J(xs);
+  const auto [U, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(cal, smooth::wrt(xs));
 
   ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-6));
 }

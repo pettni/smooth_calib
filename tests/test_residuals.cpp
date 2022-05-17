@@ -18,6 +18,12 @@ using namespace smooth::calib;
 
 namespace {
 
+template<class... Ts>
+struct overloaded : Ts...
+{
+  using Ts::operator()...;
+};
+
 using TestValueType = std::tuple<std::shared_ptr<const Residual>, std::string>;
 
 class ResidualTest : public ::testing::TestWithParam<TestValueType>
@@ -26,26 +32,29 @@ public:
   void SetUp() override
   {
     std::srand(5);
-    auto r                       = std::get<0>(GetParam());
-    cal                          = std::make_shared<Calibrator>(std::vector{r});
-    std::tie(x_rn, x_so3, x_se3) = cal->get_x0();
+    auto r = std::get<0>(GetParam());
+    cal    = std::make_shared<Calibrator>(std::vector{r});
+    xs     = cal->get_x0();
   }
 
 protected:
   void randomize()
   {
-    for (auto & x : x_se3) { x.setRandom(); }
-    for (auto & x : x_so3) { x.setRandom(); }
-    for (auto & x : x_rn) {
-      x.setRandom();
-      x *= 0.1;
+    for (auto & x : xs) {
+      std::visit(
+        overloaded{
+          [](Eigen::VectorXd & var) {
+            var.setRandom();
+            var *= 0.1;
+          },
+          [](auto & var) { var.setRandom(); },
+        },
+        x);
     }
   }
 
   std::shared_ptr<Calibrator> cal;
-  std::vector<VecXd> x_rn;
-  std::vector<SO3d> x_so3;
-  std::vector<SE3d> x_se3;
+  std::vector<RedVarVariant> xs;
 };
 
 /// @brief Check that value of residual does not have nans
@@ -53,7 +62,7 @@ TEST_P(ResidualTest, Value)
 {
   for (auto i = 0u; i < 5; ++i) {
     randomize();
-    const auto rval = (*cal)(x_rn, x_so3, x_se3);
+    const auto rval = (*cal)(xs);
     ASSERT_TRUE(!rval.hasNaN());
   }
 }
@@ -65,8 +74,8 @@ TEST_P(ResidualTest, Derivative)
 
   for (auto i = 0u; i < 5; ++i) {
     randomize();
-    const auto J_ana       = cal->J(x_rn, x_so3, x_se3);
-    const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(*cal, wrt(x_rn, x_so3, x_se3));
+    const auto J_ana       = cal->J(xs);
+    const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(*cal, wrt(xs));
     ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-4));
   }
 }

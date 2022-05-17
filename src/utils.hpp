@@ -12,8 +12,6 @@
 
 namespace smooth::calib {
 
-using ReduVariant = std::variant<VecXd, SO3d, SE3d>;
-
 /// @brief Helper type for std::visit
 template<class... Ts>
 struct overloaded : Ts...
@@ -31,13 +29,13 @@ Eigen::VectorXi idx_of_positives(const Eigen::MatrixBase<Derived> & C)
   return I;
 }
 
-inline ReduVariant full_to_red(const VarVariant & full_val, const Eigen::VectorXi & I)
+inline RedVarVariant full_to_red(const VarVariant & full_val, const Eigen::VectorXi & I)
 {
   const auto dof = I.size();
 
   return std::visit(
     overloaded{
-      [&](const SE3d & x) -> ReduVariant {
+      [&](const SE3d & x) -> RedVarVariant {
         if (dof == 6) {
           return x;
         } else if (dof == 0) {
@@ -50,12 +48,12 @@ inline ReduVariant full_to_red(const VarVariant & full_val, const Eigen::VectorX
           throw std::runtime_error("Invalid param of SE3");
         }
       },
-      [&](const VecXd & x) -> ReduVariant {
+      [&](const VecXd & x) -> RedVarVariant {
         VecXd var_red(dof);
         for (auto i = 0u; i < dof; ++i) { var_red(i) = x(I(i)); }
         return var_red;
       },
-      [&](const double & x) -> ReduVariant {
+      [&](const double & x) -> RedVarVariant {
         VecXd var_red(dof);
         if (I.size() == 1) { var_red(0) = x; }
         return var_red;
@@ -65,7 +63,7 @@ inline ReduVariant full_to_red(const VarVariant & full_val, const Eigen::VectorX
 }
 
 inline void
-red_to_full(VarVariant & full_val, const ReduVariant & redu_val, const Eigen::VectorXi & I)
+red_to_full(VarVariant & full_val, const RedVarVariant & redu_val, const Eigen::VectorXi & I)
 {
   const auto dof = I.size();
 

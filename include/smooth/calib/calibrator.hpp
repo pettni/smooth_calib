@@ -5,6 +5,7 @@
 #include <memory>
 
 #include <Eigen/Sparse>
+#include <smooth/manifold_variant.hpp>
 #include <smooth/manifold_vector.hpp>
 
 #include "residuals/residual.hpp"
@@ -32,33 +33,24 @@ public:
   /**
    * @brief Get initial optimization variable initial condition.
    */
-  std::tuple<std::vector<Eigen::VectorXd>, std::vector<SO3d>, std::vector<SE3d>> get_x0() const;
+  std::vector<RedVarVariant> get_x0() const;
 
   /**
    * @brief Evaluate calibration objective function.
    *
    * @brief Non-const because internal variable information is updated.
    */
-  Eigen::VectorXd operator()(
-    const std::vector<Eigen::VectorXd> & x_rn,
-    const std::vector<SO3d> & x_so3,
-    const std::vector<SE3d> & x_se3);
+  Eigen::VectorXd operator()(const std::vector<RedVarVariant> & x);
 
   /**
    * @brief Evaluate Jacobian of calibration objective.
    *
    * @brief Non-const because internal variable information is updated.
    */
-  Eigen::SparseMatrix<double, Eigen::RowMajor>
-  J(const std::vector<Eigen::VectorXd> & x_rn,
-    const std::vector<SO3d> & x_so3,
-    const std::vector<SE3d> & x_se3);
+  Eigen::SparseMatrix<double, Eigen::RowMajor> J(const std::vector<RedVarVariant> & x);
 
 private:
-  void update_variables(
-    const std::vector<Eigen::VectorXd> & x_rn,
-    const std::vector<SO3d> & x_so3,
-    const std::vector<SE3d> & x_se3);
+  void update_variables(const std::vector<RedVarVariant> & x);
 
   // problem data
   std::vector<std::shared_ptr<const Residual>> m_residuals{};

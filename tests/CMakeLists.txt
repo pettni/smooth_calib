@@ -13,7 +13,7 @@ INTERFACE
   -Wcast-align
   -Wconversion
   -Wdouble-promotion
-  -Werror
+  # -Werror
   -Wextra
   -Wimplicit-fallthrough
   -Wnon-virtual-dtor

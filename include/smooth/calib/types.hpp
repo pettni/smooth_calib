@@ -20,6 +20,8 @@ using VecXd = Eigen::VectorXd;
 using MatXd = Eigen::MatrixXd;
 /// @brief Allowed variables
 using VarVariant = std::variant<double, VecXd, SE3d>;
+/// @brief Allowed reduced variables
+using RedVarVariant = std::variant<VecXd, SO3d, SE3d>;
 /// @brief 3-Vector
 using Vec3d = Eigen::Vector3d;
 /// @brief 6-Vector

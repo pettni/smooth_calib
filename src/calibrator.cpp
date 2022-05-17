@@ -2,6 +2,8 @@
 
 #include "smooth/calib/calibrator.hpp"
 
+#include <smooth/manifold_variant.hpp>
+
 #include <ranges>
 
 #include "utils.hpp"
@@ -14,20 +16,15 @@ struct Calibrator::Impl
   {
     /// @brief Active dof's
     Eigen::VectorXi I{};
-    /// @brief Reduced variable type
-    enum class PTypes { Rn, SO3, SE3 } x_type;
-    /// @brief Start index in jacobian vector
+    /// @brief Start index in tangent space
     Eigen::Index beg{0};
-    /// @brief Position in appropriate Manifoldvector x
+    /// @brief Index in x
     std::size_t x_pos;
-    /// @brief Degrees of freedom of reduced variable
-    inline Eigen::Index dof() const { return I.size(); }
   };
 
   Eigen::Index n_res;
+  Eigen::Index dof_var;
   Eigen::Index n_var;
-
-  std::size_t n_rn, n_so3, n_se3;
 
   std::unordered_map<const VarBase *, VarInfo> var_info;
 };
@@ -53,114 +50,43 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & resi
 
   /// CREATE VARINFO FOR VARIABLES
 
-  std::size_t n_rn{0}, n_so3{0}, n_se3{0};
-  Eigen::Index dof_rn{0}, dof_so3{0}, dof_se3{0};
+  std::size_t n_var    = 0;
+  Eigen::Index beg_var = 0;
 
   for (const VarBase * var : m_vm.all_vars()) {
-    const auto I        = idx_of_positives(var->prior_std());
-    const auto redu_val = full_to_red(var->prior_val_variant(), I);
+    const auto I = idx_of_positives(var->prior_std());
 
-    Impl::VarInfo::PTypes x_type;
-    Eigen::Index beg;
-    std::size_t x_pos;
+    m_impl->var_info.insert({var, {.I = I, .beg = beg_var, .x_pos = n_var}});
 
-    std::visit(
-      overloaded{
-        [&](const VecXd &) {
-          x_type = Impl::VarInfo::PTypes::Rn;
-          beg    = dof_rn;
-          x_pos  = n_rn++;
-
-          dof_rn += I.size();
-        },
-        [&](const SO3d &) {
-          x_type = Impl::VarInfo::PTypes::SO3;
-          beg    = dof_so3;
-          x_pos  = n_so3++;
-
-          dof_so3 += I.size();
-        },
-        [&](const SE3d &) {
-          x_type = Impl::VarInfo::PTypes::SE3;
-          beg    = dof_se3;
-          x_pos  = n_se3++;
-
-          dof_se3 += I.size();
-        },
-      },
-      redu_val);
-
-    m_impl->var_info.insert({
-      var,
-      {
-        .I      = I,
-        .x_type = x_type,
-        .beg    = beg,
-        .x_pos  = x_pos,
-      },
-    });
-  }
-
-  m_impl->n_rn  = n_rn;
-  m_impl->n_so3 = n_so3;
-  m_impl->n_se3 = n_se3;
-
-  // must update beg with stuff before
-  for (auto & [var, info] : m_impl->var_info) {
-    switch (info.x_type) {
-    case Impl::VarInfo::PTypes::Rn: {
-      // do nothing
-      break;
-    }
-    case Impl::VarInfo::PTypes::SO3: {
-      info.beg += dof_rn;
-      break;
-    }
-    case Impl::VarInfo::PTypes::SE3: {
-      info.beg += dof_rn + dof_so3;
-      break;
-    }
-    };
+    beg_var += I.size();
+    ++n_var;
   }
 
   /// TOTAL NUMBER OF RESIDUALS AND VARIABLES DOF
 
-  const auto get_ny = [](auto sum, const auto & r) { return sum + r->n_y(); };
-  m_impl->n_res     = std::accumulate(m_residuals.begin(), m_residuals.end(), 0, get_ny);
-  m_impl->n_var     = dof_rn + dof_so3 + dof_se3;
+  const auto accumulator = [](auto sum, const auto & r) { return sum + r->n_y(); };
+  m_impl->n_res          = std::accumulate(m_residuals.begin(), m_residuals.end(), 0, accumulator);
+  m_impl->n_var          = static_cast<Eigen::Index>(n_var);
+  m_impl->dof_var        = beg_var;
 }
 
 Calibrator::~Calibrator() = default;
 
-std::tuple<std::vector<Eigen::VectorXd>, std::vector<SO3d>, std::vector<SE3d>>
-Calibrator::get_x0() const
+std::vector<RedVarVariant> Calibrator::get_x0() const
 {
-  std::vector<SE3d> var_se3(m_impl->n_se3);
-  std::vector<SO3d> var_so3(m_impl->n_so3);
-  std::vector<VecXd> var_rn(m_impl->n_rn);
+  std::vector<RedVarVariant> x0(static_cast<std::size_t>(m_impl->n_var));
 
   for (auto & [var, info] : m_impl->var_info) {
     const auto & full_val = m_vm.get_val_variant(var);
-    const auto var_red    = full_to_red(full_val, info.I);
-    const auto x_pos      = static_cast<std::size_t>(info.x_pos);
-    std::visit(
-      overloaded{
-        [&](const VecXd & x) { var_rn[x_pos] = x; },
-        [&](const SO3d & x) { var_so3[x_pos] = x; },
-        [&](const SE3d & x) { var_se3[x_pos] = x; },
-      },
-      var_red);
+    x0[info.x_pos]        = full_to_red(full_val, info.I);
   }
 
-  return std::make_tuple(var_rn, var_so3, var_se3);
+  return x0;
 }
 
-VecXd Calibrator::operator()(
-  const std::vector<Eigen::VectorXd> & x_rn,
-  const std::vector<SO3d> & x_so3,
-  const std::vector<SE3d> & x_se3)
+VecXd Calibrator::operator()(const std::vector<RedVarVariant> & x)
 {
-  update_variables(x_rn, x_so3, x_se3);
+  update_variables(x);
 
   VecXd r = VecXd::Zero(m_impl->n_res);
 
@@ -173,14 +99,11 @@ VecXd Calibrator::operator()(
   return r;
 }
 
-Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(
-  const std::vector<Eigen::VectorXd> & x_rn,
-  const std::vector<SO3d> & x_so3,
-  const std::vector<SE3d> & x_se3)
+Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const std::vector<RedVarVariant> & x)
 {
-  update_variables(x_rn, x_so3, x_se3);
+  update_variables(x);
 
-  Eigen::SparseMatrix<double, Eigen::RowMajor> J(m_impl->n_res, m_impl->n_var);
+  Eigen::SparseMatrix<double, Eigen::RowMajor> J(m_impl->n_res, m_impl->dof_var);
 
   for (Eigen::Index row = 0; const auto & residual : m_residuals) {
     const auto ny = residual->n_y();
@@ -194,28 +117,11 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(
   return J;
 }
 
-void Calibrator::update_variables(
-  const std::vector<Eigen::VectorXd> & x_rn,
-  const std::vector<SO3d> & x_so3,
-  const std::vector<SE3d> & x_se3)
+void Calibrator::update_variables(const std::vector<RedVarVariant> & x)
 {
   for (auto & [var, info] : m_impl->var_info) {
-    auto & full_val  = m_vm.get_val_variant(var);
-    const auto x_pos = static_cast<std::size_t>(info.x_pos);
-    switch (info.x_type) {
-    case Impl::VarInfo::PTypes::Rn: {
-      red_to_full(full_val, x_rn[x_pos], info.I);
-      break;
-    }
-    case Impl::VarInfo::PTypes::SO3: {
-      red_to_full(full_val, x_so3[x_pos], info.I);
-      break;
-    }
-    case Impl::VarInfo::PTypes::SE3: {
-      red_to_full(full_val, x_se3[x_pos], info.I);
-      break;
-    }
-    };
+    auto & full_val = m_vm.get_val_variant(var);
+    red_to_full(full_val, x[info.x_pos], info.I);
   }
 }
 
