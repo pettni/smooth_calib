@@ -43,9 +43,9 @@ protected:
   }
 
   std::shared_ptr<Calibrator> cal;
-  ManifoldVector<VecXd> x_rn;
-  ManifoldVector<SO3d> x_so3;
-  ManifoldVector<SE3d> x_se3;
+  std::vector<VecXd> x_rn;
+  std::vector<SO3d> x_so3;
+  std::vector<SE3d> x_se3;
 };
 
 /// @brief Check that value of residual does not have nans
@@ -123,7 +123,7 @@ const auto test_values = []() -> std::vector<TestValueType> {
   gyr->set_t_BS(acc->t_BS());
   gyr->set_intr(acc->intr());
 
-  acc->t_BS()->prior_std().setConstant(-1);  // don't have jerk, so this derivative is incorrect
+  // acc->t_BS()->prior_std().setConstant(-1);  // don't have jerk, so this derivative is incorrect
 
   // extra vars
   auto lm = std::make_shared<Var<VecXd>>(VecXd{{1, 2, 3}}, VecXd::Ones(3));

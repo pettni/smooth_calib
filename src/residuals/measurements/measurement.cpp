@@ -74,8 +74,8 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
 
   const auto Ad_SB = var_P_BS.inverse().Ad();
 
-  Tangent<SE3d> v_B, a_B;
-  const auto [P_WB, xs_var] = vm.P_WB(var_t_BS + m_t_S, v_B, a_B);
+  Tangent<SE3d> v_B, a_B, j_B;
+  const auto [P_WB, xs_var] = vm.P_WB(var_t_BS + m_t_S, v_B, a_B, j_B);
   VariableManager::SplineDer dv_B_dxs, da_B_dxs;
   const auto [dP_WB_dxs, unused] = vm.dP_WB_dxs(var_t_BS + m_t_S, dv_B_dxs, da_B_dxs);
 
@@ -143,9 +143,8 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
   }
 
   if (dh_da_B.has_value()) {
-    dh_dxs = dh_dxs.value_or(MatXd::Zero(ny, 6 * (kSplDeg + 1))) + *dh_da_B * da_B_dxs;
-    // TODO don't have snap..
-    // dh_dt_BS          = dh_dt_BS.value_or(MatXd::Zero(ny, 1)) + *dh_da_B * s_B;
+    dh_dxs   = dh_dxs.value_or(MatXd::Zero(ny, 6 * (kSplDeg + 1))) + *dh_da_B * da_B_dxs;
+    dh_dt_BS = dh_dt_BS.value_or(MatXd::Zero(ny, 1)) + *dh_da_B * j_B;
   }
 
   std::vector<Residual::JacobianBlock> res;

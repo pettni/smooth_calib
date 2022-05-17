@@ -19,7 +19,7 @@ struct Calibrator::Impl
     /// @brief Start index in jacobian vector
     Eigen::Index beg{0};
     /// @brief Position in appropriate Manifoldvector x
-    Eigen::Index x_pos;
+    std::size_t x_pos;
     /// @brief Degrees of freedom of reduced variable
     inline Eigen::Index dof() const { return I.size(); }
   };
@@ -27,7 +27,7 @@ struct Calibrator::Impl
   Eigen::Index n_res;
   Eigen::Index n_var;
 
-  Eigen::Index n_rn, n_so3, n_se3;
+  std::size_t n_rn, n_so3, n_se3;
 
   std::unordered_map<const VarBase *, VarInfo> var_info;
 };
@@ -53,7 +53,7 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & resi
 
   /// CREATE VARINFO FOR VARIABLES
 
-  Eigen::Index n_rn{0}, n_so3{0}, n_se3{0};
+  std::size_t n_rn{0}, n_so3{0}, n_se3{0};
   Eigen::Index dof_rn{0}, dof_so3{0}, dof_se3{0};
 
   for (const VarBase * var : m_vm.all_vars()) {
@@ -62,7 +62,7 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & resi
 
     Impl::VarInfo::PTypes x_type;
     Eigen::Index beg;
-    Eigen::Index x_pos;
+    std::size_t x_pos;
 
     std::visit(
       overloaded{
@@ -132,12 +132,12 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & resi
 
 Calibrator::~Calibrator() = default;
 
-std::tuple<ManifoldVector<Eigen::VectorXd>, ManifoldVector<SO3d>, ManifoldVector<SE3d>>
+std::tuple<std::vector<Eigen::VectorXd>, std::vector<SO3d>, std::vector<SE3d>>
 Calibrator::get_x0() const
 {
-  ManifoldVector<SE3d> var_se3(m_impl->n_se3);
-  ManifoldVector<SO3d> var_so3(m_impl->n_so3);
-  ManifoldVector<VecXd> var_rn(m_impl->n_rn);
+  std::vector<SE3d> var_se3(m_impl->n_se3);
+  std::vector<SO3d> var_so3(m_impl->n_so3);
+  std::vector<VecXd> var_rn(m_impl->n_rn);
 
   for (auto & [var, info] : m_impl->var_info) {
     const auto & full_val = m_vm.get_val_variant(var);
@@ -156,9 +156,9 @@ Calibrator::get_x0() const
 }
 
 VecXd Calibrator::operator()(
-  const ManifoldVector<Eigen::VectorXd> & x_rn,
-  const ManifoldVector<SO3d> & x_so3,
-  const ManifoldVector<SE3d> & x_se3)
+  const std::vector<Eigen::VectorXd> & x_rn,
+  const std::vector<SO3d> & x_so3,
+  const std::vector<SE3d> & x_se3)
 {
   update_variables(x_rn, x_so3, x_se3);
 
@@ -174,9 +174,9 @@ VecXd Calibrator::operator()(
 }
 
 Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(
-  const ManifoldVector<Eigen::VectorXd> & x_rn,
-  const ManifoldVector<SO3d> & x_so3,
-  const ManifoldVector<SE3d> & x_se3)
+  const std::vector<Eigen::VectorXd> & x_rn,
+  const std::vector<SO3d> & x_so3,
+  const std::vector<SE3d> & x_se3)
 {
   update_variables(x_rn, x_so3, x_se3);
 
@@ -195,9 +195,9 @@ Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(
 }
 
 void Calibrator::update_variables(
-  const ManifoldVector<Eigen::VectorXd> & x_rn,
-  const ManifoldVector<SO3d> & x_so3,
-  const ManifoldVector<SE3d> & x_se3)
+  const std::vector<Eigen::VectorXd> & x_rn,
+  const std::vector<SO3d> & x_so3,
+  const std::vector<SE3d> & x_se3)
 {
   for (auto & [var, info] : m_impl->var_info) {
     auto & full_val  = m_vm.get_val_variant(var);

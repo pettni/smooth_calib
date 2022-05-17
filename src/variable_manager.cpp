@@ -61,16 +61,17 @@ std::tuple<double, std::vector<const VarBase *>> VariableManager::get_kin(double
 }
 
 std::pair<SE3d, std::vector<const VarBase *>>
-VariableManager::P_WB(double t_B, MaybeTangent v_B, MaybeTangent a_B) const
+VariableManager::P_WB(double t_B, MaybeTangent v_B, MaybeTangent a_B, MaybeTangent j_B) const
 {
   const auto [u, xs_var] = get_kin(t_B);
   const auto Fvar = [this](const VarBase * ptr) -> const SE3d & { return get_val<SE3d>(ptr); };
 
   const auto xs = std::views::transform(xs_var, Fvar);
-  SE3d P_WB     = cspline_eval_gs<kSplDeg>(xs, Bt, u, v_B, a_B);
+  SE3d P_WB     = cspline_eval_gs<kSplDeg>(xs, Bt, u, v_B, a_B, j_B);
 
   if (v_B.has_value()) { *v_B /= m_kin_dt; }
   if (a_B.has_value()) { *a_B /= (m_kin_dt * m_kin_dt); }
+  if (j_B.has_value()) { *j_B /= (m_kin_dt * m_kin_dt * m_kin_dt); }
 
   return {P_WB, std::move(xs_var)};
 }

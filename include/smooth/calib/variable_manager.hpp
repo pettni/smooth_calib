@@ -54,11 +54,12 @@ public:
    * @param[in] t_B time on global (robot) clock.
    * @param[out] v_B body velocity.
    * @param[out] a_B body acceleration.
+   * @param[out] j_B body jerk.
    *
    * @return {P_WB, xs_var} world body pose and pointers to variables that define the spline at t_B.
    */
   std::pair<SE3d, std::vector<const VarBase *>>
-  P_WB(double t_B, MaybeTangent v_B = {}, MaybeTangent a_B = {}) const;
+  P_WB(double t_B, MaybeTangent v_B = {}, MaybeTangent a_B = {}, MaybeTangent j_B = {}) const;
 
   /**
    * @brief Evaluate derivative of kinematics w.r.t. variables at time instant.

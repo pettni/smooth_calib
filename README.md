@@ -22,7 +22,7 @@ ROADMAP
   - [x] Projected landmarks (pinhole)
   - [ ] Calibration board (pinhole)
   - [x] Pointcloud
-  - [/] Vehicle dynamics
+  - [x] Vehicle dynamics
 - [x] Data generation spline in test (Vehicle + Gyro + landmarks + Accelerometer)
 - [x] Make sure calibration routine is correct 
   - [x] Make class:
@@ -38,30 +38,28 @@ ROADMAP
 - Regularization
   - [x] Remember initial conditions
   - [x] Sample normalization
+- [x] LIDAR.....
+  - [x] Objective
+  - [x] Math: derivatives of smallest eigenvalue
+  - [x] Derivative
 - [ ] Solve optimization problem
   - [x] Prior residuals type
      - [x] Implementation
      - [x] Testing
   - [x] Freeze x0 translation of spline
-  - [ ] Internal solver
-- [x] LIDAR.....
-  - [x] Objective
-  - [x] Math: derivatives of smallest eigenvalue
-  - [x] Derivative
+  - [ ] Solve w/ smooth LM solver
+- [ ] Add loss function to Residual (NLS, TNLS, Huber, ...)
 - Math stuff:
   - [x] Derivatives of spline velocity and acceleration w.r.t. control pts
       - Book has derivatives of Ad
       - Update spline secion
       - Create new functions for dvel_dcoef and dacc_dcoef
   - [x] Derivatives of spline acceleration w.r.t. control pts
-  - [ ] Lie groups usage: SE(3) or R3 x SO(3). Latter has nicer derivatives, but former proper velocity transforms
-    - Should use SE3 for spline (body velocity)
-    - Should use SE3 for adjoints
-    - Should maybe use R3 x SO3 for P\_BS variables (easier to freeze rot or pos)
 - Smooth stuff:
+  - [x] ManifoldVariant to avoid splitting...
+  - [x] Spline jerk (should be easy, don't need derivative)
+  - [x] Move derivative of X p to smooth
   - [ ] Differentiate 'at' member like autodiff...
-  - [ ] Spline jerk (should be easy, don't need derivative)
-  - [ ] Move derivative of X p to smooth
 
 FUTURE
 ======
