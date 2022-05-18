@@ -63,6 +63,16 @@ public:
    */
   virtual std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const = 0;
 
+  /**
+   * @brief Loss-compensated residual value.
+   */
+  Eigen::VectorXd loss_robust(const VariableManager & vm) const;
+
+  /**
+   * @brief Loss-compensated jacobian blocks.
+   */
+  std::vector<JacobianBlock> Jblocks_robust(const VariableManager & vm) const;
+
 protected:
   Residual();
 };
