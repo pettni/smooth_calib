@@ -74,7 +74,7 @@ TEST_P(ResidualTest, Derivative)
 
   for (auto i = 0u; i < 5; ++i) {
     randomize();
-    const auto J_ana       = cal->J(xs);
+    const auto J_ana       = cal->jacobian(xs);
     const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(*cal, wrt(xs));
     ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-4));
   }

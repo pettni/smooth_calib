@@ -84,10 +84,10 @@ Dyn         : (kin, intr, t)           -> r = a - f(t,x,v,intr)
 
 ```
   Residual
-  |     |
- NDT Measurement
-     |    |    |
-   Acc   Rate PixelLm
+  |   |   |
+NDT Prior Measurement
+          |   |  |   |
+        Acc Rate Dyn PixelLm
 ```
 
 NDT SCALE INVARIANCE

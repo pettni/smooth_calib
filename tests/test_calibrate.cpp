@@ -89,7 +89,7 @@ TEST(Calibrate, SplineData)
     std::visit([](auto & var) { var.setRandom(); }, x);
   }
 
-  const auto J_ana      = cal.J(xs);
+  const auto J_ana      = cal.jacobian(xs);
   const auto [U, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(cal, smooth::wrt(xs));
 
   ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-6));

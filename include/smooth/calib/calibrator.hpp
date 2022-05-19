@@ -47,7 +47,7 @@ public:
    *
    * @brief Non-const because internal variable information is updated.
    */
-  Eigen::SparseMatrix<double, Eigen::RowMajor> J(const std::vector<RedVarVariant> & x);
+  Eigen::SparseMatrix<double, Eigen::RowMajor> jacobian(const std::vector<RedVarVariant> & x);
 
 private:
   void update_variables(const std::vector<RedVarVariant> & x);

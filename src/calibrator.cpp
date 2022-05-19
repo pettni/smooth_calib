@@ -99,7 +99,8 @@ VecXd Calibrator::operator()(const std::vector<RedVarVariant> & x)
   return r;
 }
 
-Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::J(const std::vector<RedVarVariant> & x)
+Eigen::SparseMatrix<double, Eigen::RowMajor>
+Calibrator::jacobian(const std::vector<RedVarVariant> & x)
 {
   update_variables(x);
 
