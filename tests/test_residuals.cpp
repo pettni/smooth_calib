@@ -85,6 +85,7 @@ const auto test_values = []() -> std::vector<TestValueType> {
   using namespace smooth;
 
   std::srand(5);
+  std::default_random_engine rng(5);
 
   std::vector<TestValueType> ret;
 
@@ -139,11 +140,11 @@ const auto test_values = []() -> std::vector<TestValueType> {
 
   // create and sample measurements
   auto rate_res = std::make_shared<Rate>(gyr);
-  rate_res->sample_inplace(kin, VecXd::Ones(rate_res->n_y()));
+  rate_res->sample_inplace(kin, VecXd::Ones(rate_res->n_y()), rng);
   auto acc_res = std::make_shared<Acceleration>(acc);
-  acc_res->sample_inplace(kin, VecXd::Ones(acc_res->n_y()));
+  acc_res->sample_inplace(kin, VecXd::Ones(acc_res->n_y()), rng);
   auto landmark_res = std::make_shared<LandMarkPixel>(cam, lm);
-  landmark_res->sample_inplace(kin, VecXd::Ones(landmark_res->n_y()));
+  landmark_res->sample_inplace(kin, VecXd::Ones(landmark_res->n_y()), rng);
 
   ret.push_back({rate_res, "rate"});
   ret.push_back({acc_res, "acc"});

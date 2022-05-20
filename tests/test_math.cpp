@@ -7,6 +7,30 @@
 
 using namespace smooth::calib;
 
+TEST(Math, Exp)
+{
+  for (double d = 0.2; d < 0.8; d += 0.2) {
+    ASSERT_DOUBLE_EQ(fpow<0>(d), 1.);
+    ASSERT_DOUBLE_EQ(fpow<1>(d), d);
+    ASSERT_DOUBLE_EQ(fpow<2>(d), d * d);
+    ASSERT_DOUBLE_EQ(fpow<3>(d), d * d * d);
+    ASSERT_DOUBLE_EQ(fpow<4>(d), d * d * d * d);
+  }
+}
+
+TEST(Math, ColwiseNorm)
+{
+  for (auto i = 0u; i < 5; ++i) {
+    Eigen::MatrixXd Md            = Eigen::MatrixXd::Random(10, 15);
+    Eigen::SparseMatrix<double> M = Md.sparseView();
+
+    Eigen::VectorXd n1 = Md.colwise().norm();
+    Eigen::VectorXd n2 = colwise_norm(M);
+
+    ASSERT_LE((n1 - n2).cwiseAbs().maxCoeff(), 1e-8);
+  }
+}
+
 TEST(Math, Sigma)
 {
   Eigen::Matrix<double, 10, 3> ps;

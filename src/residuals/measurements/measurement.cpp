@@ -193,7 +193,8 @@ std::optional<MatXd> Measurement::dh_dintr(const EvalData &) const { return {}; 
 
 std::optional<MatXd> Measurement::dh_dextra(const EvalData &) const { return {}; }
 
-void Measurement::sample_inplace(const EvalData::Kinematics & kin, const VecXd & std)
+void Measurement::sample_inplace(
+  const EvalData::Kinematics & kin, const VecXd & std, std::default_random_engine & eng)
 {
   if (n_y() != static_cast<Eigen::Index>(std.size())) {
     throw std::runtime_error("Invalid noise size");
@@ -205,11 +206,10 @@ void Measurement::sample_inplace(const EvalData::Kinematics & kin, const VecXd &
     .extra = m_extravar ? m_extravar->prior_val() : Eigen::VectorXd::Zero(0),
   };
 
-  static std::mt19937 gen{std::random_device{}()};
   static std::normal_distribution<> dist;
 
   const Eigen::VectorXd noise =
-    std.asDiagonal() * Eigen::VectorXd(std.size()).unaryExpr([&](auto) { return dist(gen); });
+    std.asDiagonal() * Eigen::VectorXd(std.size()).unaryExpr([&](auto) { return dist(eng); });
 
   m_t_S      = kin.t_S;
   m_y        = h(data) + noise;

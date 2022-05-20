@@ -48,6 +48,10 @@ ROADMAP
      - [x] Testing
   - [x] Freeze x0 translation of spline
   - [ ] Solve w/ smooth LM solver
+- [ ] Solver:
+  - Use QR instead of LDLT in sparse lmpar..
+  - Option to use "simple lmpar" w/ guessed lambda + QR
+- [ ] Ceres solver
 - [ ] Add loss function to Residual (NLS, TNLS, Huber, ...)
 - [ ] Sensitivity from gradient at solution..
 - Math stuff:

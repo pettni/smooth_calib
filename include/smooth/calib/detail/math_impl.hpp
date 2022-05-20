@@ -9,6 +9,16 @@
 
 namespace smooth::calib {
 
+template<std::size_t e>
+auto fpow(auto x) -> decltype(x)
+{
+  const auto f_helper = [&x]<std::size_t... Idx>(std::index_sequence<Idx...>)->decltype(x)
+  {
+    return (decltype(x)(1) * ... * (static_cast<void>(Idx), x));
+  };
+  return f_helper(std::make_index_sequence<e>{});
+};
+
 std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges::range auto && ps)
 {
   std::size_t n      = 0u;

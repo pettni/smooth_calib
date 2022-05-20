@@ -14,6 +14,7 @@ using namespace smooth::calib;
 
 TEST(Calibrate, SplineData)
 {
+  std::default_random_engine rng(5);
   std::vector<smooth::SE3d> pp{smooth::SE3d::Identity()};
 
   for (auto i = 0u; i < 10; ++i) {
@@ -58,8 +59,8 @@ TEST(Calibrate, SplineData)
     auto m1 = std::make_shared<Acceleration>(s1);
     auto m2 = std::make_shared<Rate>(s2);
 
-    m1->sample_inplace(kin_s1, Eigen::VectorXd::Constant(3, 0.1));
-    m2->sample_inplace(kin_s2, Eigen::VectorXd::Constant(3, 0.1));
+    m1->sample_inplace(kin_s1, Eigen::VectorXd::Constant(3, 0.1), rng);
+    m2->sample_inplace(kin_s2, Eigen::VectorXd::Constant(3, 0.1), rng);
 
     residuals.push_back(m1);
     residuals.push_back(m2);
@@ -77,7 +78,7 @@ TEST(Calibrate, SplineData)
     };
 
     auto m3 = std::make_shared<LandMarkPixel>(s3, lm);
-    m3->sample_inplace(kin_s3, Eigen::VectorXd::Constant(2, 0.1));
+    m3->sample_inplace(kin_s3, Eigen::VectorXd::Constant(2, 0.1), rng);
 
     residuals.push_back(m3);
   }

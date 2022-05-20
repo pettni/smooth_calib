@@ -44,3 +44,7 @@ gtest_discover_tests(test_residuals)
 add_executable(test_calibrate test_calibrate.cpp)
 target_link_libraries(test_calibrate PRIVATE TestConfig)
 gtest_discover_tests(test_calibrate)
+
+add_executable(test_solver test_solver.cpp)
+target_link_libraries(test_solver PRIVATE TestConfig)
+gtest_discover_tests(test_solver)

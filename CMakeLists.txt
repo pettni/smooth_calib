@@ -10,6 +10,7 @@ option(BUILD_TESTS "Build the tests." OFF)
 
 find_package(Eigen3 3.4 REQUIRED)
 find_package(autodiff REQUIRED)
+find_package(fmt REQUIRED)
 find_package(smooth REQUIRED)
 
 # ---------------------------------------------------------------------------------------
@@ -18,6 +19,7 @@ find_package(smooth REQUIRED)
 
 add_library(calib SHARED
   src/calibrator.cpp
+  src/math.cpp
   src/residuals/measurements/acceleration.cpp
   src/residuals/measurements/dynamics_measurement.cpp
   src/residuals/measurements/landmark_pixel.cpp
@@ -33,6 +35,7 @@ add_library(calib SHARED
   src/sensors/lidar.cpp
   src/sensors/sensor.cpp
   src/sensors/three_axis_sensor.cpp
+  src/solver/trust_region.cpp
   src/variable_manager.cpp
 )
 target_include_directories(calib
@@ -43,6 +46,7 @@ PUBLIC
 target_link_libraries(calib
 PUBLIC
   Eigen3::Eigen
+  fmt::fmt
   smooth::smooth
 PRIVATE
   autodiff::autodiff

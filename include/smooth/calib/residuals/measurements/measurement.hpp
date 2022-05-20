@@ -3,6 +3,7 @@
 #pragma once
 
 #include <optional>
+#include <random>
 
 #include "../../sensors/sensor.hpp"
 #include "../residual.hpp"
@@ -134,7 +135,8 @@ public:
    *
    * @note For testing purposes.
    */
-  void sample_inplace(const EvalData::Kinematics & kin, const VecXd & std);
+  void sample_inplace(
+    const EvalData::Kinematics & kin, const VecXd & std, std::default_random_engine & eng);
 
 protected:
   /**
