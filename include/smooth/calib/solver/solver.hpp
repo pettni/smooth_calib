@@ -102,7 +102,7 @@ SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
     }
 
     // step
-    if (r_n == 0 || pred_red >= 0 || take_step) {
+    if (r_n == 0 || pred_red <= 0 || take_step) {
       x = xp;
       if (std::abs(actu_red) < opts.ftol && pred_red < opts.ftol && rho <= 2.) {
         status = SolveResult::Status::Ftol;
