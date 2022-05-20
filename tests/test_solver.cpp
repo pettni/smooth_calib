@@ -3,7 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <smooth/calib/solver/solver.hpp>
-#include <smooth/calib/solver/trust_region.hpp>
+#include <smooth/calib/solver/trust_region_strategy.hpp>
 
 using namespace smooth;
 using namespace smooth::calib;

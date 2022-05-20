@@ -11,7 +11,8 @@
 #include <memory>
 
 #include "../math.hpp"
-#include "trust_region.hpp"
+#include "trust_region_solver.hpp"
+#include "trust_region_strategy.hpp"
 
 namespace smooth::calib {
 

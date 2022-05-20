@@ -35,7 +35,8 @@ add_library(calib SHARED
   src/sensors/lidar.cpp
   src/sensors/sensor.cpp
   src/sensors/three_axis_sensor.cpp
-  src/solver/trust_region.cpp
+  src/solver/trust_region_solver.cpp
+  src/solver/trust_region_strategy.cpp
   src/variable_manager.cpp
 )
 target_include_directories(calib
