@@ -4,6 +4,7 @@
 
 #include <Eigen/Sparse>
 #include <fmt/chrono.h>
+#include <fmt/color.h>
 #include <fmt/format.h>
 #include <smooth/diff.hpp>
 
@@ -50,7 +51,7 @@ SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
     const auto [r, J] = diff::dr<1, D>(f, x);
 
     if (opts.verbose && iter == 0) {
-      fmt::print("{0:x^100s}\n{1:x^100s}\n{0:x^100s}\n", "", "   NLS SOLVER   ");
+      fmt::print("{0:x^69s}\n{1:x^69s}\n{0:x^69s}\n", "", "   NLS SOLVER   ");
       fmt::print("Optimizing {} residuals in {} degrees of freedom\n", J.rows(), J.cols());
     }
 
@@ -73,32 +74,31 @@ SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
     const bool take_step = strat->step_and_update(rho);
 
     if (opts.verbose) {
+      using namespace fmt;
+      using namespace std::chrono;
       if (iter % 25 == 0) {
-        fmt::print(
-          "{:<6s}{:^10s}{:^12s}{:^12s}{:^12s}{:^12s}{:^12s}{:^12s}{:^6s}\n",
-          "ITER",
-          "TIME",
-          "∥r∥",
-          "d∥r∥",
-          "Δ",
-          "ρ",
-          "∥D dx∥",
-          "∥D∥",
-          "STEP");
+        print("{:<6s}", "ITER");
+        print("{:^10s}", "TIME");
+        print(emphasis::bold, "{:^12s}", "∥r∥");
+        print("{:^9s}", "Δ");
+        print("{:^9}", "ρ");
+        print("{:^9s}", "∥D dx∥");
+        print("{:^9s}", "∥D∥");
+        print("{:^6s}", "STEP");
+        print("\n");
       }
-      const auto time = std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::high_resolution_clock::now() - t0);
-      fmt::print(
-        "{:<6}{:>10}{:^12.4e}{:^12.4e}{:^12.4e}{:^12.4e}{:^12.4e}{:^12.4e}{:^5c}\n",
-        iter,
-        time,
-        r_n,
-        actu_red,
-        Delta,
-        rho,
-        d.cwiseProduct(dx).stableNorm(),
-        d.norm(),
-        char(take_step ? 'Y' : ' '));
+      const auto step_col = take_step ? color::dark_green : color::dark_red;
+      const auto rho_col  = rho > 0 ? color::dark_green : color::dark_red;
+
+      print("{:<6}", iter);
+      print("{:>9} ", duration_cast<milliseconds>(high_resolution_clock::now() - t0));
+      print(emphasis::bold, "{:^12.4e}", r_n);
+      print("{:^9.1e}", Delta);
+      print(fg(rho_col), "{:^9.1e}", rho);
+      print("{:^9.1e}", d.cwiseProduct(dx).stableNorm());
+      print("{:^9.1e}", d.norm());
+      print(fg(step_col), "{:^5s}", take_step ? "  ✔️ " : " ❌ ");
+      print("\n");
     }
 
     // step
@@ -110,6 +110,17 @@ SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
         status = SolveResult::Status::Ptol;
       }
     }
+  }
+
+  if (opts.verbose) {
+    using namespace fmt;
+    using namespace std::chrono;
+
+    print("{0:x^69s}\n", "");
+    print("{:>10s}: {}", "Total time", duration_cast<milliseconds>(high_resolution_clock::now() - t0));
+    print("{:>10s}: {}", "Iterations", iter);
+    print("{:>10s}: {}", "Objective", std::apply(f, x).norm());
+    print("{0:x^69s}\n", "");
   }
 
   return {

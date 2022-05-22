@@ -64,6 +64,7 @@ ROADMAP
   - [x] ManifoldVariant to avoid splitting...
   - [x] Spline jerk (should be easy, don't need derivative)
   - [x] Move derivative of X p to smooth
+  - [x] Galilei/SE\_2(3)
   - [ ] Differentiate 'at' member like autodiff...
 
 FUTURE
