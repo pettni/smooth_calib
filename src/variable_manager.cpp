@@ -6,6 +6,8 @@
 
 #include <ranges>
 
+#include "smooth/calib/math.hpp"
+
 #include "common.hpp"
 #include "utils.hpp"
 
@@ -71,19 +73,19 @@ void VariableManager::build_index()
   m_updated_index = true;
 }
 
-std::size_t VariableManager::n_vars() const
-{
-  if (!m_updated_index) { throw std::runtime_error("get_x0() build_index() not called"); }
-  return m_nvars;
-}
-
 Eigen::Index VariableManager::n_dofs() const
 {
   if (!m_updated_index) { throw std::runtime_error("get_x0() build_index() not called"); }
   return m_ndofs;
 }
 
-Eigen::Index VariableManager::var_start(const VarBase * var) const
+std::size_t VariableManager::var_idx(const VarBase * var) const
+{
+  if (!m_updated_index) { throw std::runtime_error("get_x0() build_index() not called"); }
+  return m_varindex.at(var).x_pos;
+}
+
+Eigen::Index VariableManager::var_beg(const VarBase * var) const
 {
   if (!m_updated_index) { throw std::runtime_error("get_x0() build_index() not called"); }
   return m_varindex.at(var).beg;
@@ -114,8 +116,6 @@ void VariableManager::update_x(const std::vector<RedVarVariant> & x)
 std::pair<SE3d, std::vector<const VarBase *>>
 VariableManager::P_WB(double t_B, MaybeTangent v_B, MaybeTangent a_B, MaybeTangent j_B) const
 {
-  if (!m_updated_index) { throw std::runtime_error("get_x0() build_index() not called"); }
-
   auto [u, xs_var] = get_kin(t_B);
   const auto Fvar  = [this](const VarBase * ptr) -> const SE3d & { return get_val<SE3d>(ptr); };
 
@@ -123,8 +123,8 @@ VariableManager::P_WB(double t_B, MaybeTangent v_B, MaybeTangent a_B, MaybeTange
   SE3d P_WB     = cspline_eval_gs<kSplDeg>(xs, Bt, u, v_B, a_B, j_B);
 
   if (v_B.has_value()) { *v_B /= m_kin_dt; }
-  if (a_B.has_value()) { *a_B /= (m_kin_dt * m_kin_dt); }
-  if (j_B.has_value()) { *j_B /= (m_kin_dt * m_kin_dt * m_kin_dt); }
+  if (a_B.has_value()) { *a_B /= fpow<2>(m_kin_dt); }
+  if (j_B.has_value()) { *j_B /= fpow<3>(m_kin_dt); }
 
   return {std::move(P_WB), std::move(xs_var)};
 }
@@ -132,8 +132,6 @@ VariableManager::P_WB(double t_B, MaybeTangent v_B, MaybeTangent a_B, MaybeTange
 std::pair<VariableManager::SplineDer, std::vector<const VarBase *>>
 VariableManager::dP_WB_dxs(double t_B, MaybeSplineDer dv_B_dxs, MaybeSplineDer da_B_dxs) const
 {
-  if (!m_updated_index) { throw std::runtime_error("get_x0() build_index() not called"); }
-
   const auto [u, xs_var] = get_kin(t_B);
   const auto Fvar = [this](const VarBase * ptr) -> const SE3d & { return get_val<SE3d>(ptr); };
 
@@ -142,7 +140,7 @@ VariableManager::dP_WB_dxs(double t_B, MaybeSplineDer dv_B_dxs, MaybeSplineDer d
     cspline_eval_dg_dgs<kSplDeg>(xs, Bt, u, dv_B_dxs, da_B_dxs);
 
   if (dv_B_dxs.has_value()) { *dv_B_dxs /= m_kin_dt; }
-  if (da_B_dxs.has_value()) { *da_B_dxs /= (m_kin_dt * m_kin_dt); }
+  if (da_B_dxs.has_value()) { *da_B_dxs /= fpow<2>(m_kin_dt); }
 
   return {std::move(dP_WB_dxs), std::move(xs_var)};
 }

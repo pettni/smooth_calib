@@ -49,6 +49,11 @@ public:
    */
   Eigen::SparseMatrix<double, Eigen::RowMajor> jacobian(const std::vector<RedVarVariant> & x);
 
+  /**
+   * @brief Access variable manager.
+   */
+  VarVariant get_var_value(const VarBase * var, const std::vector<RedVarVariant> & x) const;
+
 private:
   // problem data
   Eigen::Index m_nres;

@@ -47,7 +47,7 @@ ROADMAP
      - [x] Implementation
      - [x] Testing
   - [x] Freeze x0 translation of spline
-  - [ ] Extract sensor values
+  - [x] Extract variable values
   - [ ] Initialize close to final value
 - [x] Solver
   - LDLt + simple lambda rule

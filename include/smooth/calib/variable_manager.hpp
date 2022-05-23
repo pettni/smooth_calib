@@ -55,37 +55,51 @@ public:
   void build_index();
 
   /**
-   * @brief Length of variable vector
-   */
-  std::size_t n_vars() const;
-
-  /**
    * @brief Sum of degrees of freedom of variable vector.
+   *
+   * This function is called from optimizer.
    */
   Eigen::Index n_dofs() const;
 
   /**
    * @brief Get variable vector with initial (prior) variable values.
+   *
+   * This function is called from optimizer.
    */
   std::vector<RedVarVariant> get_x0() const;
 
   /**
-   * @brief Get starting index of variable.
+   * @brief Get vector index of variable.
+   *
+   * This function is called from optimizer.
    */
-  Eigen::Index var_start(const VarBase * var) const;
+  std::size_t var_idx(const VarBase * var) const;
+
+  /**
+   * @brief Get starting dof of variable.
+   *
+   * This function is called from optimizer.
+   */
+  Eigen::Index var_beg(const VarBase * var) const;
 
   /**
    * @brief Get active indices of variable.
+   *
+   * This function is called from optimizer.
    */
   Eigen::VectorXi var_I(const VarBase * var) const;
 
   /**
    * @brief Update variable values from variable vector.
+   *
+   * This function is called from optimizer.
    */
   void update_x(const std::vector<RedVarVariant> & x);
 
   /**
    * @brief Evaluate kinematics at time instant.
+   *
+   * This function is called from Residuals.
    *
    * @param[in] t_B time on global (robot) clock.
    * @param[out] v_B body velocity.
@@ -100,6 +114,8 @@ public:
   /**
    * @brief Evaluate derivative of kinematics w.r.t. variables at time instant.
    *
+   * This function is called from Residuals.
+   *
    * @param[in] t_B time on global (robot) clock.
    * @param[out] dv_B_dxs derivative of body velocity w.r.t. xs.
    * @param[out] da_B_dxs derivative of body acceleration w.r.t. xs.
@@ -112,16 +128,22 @@ public:
 
   /**
    * @brief Get value of optimization variable.
+   *
+   * This function is called from Residuals.
    */
   const VarVariant & get_val_variant(const VarBase * var) const;
 
   /**
    * @brief Get value of optimization variable (mutable).
+   *
+   * This function is called from Residuals.
    */
   VarVariant & get_val_variant(const VarBase * var);
 
   /**
    * @brief Get value of optimization variable (non-mutable).
+   *
+   * This function is called from Residuals.
    */
   template<typename T>
   const T & get_val(const VarBase * var) const
@@ -131,6 +153,8 @@ public:
 
   /**
    * @brief Get value of optimization variable (mutable).
+   *
+   * This function is called from Residuals.
    */
   template<typename T>
   T & get_val(const VarBase * var)

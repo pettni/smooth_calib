@@ -60,14 +60,22 @@ Calibrator::jacobian(const std::vector<RedVarVariant> & x)
   for (Eigen::Index row = 0; const auto & residual : m_residuals) {
     const auto ny = residual->n_y();
     for (const auto & block : residual->Jblocks(m_vm)) {
-      const auto var_start = m_vm.var_start(block.var);
-      const auto I         = m_vm.var_I(block.var);
-      block_add(J, row + block.row0, var_start, block.J(Eigen::all, I));
+      const auto var_beg = m_vm.var_beg(block.var);
+      const auto I       = m_vm.var_I(block.var);
+      block_add(J, row + block.row0, var_beg, block.J(Eigen::all, I));
     }
     row += ny;
   }
 
   return J;
+}
+
+VarVariant
+Calibrator::get_var_value(const VarBase * var, const std::vector<RedVarVariant> & x) const
+{
+  VarVariant ret = var->prior_val_variant();
+  red_to_full(ret, x[m_vm.var_idx(var)], m_vm.var_I(var));
+  return ret;
 }
 
 }  // namespace smooth::calib

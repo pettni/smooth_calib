@@ -1,4 +1,5 @@
 #include <fmt/format.h>
+#include <fmt/ostream.h>
 #include <smooth/se3.hpp>
 #include <smooth/spline/bspline.hpp>
 
@@ -9,20 +10,19 @@
 #include <smooth/calib/residuals/prior_residual.hpp>
 #include <smooth/calib/solver/solver.hpp>
 
-#include <iostream>
 #include <ranges>
 
 using namespace smooth;
 using namespace smooth::calib;
 
 template<typename Meas>
-std::vector<std::shared_ptr<Residual>> sample_sensor(
+std::vector<std::shared_ptr<Residual>> sample(
   const BSpline<5, SE3d> & spline,
   const double dt,
   const auto & sensor,
   const SE3d & P_BS,
   const double t_BS,
-  const Eigen::VectorXd & std,
+  const VecXd & std,
   std::default_random_engine & rng,
   auto &&... args)
 {
@@ -57,82 +57,102 @@ std::vector<std::shared_ptr<Residual>> sample_sensor(
 
 int main()
 {
+  static constexpr auto kSplinePts = 6;
+  static constexpr auto kSplineDt  = 0.5;
+  static constexpr auto kImuDt     = 0.05;
+  static constexpr auto kCamDt     = 0.2;
+
   std::srand(5);
   std::default_random_engine rng(5);
 
-  auto gyro              = std::make_shared<Gyro>();
-  const double t_BS_gyro = 0.01;
-  const SE3d P_BS_gyro   = SE3d::Random();
-  const Eigen::VectorXd std_gyro{{0.01, 0.01, 0.01}};
+  const double t_BS_imu = 0.0;
+  const SE3d P_BS_imu   = SE3d::Identity();
+  const VecXd std_imu   = VecXd{{0.01, 0.01, 0.01}};
 
-  auto accelerometer              = std::make_shared<Accelerometer>();
-  const double t_BS_accelerometer = -0.01;
-  const SE3d P_BS_accelerometer   = SE3d::Random();
-  const Eigen::VectorXd std_accelerometer{{0.01, 0.01, 0.01}};
+  const double t_BS_cam = 0.0;
+  const SE3d P_BS_cam   = SE3d::Random();
+  const VecXd std_cam   = VecXd{{0.01, 0.01}};
 
-  auto camera              = std::make_shared<Camera>();
-  const double t_BS_camera = -0.01;
-  const SE3d P_BS_camera   = SE3d::Random();
-  const Eigen::VectorXd std_camera{{0.01, 0.01}};
+  auto gyro   = std::make_shared<Gyro>();
+  auto acce   = std::make_shared<Accelerometer>();
+  auto camera = std::make_shared<Camera>();
 
-  auto landmark1 = std::make_shared<Var<VecXd>>(VecXd{{1, 2, 3}}, VecXd::Ones(3));
-  auto landmark2 = std::make_shared<Var<VecXd>>(VecXd{{3, 1, 2}}, VecXd::Ones(3));
+  std::vector<std::shared_ptr<Var<VecXd>>> landmarks;
+  for (auto i = 0u; i < 10; ++i) {
+    landmarks.push_back(std::make_shared<Var<VecXd>>(VecXd::Random(3), 0.1 * VecXd::Ones(3)));
+  }
 
-  gyro->P_BS()->prior_std()     = Tangent<SE3d>::Constant(0.1);
-  gyro->P_BS()->prior_val()     = (P_BS_gyro + 0.1 * Tangent<SE3d>::Random());
-  gyro->t_BS()->prior_std().x() = -0.03;
-  gyro->t_BS()->prior_val()     = 0.;
+  // share extrinsic variables to make iMU
+  gyro->set_P_BS(acce->P_BS());
+  gyro->set_t_BS(acce->t_BS());
+
+  gyro->P_BS()->prior_val()     = P_BS_imu;
+  gyro->P_BS()->prior_std()     = Tangent<SE3d>::Constant(-1);
+  gyro->t_BS()->prior_val()     = t_BS_imu;
+  gyro->t_BS()->prior_std().x() = -1;
   gyro->intr()->prior_std().setConstant(12, -1);
+  acce->intr()->prior_std().setConstant(12, -1);
 
-  accelerometer->P_BS()->prior_std()     = Tangent<SE3d>::Constant(0.1);
-  accelerometer->P_BS()->prior_val()     = (P_BS_accelerometer + 0.1 * Tangent<SE3d>::Random());
-  accelerometer->t_BS()->prior_std().x() = -0.03;
-  accelerometer->t_BS()->prior_val()     = 0.;
-  accelerometer->intr()->prior_std().setConstant(12, -1);
-
-  camera->P_BS()->prior_std()     = Tangent<SE3d>::Constant(0.1);
-  camera->P_BS()->prior_val()     = (P_BS_camera + 0.1 * Tangent<SE3d>::Random());
-  camera->t_BS()->prior_std().x() = -0.03;
+  camera->P_BS()->prior_val()     = (P_BS_cam + 0.1 * Tangent<SE3d>::Random());
+  camera->P_BS()->prior_std()     = Tangent<SE3d>::Constant(0.3);
+  camera->t_BS()->prior_std().x() = 0.02;
   camera->t_BS()->prior_val()     = 0.;
   camera->intr()->prior_std().setConstant(9, -1);
 
   std::vector<SE3d> xs{SE3d::Identity()};
-  for (auto i = 0u; i < 10; ++i) { xs.push_back(xs.back() + Tangent<SE3d>::Random()); }
+  for (auto i = 0u; i < kSplinePts; ++i) {
+    xs.push_back(xs.back() + 0.00 * Tangent<SE3d>::Random());
+  }
+  const BSpline<5, SE3d> spline(0, kSplineDt, xs);
 
-  BSpline<5, SE3d> spline(0, 2, xs);
+  std::vector<std::shared_ptr<const Residual>> residuals{
+    std::make_shared<PriorResidual>(gyro->P_BS()),
+    std::make_shared<PriorResidual>(gyro->t_BS()),
+    std::make_shared<PriorResidual>(camera->P_BS()),
+    std::make_shared<PriorResidual>(camera->t_BS()),
+  };
 
-  using SensorTuple = std::tuple<std::shared_ptr<Sensor>, SE3d, double, Eigen::VectorXd>;
-
-  const auto rate_residuals =
-    sample_sensor<Rate>(spline, 0.05, gyro, P_BS_gyro, t_BS_gyro, std_gyro, rng);
-  const auto acc_residuals = sample_sensor<Acceleration>(
-    spline, 0.05, accelerometer, P_BS_accelerometer, t_BS_accelerometer, std_accelerometer, rng);
-  const auto lm1_residuals = sample_sensor<LandMarkPixel>(
-    spline, 0.05, camera, P_BS_camera, t_BS_camera, std_camera, rng, landmark1);
-  const auto lm2_residuals = sample_sensor<LandMarkPixel>(
-    spline, 0.05, camera, P_BS_camera, t_BS_camera, std_camera, rng, landmark2);
-
-  std::vector<std::shared_ptr<const Residual>> residuals;
-
-  std::ranges::copy(rate_residuals, std::back_inserter(residuals));
-  std::ranges::copy(acc_residuals, std::back_inserter(residuals));
-  std::ranges::copy(lm1_residuals, std::back_inserter(residuals));
-  std::ranges::copy(lm2_residuals, std::back_inserter(residuals));
-  residuals.push_back(std::make_shared<PriorResidual>(gyro->P_BS()));
-  residuals.push_back(std::make_shared<PriorResidual>(accelerometer->P_BS()));
-  residuals.push_back(std::make_shared<PriorResidual>(camera->P_BS()));
-  residuals.push_back(std::make_shared<PriorResidual>(gyro->t_BS()));
-  residuals.push_back(std::make_shared<PriorResidual>(accelerometer->t_BS()));
-  residuals.push_back(std::make_shared<PriorResidual>(camera->t_BS()));
+  const auto rate_res = sample<Rate>(spline, kImuDt, gyro, P_BS_imu, t_BS_imu, std_imu, rng);
+  std::ranges::copy(rate_res, std::back_inserter(residuals));
+  const auto acc_res = sample<Acceleration>(spline, kImuDt, acce, P_BS_imu, t_BS_imu, std_imu, rng);
+  std::ranges::copy(acc_res, std::back_inserter(residuals));
+  for (const auto & landmark : landmarks) {
+    const auto lm_res =
+      sample<LandMarkPixel>(spline, kCamDt, camera, P_BS_cam, t_BS_cam, std_cam, rng, landmark);
+    std::ranges::copy(lm_res, std::back_inserter(residuals));
+  }
 
   const SolveOptions opts{
     .strat    = StrategyType::Ceres,
-    .ptol     = 1e-10,
+    .ptol     = 1e-7,
+    .ftol     = 1e-7,
     .max_iter = 500,
     .verbose  = true,
   };
 
-  Calibrator calib(residuals);
-  auto xvars  = calib.get_x0();
-  auto result = solve(calib, wrt(xvars), opts);
+  Calibrator cal(residuals);
+  auto x0 = cal.get_x0();
+  auto x  = x0;
+
+  auto result = solve(cal, wrt(x), opts);
+
+  fmt::print("{:=^60}\n", "  IMU  ");
+  fmt::print("t_BS\n");
+  fmt::print("  BEFORE: {}\n", std::get<double>(cal.get_var_value(gyro->t_BS().get(), x0)));
+  fmt::print("   AFTER: {}\n", std::get<double>(cal.get_var_value(gyro->t_BS().get(), x)));
+  fmt::print("   TRUTH: {}\n", t_BS_imu);
+  fmt::print("P_BS\n");
+  fmt::print("  BEFORE: {}\n", std::get<SE3d>(cal.get_var_value(gyro->P_BS().get(), x0)));
+  fmt::print("   AFTER: {}\n", std::get<SE3d>(cal.get_var_value(gyro->P_BS().get(), x)));
+  fmt::print("   TRUTH: {}\n", P_BS_imu);
+  fmt::print("{:=^60}\n", "  CAMERA  ");
+  fmt::print("t_BS\n");
+  fmt::print("  BEFORE: {}\n", std::get<double>(cal.get_var_value(camera->t_BS().get(), x0)));
+  fmt::print("   AFTER: {}\n", std::get<double>(cal.get_var_value(camera->t_BS().get(), x)));
+  fmt::print("   TRUTH: {}\n", t_BS_cam);
+  fmt::print("P_BS\n");
+  fmt::print("  BEFORE: {}\n", std::get<SE3d>(cal.get_var_value(camera->P_BS().get(), x0)));
+  fmt::print("   AFTER: {}\n", std::get<SE3d>(cal.get_var_value(camera->P_BS().get(), x)));
+  fmt::print("   TRUTH: {}\n", P_BS_cam);
+  fmt::print("{:=^60}\n", "");
 }
