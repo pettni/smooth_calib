@@ -220,7 +220,7 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
           const auto [P_WB, xs_var]      = vm.P_WB(t_BS + t_S, v_B);
           const auto [dP_WB_dxs, unused] = vm.dP_WB_dxs(t_BS + t_S);
 
-          const RVec6d dr_dP_AS = dl_dp * dXp_dX(P_WB0.inverse() * P_WB * P_BS, p_S);
+          const RVec6d dr_dP_AS = dl_dp * (P_WB0.inverse() * P_WB * P_BS).dr_action(p_S);
           const RVec6d dr_dP_WB = dr_dP_AS * Ad(P_BS.inverse());
 
           // update cumulative derivatives

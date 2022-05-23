@@ -104,6 +104,8 @@ SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
     // step
     if (r_n == 0 || pred_red <= 0 || take_step) {
       x = xp;
+
+      // check for convergence
       if (std::abs(actu_red) < opts.ftol && pred_red < opts.ftol && rho <= 2.) {
         status = SolveResult::Status::Ftol;
       } else if (d.cwiseProduct(dx).stableNorm() < opts.ptol * static_cast<double>(dx.size())) {
@@ -116,11 +118,13 @@ SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
     using namespace fmt;
     using namespace std::chrono;
 
+    // clang-format off
     print("{0:x^69s}\n", "");
-    print("{:>10s}: {}", "Total time", duration_cast<milliseconds>(high_resolution_clock::now() - t0));
-    print("{:>10s}: {}", "Iterations", iter);
-    print("{:>10s}: {}", "Objective", std::apply(f, x).norm());
+    print("{:>10s}: {}\n", "Total time", duration_cast<milliseconds>(high_resolution_clock::now() - t0));
+    print("{:>10s}: {}\n", "Iterations", iter);
+    print("{:>10s}: {:.2f}\n", "Objective", std::apply(f, x).norm());
     print("{0:x^69s}\n", "");
+    // clang-format on
   }
 
   return {

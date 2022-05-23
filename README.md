@@ -42,16 +42,15 @@ ROADMAP
   - [x] Objective
   - [x] Math: derivatives of smallest eigenvalue
   - [x] Derivative
-- [ ] Solve optimization problem
+- [x] Solve optimization problem
   - [x] Prior residuals type
      - [x] Implementation
      - [x] Testing
   - [x] Freeze x0 translation of spline
-  - [ ] Solve w/ smooth LM solver
-- [ ] Solver:
-  - Use QR instead of LDLT in sparse lmpar..
-  - Option to use "simple lmpar" w/ guessed lambda + QR
-- [ ] Ceres solver
+  - [ ] Extract sensor values
+  - [ ] Initialize close to final value
+- [x] Solver
+  - LDLt + simple lambda rule
 - [ ] Add loss function to Residual (NLS, TNLS, Huber, ...)
 - [ ] Sensitivity from gradient at solution..
 - Math stuff:
@@ -66,6 +65,20 @@ ROADMAP
   - [x] Move derivative of X p to smooth
   - [x] Galilei/SE\_2(3)
   - [ ] Differentiate 'at' member like autodiff...
+
+INITIALIZATION
+==============
+
+Velocity first:
+ 1. Fit a velocity spline to residuals that do not need position.
+ 2. Integrate velocity curve to get initial guess for position
+ 3. Fit position spline
+
+IMU pre-integration:
+ 1. Use pre-integration to get initial guess for position curve
+
+Short time first
+ 1. Start with a small window and gradually extend it. Initialize new pose variables extrapolated from the end of the previous solution
 
 FUTURE
 ======

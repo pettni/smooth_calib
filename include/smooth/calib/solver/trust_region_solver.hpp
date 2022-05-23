@@ -33,7 +33,7 @@ namespace smooth::calib {
  *  ϕ(λ) = || D dx || = || D (J' J + λ D'D)^{-1} J' r ||
  * @endcode
  *
- * The system (1) is solved by factorizing the left-hand side of the
+ * The system (1) is solved via LDLt factorization of the left-hand side of the
  * normal equations
  * @code
  *   (J' J + λ D' D) dx = -J' r.
@@ -80,12 +80,14 @@ Eigen::VectorXd solve_linear_ldlt(
  * @endcode
  *
  * which is the least-squares solution to
+ *
  * @code
  *  [    J      ] dx  = [ -r ]                              (4)
  *  [ sqrt(λ) D ]       [  0 ]
  * @endcode
  *
  * with normal equations
+ *
  * @code
  *  (J' J + λ D' D) dx = - J' r                             (5)
  * @endcode

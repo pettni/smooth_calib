@@ -9,7 +9,6 @@
 
 #include <Eigen/Core>
 #include <Eigen/Sparse>
-#include <smooth/se3.hpp>
 
 #include <ranges>
 
@@ -65,12 +64,6 @@ std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges
  * @endcode
  */
 std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps);
-
-/**
- * @brief Derivative of X*p w.r.t. X
- */
-template<typename T>
-Eigen::Matrix<T, 3, 6> dXp_dX(const SE3<T> & X, const Eigen::Vector3<T> & p);
 
 }  // namespace smooth::calib
 

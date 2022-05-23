@@ -91,19 +91,3 @@ TEST(Math, dlambda_dps_small)
     }
   }
 }
-
-TEST(Math, dXp_dX)
-{
-  for (auto i = 0u; i < 5; ++i) {
-    Eigen::Vector3d p = Eigen::Vector3d::Random();
-    smooth::SE3d X    = smooth::SE3d::Random();
-
-    const auto f = [&p](auto x) { return x * p; };
-
-    const auto [u, df] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(f, smooth::wrt(X));
-
-    const auto df_ana = dXp_dX(X, p);
-
-    ASSERT_TRUE(df_ana.isApprox(df, 1e-6));
-  }
-}

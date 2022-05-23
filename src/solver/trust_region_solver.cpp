@@ -16,10 +16,10 @@ Eigen::VectorXd solve_linear_ldlt(
   Eigen::SparseMatrix<double> H = J.transpose() * J;
   for (auto i = 0u; i < J.cols(); ++i) { H.coeffRef(i, i) += lambda * d(i) * d(i); }
 
-  Eigen::VectorXd h = -J.transpose() * r;
+  const Eigen::VectorXd h = -J.transpose() * r;
 
-  Eigen::SimplicialLDLT ldlt(H);
-  Eigen::VectorXd x = ldlt.solve(h);
+  const Eigen::SimplicialLDLT ldlt(H);
+  const Eigen::VectorXd x = ldlt.solve(h);
 
   if (dphi.has_value()) {
     const Eigen::VectorXd Dx  = -d.cwiseProduct(x);
