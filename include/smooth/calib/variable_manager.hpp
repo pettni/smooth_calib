@@ -39,7 +39,7 @@ public:
   /**
    * @brief Update t bounds.
    */
-  void update_tlim(double t0, double t1);
+  void create_spline_vars(double t0, double t1);
 
   /**
    * @brief Add variable to manager to make it accessible to residuals.
@@ -47,6 +47,42 @@ public:
    * @note Does nothing if variable pointer already inserted.
    */
   void insert(const VarBase * var);
+
+  /**
+   * @brief Build variable index. This should be done after adding all variables, and before calling
+   * the methords below.
+   */
+  void build_index();
+
+  /**
+   * @brief Length of variable vector
+   */
+  std::size_t n_vars() const;
+
+  /**
+   * @brief Sum of degrees of freedom of variable vector.
+   */
+  Eigen::Index n_dofs() const;
+
+  /**
+   * @brief Get variable vector with initial (prior) variable values.
+   */
+  std::vector<RedVarVariant> get_x0() const;
+
+  /**
+   * @brief Get starting index of variable.
+   */
+  Eigen::Index var_start(const VarBase * var) const;
+
+  /**
+   * @brief Get active indices of variable.
+   */
+  Eigen::VectorXi var_I(const VarBase * var) const;
+
+  /**
+   * @brief Update variable values from variable vector.
+   */
+  void update_x(const std::vector<RedVarVariant> & x);
 
   /**
    * @brief Evaluate kinematics at time instant.
@@ -75,24 +111,6 @@ public:
   dP_WB_dxs(double t_B, MaybeSplineDer dv_B_dxs = {}, MaybeSplineDer da_B_dxs = {}) const;
 
   /**
-   * @brief Get value of optimization variable (non-mutable).
-   */
-  template<typename T>
-  const T & get_val(const VarBase * var) const
-  {
-    return std::get<T>(m_var_val.at(var));
-  }
-
-  /**
-   * @brief Get value of optimization variable (mutable).
-   */
-  template<typename T>
-  T & get_val(const VarBase * var)
-  {
-    return std::get<T>(m_var_val.at(var));
-  }
-
-  /**
    * @brief Get value of optimization variable.
    */
   const VarVariant & get_val_variant(const VarBase * var) const;
@@ -103,27 +121,49 @@ public:
   VarVariant & get_val_variant(const VarBase * var);
 
   /**
-   * @brief Access kinematics variables.
+   * @brief Get value of optimization variable (non-mutable).
    */
-  const std::vector<Var<SE3d>> & kin_vars() const;
+  template<typename T>
+  const T & get_val(const VarBase * var) const
+  {
+    return std::get<T>(m_varindex.at(var).value);
+  }
 
   /**
-   * @brief Access all variables.
+   * @brief Get value of optimization variable (mutable).
    */
-  std::vector<const VarBase *> all_vars() const;
+  template<typename T>
+  T & get_val(const VarBase * var)
+  {
+    return std::get<T>(m_varindex.at(var).value);
+  }
 
 private:
-  /**
-   * @brief Range of spline coefficients that define spline value at time t_B.
-   */
+  struct VarInfo
+  {
+    /// @brief Current value
+    VarVariant value;
+    /// @brief Active dof's
+    Eigen::VectorXi I{};
+    /// @brief Start dof index
+    Eigen::Index beg{};
+    /// @brief Index in variable vector
+    std::size_t x_pos{};
+  };
+
+  // Range of spline coefficients that define spline value at time t_B.
   std::tuple<double, std::vector<const VarBase *>> get_kin(double t_B) const;
 
   double m_kin_t0;
   double m_kin_dt;
-  std::unordered_map<const VarBase *, VarVariant> m_var_val;
+  std::vector<Var<SE3d>> m_kin_vars;
+
   bool m_fix_tra0, m_fix_rot0;
 
-  std::vector<Var<SE3d>> m_kin_vars;
+  std::size_t m_nvars{};
+  Eigen::Index m_ndofs{};
+  bool m_updated_index{false};
+  std::unordered_map<const VarBase *, VarInfo> m_varindex{};
 };
 
 }  // namespace smooth::calib

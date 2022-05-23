@@ -50,17 +50,12 @@ public:
   Eigen::SparseMatrix<double, Eigen::RowMajor> jacobian(const std::vector<RedVarVariant> & x);
 
 private:
-  void update_variables(const std::vector<RedVarVariant> & x);
-
   // problem data
+  Eigen::Index m_nres;
   std::vector<std::shared_ptr<const Residual>> m_residuals{};
 
   // variable manager
   VariableManager m_vm;
-
-  // implementation does variable bookkeeping
-  struct Impl;
-  std::unique_ptr<Impl> m_impl;
 };
 
 }  // namespace smooth::calib
