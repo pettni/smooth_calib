@@ -31,14 +31,12 @@ std::vector<std::shared_ptr<Residual>> sample(
   const SE3d P_BS_mem         = sensor->P_BS()->prior_val();
   sensor->P_BS()->prior_val() = P_BS;
 
-  TangentMap<SE3d> Ad_SB = P_BS.inverse().Ad();
+  const TangentMap<SE3d> Ad_SB = P_BS.inverse().Ad();
   for (double t_B = spline.t_min(); t_B < spline.t_max(); t_B += dt) {
-    double t_S = -t_BS + t_B;
-
     Tangent<SE3d> v_B, a_B;
     const SE3d P_WB = spline(t_B, v_B, a_B);
 
-    Measurement::EvalData::Kinematics kin{
+    const Measurement::EvalData::Kinematics kin{
       .t_S  = -t_BS + t_B,
       .P_WS = P_WB * P_BS,
       .v_S  = Ad_SB * v_B,
