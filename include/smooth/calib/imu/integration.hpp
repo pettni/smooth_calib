@@ -1,0 +1,81 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
+#pragma once
+
+#include <smooth/galilei.hpp>
+
+#include <memory>
+
+namespace smooth::calib {
+
+/**
+ * @brief Integrate IMU measurements to get sensor pose.
+ *
+ * The IMU state is (R_WB, v_W, p_W) where
+ *  - R_WB is the rotation of the sensor
+ *  - v_W is the sensor velocity in the world frame
+ *  - p_W is the sensor position in the world frame
+ * It is embedded into the Galileian group as
+ * (R_WB, v_W, p_W) ~ Gal(R_WB, v_W, p_W, 0).
+ *
+ * A fourth order runge kutta scheme is used.
+ *
+ * @todo Add biases
+ * @todo Add noise propagation and keep track integrand covariance
+ */
+class ImuIntegrator
+{
+public:
+  /**
+   * @brief Integrator parameters.
+   */
+  struct Config
+  {
+    double g{9.82};  /// gravitational acceleration [m/s2]
+  };
+
+  /**
+   * @brief Constructor with default parameters.
+   */
+  ImuIntegrator();
+
+  /**
+   * @brief Constructor.
+   *
+   * @param config integrator parameters.
+   */
+  ImuIntegrator(const Config & config);
+
+  /**
+   * @brief Destructor.
+   */
+  ~ImuIntegrator();
+
+  /**
+   * @brief Reset the state of the integrator.
+   */
+  void reset(const smooth::Galileid & imu);
+
+  /**
+   * @brief Access the state of the integrator.
+   */
+  const smooth::Galileid & state() const;
+
+  /**
+   * @brief Integrate one step.
+   *
+   * @param[in, out] imu state
+   * @param vel_rot_S rotational velocity in the sensor frame
+   * @param acc_lin_S linear acceleration in the sensor frame
+   * @param dt time step
+   */
+  void update(const Eigen::Vector3d & vel_rot_S, const Eigen::Vector3d & acc_lin_S, double dt);
+
+private:
+  Config m_config;
+
+  struct Impl;
+  std::unique_ptr<Impl> m_impl;
+};
+
+}  // namespace smooth::calib

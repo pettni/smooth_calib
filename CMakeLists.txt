@@ -19,6 +19,7 @@ find_package(smooth REQUIRED)
 
 add_library(calib SHARED
   src/calibrator.cpp
+  src/imu/integration.cpp
   src/math.cpp
   src/residuals/measurements/acceleration.cpp
   src/residuals/measurements/dynamics_measurement.cpp
