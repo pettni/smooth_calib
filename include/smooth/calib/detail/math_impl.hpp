@@ -108,9 +108,10 @@ auto pose_align_points(
       mu_y.setZero(y.size());
     }
     wsum += w;
-    const Scalar lambda = wsum > 0 ? 1. - w / wsum : 1.;
-    mu_x.noalias()      = lambda * mu_x + (w / wsum) * x;
-    mu_y.noalias()      = lambda * mu_y + (w / wsum) * y;
+    const Scalar lambda1 = wsum > 0 ? 1. - w / wsum : 1.;
+    const Scalar lambda2 = wsum > 0 ? w / wsum : 0.;
+    mu_x.noalias()       = lambda1 * mu_x + lambda2 * x;
+    mu_y.noalias()       = lambda1 * mu_y + lambda2 * y;
   }
 
   auto xs_centered = xs | std::views::transform([&mu_x](const auto & x) { return x - mu_x; });
