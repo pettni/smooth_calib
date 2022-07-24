@@ -7,9 +7,9 @@
  * @brief Trust region algorithms for determining step size in Levenberg Marquardt.
  */
 
-#include <Eigen/Sparse>
-
 #include <optional>
+
+#include <Eigen/Sparse>
 
 namespace smooth::calib {
 

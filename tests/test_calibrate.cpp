@@ -1,14 +1,12 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
 #include <gtest/gtest.h>
-
-#include <smooth/diff.hpp>
-#include <smooth/spline/bspline.hpp>
-
 #include <smooth/calib/calibrator.hpp>
 #include <smooth/calib/residuals/measurements/acceleration.hpp>
 #include <smooth/calib/residuals/measurements/landmark_pixel.hpp>
 #include <smooth/calib/residuals/measurements/rate.hpp>
+#include <smooth/diff.hpp>
+#include <smooth/spline/bspline.hpp>
 
 using namespace smooth::calib;
 

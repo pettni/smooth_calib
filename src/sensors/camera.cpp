@@ -4,7 +4,8 @@
 
 namespace smooth::calib {
 
-Camera::Camera(std::string name) : Sensor(std::move(name), 9) {
+Camera::Camera(std::string name) : Sensor(std::move(name), 9)
+{
   Fx(intr()->prior_val()) = 1.;
   Fy(intr()->prior_val()) = 1.;
 }

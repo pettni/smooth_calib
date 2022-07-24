@@ -2,10 +2,10 @@
 
 #pragma once
 
+#include <variant>
+
 #include <Eigen/Sparse>
 #include <smooth/se3.hpp>
-
-#include <variant>
 
 #include "smooth/calib/types.hpp"
 #include "smooth/calib/variable.hpp"

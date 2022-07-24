@@ -7,10 +7,10 @@
 
 #pragma once
 
+#include <variant>
+
 #include <Eigen/Core>
 #include <smooth/se3.hpp>
-
-#include <variant>
 
 namespace smooth::calib {
 

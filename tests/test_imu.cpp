@@ -1,8 +1,8 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include <gtest/gtest.h>
-
 #include <numbers>
+
+#include <gtest/gtest.h>
 
 #include "smooth/calib/imu/integration.hpp"
 

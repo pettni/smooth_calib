@@ -20,14 +20,12 @@ ROADMAP
   - [x] Accelerometer
   - [x] Gyro
   - [x] Projected landmarks (pinhole)
-  - [ ] Calibration board (pinhole)
+  - [ ] Projected landmark arrays [e.g. calibration board] (pinhole)
   - [x] Pointcloud
   - [x] Vehicle dynamics
 - [x] Data generation spline in test (Vehicle + Gyro + landmarks + Accelerometer)
-- [x] Make sure calibration routine is correct 
+- [x] Make sure calibration routine is correct
   - [x] Make class:
-    - Constructor: take samples, store varinfo
-    - get_x0():    get variables as three manifoldvectors (Rn, SO3, SE3)
     - functor:     evaluate r(x) as a fcn of manifoldvectors
     - jac:         evaluate J(x) as a fcn of manifoldvectors
   - [x] Finalize derivatives
@@ -51,8 +49,6 @@ ROADMAP
   - [ ] Initialize close to final value
 - [x] Solver
   - LDLt + simple lambda rule
-- [ ] Add loss function to Residual (NLS, TNLS, Huber, ...)
-- [ ] Sensitivity from gradient at solution..
 - Math stuff:
   - [x] Derivatives of spline velocity and acceleration w.r.t. control pts
       - Book has derivatives of Ad
@@ -64,7 +60,24 @@ ROADMAP
   - [x] Spline jerk (should be easy, don't need derivative)
   - [x] Move derivative of X p to smooth
   - [x] Galilei/SE\_2(3)
-  - [ ] Differentiate 'at' member like autodiff...
+  - [x] Differentiate 'at' member like autodiff...
+  - [ ] Move new simpler optimization algo (with concept strategies) to smooth
+
+FEATURES
+  - [ ] Robust loss function
+  - [ ] Vision frontend
+  - [ ] Data filtering..
+
+PRE-INTEGRATION
+  - [ ] QUEST fusion of attitude (needs magnetometer..). It's like a filter with step (pre-integration) and updates (QUEST)
+
+VALIDATION
+  - [ ] Test pre-integration
+  - [ ] Add loss function to Residual (NLS, TNLS, Huber, ...)
+  - [ ] Sensitivity from gradient at solution..
+
+INTERFACE
+  - Problem defined in yaml files
 
 INITIALIZATION
 ==============
@@ -84,7 +97,7 @@ FUTURE
 ======
 
  * NDT: Use sum of all eigenvalues instead of one residual per eigenvalue?
-   - l1^2 + l2^2 + ... + ln^2 
+   - l1^2 + l2^2 + ... + ln^2
    - (l1 + l2 + ... + ln)^2
    This simplifies block structure a lot, residual basically becomes dense in xs
  * Need robust loss fcns

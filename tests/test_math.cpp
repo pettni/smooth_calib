@@ -1,9 +1,10 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
 #include <gtest/gtest.h>
-
 #include <smooth/calib/math.hpp>
 #include <smooth/diff.hpp>
+#include <smooth/se2.hpp>
+#include <smooth/se3.hpp>
 
 using namespace smooth::calib;
 
@@ -18,18 +19,18 @@ TEST(Math, Exp)
   }
 }
 
-TEST(Math, ColwiseNorm)
-{
-  for (auto i = 0u; i < 5; ++i) {
-    Eigen::MatrixXd Md            = Eigen::MatrixXd::Random(10, 15);
-    Eigen::SparseMatrix<double> M = Md.sparseView();
-
-    Eigen::VectorXd n1 = Md.colwise().norm();
-    Eigen::VectorXd n2 = colwise_norm(M);
-
-    ASSERT_LE((n1 - n2).cwiseAbs().maxCoeff(), 1e-8);
-  }
-}
+// TEST(Math, ColwiseNorm)
+// {
+//   for (auto i = 0u; i < 5; ++i) {
+//     Eigen::MatrixXd Md            = Eigen::MatrixXd::Random(10, 15);
+//     Eigen::SparseMatrix<double> M = Md.sparseView();
+//
+//     Eigen::VectorXd n1 = Md.colwise().norm();
+//     Eigen::VectorXd n2 = colwise_norm(M);
+//
+//     ASSERT_LE((n1 - n2).cwiseAbs().maxCoeff(), 1e-8);
+//   }
+// }
 
 TEST(Math, Sigma)
 {
@@ -89,5 +90,50 @@ TEST(Math, dlambda_dps_small)
       ASSERT_LE(std::abs(l), 1e-10);
       for (const auto & x : dl) { ASSERT_LE(x.cwiseAbs().maxCoeff(), 1e-10); }
     }
+  }
+}
+
+TEST(Math, pose_align_ponts_static)
+{
+  std::srand(5);
+  const auto N = 4;
+
+  for (auto i = 0u; i < 5; ++i) {
+    smooth::SE3d P = smooth::SE3d::Random();
+
+    std::vector<Eigen::Vector3d> xs(N), ys(N);
+    for (auto j = 0u; j < N; ++j) {
+      xs[j] = Eigen::Vector3d::Random();
+      ys[j] = P * xs[j];
+    }
+
+    std::vector<double> w(N);
+    std::iota(w.begin(), w.end(), 1);
+
+    auto [R, t] = pose_align_points(xs, ys, w);
+
+    ASSERT_TRUE(t.isApprox(P.r3(), 1e-8));
+    ASSERT_TRUE(R.isApprox(P.so3().matrix(), 1e-8));
+  }
+}
+
+TEST(Math, pose_align_ponts_dynamic)
+{
+  std::srand(5);
+  const auto N = 4;
+
+  for (auto i = 0u; i < 5; ++i) {
+    smooth::SE2d P = smooth::SE2d::Random();
+
+    std::vector<Eigen::VectorXd> xs(N), ys(N);
+    for (auto j = 0u; j < N; ++j) {
+      xs[j] = Eigen::Vector2d::Random();
+      ys[j] = P * xs[j];
+    }
+
+    auto [R, t] = pose_align_points(xs, ys);
+
+    ASSERT_TRUE(t.isApprox(P.r2(), 1e-8));
+    ASSERT_TRUE(R.isApprox(P.so2().matrix(), 1e-8));
   }
 }

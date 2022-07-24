@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include <smooth/se3.hpp>
-
 #include <variant>
+
+#include <smooth/se3.hpp>
 
 #include "types.hpp"
 

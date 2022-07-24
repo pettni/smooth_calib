@@ -2,9 +2,13 @@
 
 #pragma once
 
-#include "../math.hpp"
+#include <numeric>
 
 #include <Eigen/Eigenvalues>
+#include <Eigen/SVD>
+#include <smooth/detail/utils.hpp>
+
+#include "../math.hpp"
 
 namespace smooth::calib {
 
@@ -47,6 +51,56 @@ std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::rang
   const auto dldps = ps | std::views::transform(dldp);
 
   return {saes.eigenvalues().x(), std::vector(std::ranges::begin(dldps), std::ranges::end(dldps))};
+}
+
+auto pose_align_points(
+  std::ranges::sized_range auto && xs,
+  std::ranges::sized_range auto && ys,
+  std::ranges::range auto && ws)
+{
+  using std::views::take;
+
+  // figure static and dynamic sizes
+  constexpr auto D = std::min(
+    std::decay_t<std::ranges::range_value_t<decltype(xs)>>::SizeAtCompileTime,
+    std::decay_t<std::ranges::range_value_t<decltype(ys)>>::SizeAtCompileTime);
+  const auto d = [&] {
+    Eigen::Index ret = std::numeric_limits<Eigen::Index>::max();
+    for (auto x : xs | take(1)) { ret = std::min<Eigen::Index>(ret, x.size()); }
+    for (auto y : ys | take(1)) { ret = std::min<Eigen::Index>(ret, y.size()); }
+    return ret;
+  }();
+
+  // compute w-weighted averages of xs and ys
+  Eigen::Vector<double, D> mu_x = Eigen::Vector<double, D>::Zero(d),
+                           mu_y = Eigen::Vector<double, D>::Zero(d);
+  double wsum                   = 0;
+  for (const auto & [x, y, w] : utils::zip(xs, ys, ws)) {
+    wsum += w;
+    const double lambda = wsum > 0 ? 1. - w / wsum : 1.;
+    mu_x.noalias()      = lambda * mu_x + (w / wsum) * x.template head<D>(d);
+    mu_y.noalias()      = lambda * mu_y + (w / wsum) * y.template head<D>(d);
+  }
+
+  Eigen::Matrix<double, D, D> S = Eigen::Matrix<double, D, D>::Zero(d, d);
+  for (const auto & [x, y, w] : utils::zip(xs, ys, ws)) {
+    S.noalias() += w * (x - mu_x) * (y - mu_y).transpose();
+  }
+  const Eigen::JacobiSVD svd(S, Eigen::ComputeFullU | Eigen::ComputeFullV);
+
+  Eigen::Vector<double, D> middle = Eigen::Vector<double, D>::Ones(d);
+  middle(d - 1)                   = (svd.matrixV() * svd.matrixU().transpose()).determinant();
+
+  Eigen::Matrix<double, D, D> R = svd.matrixV() * middle.asDiagonal() * svd.matrixU().transpose();
+  Eigen::Vector<double, D> t    = mu_y - R * mu_x;
+
+  return std::make_pair(std::move(R), std::move(t));
+}
+
+auto pose_align_points(std::ranges::sized_range auto && xs, std::ranges::sized_range auto && ys)
+{
+  const auto ones = std::views::iota(0) | std::views::transform([](auto) { return 1.; });
+  return pose_align_points(std::forward<decltype(xs)>(xs), std::forward<decltype(ys)>(ys), ones);
 }
 
 }  // namespace smooth::calib

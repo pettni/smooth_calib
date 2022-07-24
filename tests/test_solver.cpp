@@ -1,7 +1,6 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
 #include <gtest/gtest.h>
-
 #include <smooth/calib/solver/solver.hpp>
 #include <smooth/calib/solver/trust_region_strategy.hpp>
 

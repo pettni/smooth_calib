@@ -2,13 +2,12 @@
 
 #include "smooth/calib/residuals/ndt_residual.hpp"
 
-#include <smooth/detail/utils.hpp>
-
 #include <ranges>
 
-#include "smooth/calib/math.hpp"
+#include <smooth/detail/utils.hpp>
 
 #include "../common.hpp"
+#include "smooth/calib/math.hpp"
 
 using namespace std::views;
 

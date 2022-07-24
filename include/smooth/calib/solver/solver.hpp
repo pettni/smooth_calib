@@ -2,14 +2,14 @@
 
 #pragma once
 
+#include <chrono>
+#include <memory>
+
 #include <Eigen/Sparse>
 #include <fmt/chrono.h>
 #include <fmt/color.h>
 #include <fmt/format.h>
 #include <smooth/diff.hpp>
-
-#include <chrono>
-#include <memory>
 
 #include "../math.hpp"
 #include "trust_region_solver.hpp"

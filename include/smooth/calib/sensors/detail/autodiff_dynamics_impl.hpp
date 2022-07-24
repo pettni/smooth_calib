@@ -2,11 +2,13 @@
 
 #pragma once
 
-#include "../autodiff_dynamics.hpp"
-
+// clang-format off
 #include <smooth/compat/autodiff.hpp>
+// clang-format on
 
 #include <smooth/diff.hpp>
+
+#include "../autodiff_dynamics.hpp"
 
 namespace smooth::calib {
 
@@ -29,41 +31,23 @@ Vec6d AutodiffDynamics<F>::f(double t, const SE3d & x, const Vec6d & v, const Ve
 template<typename F>
 Mat6d AutodiffDynamics<F>::df_dx(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const
 {
-  const auto f_diff = [&]<typename T>(const SE3<T> & x_ad) -> Eigen::Vector<T, 6> {
-    const T t_ad                      = T(t);
-    const Eigen::Vector<T, 6> v_ad    = v.template cast<T>();
-    const Eigen::Vector<T, -1> phi_ad = phi.template cast<T>();
-    return m_f(t_ad, x_ad, v_ad, phi_ad);
-  };
-
-  return std::get<1>(smooth::diff::dr<1, smooth::diff::Type::Autodiff>(f_diff, smooth::wrt(x)));
+  return std::get<1>(smooth::diff::dr<1, smooth::diff::Type::Autodiff>(
+    m_f, smooth::wrt(t, x, v, phi), std::index_sequence<1>{}));
 }
 
 template<typename F>
 Mat6d AutodiffDynamics<F>::df_dv(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const
 {
-  const auto f_diff = [&]<typename T>(const Eigen::Vector<T, 6> & v_ad) -> Eigen::Vector<T, 6> {
-    const T t_ad                      = T(t);
-    const SE3<T> x_ad                 = x.template cast<T>();
-    const Eigen::Vector<T, -1> phi_ad = phi.template cast<T>();
-    return m_f(t_ad, x_ad, v_ad, phi_ad);
-  };
-
-  return std::get<1>(smooth::diff::dr<1, smooth::diff::Type::Autodiff>(f_diff, smooth::wrt(v)));
+  return std::get<1>(smooth::diff::dr<1, smooth::diff::Type::Autodiff>(
+    m_f, smooth::wrt(t, x, v, phi), std::index_sequence<2>{}));
 }
 
 template<typename F>
 Mat6x AutodiffDynamics<F>::df_dphi(
   double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const
 {
-  const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & phi_ad) -> Eigen::Vector<T, 6> {
-    const T t_ad                   = T(t);
-    const SE3<T> x_ad              = x.template cast<T>();
-    const Eigen::Vector<T, 6> v_ad = v.template cast<T>();
-    return m_f(t_ad, x_ad, v_ad, phi_ad);
-  };
-
-  return std::get<1>(smooth::diff::dr<1, smooth::diff::Type::Autodiff>(f_diff, smooth::wrt(phi)));
+  return std::get<1>(smooth::diff::dr<1, smooth::diff::Type::Autodiff>(
+    m_f, smooth::wrt(t, x, v, phi), std::index_sequence<3>{}));
 }
 
 }  // namespace smooth::calib

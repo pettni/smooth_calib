@@ -2,11 +2,26 @@
 
 #pragma once
 
-#include <smooth/galilei.hpp>
-
 #include <memory>
 
+#include <smooth/galilei.hpp>
+
 namespace smooth::calib {
+
+// TODO Add QUEST orientation calculation using magnetometer + acceleration
+//
+//  Align [0, 0, 1]  with acc
+//  Align [1, 0, 0]  with acc x (mag x acc)
+//
+// Same old orientation alignment algo.
+//
+// TODO Use quest + integration to integrate the IMU.
+//
+// Also need to propagate noise through that algo..
+//
+// That's pretty easy since it's the solution of a NLSQ
+//
+// \sum_i \| yi - R xi \|
 
 /**
  * @brief Integrate IMU measurements to get sensor pose.

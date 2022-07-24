@@ -2,10 +2,10 @@
 
 #pragma once
 
-#include <Eigen/Sparse>
-
 #include <memory>
 #include <optional>
+
+#include <Eigen/Sparse>
 
 namespace smooth::calib {
 

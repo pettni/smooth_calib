@@ -7,10 +7,10 @@
 
 #pragma once
 
+#include <ranges>
+
 #include <Eigen/Core>
 #include <Eigen/Sparse>
-
-#include <ranges>
 
 namespace smooth::calib {
 

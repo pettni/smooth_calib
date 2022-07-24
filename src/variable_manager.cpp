@@ -2,13 +2,12 @@
 
 #include "smooth/calib/variable_manager.hpp"
 
-#include <smooth/spline/cumulative_spline.hpp>
-
 #include <ranges>
 
-#include "smooth/calib/math.hpp"
+#include <smooth/spline/cumulative_spline.hpp>
 
 #include "common.hpp"
+#include "smooth/calib/math.hpp"
 #include "utils.hpp"
 
 namespace smooth::calib {

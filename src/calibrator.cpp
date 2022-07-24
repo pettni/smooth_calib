@@ -2,9 +2,9 @@
 
 #include "smooth/calib/calibrator.hpp"
 
-#include <smooth/manifold_variant.hpp>
-
 #include <ranges>
+
+#include <smooth/manifold_variant.hpp>
 
 #include "utils.hpp"
 

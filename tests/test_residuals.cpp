@@ -1,7 +1,6 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
 #include <gtest/gtest.h>
-
 #include <smooth/calib/calibrator.hpp>
 #include <smooth/calib/residuals/measurements/acceleration.hpp>
 #include <smooth/calib/residuals/measurements/dynamics_measurement.hpp>
@@ -10,7 +9,6 @@
 #include <smooth/calib/residuals/ndt_residual.hpp>
 #include <smooth/calib/residuals/prior_residual.hpp>
 #include <smooth/calib/sensors/autodiff_dynamics.hpp>
-
 #include <smooth/diff.hpp>
 
 using namespace smooth;

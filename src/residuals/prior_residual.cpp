@@ -2,9 +2,9 @@
 
 #include "smooth/calib/residuals/prior_residual.hpp"
 
-#include <smooth/manifold.hpp>
-
 #include <variant>
+
+#include <smooth/manifold.hpp>
 
 namespace smooth::calib {
 

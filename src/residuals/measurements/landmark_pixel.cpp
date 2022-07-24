@@ -8,10 +8,10 @@
 
 namespace smooth::calib {
 
-template<typename T>
-Eigen::Vector2<T>
-camera_h(const SE3<T> & P_WS, const Eigen::Vector3<T> & lm_W, const Eigen::VectorX<T> & intr)
-{
+inline const auto camera_h = []<typename T>(
+                               const SE3<T> & P_WS,
+                               const Eigen::Vector3<T> & lm_W,
+                               const Eigen::VectorX<T> & intr) -> Eigen::Vector2<T> {
   const Eigen::Vector3<T> lm_S = P_WS.inverse() * lm_W;
 
   const T xp = lm_S.x() / lm_S.z();
@@ -33,7 +33,7 @@ camera_h(const SE3<T> & P_WS, const Eigen::Vector3<T> & lm_W, const Eigen::Vecto
     fx * xpp + cx,
     fy * ypp + cy,
   };
-}
+};
 
 LandMarkPixel::LandMarkPixel(
   std::shared_ptr<const Camera> sensor,
@@ -50,49 +50,29 @@ LandMarkPixel::LandMarkPixel(
 
 Eigen::VectorXd LandMarkPixel::h(const EvalData & data) const
 {
-  const SE3d P_WS             = data.kin.P_WS;
   const Eigen::Vector3d extra = data.extra;
-
-  return camera_h(P_WS, extra, data.intr);
+  return camera_h(data.kin.P_WS, extra, data.intr);
 }
 
 std::optional<Eigen::MatrixXd> LandMarkPixel::dh_dPS(const EvalData & data) const
 {
-  const auto f_diff = [&]<typename T>(const SE3<T> & P_WS) -> Eigen::Vector2<T> {
-    const Eigen::VectorX<T> intr = data.intr.template cast<T>();
-    const Eigen::Vector3<T> lm   = data.extra.template cast<T>();
-
-    return camera_h(P_WS, lm, intr);
-  };
-
-  const SE3d P_WS = data.kin.P_WS;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(P_WS)));
+  const Eigen::Vector3d extra = data.extra;
+  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(
+    camera_h, wrt(data.kin.P_WS, extra, data.intr), std::index_sequence<0>{}));
 }
 
 std::optional<Eigen::MatrixXd> LandMarkPixel::dh_dintr(const EvalData & data) const
 {
-  const auto f_diff = [&]<typename T>(const Eigen::VectorX<T> & intr) -> Eigen::Vector2<T> {
-    const SE3<T> P_WS          = data.kin.P_WS.template cast<T>();
-    const Eigen::Vector3<T> lm = data.extra.template cast<T>();
-
-    return camera_h(P_WS, lm, intr);
-  };
-
-  const Eigen::VectorXd intr = data.intr;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(intr)));
+  const Eigen::Vector3d extra = data.extra;
+  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(
+    camera_h, wrt(data.kin.P_WS, extra, data.intr), std::index_sequence<2>{}));
 }
 
 std::optional<Eigen::MatrixXd> LandMarkPixel::dh_dextra(const EvalData & data) const
 {
-  const auto f_diff = [&]<typename T>(const Eigen::Vector3<T> & lm) -> Eigen::Vector2<T> {
-    const SE3<T> P_WS            = data.kin.P_WS.template cast<T>();
-    const Eigen::VectorX<T> intr = data.intr.template cast<T>();
-
-    return camera_h(P_WS, lm, intr);
-  };
-
-  const Eigen::Vector3d lm = data.extra;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(f_diff, wrt(lm)));
+  const Eigen::Vector3d extra = data.extra;
+  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(
+    camera_h, wrt(data.kin.P_WS, extra, data.intr), std::index_sequence<1>{}));
 }
 
 }  // namespace smooth::calib
