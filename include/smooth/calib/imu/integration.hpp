@@ -41,12 +41,16 @@ namespace smooth::calib {
 class ImuIntegrator
 {
 public:
+  using CovT = TangentMap<Galileid>;
+
   /**
    * @brief Integrator parameters.
    */
   struct Config
   {
-    double g{9.82};  /// gravitational acceleration [m/s2]
+    double g{9.82};         /// gravitational acceleration [m/s2]
+    double orient_std{1.};  /// covariance for orientation update
+    bool joseph{true};      /// use Joseph update
   };
 
   /**
@@ -68,8 +72,11 @@ public:
 
   /**
    * @brief Reset the state of the integrator.
+   *
+   * @param imu integrator value
+   * @param cov integrator covariance (must be positive definite)
    */
-  void reset(const smooth::Galileid & imu);
+  void reset(const smooth::Galileid & imu, const CovT & cov = CovT::Identity());
 
   /**
    * @brief Access the state of the integrator.
@@ -79,12 +86,19 @@ public:
   /**
    * @brief Integrate one step.
    *
-   * @param[in, out] imu state
    * @param vel_rot_S rotational velocity in the sensor frame
    * @param acc_lin_S linear acceleration in the sensor frame
    * @param dt time step
    */
-  void update(const Eigen::Vector3d & vel_rot_S, const Eigen::Vector3d & acc_lin_S, double dt);
+  void step(const Eigen::Vector3d & vel_rot_S, const Eigen::Vector3d & acc_lin_S, double dt);
+
+  /**
+   * @brief Fuse in orientation measurement based on acceleration and magnetometer.
+   *
+   * @param magfield_S magnetic field measurement in the sensor frame
+   * @param acc_lin_S linear acceleration in the sensor frame
+   */
+  void orient(const Eigen::Vector3d & magfield_S, const Eigen::Vector3d & acc_lin_S);
 
 private:
   Config m_config;

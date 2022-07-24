@@ -19,18 +19,18 @@ TEST(Math, Exp)
   }
 }
 
-// TEST(Math, ColwiseNorm)
-// {
-//   for (auto i = 0u; i < 5; ++i) {
-//     Eigen::MatrixXd Md            = Eigen::MatrixXd::Random(10, 15);
-//     Eigen::SparseMatrix<double> M = Md.sparseView();
-//
-//     Eigen::VectorXd n1 = Md.colwise().norm();
-//     Eigen::VectorXd n2 = colwise_norm(M);
-//
-//     ASSERT_LE((n1 - n2).cwiseAbs().maxCoeff(), 1e-8);
-//   }
-// }
+TEST(Math, ColwiseNorm)
+{
+  for (auto i = 0u; i < 5; ++i) {
+    Eigen::MatrixXd Md            = Eigen::MatrixXd::Random(10, 15);
+    Eigen::SparseMatrix<double> M = Md.sparseView();
+
+    Eigen::VectorXd n1 = Md.colwise().norm();
+    Eigen::VectorXd n2 = colwise_norm(M);
+
+    ASSERT_LE((n1 - n2).cwiseAbs().maxCoeff(), 1e-8);
+  }
+}
 
 TEST(Math, Sigma)
 {
@@ -90,6 +90,26 @@ TEST(Math, dlambda_dps_small)
       ASSERT_LE(std::abs(l), 1e-10);
       for (const auto & x : dl) { ASSERT_LE(x.cwiseAbs().maxCoeff(), 1e-10); }
     }
+  }
+}
+
+TEST(Math, rotation_align_points)
+{
+  std::srand(5);
+  const auto N = 2;
+
+  for (auto i = 0u; i < 5; ++i) {
+    smooth::SO3d R = smooth::SO3d::Random();
+
+    std::vector<Eigen::Vector3d> xs(N), ys(N);
+    for (auto j = 0u; j < N; ++j) {
+      xs[j] = Eigen::Vector3d::Random();
+      ys[j] = R * xs[j];
+    }
+
+    const auto R_al = rotation_align_points(xs, ys);
+
+    ASSERT_TRUE(R_al.isApprox(R.matrix(), 1e-8));
   }
 }
 

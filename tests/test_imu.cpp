@@ -22,7 +22,7 @@ TEST(Imu, IntegrateAcc)
   const Eigen::Vector3d omega{0, 0, 0};
   const Eigen::Vector3d alin{1, 0, 0};
 
-  for (auto i = 0u; i < 100; ++i) { imuint.update(omega, alin, 0.01); }
+  for (auto i = 0u; i < 100; ++i) { imuint.step(omega, alin, 0.01); }
 
   const auto result = imuint.state();
 
@@ -41,7 +41,7 @@ TEST(Imu, IntegrateRot)
   const Eigen::Vector3d omega{1, 1, 1};
   const Eigen::Vector3d alin{0, 0, 0};
 
-  for (auto i = 0u; i < 100; ++i) { imuint.update(omega, alin, 0.01); }
+  for (auto i = 0u; i < 100; ++i) { imuint.step(omega, alin, 0.01); }
 
   const auto result = imuint.state();
 
@@ -49,4 +49,6 @@ TEST(Imu, IntegrateRot)
   ASSERT_TRUE(result.r3_p().isApprox(Eigen::Vector3d{0, 0, 0}, 1e-5));
   ASSERT_TRUE(result.r1_t().isApprox(Eigen::Vector<double, 1>(0.), 1e-5));
   ASSERT_TRUE(result.so3().isApprox(smooth::SO3d::exp(omega), 1e-5));
+
+  imuint.orient(Eigen::Vector3d{1, 0, 0}, Eigen::Vector3d{-0.05, 0.1, 9.81});
 }

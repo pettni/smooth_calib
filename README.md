@@ -68,8 +68,10 @@ FEATURES
   - [ ] Vision frontend
   - [ ] Data filtering..
 
-PRE-INTEGRATION
-  - [ ] QUEST fusion of attitude (needs magnetometer..). It's like a filter with step (pre-integration) and updates (QUEST)
+PRE-INTEGRATION: QUEST fusion of attitude (needs magnetometer..). It's like a filter with step (pre-integration) and updates (QUEST)
+  - [x] Basic pre-integration
+  - [x] Implement svd alignment algo
+  - [ ] EKF to fuse pre-integration and magnetometer alignment
 
 VALIDATION
   - [ ] Test pre-integration

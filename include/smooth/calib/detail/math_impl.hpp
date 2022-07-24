@@ -53,6 +53,42 @@ std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::rang
   return {saes.eigenvalues().x(), std::vector(std::ranges::begin(dldps), std::ranges::end(dldps))};
 }
 
+auto rotation_align_points(
+  std::ranges::sized_range auto && xs,
+  std::ranges::sized_range auto && ys,
+  std::ranges::range auto && ws)
+{
+  using std::views::take;
+
+  // figure static and dynamic sizes
+  constexpr auto D = std::min(
+    std::decay_t<std::ranges::range_value_t<decltype(xs)>>::SizeAtCompileTime,
+    std::decay_t<std::ranges::range_value_t<decltype(ys)>>::SizeAtCompileTime);
+  const auto d = [&] {
+    Eigen::Index ret = std::numeric_limits<Eigen::Index>::max();
+    for (auto x : xs | take(1)) { ret = std::min<Eigen::Index>(ret, x.size()); }
+    for (auto y : ys | take(1)) { ret = std::min<Eigen::Index>(ret, y.size()); }
+    return ret;
+  }();
+
+  Eigen::Matrix<double, D, D> S = Eigen::Matrix<double, D, D>::Zero(d, d);
+  for (const auto & [x, y, w] : utils::zip(xs, ys, ws)) { S.noalias() += w * x * y.transpose(); }
+  const Eigen::JacobiSVD svd(S, Eigen::ComputeFullU | Eigen::ComputeFullV);
+
+  Eigen::Vector<double, D> middle = Eigen::Vector<double, D>::Ones(d);
+  middle(d - 1)                   = (svd.matrixV() * svd.matrixU().transpose()).determinant();
+
+  Eigen::Matrix<double, D, D> R = svd.matrixV() * middle.asDiagonal() * svd.matrixU().transpose();
+  return R;
+}
+
+auto rotation_align_points(std::ranges::sized_range auto && xs, std::ranges::sized_range auto && ys)
+{
+  const auto ones = std::views::iota(0) | std::views::transform([](auto) { return 1.; });
+  return rotation_align_points(
+    std::forward<decltype(xs)>(xs), std::forward<decltype(ys)>(ys), ones);
+}
+
 auto pose_align_points(
   std::ranges::sized_range auto && xs,
   std::ranges::sized_range auto && ys,
@@ -82,16 +118,10 @@ auto pose_align_points(
     mu_y.noalias()      = lambda * mu_y + (w / wsum) * y.template head<D>(d);
   }
 
-  Eigen::Matrix<double, D, D> S = Eigen::Matrix<double, D, D>::Zero(d, d);
-  for (const auto & [x, y, w] : utils::zip(xs, ys, ws)) {
-    S.noalias() += w * (x - mu_x) * (y - mu_y).transpose();
-  }
-  const Eigen::JacobiSVD svd(S, Eigen::ComputeFullU | Eigen::ComputeFullV);
+  auto xs_centered = xs | std::views::transform([&mu_x](const auto & x) { return x - mu_x; });
+  auto ys_centered = ys | std::views::transform([&mu_y](const auto & y) { return y - mu_y; });
 
-  Eigen::Vector<double, D> middle = Eigen::Vector<double, D>::Ones(d);
-  middle(d - 1)                   = (svd.matrixV() * svd.matrixU().transpose()).determinant();
-
-  Eigen::Matrix<double, D, D> R = svd.matrixV() * middle.asDiagonal() * svd.matrixU().transpose();
+  Eigen::Matrix<double, D, D> R = rotation_align_points(xs_centered, ys_centered, ws);
   Eigen::Vector<double, D> t    = mu_y - R * mu_x;
 
   return std::make_pair(std::move(R), std::move(t));
