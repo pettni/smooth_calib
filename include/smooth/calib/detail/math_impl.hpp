@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <cassert>
 #include <numeric>
 
 #include <Eigen/Eigenvalues>
@@ -58,35 +59,32 @@ auto rotation_align_points(
   std::ranges::sized_range auto && ys,
   std::ranges::range auto && ws)
 {
-  using std::views::take;
+  using Scalar = std::common_type_t<
+    typename std::ranges::range_value_t<decltype(xs)>::Scalar,
+    typename std::ranges::range_value_t<decltype(xs)>::Scalar>;
+  constexpr auto Dx = std::ranges::range_value_t<decltype(xs)>::SizeAtCompileTime;
+  constexpr auto Dy = std::ranges::range_value_t<decltype(ys)>::SizeAtCompileTime;
 
-  // figure static and dynamic sizes
-  constexpr auto D = std::min(
-    std::decay_t<std::ranges::range_value_t<decltype(xs)>>::SizeAtCompileTime,
-    std::decay_t<std::ranges::range_value_t<decltype(ys)>>::SizeAtCompileTime);
-  const auto d = [&] {
-    Eigen::Index ret = std::numeric_limits<Eigen::Index>::max();
-    for (auto x : xs | take(1)) { ret = std::min<Eigen::Index>(ret, x.size()); }
-    for (auto y : ys | take(1)) { ret = std::min<Eigen::Index>(ret, y.size()); }
-    return ret;
-  }();
+  Eigen::Matrix<Scalar, Dx, Dy> S;
+  for (const auto & [i, x, y, w] : utils::zip(std::views::iota(0u), xs, ys, ws)) {
+    if (i == 0u) { S.setZero(x.size(), y.size()); }
+    S.noalias() += w * x * y.transpose();
+  }
 
-  Eigen::Matrix<double, D, D> S = Eigen::Matrix<double, D, D>::Zero(d, d);
-  for (const auto & [x, y, w] : utils::zip(xs, ys, ws)) { S.noalias() += w * x * y.transpose(); }
   const Eigen::JacobiSVD svd(S, Eigen::ComputeFullU | Eigen::ComputeFullV);
 
-  Eigen::Vector<double, D> middle = Eigen::Vector<double, D>::Ones(d);
-  middle(d - 1)                   = (svd.matrixV() * svd.matrixU().transpose()).determinant();
+  Eigen::Vector<Scalar, std::min(Dx, Dy)> middle(std::min(S.rows(), S.cols()));
+  middle.leftCols(middle.size() - 1).setOnes();
+  middle(middle.size() - 1) = (svd.matrixV() * svd.matrixU().transpose()).determinant();
 
-  Eigen::Matrix<double, D, D> R = svd.matrixV() * middle.asDiagonal() * svd.matrixU().transpose();
+  Eigen::Matrix<Scalar, Dy, Dx> R = svd.matrixV() * middle.asDiagonal() * svd.matrixU().transpose();
   return R;
 }
 
 auto rotation_align_points(std::ranges::sized_range auto && xs, std::ranges::sized_range auto && ys)
 {
-  const auto ones = std::views::iota(0) | std::views::transform([](auto) { return 1.; });
-  return rotation_align_points(
-    std::forward<decltype(xs)>(xs), std::forward<decltype(ys)>(ys), ones);
+  constexpr auto ws = std::views::iota(0) | std::views::transform([](auto) { return 1.; });
+  return rotation_align_points(std::forward<decltype(xs)>(xs), std::forward<decltype(ys)>(ys), ws);
 }
 
 auto pose_align_points(
@@ -94,43 +92,40 @@ auto pose_align_points(
   std::ranges::sized_range auto && ys,
   std::ranges::range auto && ws)
 {
-  using std::views::take;
-
-  // figure static and dynamic sizes
-  constexpr auto D = std::min(
-    std::decay_t<std::ranges::range_value_t<decltype(xs)>>::SizeAtCompileTime,
-    std::decay_t<std::ranges::range_value_t<decltype(ys)>>::SizeAtCompileTime);
-  const auto d = [&] {
-    Eigen::Index ret = std::numeric_limits<Eigen::Index>::max();
-    for (auto x : xs | take(1)) { ret = std::min<Eigen::Index>(ret, x.size()); }
-    for (auto y : ys | take(1)) { ret = std::min<Eigen::Index>(ret, y.size()); }
-    return ret;
-  }();
+  using Scalar = std::common_type_t<
+    typename std::ranges::range_value_t<decltype(xs)>::Scalar,
+    typename std::ranges::range_value_t<decltype(xs)>::Scalar>;
+  constexpr auto Dx = std::decay_t<std::ranges::range_value_t<decltype(xs)>>::SizeAtCompileTime;
+  constexpr auto Dy = std::decay_t<std::ranges::range_value_t<decltype(ys)>>::SizeAtCompileTime;
 
   // compute w-weighted averages of xs and ys
-  Eigen::Vector<double, D> mu_x = Eigen::Vector<double, D>::Zero(d),
-                           mu_y = Eigen::Vector<double, D>::Zero(d);
-  double wsum                   = 0;
-  for (const auto & [x, y, w] : utils::zip(xs, ys, ws)) {
+  Eigen::Vector<Scalar, Dx> mu_x;
+  Eigen::Vector<Scalar, Dy> mu_y;
+  Scalar wsum = 0;
+  for (const auto & [i, x, y, w] : utils::zip(std::views::iota(0u), xs, ys, ws)) {
+    if (i == 0u) {
+      mu_x.setZero(x.size());
+      mu_y.setZero(y.size());
+    }
     wsum += w;
-    const double lambda = wsum > 0 ? 1. - w / wsum : 1.;
-    mu_x.noalias()      = lambda * mu_x + (w / wsum) * x.template head<D>(d);
-    mu_y.noalias()      = lambda * mu_y + (w / wsum) * y.template head<D>(d);
+    const Scalar lambda = wsum > 0 ? 1. - w / wsum : 1.;
+    mu_x.noalias()      = lambda * mu_x + (w / wsum) * x;
+    mu_y.noalias()      = lambda * mu_y + (w / wsum) * y;
   }
 
   auto xs_centered = xs | std::views::transform([&mu_x](const auto & x) { return x - mu_x; });
   auto ys_centered = ys | std::views::transform([&mu_y](const auto & y) { return y - mu_y; });
 
-  Eigen::Matrix<double, D, D> R = rotation_align_points(xs_centered, ys_centered, ws);
-  Eigen::Vector<double, D> t    = mu_y - R * mu_x;
+  Eigen::Matrix<Scalar, Dy, Dx> R = rotation_align_points(xs_centered, ys_centered, ws);
+  Eigen::Vector<Scalar, Dy> t     = mu_y - R * mu_x;
 
   return std::make_pair(std::move(R), std::move(t));
 }
 
 auto pose_align_points(std::ranges::sized_range auto && xs, std::ranges::sized_range auto && ys)
 {
-  const auto ones = std::views::iota(0) | std::views::transform([](auto) { return 1.; });
-  return pose_align_points(std::forward<decltype(xs)>(xs), std::forward<decltype(ys)>(ys), ones);
+  constexpr auto w = std::views::iota(0) | std::views::transform([](auto) { return 1.; });
+  return pose_align_points(std::forward<decltype(xs)>(xs), std::forward<decltype(ys)>(ys), w);
 }
 
 }  // namespace smooth::calib
