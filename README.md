@@ -67,16 +67,17 @@ FEATURES
   - [ ] Robust loss function
   - [ ] Vision frontend
   - [ ] Data filtering..
+  - [ ] Add loss function to Residual (NLS, TNLS, Huber, ...)
+  - [ ] Sensitivity from gradient at solution..
 
 PRE-INTEGRATION: QUEST fusion of attitude (needs magnetometer..). It's like a filter with step (pre-integration) and updates (QUEST)
   - [x] Basic pre-integration
   - [x] Implement svd alignment algo
-  - [ ] EKF to fuse pre-integration and magnetometer alignment
+  - [x] KF to fuse pre-integration and magnetometer alignment
 
 VALIDATION
   - [ ] Test pre-integration
-  - [ ] Add loss function to Residual (NLS, TNLS, Huber, ...)
-  - [ ] Sensitivity from gradient at solution..
+  - [ ] Is lidar strategy good?
 
 INTERFACE
   - Problem defined in yaml files

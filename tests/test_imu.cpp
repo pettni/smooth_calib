@@ -3,6 +3,7 @@
 #include <numbers>
 
 #include <gtest/gtest.h>
+#include <smooth/diff.hpp>
 
 #include "smooth/calib/imu/integration.hpp"
 
@@ -13,7 +14,7 @@ TEST(Imu, IntegrateAcc)
 {
   const smooth::SO3d rot0 = smooth::SO3d::rot_z(pi_v<double>);
 
-  ImuIntegrator imuint{{.g = 0.}};
+  ImuIntegrator imuint{{.g = 0., .use_joseph = true}};
 
   smooth::Galileid x0 = smooth::Galileid::Identity();
   x0.so3()            = rot0;
@@ -34,7 +35,7 @@ TEST(Imu, IntegrateAcc)
 
 TEST(Imu, IntegrateRot)
 {
-  ImuIntegrator imuint{{.g = 0.}};
+  ImuIntegrator imuint{{.g = 0., .use_joseph = false}};
 
   imuint.reset(smooth::Galileid::Identity());
 

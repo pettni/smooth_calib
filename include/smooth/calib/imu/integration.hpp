@@ -8,21 +8,6 @@
 
 namespace smooth::calib {
 
-// TODO Add QUEST orientation calculation using magnetometer + acceleration
-//
-//  Align [0, 0, 1]  with acc
-//  Align [1, 0, 0]  with acc x (mag x acc)
-//
-// Same old orientation alignment algo.
-//
-// TODO Use quest + integration to integrate the IMU.
-//
-// Also need to propagate noise through that algo..
-//
-// That's pretty easy since it's the solution of a NLSQ
-//
-// \sum_i \| yi - R xi \|
-
 /**
  * @brief Integrate IMU measurements to get sensor pose.
  *
@@ -36,7 +21,6 @@ namespace smooth::calib {
  * A fourth order runge kutta scheme is used.
  *
  * @todo Add biases
- * @todo Add noise propagation and keep track integrand covariance
  */
 class ImuIntegrator
 {
@@ -49,8 +33,9 @@ public:
   struct Config
   {
     double g{9.82};         /// gravitational acceleration [m/s2]
-    double orient_std{1.};  /// covariance for orientation update
-    bool joseph{true};      /// use Joseph update
+    double step_cov{1.};    /// integration covariance
+    double orient_cov{1.};  /// covariance for orientation update
+    bool use_joseph{true};  /// use Joseph update
   };
 
   /**
@@ -94,6 +79,10 @@ public:
 
   /**
    * @brief Fuse in orientation measurement based on acceleration and magnetometer.
+   *
+   * The magnetic field is assumed to have components in the north and down directions.
+   *
+   * The orientation is aligned w.r.t. the local ENU coordinate system.
    *
    * @param magfield_S magnetic field measurement in the sensor frame
    * @param acc_lin_S linear acceleration in the sensor frame
