@@ -32,10 +32,11 @@ public:
    */
   struct Config
   {
-    double g{9.82};         /// gravitational acceleration [m/s2]
-    double step_cov{1.};    /// integration covariance
-    double orient_cov{1.};  /// covariance for orientation update
-    bool use_joseph{true};  /// use Joseph update
+    double g{9.82};          /// gravitational acceleration [m/s2]
+    double vel_rot_cov{1.};  /// integration covariance
+    double acc_lin_cov{1.};  /// integration covariance
+    double orient_cov{1.};   /// covariance for orientation update
+    bool use_joseph{true};   /// use Joseph update
   };
 
   /**

@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 #include <smooth/calib/calibrator.hpp>
+#include <smooth/calib/losses/huber.hpp>
 #include <smooth/calib/residuals/measurements/acceleration.hpp>
 #include <smooth/calib/residuals/measurements/dynamics_measurement.hpp>
 #include <smooth/calib/residuals/measurements/landmark_pixel.hpp>
@@ -22,17 +23,18 @@ struct overloaded : Ts...
   using Ts::operator()...;
 };
 
-using TestValueType = std::tuple<std::shared_ptr<const Residual>, std::string>;
+using TestValueType = std::tuple<std::shared_ptr<Residual>, std::string>;
 
 class ResidualTest : public ::testing::TestWithParam<TestValueType>
 {
 public:
   void SetUp() override
   {
-    std::srand(5);
-    auto r = std::get<0>(GetParam());
-    cal    = std::make_shared<Calibrator>(std::vector{r});
-    xs     = cal->get_x0();
+    std::srand(10);
+    auto r       = std::get<0>(GetParam());
+    auto r_const = std::static_pointer_cast<const Residual>(r);
+    cal          = std::make_shared<Calibrator>(std::vector{r_const});
+    xs           = cal->get_x0();
   }
 
 protected:
@@ -76,6 +78,32 @@ TEST_P(ResidualTest, Derivative)
     const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(*cal, wrt(xs));
     ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-4));
   }
+}
+
+TEST_P(ResidualTest, HuberLoss)
+{
+  using namespace smooth;
+  static constexpr double scaling = 1.5;
+
+  auto residual = std::get<0>(GetParam());
+  residual->set_loss(std::make_unique<HuberLoss>());
+  residual->set_loss_scaling(scaling);
+
+  for (auto i = 0u; i < 15; ++i) {
+    randomize();
+
+    const auto f_diff      = [&](const auto & var) { return cal->loss(var); };
+    const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(f_diff, wrt(xs));
+
+    const Eigen::VectorXd rtilde(cal->operator()(xs));
+    const Eigen::MatrixXd Jtilde(cal->jacobian(xs));
+
+    // expect derivative of 0.5 rho(r'r)  to be rtilde' Jtilde
+    ASSERT_TRUE((rtilde.transpose() * Jtilde).isApprox(J_num, 1e-4));
+  }
+
+  residual->set_loss(nullptr);
+  residual->set_loss_scaling(1.0);
 }
 
 /// @brief Generate residuals for testing

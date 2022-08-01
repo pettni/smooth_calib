@@ -15,7 +15,7 @@ namespace smooth::calib {
 /**
  * @brief Variable manageement object.
  *
- * Used by Residual objects to get variable values for evaluateion.
+ * Used by Residual objects to get variable values for evaluation.
  *
  * The VariableManager owns kinematic variables, and keeps track of pointers to other variables. It
  * also keeps track of current values for all variables.

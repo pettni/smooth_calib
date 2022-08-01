@@ -73,7 +73,8 @@ void ImuIntegrator::step(
       imu_f, wrt(m_impl->imu, vel_rot_S, acc_lin_S, m_config.g), std::index_sequence<0>{});
     const CovT A = -ad<Xd>(fval) + df_dg;
     dcov         = (A * cov + cov * A.transpose()).template selfadjointView<Eigen::Upper>();
-    dcov.diagonal().array() += m_config.step_cov;
+    dcov.diagonal().head(3).array() += m_config.acc_lin_cov;
+    dcov.diagonal().tail(3).array() += m_config.vel_rot_cov;
   };
   m_impl->stepper_cov.do_step(cov_ode, m_impl->cov, 0., dt);
 

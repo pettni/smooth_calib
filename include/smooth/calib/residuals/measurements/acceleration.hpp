@@ -18,7 +18,7 @@ public:
    *
    * @param sensor Sensor that performed the measurement. Must have exactly 9 intrinsic parameters.
    * @param t_S time of measurement.
-   * @param y measurement result (pixel location of landmark).
+   * @param y measurement result.
    * @param sqrt_inf square root information of measurement.
    * @param g gravity constant.
    */

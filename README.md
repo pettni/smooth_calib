@@ -64,10 +64,10 @@ ROADMAP
   - [ ] Move new simpler optimization algo (with concept strategies) to smooth
 
 FEATURES
-  - [ ] Robust loss function
+  - [x] Robust loss function
   - [ ] Vision frontend
   - [ ] Data filtering..
-  - [ ] Add loss function to Residual (NLS, TNLS, Huber, ...)
+  - [x] Add loss function to Residual (NLS, TNLS, Huber, ...)
   - [ ] Sensitivity from gradient at solution..
 
 PRE-INTEGRATION: QUEST fusion of attitude (needs magnetometer..). It's like a filter with step (pre-integration) and updates (QUEST)
@@ -77,7 +77,7 @@ PRE-INTEGRATION: QUEST fusion of attitude (needs magnetometer..). It's like a fi
 
 VALIDATION
   - [ ] Test pre-integration
-  - [ ] Is lidar strategy good?
+  - [ ] Is lidar strategy good? Generate artificial data and test.
 
 INTERFACE
   - Problem defined in yaml files
@@ -87,6 +87,7 @@ INITIALIZATION
 
 Velocity first:
  1. Fit a velocity spline to residuals that do not need position.
+    - Only rate residual does not need position
  2. Integrate velocity curve to get initial guess for position
  3. Fit position spline
 

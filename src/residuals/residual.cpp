@@ -2,6 +2,8 @@
 
 #include "smooth/calib/residuals/residual.hpp"
 
+#include "smooth/calib/math.hpp"
+
 namespace smooth::calib {
 
 constexpr double inf = std::numeric_limits<double>::infinity();
@@ -14,70 +16,71 @@ std::pair<double, double> Residual::t_lim() const { return {inf, -inf}; }
 
 std::vector<const VarBase *> Residual::variables() const { return {}; }
 
-/**
- * @brief alpha value for compensated robust NLS
- *
- * @note Input arguments must be strictly positive
- * @note Output is strictly negative
- *
- * ~Stolen~ borrowed from
- * https://github.com/ceres-solver/ceres-solver/blob/master/internal/ceres/corrector.cc
- */
-inline const auto f_alpha = [](double sq_norm, double drho, double d2rho) -> double {
-  if (sq_norm <= 0 || drho <= 0 || d2rho <= 0) {
-    throw std::runtime_error("Negative number in f_alpha");
-  }
-  const double D     = 1. + 2. * sq_norm * d2rho / drho;  // > 1
-  const double alpha = 1. - sqrt(D);                      // < 0
-  return alpha;
-};
+void Residual::set_loss(std::unique_ptr<Loss> && rho) { m_loss = std::move(rho); }
 
-Eigen::VectorXd Residual::loss_robust(const VariableManager & vm) const
+void Residual::set_loss_scaling(const double alpha) { m_loss_scaling = alpha; }
+
+std::pair<double, double> Residual::loss_alpha(const double x) const
 {
-  const Eigen::VectorXd r = this->operator()(vm);
+  double drho = 1., d2rho = 0.;  // no-loss values
 
-  const double sq_norm = r.squaredNorm();
+  if (m_loss) { std::tie(drho, d2rho) = m_loss->derivatives(x / fpow<2>(m_loss_scaling)); }
+  d2rho /= fpow<2>(m_loss_scaling);
 
-  const double drho  = 1;
-  const double d2rho = std::max(0, 0);
+  if (x < 0 || drho <= 0) { throw std::runtime_error("Negative number in loss_alpha"); }
 
-  if (sq_norm == 0 || d2rho <= 0) {
-    // r_new = sqrt(rho') r
-    return sqrt(drho) * r;
-  } else {
-    // r_new = sqrt(rho') / (1 - alpha) * r
-    const double alpha  = f_alpha(sq_norm, drho, d2rho);
-    const double factor = sqrt(drho) / (1. - alpha);
-    return factor * r;
-  }
+  // if (d2rho < 0) {
+  // This follows Ceres, but is stupid since we never apply curvature correction:
+  //  - Inlier : d2rho = 0, so alpha = 0
+  //  - Outlier: d2rho < 0, and we set alpha = 0
+  // return {0., std::sqrt(drho)};
+  // }
+
+  static constexpr double k_eps = 1e-6;
+  const double D                = std::max(k_eps, 1. + 2. * x * d2rho / drho);
+  const double alpha            = 1. - sqrt(D);
+
+  return {alpha, std::sqrt(drho)};
 }
 
-std::vector<Residual::JacobianBlock> Residual::Jblocks_robust(const VariableManager & vm) const
+double Residual::loss(const VariableManager & vm) const
 {
-  const Eigen::VectorXd r      = operator()(vm);
+  const Eigen::VectorXd r = operator()(vm);
+  const double s2         = fpow<2>(m_loss_scaling);
+  const double z          = r.squaredNorm() / s2;
+  if (m_loss) { return 0.5 * s2 * m_loss->operator()(z); }
+  return 0.5 * s2 * z;
+}
+
+Eigen::VectorXd Residual::r_comp(const VariableManager & vm) const
+{
+  const Eigen::VectorXd r       = operator()(vm);
+  const double sq_norm          = r.squaredNorm();
+  const auto [alpha, sqrt_drho] = loss_alpha(sq_norm);
+
+  // rtilde = sqrt(rho') / (1 - alpha) * r
+  const double factor = sqrt_drho / (1. - alpha);
+  return factor * r;
+}
+
+std::vector<Residual::JacobianBlock> Residual::Jblocks_comp(const VariableManager & vm) const
+{
+  const Eigen::VectorXd r       = operator()(vm);
+  const double sq_norm          = r.squaredNorm();
+  const auto [alpha, sqrt_drho] = loss_alpha(sq_norm);
+
+  // Jtilde = sqrt(rho') * (I - alpha r r' / r^2) J
   std::vector<JacobianBlock> J = Jblocks(vm);
-  const double sq_norm         = r.squaredNorm();
-
-  const double drho  = 0;
-  const double d2rho = 0;
-
-  const double sqrt_drho = sqrt(drho);
-
-  if (sq_norm == 0 || d2rho <= 0) {
-    // J' = sqrt(rho') * J
-    for (auto & block : J) { block.J *= sqrt_drho; }
-  } else {
-    // J' = sqrt(rho') * (I - alpha r r' / r^2) J
-    const double alpha        = f_alpha(sq_norm, drho, d2rho);
+  if (sq_norm > 0) {
     const double alpha_sqnorm = alpha / sq_norm;
     for (auto & block : J) {
       for (auto col = 0; col < block.J.cols(); ++col) {
         const double tmp = alpha_sqnorm * r.transpose() * block.J.col(col);
         block.J.col(col) -= tmp * r;
       }
-      block.J *= sqrt_drho;
     }
   }
+  for (auto & block : J) { block.J *= sqrt_drho; }
 
   return J;
 }

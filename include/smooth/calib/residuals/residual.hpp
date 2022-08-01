@@ -2,6 +2,9 @@
 
 #pragma once
 
+#include <memory>
+
+#include "../losses/loss.hpp"
 #include "../variable_manager.hpp"
 
 namespace smooth::calib {
@@ -57,24 +60,93 @@ public:
   virtual Eigen::VectorXd operator()(const VariableManager & vm) const = 0;
 
   /**
-   * @brief Residual jacobian blocks dr_x.
+   * @brief Residual Jacobian blocks dr_x.
    *
    * This function should return d (r)_xi for all variables xi that were reported in variables().
    */
   virtual std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const = 0;
 
   /**
-   * @brief Loss-compensated residual value.
+   * @brief Set loss function.
+   *
+   * @param rho loss function (nullptr corresponds to square loss).
+   *
+   * rho defines a function \f$ \rho(x) \f$ s.t. the loss is
+   * \f[
+   *   l(x) = (1/2) \rho \left( r^T(x) r(x) \right)
+   * \f]
    */
-  Eigen::VectorXd loss_robust(const VariableManager & vm) const;
+  void set_loss(std::unique_ptr<Loss> && rho = nullptr);
 
   /**
-   * @brief Loss-compensated jacobian blocks.
+   * @brief Set loss scaling.
+   *
+   * Scales the loss s.t.
+   * \f[
+   *   l(x) = (1/2) a^2 \rho \left( r^T(x) r(x) / a^2 \right)
+   * \f]
+   *
+   * A larger value of alpha expands the inlier region where the loss is square.
    */
-  std::vector<JacobianBlock> Jblocks_robust(const VariableManager & vm) const;
+  void set_loss_scaling(const double alpha = 1);
+
+  /**
+   * Residual loss value.
+   */
+  double loss(const VariableManager & vm) const;
+
+  /**
+   * @brief Loss-compensated residual value.
+   *
+   * r_comp(x) = sqrt(drho) / (1 - alpha) * r(x).
+   */
+  Eigen::VectorXd r_comp(const VariableManager & vm) const;
+
+  /**
+   * @brief Loss-compensated Jacobian blocks.
+   *
+   * J_comp(x) = sqrt(drho) ( I - alpha * rr' / ||r||^2 ) J.
+   */
+  std::vector<JacobianBlock> Jblocks_comp(const VariableManager & vm) const;
 
 protected:
   Residual();
+
+private:
+  /**
+   * @brief Calculate {alpha, sqrt(drho)} associated with effective squared error.
+   *
+   * The robustified loss is
+   * \f[
+   *  l(x) = (1/2) \rho \left( r(x)^T r(x) \right).
+   * \f]
+   *
+   * We want to find \f$ \tilde r \f$ and \f$ \tilde J \f$ s.t.
+   * \f[
+   *   l(x) \approx \left\| \tilde r + \tilde J x \right\|^2,
+   * \f]
+   * because then we can apply regular least squares methods to the adjusted
+   * residual and jacobian \f$ (\tilde r, \tilde J) \f$.
+   *
+   * It can be shown that
+   * \f[
+   *   \tilde r = \sqrt{\rho'}{1 - \alpha} r,  \\
+   *   \tilde J = \sqrt(\rho') \left( I - \alpha \frac{r'r}{\| r \|^2} \right) J,
+   * \f]
+   * where \f$ \alpha \f$ solves
+   * \f[
+   *  \alpha^2 - 2 \alpha - 2 \frac{\rho''}{\rho'} \| r \|^2,
+   * \f]
+   * satisfies the desired properties.
+   *
+   * There are two kinds of updates involved:
+   *  - \f$ \sqrt{\rho} \f$ is a re-weighting of the residual.
+   *  - \f$ -\alpha \frac{r'r}{\|r\|^2} \f$ is a rank-1 Jacobian update.
+   */
+  std::pair<double, double> loss_alpha(const double x) const;
+
+  std::unique_ptr<Loss> m_loss{};
+  double m_loss_scaling{1.};
 };
 
 }  // namespace smooth::calib

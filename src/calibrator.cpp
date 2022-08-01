@@ -43,7 +43,7 @@ VecXd Calibrator::operator()(const std::vector<RedVarVariant> & x)
 
   for (Eigen::Index row = 0; const auto & residual : m_residuals) {
     const auto ny      = residual->n_y();
-    r.segment(row, ny) = (*residual)(m_vm);
+    r.segment(row, ny) = residual->r_comp(m_vm);
     row += ny;
   }
 
@@ -59,7 +59,7 @@ Calibrator::jacobian(const std::vector<RedVarVariant> & x)
 
   for (Eigen::Index row = 0; const auto & residual : m_residuals) {
     const auto ny = residual->n_y();
-    for (const auto & block : residual->Jblocks(m_vm)) {
+    for (const auto & block : residual->Jblocks_comp(m_vm)) {
       const auto var_beg = m_vm.var_beg(block.var);
       const auto I       = m_vm.var_I(block.var);
       block_add(J, row + block.row0, var_beg, block.J(Eigen::all, I));
@@ -68,6 +68,17 @@ Calibrator::jacobian(const std::vector<RedVarVariant> & x)
   }
 
   return J;
+}
+
+double Calibrator::loss(const std::vector<RedVarVariant> & x)
+{
+  m_vm.update_x(x);
+
+  double ret = 0;
+
+  for (const auto & residual : m_residuals) { ret += residual->loss(m_vm); }
+
+  return ret;
 }
 
 VarVariant

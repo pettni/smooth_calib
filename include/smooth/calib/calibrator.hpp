@@ -36,18 +36,35 @@ public:
   std::vector<RedVarVariant> get_x0() const;
 
   /**
-   * @brief Evaluate calibration objective function.
+   * @brief Evaluate calibration residual r(x).
    *
-   * @brief Non-const because internal variable information is updated.
+   * @note Non-const because internal variable information is updated.
+   *
+   * @note The optimization objective is not necessarily 1/2 r'r. For robust
+   * loss functions, r(x) and J(x) are re-scaled to align with loss derivatives, so
+   * that regular least squares algorithms can be applied for the robustified problem.
    */
   Eigen::VectorXd operator()(const std::vector<RedVarVariant> & x);
 
   /**
-   * @brief Evaluate Jacobian of calibration objective.
+   * @brief Evaluate calibration Jacobian J(x).
    *
-   * @brief Non-const because internal variable information is updated.
+   * @note Non-const because internal variable information is updated.
+   *
+   * @note Not necessarily the Jacobian of the optimization objective. For robust
+   * loss functions, r(x) and J(x) are re-scaled to align with loss derivatives, so
+   * that regular least squares algorithms can be applied for the robustified problem.
    */
   Eigen::SparseMatrix<double, Eigen::RowMajor> jacobian(const std::vector<RedVarVariant> & x);
+
+  /**
+   * @brief Evaluate total loss.
+   *
+   * Equal to 0.5 r'r unless non-standard losses are defined.
+   *
+   * @note Non-const because internal variable information is updated.
+   */
+  double loss(const std::vector<RedVarVariant> & x);
 
   /**
    * @brief Access variable manager.
