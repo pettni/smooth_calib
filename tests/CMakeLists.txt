@@ -52,3 +52,7 @@ gtest_discover_tests(test_solver)
 add_executable(test_imu test_imu.cpp)
 target_link_libraries(test_imu PRIVATE TestConfig)
 gtest_discover_tests(test_imu)
+
+add_executable(test_calibrate_converge test_calibrate_converge.cpp)
+target_link_libraries(test_calibrate_converge PRIVATE TestConfig)
+gtest_discover_tests(test_calibrate_converge)

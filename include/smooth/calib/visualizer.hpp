@@ -22,6 +22,11 @@ public:
   {
     /// @brief Spacing between trajectory points.
     double dt{1};
+    /// @brief Wait for keypress before each step.
+    bool wait_for_keypress{false};
+
+    /// @brief Factory returning default-constructed Config.
+    static Config Default() { return Config{}; }
   };
 
   /**
@@ -34,19 +39,7 @@ public:
   Visualizer(
     const std::vector<std::shared_ptr<const Sensor>> & sensors,
     const std::vector<std::shared_ptr<const Residual>> & residuals,
-    const Config & config);
-
-  /**
-   * @brief Constructor with default config.
-   *
-   * @param sensors sensors to visualize.
-   * @param residuals residuals to visualize.
-   *
-   * @note Required due to a compiler bug for default-initialized Config.
-   */
-  Visualizer(
-    const std::vector<std::shared_ptr<const Sensor>> & sensors,
-    const std::vector<std::shared_ptr<const Residual>> & residuals);
+    const Config & config = Config::Default());
 
   ~Visualizer();
 

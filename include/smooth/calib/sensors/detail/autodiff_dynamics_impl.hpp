@@ -43,11 +43,14 @@ Mat6d AutodiffDynamics<F>::df_dv(double t, const SE3d & x, const Vec6d & v, cons
 }
 
 template<typename F>
-Mat6x AutodiffDynamics<F>::df_dphi(
+Mat6xd AutodiffDynamics<F>::df_dphi(
   double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const
 {
-  return std::get<1>(smooth::diff::dr<1, smooth::diff::Type::Autodiff>(
-    m_f, smooth::wrt(t, x, v, phi), std::index_sequence<3>{}));
+  if (intr()->dof() > 0) {
+    return std::get<1>(smooth::diff::dr<1, smooth::diff::Type::Autodiff>(
+      m_f, smooth::wrt(t, x, v, phi), std::index_sequence<3>{}));
+  }
+  return Mat6xd::Zero(6, 0);
 }
 
 }  // namespace smooth::calib

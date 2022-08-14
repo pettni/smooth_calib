@@ -7,23 +7,6 @@
 
 namespace smooth::calib {
 
-/// @brief Settings
-struct NdtResidualSettings
-{
-  /// @brief If true, sum eigenvalues across all buckets into a single residual, If false, each
-  /// eigenvalues is a separate residual.
-  bool single{false};
-  //!@{
-  /// @brief Number of point buckets along each dimension.
-  Eigen::Index Nx{10};
-  Eigen::Index Ny{10};
-  Eigen::Index Nz{10};
-  //!@}
-
-  /// @brief Bucket resolution
-  double delta{1};
-};
-
 /**
  * @brief Residual that aligns pointcloud via the Normal Distribution Transform.
  *
@@ -51,6 +34,28 @@ struct NdtResidualSettings
 class NdtResidual : public Residual
 {
 public:
+  /**
+   * @brief Parameters.
+   */
+  struct Config
+  {
+    /// @brief If true, sum eigenvalues across all buckets into a single residual, If false, each
+    /// eigenvalues is a separate residual.
+    bool single{false};
+    //!@{
+    /// @brief Number of point buckets along each dimension.
+    Eigen::Index Nx{10};
+    Eigen::Index Ny{10};
+    Eigen::Index Nz{10};
+    //!@}
+
+    /// @brief Bucket resolution
+    double delta{1};
+
+    /// @brief Factory returning default-constructed Config.
+    static Config Default() { return Config{}; }
+  };
+
   /// @brief 3D point with time stamp.
   struct Point
   {
@@ -70,7 +75,7 @@ public:
   NdtResidual(
     std::shared_ptr<const Lidar> sensor,
     const std::vector<Point> & pcl,
-    const NdtResidualSettings & settings = NdtResidualSettings{});
+    const Config & settings = Config::Default());
 
   Eigen::Index n_y() const override;
   std::pair<double, double> t_lim() const override;
@@ -95,7 +100,7 @@ private:
   std::shared_ptr<const Lidar> m_sensor;
   std::vector<Point> m_pcl;
 
-  NdtResidualSettings m_settings;
+  Config m_settings;
 };
 
 }  // namespace smooth::calib

@@ -21,9 +21,28 @@ class Calibrator final
 {
 public:
   /**
-   * @brief Construct calibrator from residuals.
+   * @brief Calibrator settings.
    */
-  Calibrator(const std::vector<std::shared_ptr<const Residual>> & residuals);
+  struct Config
+  {
+    /// @brief Spacing between spline knot points.
+    VariableManager::Config variable_manager{};
+
+    /// @brief Factory returning default-constructed Config.
+    static Config Default() { return Config{}; }
+  };
+
+  /**
+   * @brief Construct calibrator from residuals.
+   *
+   * @param residuals all residuals to calibrate.
+   * @param motion_prior initial guess for system trajectory.
+   * @param config settings
+   */
+  Calibrator(
+    const std::vector<std::shared_ptr<const Residual>> & residuals,
+    const std::function<SE3d(double)> & motion_prior = identity_motion,
+    const Config & config                            = Config::Default());
 
   /**
    * @brief Destructor.

@@ -48,12 +48,14 @@ Visualizer::Visualizer(
   const auto N_sensors = m_impl->sensors.size();
 
   // build and add trajectory geometry
-  m_impl->traj_geom = std::make_shared<open3d::geometry::LineSet>();
-  m_impl->traj_geom->points_.resize(N_points, Eigen::Vector3d::Zero());
-  m_impl->traj_geom->lines_.resize(N_points - 1);
-  for (auto i = 0u; i + 1 < N_points; ++i) { m_impl->traj_geom->lines_[i] = {i, i + 1}; }
-  m_impl->traj_geom->PaintUniformColor({0., 0., 0.});
-  m_impl->viz.AddGeometry(m_impl->traj_geom);
+  if (N_points > 1) {
+    m_impl->traj_geom = std::make_shared<open3d::geometry::LineSet>();
+    m_impl->traj_geom->points_.resize(N_points, Eigen::Vector3d::Zero());
+    m_impl->traj_geom->lines_.resize(N_points - 1);
+    for (auto i = 0u; i + 1 < N_points; ++i) { m_impl->traj_geom->lines_[i] = {i, i + 1}; }
+    m_impl->traj_geom->PaintUniformColor({0., 0., 0.});
+    m_impl->viz.AddGeometry(m_impl->traj_geom);
+  }
 
   // add residual geometries
   for (const auto & residual : m_impl->residuals) {
@@ -61,14 +63,17 @@ Visualizer::Visualizer(
     if (residual_geom) { m_impl->viz.AddGeometry(residual_geom); }
   }
 
-  // build and add sensor geometries
-  m_impl->sensortree_geom = std::make_shared<open3d::geometry::LineSet>();
-  m_impl->sensortree_geom->points_.resize(1 + N_sensors, Eigen::Vector3d::Zero());
-  m_impl->sensortree_geom->lines_.resize(N_sensors);
-  for (auto i = 0u; i < N_sensors; ++i) { m_impl->sensortree_geom->lines_[i] = {0, i}; }
-  m_impl->sensortree_geom->PaintUniformColor({0.5, 0., 0.5});
-  m_impl->viz.AddGeometry(m_impl->sensortree_geom);
+  // build and add sensor tree geometry
+  if (N_sensors > 0) {
+    m_impl->sensortree_geom = std::make_shared<open3d::geometry::LineSet>();
+    m_impl->sensortree_geom->points_.resize(1 + N_sensors, Eigen::Vector3d::Zero());
+    m_impl->sensortree_geom->lines_.resize(N_sensors);
+    for (auto i = 0u; i < N_sensors; ++i) { m_impl->sensortree_geom->lines_[i] = {0, i}; }
+    m_impl->sensortree_geom->PaintUniformColor({0.5, 0., 0.5});
+    m_impl->viz.AddGeometry(m_impl->sensortree_geom);
+  }
 
+  // build and add sensor frame geometries
   for (auto i = 0u; i < N_sensors; ++i) {
     m_impl->sensor_geom.push_back(open3d::geometry::TriangleMesh::CreateCoordinateFrame());
     m_impl->viz.AddGeometry(m_impl->sensor_geom.back());
@@ -82,12 +87,6 @@ Visualizer::Visualizer(
   m_impl->viz.AddGeometry(axes);
 }
 
-Visualizer::Visualizer(
-  const std::vector<std::shared_ptr<const Sensor>> & sensors,
-  const std::vector<std::shared_ptr<const Residual>> & residuals)
-    : Visualizer(sensors, residuals, Config{})
-{}
-
 Visualizer::~Visualizer() { m_impl->viz.DestroyVisualizerWindow(); }
 
 bool Visualizer::update(const VariableManager & vm)
@@ -95,10 +94,12 @@ bool Visualizer::update(const VariableManager & vm)
   const auto & P_WB_0 = std::get<0>(vm.P_WB(m_impl->traj_t0));
 
   // update trajectory geometry
-  for (auto i = 0u; i < m_impl->traj_geom->points_.size(); ++i) {
-    const double t_i              = m_impl->traj_t0 + i * m_config.dt;
-    const auto & P_WB_i           = std::get<0>(vm.P_WB(t_i));
-    m_impl->traj_geom->points_[i] = P_WB_i.r3();
+  if (m_impl->traj_geom) {
+    for (auto i = 0u; i < m_impl->traj_geom->points_.size(); ++i) {
+      const double t_i              = m_impl->traj_t0 + i * m_config.dt;
+      const auto & P_WB_i           = std::get<0>(vm.P_WB(t_i));
+      m_impl->traj_geom->points_[i] = P_WB_i.r3();
+    }
   }
 
   // update residual geometries
@@ -117,15 +118,20 @@ bool Visualizer::update(const VariableManager & vm)
 
   m_impl->viz.UpdateGeometry();
 
-  std::atomic<bool> key_pressed = false;
-  const auto f_cb               = [&key_pressed](open3d::visualization::Visualizer *) {
-    key_pressed = true;
-    return false;
-  };
+  if (m_config.wait_for_keypress) {
 
-  m_impl->viz.RegisterKeyCallback(GLFW_KEY_SPACE, f_cb);
+    std::atomic<bool> key_pressed = false;
+    const auto f_cb               = [&key_pressed](open3d::visualization::Visualizer *) {
+      key_pressed = true;
+      return false;
+    };
 
-  while (!key_pressed) { m_impl->viz.WaitEvents(); }
+    m_impl->viz.RegisterKeyCallback(GLFW_KEY_SPACE, f_cb);
+
+    while (!key_pressed) { m_impl->viz.WaitEvents(); }
+  } else {
+    return m_impl->viz.WaitEvents();
+  }
 
   return true;
 }

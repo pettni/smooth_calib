@@ -53,7 +53,7 @@ std::optional<Vec3i> world_to_midx(const Vec3d & pt, const Vec3i & IJK, double r
 NdtResidual::NdtResidual(
   std::shared_ptr<const Lidar> sensor,
   const std::vector<Point> & pointcloud,
-  const NdtResidualSettings & settings)
+  const Config & settings)
     : m_sensor(sensor), m_pcl(pointcloud), m_settings(settings)
 {
   std::ranges::sort(m_pcl, {}, &Point::t_S);

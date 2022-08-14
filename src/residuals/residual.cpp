@@ -74,9 +74,11 @@ std::vector<Residual::JacobianBlock> Residual::Jblocks_comp(const VariableManage
   if (sq_norm > 0) {
     const double alpha_sqnorm = alpha / sq_norm;
     for (auto & block : J) {
+      const auto row0  = block.row0;
+      const auto nrows = block.J.rows();
       for (auto col = 0; col < block.J.cols(); ++col) {
-        const double tmp = alpha_sqnorm * r.transpose() * block.J.col(col);
-        block.J.col(col) -= tmp * r;
+        const double tmp = alpha_sqnorm * r.segment(row0, nrows).transpose() * block.J.col(col);
+        block.J.col(col) -= tmp * r.segment(row0, nrows);
       }
     }
   }

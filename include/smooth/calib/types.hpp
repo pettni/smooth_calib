@@ -29,7 +29,7 @@ using Vec6d = Eigen::Vector<double, 6>;
 /// @brief 6x6-matrix
 using Mat6d = Eigen::Matrix<double, 6, 6>;
 /// @brief 6xsomething -matrix
-using Mat6x = Eigen::Matrix<double, 6, -1>;
+using Mat6xd = Eigen::Matrix<double, 6, -1>;
 
 template<typename T>
 struct is_rn

@@ -9,6 +9,8 @@ namespace smooth::calib {
 /**
  * @brief Dynamics with derivatives handled through automatic differentiation.
  *
+ * f: (R, SE3, R6, Rk)
+ *
  * @tparam F type with differentiable operator() that defines ODE.
  */
 template<typename F>
@@ -34,7 +36,7 @@ public:
   Vec6d f(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const override;
   Mat6d df_dx(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const override;
   Mat6d df_dv(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const override;
-  Mat6x df_dphi(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const override;
+  Mat6xd df_dphi(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const override;
 
 private:
   F m_f;

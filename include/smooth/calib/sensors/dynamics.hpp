@@ -40,7 +40,7 @@ public:
   virtual Mat6d df_dv(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const = 0;
 
   /// @brief Derivative of f w.r.t. phi
-  virtual Mat6x df_dphi(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const = 0;
+  virtual Mat6xd df_dphi(double t, const SE3d & x, const Vec6d & v, const VecXd & phi) const = 0;
 
 protected:
   /**

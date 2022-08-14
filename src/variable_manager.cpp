@@ -12,25 +12,25 @@
 
 namespace smooth::calib {
 
-VariableManager::VariableManager(double kin_dt, bool fix_tra0, bool fix_rot0)
-    : m_kin_t0{0}, m_kin_dt{kin_dt}, m_fix_tra0(fix_tra0), m_fix_rot0(fix_rot0)
+VariableManager::VariableManager(const Config & config)
+    : m_kin_t0{0}, m_kin_dt{config.kin_dt}, m_fix_tra0(config.fix_initial_translation),
+      m_fix_rot0(config.fix_initial_orientation)
 {}
 
-void VariableManager::create_spline_vars(double t0, double t1)
+void VariableManager::create_spline_vars(
+  double t0, double t1, const std::function<SE3d(double)> & motion_prior)
 {
   // clear old xs variables
   for (auto & var : m_kin_vars) { m_varindex.erase(&var); }
   m_kin_vars.clear();
 
-  t0 -= 0.5;
-  t1 += 0.5;
+  t0 -= m_kin_dt;
+  t1 += m_kin_dt;
 
   if (!(t0 < t1)) { return; }
-
   m_kin_t0 = t0;
 
-  const std::size_t n_knots =
-    kSplDeg + static_cast<std::size_t>((t1 + m_kin_dt - m_kin_t0) / m_kin_dt);
+  const auto n_knots = kSplDeg + static_cast<std::size_t>((t1 + m_kin_dt - m_kin_t0) / m_kin_dt);
 
   // add new variables (priors and stdev doesn't matter)
   m_kin_vars.resize(n_knots, Var<SE3d>{SE3d::Identity(), VecXd::Ones(6)});
@@ -38,7 +38,13 @@ void VariableManager::create_spline_vars(double t0, double t1)
   if (m_fix_tra0) { m_kin_vars.front().prior_std().head(3).fill(-1); }
   if (m_fix_rot0) { m_kin_vars.front().prior_std().tail(3).fill(-1); }
 
-  for (const auto & x : m_kin_vars) { m_varindex.insert({&x, VarInfo{.value = SE3d::Identity()}}); }
+  // set initial values
+  for (auto i = 0u; i < n_knots; ++i) {
+    const auto i_u           = static_cast<int64_t>(i) - kSplDeg / 2;
+    const double t_i         = m_kin_t0 + m_kin_dt * static_cast<double>(i_u);
+    const SE3d initial_value = motion_prior(t_i);
+    m_varindex.insert({&m_kin_vars[i], VarInfo{.value = initial_value}});
+  }
 
   m_updated_index = false;
 }

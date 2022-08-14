@@ -66,7 +66,7 @@ int main()
   std::default_random_engine rng(5);
 
   const double t_BS_imu = 0.0;
-  const SE3d P_BS_imu   = SE3d::Identity();
+  const SE3d P_BS_imu   = SE3d::Random();
   const VecXd std_imu   = VecXd{{0.01, 0.01, 0.01}};
 
   const double t_BS_cam = 0.0;
@@ -79,7 +79,7 @@ int main()
 
   std::vector<std::shared_ptr<Var<VecXd>>> landmarks;
   for (auto i = 0u; i < 10; ++i) {
-    landmarks.push_back(std::make_shared<Var<VecXd>>(VecXd::Random(3), 0.1 * VecXd::Ones(3)));
+    landmarks.push_back(std::make_shared<Var<VecXd>>(10 * VecXd::Random(3), 0.1 * VecXd::Ones(3)));
   }
 
   // share extrinsic variables to make iMU
@@ -87,20 +87,22 @@ int main()
   gyro->set_t_BS(acce->t_BS());
 
   gyro->P_BS()->prior_val()     = P_BS_imu;
-  gyro->P_BS()->prior_std()     = Tangent<SE3d>::Constant(-1);
+  gyro->P_BS()->prior_std()     = Tangent<SE3d>::Constant(0.1);
   gyro->t_BS()->prior_val()     = t_BS_imu;
   gyro->t_BS()->prior_std().x() = -1;
   gyro->intr()->prior_std().setConstant(12, -1);
   acce->intr()->prior_std().setConstant(12, -1);
 
-  camera->P_BS()->prior_val()     = (P_BS_cam + 0.1 * Tangent<SE3d>::Random());
-  camera->P_BS()->prior_std()     = Tangent<SE3d>::Constant(0.3);
-  camera->t_BS()->prior_std().x() = 0.02;
-  camera->t_BS()->prior_val()     = 0.;
+  camera->P_BS()->prior_val()     = P_BS_cam;
+  camera->P_BS()->prior_std()     = Tangent<SE3d>::Constant(0.1);
+  camera->t_BS()->prior_val()     = t_BS_cam;
+  camera->t_BS()->prior_std().x() = -1;
   camera->intr()->prior_std().setConstant(9, -1);
 
   std::vector<SE3d> xs{SE3d::Identity()};
-  for (auto i = 0u; i < kSplinePts; ++i) { xs.push_back(xs.back() + 0.1 * Tangent<SE3d>::UnitX()); }
+  for (auto i = 0u; i < kSplinePts; ++i) {
+    xs.push_back(xs.back() + 0.5 * Tangent<SE3d>{1, 0, 0, 0, 0, 1});
+  }
   const BSpline<5, SE3d> spline(0, kSplineDt, xs);
 
   std::vector<std::shared_ptr<const Residual>> residuals{
@@ -128,11 +130,18 @@ int main()
     .verbose  = true,
   };
 
-  Calibrator cal(residuals);
+  Calibrator cal(residuals, spline);
   auto x0 = cal.get_x0();
   auto x  = x0;
 
-  Visualizer viz({gyro, camera}, residuals, Visualizer::Config{.dt = 0.1});
+  Visualizer viz{
+    {gyro, camera},
+    residuals,
+    Visualizer::Config{
+      .dt                = 0.1,
+      .wait_for_keypress = true,
+    },
+  };
   viz.update(cal.vm());
 
   auto callback = [&](const auto & x_cur) { viz.update(cal.vm()); };

@@ -74,7 +74,7 @@ auto rotation_align_points(
   const Eigen::JacobiSVD svd(S, Eigen::ComputeFullU | Eigen::ComputeFullV);
 
   Eigen::Vector<Scalar, std::min(Dx, Dy)> middle(std::min(S.rows(), S.cols()));
-  middle.leftCols(middle.size() - 1).setOnes();
+  middle.segment(0, middle.size() - 1).setOnes();
   middle(middle.size() - 1) = (svd.matrixV() * svd.matrixU().transpose()).determinant();
 
   Eigen::Matrix<Scalar, Dy, Dx> R = svd.matrixV() * middle.asDiagonal() * svd.matrixU().transpose();

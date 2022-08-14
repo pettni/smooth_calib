@@ -10,15 +10,19 @@
 
 namespace smooth::calib {
 
-Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & residuals)
-    : m_residuals(residuals), m_vm(0.5)
+Calibrator::Calibrator(
+  const std::vector<std::shared_ptr<const Residual>> & residuals,
+  const std::function<SE3d(double)> & motion_prior,
+  const Config & config)
+    : m_residuals(residuals), m_vm(config.variable_manager)
 {
   // create spline vars
   const auto get_tmin = [](const auto & x) { return x->t_lim().first; };
   const auto get_tmax = [](const auto & x) { return x->t_lim().second; };
   m_vm.create_spline_vars(
     std::ranges::min(std::views::transform(m_residuals, get_tmin)),
-    std::ranges::max(std::views::transform(m_residuals, get_tmax)));
+    std::ranges::max(std::views::transform(m_residuals, get_tmax)),
+    motion_prior);
 
   // manage regular vars
   m_nres = 0;

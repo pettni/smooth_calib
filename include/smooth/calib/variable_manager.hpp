@@ -12,6 +12,8 @@
 
 namespace smooth::calib {
 
+static constexpr auto identity_motion = [](double) -> SE3d { return SE3d::Identity(); };
+
 /**
  * @brief Variable manageement object.
  *
@@ -23,6 +25,19 @@ namespace smooth::calib {
 class VariableManager
 {
 public:
+  struct Config
+  {
+    /// @brief Spacing between spline knots.
+    double kin_dt{1};
+    /// @brief Fix first spline knot translation to origin.
+    bool fix_initial_translation{false};
+    /// @brief Fix first spline knot orientation to Identity.
+    bool fix_initial_orientation{false};
+
+    /// @brief Factory returning default-constructed Config.
+    static Config Default() { return Config{}; }
+  };
+
   using MaybeTangent   = std::optional<Eigen::Ref<Tangent<SE3d>>>;
   using SplineDer      = Eigen::Matrix<double, 6, 6 * (kSplDeg + 1)>;
   using MaybeSplineDer = std::optional<Eigen::Ref<SplineDer>>;
@@ -30,16 +45,18 @@ public:
   /**
    * @brief Constructor.
    *
-   * @param kin_dt time spacing between spline knots
-   * @param fix_tra0 fix first spline coefficient translation to 0
-   * @param fix_rot0 fix first spline coefficient rotatiton to identity
+   * @param config settings
    */
-  VariableManager(double kin_dt, bool fix_tra0 = false, bool fix_rot0 = false);
+  VariableManager(const Config & config = Config::Default());
 
   /**
-   * @brief Update t bounds.
+   * @brief Create spline variables.
+   *
+   * @param t0, t1 motion time interval
+   * @param motion_prior function (R -> SE(3)) defining initial guess for motion
    */
-  void create_spline_vars(double t0, double t1);
+  void create_spline_vars(
+    double t0, double t1, const std::function<SE3d(double)> & motion_prior = identity_motion);
 
   /**
    * @brief Add variable to manager to make it accessible to residuals.

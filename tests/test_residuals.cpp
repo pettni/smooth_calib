@@ -33,8 +33,15 @@ public:
     std::srand(10);
     auto r       = std::get<0>(GetParam());
     auto r_const = std::static_pointer_cast<const Residual>(r);
-    cal          = std::make_shared<Calibrator>(std::vector{r_const});
-    xs           = cal->get_x0();
+
+    Calibrator::Config cal_cfg{
+      .variable_manager =
+        {
+          .kin_dt = 0.5,
+        },
+    };
+    cal = std::make_shared<Calibrator>(std::vector{r_const}, identity_motion, cal_cfg);
+    xs  = cal->get_x0();
   }
 
 protected:
@@ -133,12 +140,12 @@ const auto test_values = []() -> std::vector<TestValueType> {
 
   ret.push_back({
     std::make_shared<NdtResidual>(
-      lidar, pcl, NdtResidualSettings{.single = true, .Nx = 4, .Ny = 4, .Nz = 4, .delta = 0.5}),
+      lidar, pcl, NdtResidual::Config{.single = true, .Nx = 4, .Ny = 4, .Nz = 4, .delta = 0.5}),
     "ndt_single",
   });
   ret.push_back({
     std::make_shared<NdtResidual>(
-      lidar, pcl, NdtResidualSettings{.single = false, .Nx = 4, .Ny = 4, .Nz = 4, .delta = 0.5}),
+      lidar, pcl, NdtResidual::Config{.single = false, .Nx = 4, .Ny = 4, .Nz = 4, .delta = 0.5}),
     "ndt_multi",
   });
 

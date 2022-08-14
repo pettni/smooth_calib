@@ -52,10 +52,10 @@ protected:
   Sensor(std::string name, int n_intr);
 
 private:
-  std::string m_name;
-  std::shared_ptr<Var<double>> m_t_BS;
-  std::shared_ptr<Var<SE3d>> m_P_BS;
-  std::shared_ptr<Var<VecXd>> m_intr;
+  std::string m_name{};
+  std::shared_ptr<Var<double>> m_t_BS{};
+  std::shared_ptr<Var<SE3d>> m_P_BS{};
+  std::shared_ptr<Var<VecXd>> m_intr{};
 };
 
 }  // namespace smooth::calib
