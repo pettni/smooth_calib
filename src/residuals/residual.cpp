@@ -36,7 +36,7 @@ std::pair<double, double> Residual::loss_alpha(const double x) const
   // return {0., std::sqrt(drho)};
   // }
 
-  static constexpr double k_eps = 1e-6;
+  static constexpr double k_eps = std::numeric_limits<double>::epsilon();
   const double D                = std::max(k_eps, 1. + 2. * x * d2rho / drho);
   const double alpha            = 1. - sqrt(D);
 
@@ -84,5 +84,9 @@ std::vector<Residual::JacobianBlock> Residual::Jblocks_comp(const VariableManage
 
   return J;
 }
+
+std::shared_ptr<open3d::geometry::Geometry3D> Residual::get_geometry() const { return nullptr; }
+
+void Residual::update_geometry(const VariableManager &) const {}
 
 }  // namespace smooth::calib

@@ -38,7 +38,7 @@ struct SolveResult
   std::chrono::nanoseconds time;
 };
 
-SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
+SolveResult solve(auto && f, auto && x, auto && cb, const SolveOptions & opts = {})
 {
   static constexpr auto D                   = diff::Type::Analytic;
   auto strat                                = strategy_factory(opts.strat);
@@ -49,6 +49,9 @@ SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
   for (; iter < opts.max_iter && !status.has_value(); ++iter) {
     // evaluate residuals and jacobian
     const auto [r, J] = diff::dr<1, D>(f, x);
+
+    // execute callback on current solution
+    std::invoke(cb, x);
 
     if (opts.verbose && iter == 0) {
       fmt::print("{0:x^69s}\n{1:x^69s}\n{0:x^69s}\n", "", "   NLS SOLVER   ");
@@ -132,6 +135,14 @@ SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
     .iter   = iter,
     .time   = std::chrono::high_resolution_clock::now() - t0,
   };
+}
+
+/// @brief Just a function that doesn't do anything
+static constexpr auto do_nothing = [](const auto &) {};
+
+SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
+{
+  return solve(std::forward<decltype(f)>(f), std::forward<decltype(x)>(x), do_nothing, opts);
 }
 
 }  // namespace smooth::calib

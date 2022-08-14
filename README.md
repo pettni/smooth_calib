@@ -79,6 +79,34 @@ VALIDATION
   - [ ] Test pre-integration
   - [ ] Is lidar strategy good? Generate artificial data and test.
 
+VISUALIZATION
+ - Add update as callback in solver.
+ - Base class Visualizable..?
+
+
+Variable manager:
+  - Trajectory
+
+Sensors:
+  - Frame
+
+NDT residual:
+  - Pointcloud
+
+Landmark residual:
+  - Landmarks as ball, show all rays
+
+
+ VARIABLES
+  - [ ] Trajectory: plot 3d curve, attach frames at regular intervals [variable manager]
+  - [ ] Sensors: plot w.r.t. trajectory at t = 0
+     - Option to also plot trajectory of each frame.
+ RESIDUALS:
+    - [ ] NDT: pointcloud [residual]
+    - [ ] Landmarks: show landmark as ball, show all rays [should intersect at ball] [residual]
+    - [ ] Dynamics: color of curve (green = good fit, red = bad fit) [residual]
+    - [ ] IMU: color of frame curve
+
 INTERFACE
   - Problem defined in yaml files
 

@@ -67,9 +67,14 @@ public:
   double loss(const std::vector<RedVarVariant> & x);
 
   /**
-   * @brief Access variable manager.
+   * @brief Access variable value.
    */
   VarVariant get_var_value(const VarBase * var, const std::vector<RedVarVariant> & x) const;
+
+  /**
+   * @brief Access variable manager.
+   */
+  const VariableManager & vm() const;
 
 private:
   // problem data

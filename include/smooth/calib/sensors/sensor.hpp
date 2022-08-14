@@ -3,6 +3,7 @@
 #pragma once
 
 #include <memory>
+#include <open3d/geometry/Geometry3D.h>
 
 #include "../types.hpp"
 #include "../variable.hpp"

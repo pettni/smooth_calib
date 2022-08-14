@@ -9,6 +9,7 @@ option(BUILD_EXAMPLES "Build the examples." OFF)
 option(BUILD_TESTS "Build the tests." OFF)
 
 find_package(Eigen3 3.4 REQUIRED)
+find_package(Open3D REQUIRED)
 find_package(autodiff REQUIRED)
 find_package(fmt REQUIRED)
 find_package(smooth REQUIRED)
@@ -43,6 +44,7 @@ add_library(calib SHARED
   src/solver/trust_region_solver.cpp
   src/solver/trust_region_strategy.cpp
   src/variable_manager.cpp
+  src/visualizer.cpp
 )
 target_include_directories(calib
 PUBLIC
@@ -56,6 +58,7 @@ PUBLIC
   smooth::smooth
 PRIVATE
   autodiff::autodiff
+  Open3D::Open3D
 )
 target_compile_options(calib
 PRIVATE

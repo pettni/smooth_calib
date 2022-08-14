@@ -1,16 +1,18 @@
+#include <chrono>
+#include <ranges>
+#include <thread>
+
 #include <fmt/format.h>
 #include <fmt/ostream.h>
-#include <smooth/se3.hpp>
-#include <smooth/spline/bspline.hpp>
-
 #include <smooth/calib/calibrator.hpp>
 #include <smooth/calib/residuals/measurements/acceleration.hpp>
 #include <smooth/calib/residuals/measurements/landmark_pixel.hpp>
 #include <smooth/calib/residuals/measurements/rate.hpp>
 #include <smooth/calib/residuals/prior_residual.hpp>
 #include <smooth/calib/solver/solver.hpp>
-
-#include <ranges>
+#include <smooth/calib/visualizer.hpp>
+#include <smooth/se3.hpp>
+#include <smooth/spline/bspline.hpp>
 
 using namespace smooth;
 using namespace smooth::calib;
@@ -55,7 +57,7 @@ std::vector<std::shared_ptr<Residual>> sample(
 
 int main()
 {
-  static constexpr auto kSplinePts = 6;
+  static constexpr auto kSplinePts = 20;
   static constexpr auto kSplineDt  = 0.5;
   static constexpr auto kImuDt     = 0.05;
   static constexpr auto kCamDt     = 0.2;
@@ -98,9 +100,7 @@ int main()
   camera->intr()->prior_std().setConstant(9, -1);
 
   std::vector<SE3d> xs{SE3d::Identity()};
-  for (auto i = 0u; i < kSplinePts; ++i) {
-    xs.push_back(xs.back() + 0.00 * Tangent<SE3d>::Random());
-  }
+  for (auto i = 0u; i < kSplinePts; ++i) { xs.push_back(xs.back() + 0.1 * Tangent<SE3d>::UnitX()); }
   const BSpline<5, SE3d> spline(0, kSplineDt, xs);
 
   std::vector<std::shared_ptr<const Residual>> residuals{
@@ -132,7 +132,12 @@ int main()
   auto x0 = cal.get_x0();
   auto x  = x0;
 
-  auto result = solve(cal, wrt(x), opts);
+  Visualizer viz({gyro, camera}, residuals, Visualizer::Config{.dt = 0.1});
+  viz.update(cal.vm());
+
+  auto callback = [&](const auto & x_cur) { viz.update(cal.vm()); };
+
+  auto result = solve(cal, wrt(x), callback, opts);
 
   fmt::print("{:=^60}\n", "  IMU  ");
   fmt::print("t_BS\n");

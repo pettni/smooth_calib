@@ -7,6 +7,10 @@
 #include "../losses/loss.hpp"
 #include "../variable_manager.hpp"
 
+namespace open3d::geometry {
+class Geometry3D;  // forward-declaration
+}
+
 namespace smooth::calib {
 
 /**
@@ -108,6 +112,20 @@ public:
    * J_comp(x) = sqrt(drho) ( I - alpha * rr' / ||r||^2 ) J.
    */
   std::vector<JacobianBlock> Jblocks_comp(const VariableManager & vm) const;
+
+  /**
+   * @brief Return geometry.
+   *
+   * Returns nullptr if residual does not have visualization geometry.
+   */
+  virtual std::shared_ptr<open3d::geometry::Geometry3D> get_geometry() const;
+
+  /**
+   * @brief Update geometry.
+   *
+   * @param vm variable manager
+   */
+  virtual void update_geometry(const VariableManager & vm) const;
 
 protected:
   Residual();
