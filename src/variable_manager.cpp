@@ -118,6 +118,13 @@ void VariableManager::update_x(const std::vector<RedVarVariant> & x)
   for (auto & [var, info] : m_varindex) { red_to_full(info.value, x[info.x_pos], info.I); }
 }
 
+double VariableManager::t_min() const { return m_kin_t0; }
+
+double VariableManager::t_max() const
+{
+  return m_kin_t0 + m_kin_dt * static_cast<double>(m_kin_vars.size() - kSplDeg);
+}
+
 std::pair<SE3d, std::vector<const VarBase *>>
 VariableManager::P_WB(double t_B, MaybeTangent v_B, MaybeTangent a_B, MaybeTangent j_B) const
 {

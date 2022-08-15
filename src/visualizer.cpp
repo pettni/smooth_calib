@@ -45,28 +45,20 @@ Visualizer::Visualizer(
   m_impl->sensors   = sensors;
   m_impl->residuals = residuals;
 
-  // figure relevant time interval for residuals
-  // TODO this should probably come from variable manager
-  const auto get_tmin = [](const auto & x) { return x->t_lim().first; };
-  const auto get_tmax = [](const auto & x) { return x->t_lim().second; };
-  m_impl->traj_t0     = std::ranges::min(std::views::transform(m_impl->residuals, get_tmin));
-  const auto tmax     = std::ranges::max(std::views::transform(m_impl->residuals, get_tmax));
-
-  const auto N_points =
-    static_cast<std::size_t>((tmax - m_impl->traj_t0 + m_config.dt) / m_config.dt);
-  const auto N_sensors = m_impl->sensors.size();
-
-  // build and add trajectory geometry
-  if (N_points > 1) {
+  // build trajectory geometry
+  if (m_config.num_traj_pts > 1) {
     m_impl->traj_geom = std::make_shared<open3d::geometry::LineSet>();
-    m_impl->traj_geom->points_.resize(N_points, Eigen::Vector3d::Zero());
-    m_impl->traj_geom->lines_.resize(N_points - 1);
-    for (auto i = 0u; i + 1 < N_points; ++i) { m_impl->traj_geom->lines_[i] = {i, i + 1}; }
+    m_impl->traj_geom->points_.resize(m_config.num_traj_pts, Eigen::Vector3d::Zero());
+    m_impl->traj_geom->lines_.resize(m_config.num_traj_pts - 1);
+    for (auto i = 0u; i + 1 < m_config.num_traj_pts; ++i) {
+      m_impl->traj_geom->lines_[i] = {i, i + 1};
+    }
     m_impl->traj_geom->PaintUniformColor({0., 0., 0.});
   }
 
-  // build and add sensor tree geometry
-  if (N_sensors > 0) {
+  // build sensor tree geometry
+  if (!m_impl->sensors.empty()) {
+    const auto N_sensors    = m_impl->sensors.size();
     m_impl->sensortree_geom = std::make_shared<open3d::geometry::LineSet>();
     m_impl->sensortree_geom->points_.resize(1 + N_sensors, Eigen::Vector3d::Zero());
     m_impl->sensortree_geom->lines_.resize(N_sensors);
@@ -74,8 +66,8 @@ Visualizer::Visualizer(
     m_impl->sensortree_geom->PaintUniformColor({0.5, 0., 0.5});
   }
 
-  // build and add sensor frame geometries
-  for (auto i = 0u; i < N_sensors; ++i) {
+  // build sensor frame geometries
+  for (auto i = 0u; i < m_impl->sensors.size(); ++i) {
     m_impl->sensor_geom.push_back(open3d::geometry::TriangleMesh::CreateCoordinateFrame());
   }
 
@@ -96,8 +88,12 @@ bool Visualizer::update(const VariableManager & vm)
 
   // update trajectory geometry
   if (m_impl->traj_geom) {
-    for (auto i = 0u; i < m_impl->traj_geom->points_.size(); ++i) {
-      const double t_i              = m_impl->traj_t0 + i * m_config.dt;
+    const double t0  = vm.t_min();
+    const double t1  = vm.t_max();
+    const double eps = 1e-8;
+    const double dt  = (t1 - t0) / static_cast<double>(m_config.num_traj_pts - 1);
+    for (auto i = 0u; i < m_config.num_traj_pts; ++i) {
+      const double t_i              = std::clamp(t0 + dt * i, t0 + eps, t1 - eps);
       const auto & P_WB_i           = std::get<0>(vm.P_WB(t_i));
       m_impl->traj_geom->points_[i] = P_WB_i.r3();
     }

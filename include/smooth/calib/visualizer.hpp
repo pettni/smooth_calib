@@ -20,8 +20,8 @@ public:
   /// @brief Settigns for visualizer
   struct Config
   {
-    /// @brief Spacing between trajectory points.
-    double dt{1};
+    /// @brief Number of trajectory points to plot
+    std::size_t num_traj_pts{200};
     /// @brief Wait for keypress before each step.
     bool wait_for_keypress{false};
 

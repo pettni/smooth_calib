@@ -138,7 +138,7 @@ int main()
     {gyro, camera},
     residuals,
     Visualizer::Config{
-      .dt                = 0.1,
+      .num_traj_pts      = 200,
       .wait_for_keypress = true,
     },
   };

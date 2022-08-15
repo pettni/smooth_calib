@@ -114,6 +114,16 @@ public:
   void update_x(const std::vector<RedVarVariant> & x);
 
   /**
+   * @brief Minimal spline time.
+   */
+  double t_min() const;
+
+  /**
+   * @brief Maximal spline time.
+   */
+  double t_max() const;
+
+  /**
    * @brief Evaluate kinematics at time instant.
    *
    * This function is called from Residuals.
