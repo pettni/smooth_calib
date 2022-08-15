@@ -2,12 +2,17 @@
 
 #include "smooth/calib/visualizer.hpp"
 
+#include <condition_variable>
+#include <iostream>
 #include <ranges>
+#include <thread>
 
 #include <fmt/ostream.h>
 #include <open3d/geometry/LineSet.h>
 #include <open3d/geometry/TriangleMesh.h>
 #include <open3d/visualization/visualizer/VisualizerWithKeyCallback.h>
+
+using namespace std::chrono_literals;
 
 namespace smooth::calib {
 
@@ -22,6 +27,12 @@ struct Visualizer::Impl
   std::shared_ptr<open3d::geometry::LineSet> sensortree_geom{};
   std::vector<std::shared_ptr<open3d::geometry::TriangleMesh>> sensor_geom{};
 
+  std::thread viz_thread;
+  std::atomic<bool> viz_canceled;
+
+  std::mutex cv_mtx;
+  std::condition_variable cv;
+  bool viz_pause;
   open3d::visualization::VisualizerWithKeyCallback viz;
 };
 
@@ -33,8 +44,6 @@ Visualizer::Visualizer(
 {
   m_impl->sensors   = sensors;
   m_impl->residuals = residuals;
-
-  m_impl->viz.CreateVisualizerWindow("Calibration");
 
   // figure relevant time interval for residuals
   // TODO this should probably come from variable manager
@@ -54,13 +63,6 @@ Visualizer::Visualizer(
     m_impl->traj_geom->lines_.resize(N_points - 1);
     for (auto i = 0u; i + 1 < N_points; ++i) { m_impl->traj_geom->lines_[i] = {i, i + 1}; }
     m_impl->traj_geom->PaintUniformColor({0., 0., 0.});
-    m_impl->viz.AddGeometry(m_impl->traj_geom);
-  }
-
-  // add residual geometries
-  for (const auto & residual : m_impl->residuals) {
-    auto residual_geom = residual->get_geometry();
-    if (residual_geom) { m_impl->viz.AddGeometry(residual_geom); }
   }
 
   // build and add sensor tree geometry
@@ -70,24 +72,23 @@ Visualizer::Visualizer(
     m_impl->sensortree_geom->lines_.resize(N_sensors);
     for (auto i = 0u; i < N_sensors; ++i) { m_impl->sensortree_geom->lines_[i] = {0, i}; }
     m_impl->sensortree_geom->PaintUniformColor({0.5, 0., 0.5});
-    m_impl->viz.AddGeometry(m_impl->sensortree_geom);
   }
 
   // build and add sensor frame geometries
   for (auto i = 0u; i < N_sensors; ++i) {
     m_impl->sensor_geom.push_back(open3d::geometry::TriangleMesh::CreateCoordinateFrame());
-    m_impl->viz.AddGeometry(m_impl->sensor_geom.back());
   }
 
-  // build and add geometry to show origin
-  auto axes     = std::make_shared<open3d::geometry::LineSet>();
-  axes->points_ = {{0., 0., 0.}, {10., 0., 0.}, {0., 10., 0.}, {0., 0., 10.}};
-  axes->lines_  = {{0, 1}, {0, 2}, {0, 3}};
-  axes->colors_ = {{1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.}};
-  m_impl->viz.AddGeometry(axes);
+  m_impl->viz_canceled = false;
+  m_impl->viz_pause    = false;
+  m_impl->viz_thread   = std::thread([this] { Visualizer::viz_loop(); });
 }
 
-Visualizer::~Visualizer() { m_impl->viz.DestroyVisualizerWindow(); }
+Visualizer::~Visualizer()
+{
+  m_impl->viz_canceled = true;
+  if (m_impl->viz_thread.joinable()) { m_impl->viz_thread.join(); }
+}
 
 bool Visualizer::update(const VariableManager & vm)
 {
@@ -118,22 +119,64 @@ bool Visualizer::update(const VariableManager & vm)
 
   m_impl->viz.UpdateGeometry();
 
-  if (m_config.wait_for_keypress) {
-
-    std::atomic<bool> key_pressed = false;
-    const auto f_cb               = [&key_pressed](open3d::visualization::Visualizer *) {
-      key_pressed = true;
-      return false;
-    };
-
-    m_impl->viz.RegisterKeyCallback(GLFW_KEY_SPACE, f_cb);
-
-    while (!key_pressed) { m_impl->viz.WaitEvents(); }
-  } else {
-    return m_impl->viz.WaitEvents();
+  if (!m_impl->viz_canceled && m_config.wait_for_keypress) {
+    std::cout << "[Paused] Press SPACE in viz window to continue... ";
+    std::cout.flush();
+    {
+      std::unique_lock lock(m_impl->cv_mtx);
+      m_impl->viz_pause = true;
+      m_impl->cv.wait(lock, [this] { return !m_impl->viz_pause; });
+    }
+    std::cout << "OK" << std::endl;
   }
 
-  return true;
+  return m_impl->viz_canceled;
+}
+
+void Visualizer::viz_loop()
+{
+  m_impl->viz.CreateVisualizerWindow("Calibration");
+
+  // build and add geometry to show origin
+  auto axes     = std::make_shared<open3d::geometry::LineSet>();
+  axes->points_ = {{0., 0., 0.}, {10., 0., 0.}, {0., 10., 0.}, {0., 0., 10.}};
+  axes->lines_  = {{0, 1}, {0, 2}, {0, 3}};
+  axes->colors_ = {{1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.}};
+  m_impl->viz.AddGeometry(axes);
+
+  // add all geometries
+  if (m_impl->traj_geom) { m_impl->viz.AddGeometry(m_impl->traj_geom); };
+  if (m_impl->sensortree_geom) { m_impl->viz.AddGeometry(m_impl->sensortree_geom); }
+  for (const auto & x : m_impl->sensor_geom) { m_impl->viz.AddGeometry(x); }
+  for (const auto & residual : m_impl->residuals) {
+    auto residual_geom = residual->get_geometry();
+    if (residual_geom) { m_impl->viz.AddGeometry(residual_geom); }
+  }
+
+  m_impl->viz.GetViewControl().SetUp({0., 0., 1.});
+  m_impl->viz.GetViewControl().SetFront({1, 1, 1});
+  m_impl->viz.GetViewControl().SetLookat({10, 10, 10});
+
+  const auto f_cb = [this](open3d::visualization::Visualizer *) {
+    {
+      std::unique_lock lock(m_impl->cv_mtx);
+      m_impl->viz_pause = false;
+    }
+
+    m_impl->cv.notify_all();
+    return false;
+  };
+  m_impl->viz.RegisterKeyCallback(GLFW_KEY_SPACE, f_cb);
+
+  while (!m_impl->viz_canceled) {
+    if (!m_impl->viz.PollEvents()) {
+      m_impl->viz_canceled = true;
+      f_cb(&m_impl->viz);  // unpause if currently paused
+      break;
+    }
+  }
+
+  m_impl->viz.DestroyVisualizerWindow();
 }
 
 }  // namespace smooth::calib

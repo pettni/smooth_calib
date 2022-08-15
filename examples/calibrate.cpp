@@ -142,7 +142,6 @@ int main()
       .wait_for_keypress = true,
     },
   };
-  viz.update(cal.vm());
 
   auto callback = [&](const auto & x_cur) { viz.update(cal.vm()); };
 

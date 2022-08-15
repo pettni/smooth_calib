@@ -41,18 +41,27 @@ public:
     const std::vector<std::shared_ptr<const Residual>> & residuals,
     const Config & config = Config::Default());
 
+  /**
+   * @brief Destructor.
+   */
   ~Visualizer();
 
   /**
    * @brief Update visualization.
    *
    * @param vm variable manager.
+   * @return true if visualization window is closed.
    *
-   * @return true if window is still open.
+   * @note blocks until keypress if Config::wait_for_keypress = true.
    */
   bool update(const VariableManager & vm);
 
 private:
+  /**
+   * @brief Visualization loop running in separate thread.
+   */
+  void viz_loop();
+
   struct Impl;
   std::unique_ptr<Impl> m_impl;
 

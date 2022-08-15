@@ -50,13 +50,13 @@ SolveResult solve(auto && f, auto && x, auto && cb, const SolveOptions & opts = 
     // evaluate residuals and jacobian
     const auto [r, J] = diff::dr<1, D>(f, x);
 
-    // execute callback on current solution
-    std::invoke(cb, x);
-
     if (opts.verbose && iter == 0) {
       fmt::print("{0:x^69s}\n{1:x^69s}\n{0:x^69s}\n", "", "   NLS SOLVER   ");
       fmt::print("Optimizing {} residuals in {} degrees of freedom\n", J.rows(), J.cols());
     }
+
+    // execute callback on current solution
+    std::invoke(cb, x);
 
     // diagonal scaling parameters
     static constexpr auto clamper = [](double el) { return std::clamp(el, 1e-6, 1e32); };
