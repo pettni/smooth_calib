@@ -39,19 +39,19 @@ std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges
   return {n, mu, n == 0 ? c : c / n};
 }
 
-std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps)
+std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps, const Eigen::Index i)
 {
   const auto [n, mu, S] = covariance(ps);
 
   const Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> saes(S);
-  const Eigen::Matrix3d dldS = saes.eigenvectors().col(0) * saes.eigenvectors().col(0).transpose();
+  const Eigen::Matrix3d dldS = saes.eigenvectors().col(i) * saes.eigenvectors().col(i).transpose();
 
   const auto dldp = [n = n, mu = mu, &dldS](const Eigen::Vector3d & p) -> Eigen::RowVector3d {
     return 2 * (p - mu).transpose() * dldS / static_cast<double>(n);
   };
   const auto dldps = ps | std::views::transform(dldp);
 
-  return {saes.eigenvalues().x(), std::vector(std::ranges::begin(dldps), std::ranges::end(dldps))};
+  return {saes.eigenvalues()(i), std::vector(std::ranges::begin(dldps), std::ranges::end(dldps))};
 }
 
 auto rotation_align_points(

@@ -59,22 +59,24 @@ TEST(Math, dlambda_dps)
   Eigen::Matrix<double, 10, 3> ps;
   std::srand(5);
 
-  for (auto i = 0u; i < 5; ++i) {
-    ps.setRandom();
+  for (Eigen::Index lambda_I = 0; lambda_I < 2; ++lambda_I) {
+    for (auto i = 0u; i < 5; ++i) {
+      ps.setRandom();
 
-    const auto [l_min, dl_dps] = dlambda_dps(ps.rowwise());
+      const auto [l_I, dl_dps] = dlambda_dps(ps.rowwise(), lambda_I);
 
-    const auto f_diff = [&](const Eigen::VectorXd & var) -> double {
-      Eigen::Matrix<double, 10, 3> X = var.reshaped(10, 3);
-      return std::get<0>(dlambda_dps(X.rowwise()));
-    };
+      const auto f_diff = [&](const Eigen::VectorXd & var) -> double {
+        Eigen::Matrix<double, 10, 3> X = var.reshaped(10, 3);
+        return std::get<0>(dlambda_dps(X.rowwise(), lambda_I));
+      };
 
-    const auto [unused, dl] =
-      smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(ps.reshaped()));
+      const auto [unused, dl] =
+        smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(ps.reshaped()));
 
-    Eigen::Matrix<double, 10, 3> dl_dps_num = dl.reshaped(10, 3);
+      Eigen::Matrix<double, 10, 3> dl_dps_num = dl.reshaped(10, 3);
 
-    for (auto j = 0u; j < 10; ++j) { ASSERT_TRUE(dl_dps[j].isApprox(dl_dps_num.row(j), 1e-3)); }
+      for (auto j = 0u; j < 10; ++j) { ASSERT_TRUE(dl_dps[j].isApprox(dl_dps_num.row(j), 1e-3)); }
+    }
   }
 }
 

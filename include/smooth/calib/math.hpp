@@ -49,11 +49,12 @@ Eigen::VectorXd colwise_norm(const Eigen::SparseMatrix<double> & M);
 std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges::range auto && ps);
 
 /**
- * @brief Calculate smallest eigenvalue λ = λ_min(Σ) of the covariance matrix Σ for a set of points
+ * @brief Calculate i:th eigenvalue λ = λ_i(Σ) of the covariance matrix Σ for a set of points
  * \p ps, and the derivative dλ/dp w.r.t. each point p in \p ps.
  *
  * @param ps range of Vector3d-like points.
- * @return {λ, {dλ/dp0, ..., dλ/dpk, ...}}
+ * @param i target i:th smallest eigenvalue (i=0 targets smallest eigenvalue).
+ * @return {λ, {dλ/dp0, ..., dλ/dpk, ...}}.
  *
  * @warning Unclear if accurate for covariance matrices with repeated eigenvalues.
  *
@@ -63,7 +64,8 @@ std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges
  * const auto [l, dldps] = dlambda_dps(M.rowwise());
  * @endcode
  */
-std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps);
+std::pair<double, std::vector<Eigen::RowVector3d>>
+dlambda_dps(std::ranges::range auto && ps, const Eigen::Index i = 0);
 
 /**
  * @brief Find rotation that aligns point pairs.
