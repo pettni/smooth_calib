@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <memory>
 #include <variant>
 
 #include <smooth/se3.hpp>
@@ -57,6 +58,22 @@ public:
     if (::smooth::dof(m_prior_val) != ::smooth::dof(prior_std)) {
       throw std::runtime_error("Invalid variable dimension: dof(val) != dof(std)");
     }
+  }
+
+  /**
+   * @brief Create a fixed variable (standard deviation = -1 for all dof's).
+   */
+  static std::shared_ptr<Var> Create(const X & prior_val, const Eigen::VectorXd & prior_std)
+  {
+    return std::make_shared<Var>(prior_val, prior_std);
+  }
+
+  /**
+   * @brief Create a fixed variable (standard deviation = -1 for all dof's).
+   */
+  static std::shared_ptr<Var> CreateFixed(const X & prior_val)
+  {
+    return std::make_shared<Var>(prior_val, Eigen::VectorXd::Constant(smooth::dof(prior_val), -1));
   }
 
   /**

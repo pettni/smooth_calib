@@ -45,10 +45,7 @@ public:
       Tangent<SE3d> v_S;
       /// @brief Sensor body acceleration.
       Tangent<SE3d> a_S;
-    };
-
-    /// @brief Sensor kinematics.
-    Kinematics kin;
+    } kin;
     /// @brief Sensor intrinsics.
     VecXd intr;
     /// @brief Extra variable.
@@ -59,7 +56,6 @@ public:
 
   //!@{
   //! Overrides
-  void glob_func();
   Eigen::Index n_y() const override;
   std::pair<double, double> t_lim() const override;
   std::vector<const VarBase *> variables() const override;
@@ -131,9 +127,23 @@ public:
   /**
    * @brief Update measurement with a randomized result from the internal measurement model
    *
+   * @param kin kinematics information.
+   * @param std standard deviation to use in sampling.
+   * @param rng random number generator.
+   * @param std_store standard deviation to store in measurement.
+   *
    * @note Uses the prior values for sensor and extra variables.
    *
    * @note For testing purposes.
+   */
+  void sample_inplace(
+    const EvalData::Kinematics & kin,
+    const VecXd & std,
+    std::default_random_engine & eng,
+    const VecXd & std_store);
+
+  /**
+   * @brief As above, but store sampling standard deviation.
    */
   void sample_inplace(
     const EvalData::Kinematics & kin, const VecXd & std, std::default_random_engine & eng);

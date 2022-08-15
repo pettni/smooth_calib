@@ -194,7 +194,10 @@ std::optional<MatXd> Measurement::dh_dintr(const EvalData &) const { return {}; 
 std::optional<MatXd> Measurement::dh_dextra(const EvalData &) const { return {}; }
 
 void Measurement::sample_inplace(
-  const EvalData::Kinematics & kin, const VecXd & std, std::default_random_engine & eng)
+  const EvalData::Kinematics & kin,
+  const VecXd & std,
+  std::default_random_engine & eng,
+  const VecXd & std_store)
 {
   if (n_y() != static_cast<Eigen::Index>(std.size())) {
     throw std::runtime_error("Invalid noise size");
@@ -213,7 +216,13 @@ void Measurement::sample_inplace(
 
   m_t_S      = kin.t_S;
   m_y        = h(data) + noise;
-  m_sqrt_inf = std.cwiseMax(1e-10).cwiseInverse().asDiagonal();
+  m_sqrt_inf = std_store.cwiseMax(1e-10).cwiseInverse().asDiagonal();
+}
+
+void Measurement::sample_inplace(
+  const EvalData::Kinematics & kin, const VecXd & std, std::default_random_engine & eng)
+{
+  sample_inplace(kin, std, eng, std);
 }
 
 }  // namespace smooth::calib

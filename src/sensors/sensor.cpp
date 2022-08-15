@@ -5,9 +5,9 @@
 namespace smooth::calib {
 
 Sensor::Sensor(std::string name, int n_intr)
-    : m_name(std::move(name)), m_t_BS(std::make_shared<Var<double>>(0., VecXd::Ones(1))),
-      m_P_BS(std::make_shared<Var<SE3d>>(SE3d::Identity(), VecXd::Ones(6))),
-      m_intr(std::make_shared<Var<VecXd>>(VecXd::Zero(n_intr), VecXd::Ones(n_intr)))
+    : m_name(std::move(name)), m_t_BS(Var<double>::Create(0., VecXd::Ones(1))),
+      m_P_BS(Var<SE3d>::Create(SE3d::Identity(), VecXd::Ones(6))),
+      m_intr(Var<VecXd>::Create(VecXd::Zero(n_intr), VecXd::Ones(n_intr)))
 {}
 
 Sensor::~Sensor() = default;

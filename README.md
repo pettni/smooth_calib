@@ -40,6 +40,7 @@ ROADMAP
   - [x] Objective
   - [x] Math: derivatives of smallest eigenvalue
   - [x] Derivative
+  - [ ] Option to minimize second smallest eigenvalue (might be good for edge features)
 - [x] Solve optimization problem
   - [x] Prior residuals type
      - [x] Implementation
@@ -78,37 +79,18 @@ PRE-INTEGRATION: QUEST fusion of attitude (needs magnetometer..). It's like a fi
 VALIDATION
   - [ ] Test pre-integration
   - [ ] Is lidar strategy good? Generate artificial data and test.
+  - [ ] Tests of dynamics + single type of measurement
 
 VISUALIZATION
- - Add update as callback in solver.
- - Base class Visualizable..?
+ - [x] Trajectory
+ - [x] Threading
+ - [x] Sensors
+ - [ ] NDT residual
+ - [ ] Landmarks
+ - [ ] Use App interface instead of Visualizer: https://github.com/isl-org/Open3D/blob/master/examples/cpp/MultipleWindows.cpp
 
-
-Variable manager:
-  - Trajectory
-
-Sensors:
-  - Frame
-
-NDT residual:
-  - Pointcloud
-
-Landmark residual:
-  - Landmarks as ball, show all rays
-
-
- VARIABLES
-  - [ ] Trajectory: plot 3d curve, attach frames at regular intervals [variable manager]
-  - [ ] Sensors: plot w.r.t. trajectory at t = 0
-     - Option to also plot trajectory of each frame.
- RESIDUALS:
-    - [ ] NDT: pointcloud [residual]
-    - [ ] Landmarks: show landmark as ball, show all rays [should intersect at ball] [residual]
-    - [ ] Dynamics: color of curve (green = good fit, red = bad fit) [residual]
-    - [ ] IMU: color of frame curve
-
-INTERFACE
-  - Problem defined in yaml files
+INTERFACE:
+ - [ ] Rosbag + YAML config -> calibrate
 
 INITIALIZATION
 ==============
