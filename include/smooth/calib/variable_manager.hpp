@@ -66,8 +66,9 @@ public:
   void insert(const VarBase * var);
 
   /**
-   * @brief Build variable index. This should be done after adding all variables, and before calling
-   * the methords below.
+   * @brief Build variable index.
+   *
+   * @warn Must be called after inserting all variables, and before calling the methords below.
    */
   void build_index();
 
@@ -205,15 +206,15 @@ private:
   // Range of spline coefficients that define spline value at time t_B.
   std::tuple<double, std::vector<const VarBase *>> get_kin(double t_B) const;
 
-  double m_kin_t0;
-  double m_kin_dt;
+  Config m_config;
+
   std::vector<Var<SE3d>> m_kin_vars;
+  double m_kin_t0;
 
-  bool m_fix_tra0, m_fix_rot0;
-
+  // variable index properties
+  bool m_updated_index{false};
   std::size_t m_nvars{};
   Eigen::Index m_ndofs{};
-  bool m_updated_index{false};
   std::unordered_map<const VarBase *, VarInfo> m_varindex{};
 };
 

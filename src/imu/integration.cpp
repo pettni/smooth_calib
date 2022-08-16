@@ -47,8 +47,6 @@ struct ImuIntegrator::Impl
   runge_kutta4<CovT, double, CovT, double, vector_space_algebra> stepper_cov{};
 };
 
-ImuIntegrator::ImuIntegrator() : m_config(Config{}), m_impl(std::make_unique<Impl>()) {}
-
 ImuIntegrator::ImuIntegrator(const Config & config)
     : m_config(config), m_impl(std::make_unique<Impl>())
 {}

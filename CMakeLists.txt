@@ -29,6 +29,7 @@ add_library(calib SHARED
   src/residuals/measurements/acceleration.cpp
   src/residuals/measurements/dynamics_measurement.cpp
   src/residuals/measurements/landmark_pixel.cpp
+  src/residuals/measurements/magnetic_field.cpp
   src/residuals/measurements/measurement.cpp
   src/residuals/measurements/rate.cpp
   src/residuals/ndt_residual.cpp
@@ -39,6 +40,7 @@ add_library(calib SHARED
   src/sensors/dynamics.cpp
   src/sensors/gyro.cpp
   src/sensors/lidar.cpp
+  src/sensors/magnetometer.cpp
   src/sensors/sensor.cpp
   src/sensors/three_axis_sensor.cpp
   src/solver/trust_region_solver.cpp

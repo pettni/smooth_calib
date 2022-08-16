@@ -37,19 +37,17 @@ public:
     double acc_lin_cov{1.};  /// integration covariance
     double orient_cov{1.};   /// covariance for orientation update
     bool use_joseph{true};   /// use Joseph update
+                             ///
+    /// @brief Factory returning default-constructed Config.
+    static Config Default() { return Config{}; }
   };
-
-  /**
-   * @brief Constructor with default parameters.
-   */
-  ImuIntegrator();
 
   /**
    * @brief Constructor.
    *
    * @param config integrator parameters.
    */
-  ImuIntegrator(const Config & config);
+  ImuIntegrator(const Config & config = Config::Default());
 
   /**
    * @brief Destructor.

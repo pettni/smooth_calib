@@ -6,6 +6,7 @@
 #include <smooth/calib/residuals/measurements/acceleration.hpp>
 #include <smooth/calib/residuals/measurements/dynamics_measurement.hpp>
 #include <smooth/calib/residuals/measurements/landmark_pixel.hpp>
+#include <smooth/calib/residuals/measurements/magnetic_field.hpp>
 #include <smooth/calib/residuals/measurements/rate.hpp>
 #include <smooth/calib/residuals/ndt_residual.hpp>
 #include <smooth/calib/residuals/prior_residual.hpp>
@@ -162,11 +163,10 @@ const auto test_values = []() -> std::vector<TestValueType> {
   auto acc = std::make_shared<Accelerometer>();
   auto gyr = std::make_shared<Gyro>();
   auto cam = std::make_shared<Camera>();
+  auto mag = std::make_shared<Magnetometer>();
   gyr->set_P_BS(acc->P_BS());
   gyr->set_t_BS(acc->t_BS());
   gyr->set_intr(acc->intr());
-
-  // acc->t_BS()->prior_std().setConstant(-1);  // don't have jerk, so this derivative is incorrect
 
   // extra vars
   auto lm = std::make_shared<Var<VecXd>>(VecXd{{1, 2, 3}}, VecXd::Ones(3));
@@ -176,11 +176,14 @@ const auto test_values = []() -> std::vector<TestValueType> {
   rate_res->sample_inplace(kin, VecXd::Ones(rate_res->n_y()), rng);
   auto acc_res = std::make_shared<Acceleration>(acc);
   acc_res->sample_inplace(kin, VecXd::Ones(acc_res->n_y()), rng);
+  auto mag_res = std::make_shared<MagneticField>(mag);
+  mag_res->sample_inplace(kin, VecXd::Ones(mag_res->n_y()), rng);
   auto landmark_res = std::make_shared<LandMarkPixel>(cam, lm);
   landmark_res->sample_inplace(kin, VecXd::Ones(landmark_res->n_y()), rng);
 
   ret.push_back({rate_res, "rate"});
   ret.push_back({acc_res, "acc"});
+  ret.push_back({mag_res, "mag"});
   ret.push_back({landmark_res, "landmark"});
 
   /// DYNAMICS RESIDUAL

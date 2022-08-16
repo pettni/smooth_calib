@@ -8,6 +8,7 @@ One-shot calibration for:
 Currently supported sensors/residuals include:
  * Gyro
  * Accelerometer
+ * Magnetometer
  * Pinhole camera (projected landmarks)
  * Pointclouds
 
@@ -20,6 +21,7 @@ ROADMAP
   - [x] Accelerometer
   - [x] Gyro
   - [x] Projected landmarks (pinhole)
+  - [x] Mangetometer (ENU)
   - [ ] Projected landmark arrays [e.g. calibration board] (pinhole)
   - [x] Pointcloud
   - [x] Vehicle dynamics
