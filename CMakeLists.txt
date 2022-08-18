@@ -13,6 +13,7 @@ find_package(Open3D REQUIRED)
 find_package(autodiff REQUIRED)
 find_package(fmt REQUIRED)
 find_package(smooth REQUIRED)
+find_package(yaml-cpp REQUIRED)
 
 # ---------------------------------------------------------------------------------------
 # TARGETS
@@ -20,6 +21,7 @@ find_package(smooth REQUIRED)
 
 add_library(calib SHARED
   src/calibrator.cpp
+  src/config.cpp
   src/imu/integration.cpp
   src/losses/huber.cpp
   src/losses/loss.cpp
@@ -47,11 +49,14 @@ add_library(calib SHARED
   src/solver/trust_region_strategy.cpp
   src/variable_manager.cpp
   src/visualizer.cpp
+  src/yaml.cpp
 )
 target_include_directories(calib
 PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
+PRIVATE
+  ${YAML_CPP_INCLUDE_DIR}
 )
 target_link_libraries(calib
 PUBLIC
@@ -61,6 +66,7 @@ PUBLIC
 PRIVATE
   autodiff::autodiff
   Open3D::Open3D
+  ${YAML_CPP_LIBRARIES}
 )
 target_compile_options(calib
 PRIVATE

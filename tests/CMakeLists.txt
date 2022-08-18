@@ -56,3 +56,11 @@ gtest_discover_tests(test_imu)
 add_executable(test_calibrate_converge test_calibrate_converge.cpp)
 target_link_libraries(test_calibrate_converge PRIVATE TestConfig)
 gtest_discover_tests(test_calibrate_converge)
+
+add_executable(test_config test_config.cpp)
+target_link_libraries(test_config PRIVATE TestConfig ${YAML_CPP_LIBRARIES})
+gtest_discover_tests(test_config)
+
+add_executable(test_yaml test_yaml.cpp)
+target_link_libraries(test_yaml PRIVATE TestConfig ${YAML_CPP_LIBRARIES})
+gtest_discover_tests(test_yaml)
