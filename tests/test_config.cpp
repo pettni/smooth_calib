@@ -34,7 +34,7 @@ sensors:
     clock: clock1
     intrinsics: camera_intrinsics
 data_sources:
-  - !RosBagConfig
+  - !RosbagSourceConfig
     filename: my_rosbag
     topics:
       - topic_name: topic_name1
@@ -56,6 +56,9 @@ data_sources:
   ASSERT_EQ(config.sensors.at("sensor1").index(), 3);
   ASSERT_EQ(config.sensors.at("sensor2").index(), 1);
   ASSERT_EQ(config.data_sources.size(), 1);
-  ASSERT_TRUE(config.data_sources[0].t_len.has_value());
-  ASSERT_EQ(config.data_sources[0].t_len.value(), std::chrono::seconds(4));
+
+  auto rbconfig = std::get<smooth::calib::RosbagSource::Config>(config.data_sources[0]);
+  ASSERT_FALSE(rbconfig.t_beg.has_value());
+  ASSERT_TRUE(rbconfig.t_len.has_value());
+  ASSERT_EQ(rbconfig.t_len.value(), std::chrono::seconds(4));
 }

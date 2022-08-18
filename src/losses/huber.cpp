@@ -3,7 +3,6 @@
 #include "smooth/calib/losses/huber.hpp"
 
 #include <cmath>
-#include <iostream>
 
 namespace smooth::calib {
 

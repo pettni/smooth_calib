@@ -8,12 +8,14 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(BUILD_EXAMPLES "Build the examples." OFF)
 option(BUILD_TESTS "Build the tests." OFF)
 
-find_package(Eigen3 3.4 REQUIRED)
-find_package(Open3D REQUIRED)
-find_package(autodiff REQUIRED)
-find_package(fmt REQUIRED)
-find_package(smooth REQUIRED)
-find_package(yaml-cpp REQUIRED)
+find_package(Eigen3 3.4 CONFIG REQUIRED)
+find_package(Open3D CONFIG REQUIRED)
+find_package(autodiff CONFIG REQUIRED)
+find_package(fmt CONFIG REQUIRED)
+find_package(smooth CONFIG REQUIRED)
+find_package(yaml-cpp CONFIG REQUIRED)
+find_package(rosbag2_cpp CONFIG REQUIRED)
+find_package(sensor_msgs CONFIG REQUIRED)
 
 # ---------------------------------------------------------------------------------------
 # TARGETS
@@ -22,6 +24,8 @@ find_package(yaml-cpp REQUIRED)
 add_library(calib SHARED
   src/calibrator.cpp
   src/config.cpp
+  src/data_sources/data_source.cpp
+  src/data_sources/rosbag_source.cpp
   src/imu/integration.cpp
   src/losses/huber.cpp
   src/losses/loss.cpp
@@ -64,9 +68,11 @@ PUBLIC
   fmt::fmt
   smooth::smooth
 PRIVATE
-  autodiff::autodiff
-  Open3D::Open3D
   ${YAML_CPP_LIBRARIES}
+  Open3D::Open3D
+  autodiff::autodiff
+  rosbag2_cpp::rosbag2_cpp
+  sensor_msgs::sensor_msgs__rosidl_typesupport_cpp
 )
 target_compile_options(calib
 PRIVATE

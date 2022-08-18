@@ -1,10 +1,9 @@
 #include "smooth/calib/config.hpp"
 
-#include <iostream>
-
 #include <boost/hana.hpp>
 #include <yaml-cpp/yaml.h>
 
+#include "smooth/calib/data_sources/rosbag_source.hpp"
 #include "smooth/calib/detail/yaml_impl.hpp"
 #include "smooth/calib/yaml.hpp"
 
@@ -51,8 +50,18 @@ struct YAML::variant_type_names<smooth::calib::SensorConfig>
   };
 };
 
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosBagConfig::Topic, topic_name, topic_type, sensor_name);
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosBagConfig, filename, topics, t_beg, t_len);
+// clang-format off
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Topic, topic_name, topic_type, sensor_name);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config, filename, topics, t_beg, t_len);
+// clang-format on
+
+template<>
+struct YAML::variant_type_names<smooth::calib::DataSourceConfig>
+{
+  inline static const std::unordered_map<std::string, smooth::calib::DataSourceConfig> value{
+    {"!RosbagSourceConfig", smooth::calib::RosbagSource::Config{}},
+  };
+};
 
 // BOOAT_HANA_ADAPT_STRUCT(smooth::calib::CalibrationConfig, variables, sensors, data_sources);
 
@@ -71,7 +80,7 @@ CalibrationConfig CalibrationConfig::Create(const YAML::Node & yaml)
   }
 
   for (const auto & node : yaml["data_sources"]) {
-    ret.data_sources.push_back(node.as<RosBagConfig>());
+    ret.data_sources.push_back(node.as<DataSourceConfig>());
   }
 
   return ret;

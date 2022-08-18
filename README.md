@@ -93,6 +93,7 @@ VISUALIZATION
 
 INTERFACE:
  - [ ] Rosbag + YAML config -> calibrate
+ - [ ] Read prior frames from rosbag TF
 
 INITIALIZATION
 ==============

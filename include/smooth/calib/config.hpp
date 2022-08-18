@@ -18,6 +18,7 @@
 #include <smooth/se3.hpp>
 
 #include "calibrator.hpp"
+#include "data_sources/rosbag_source.hpp"
 
 namespace YAML {
 class Node;
@@ -136,65 +137,14 @@ using SensorConfig = std::variant<
 // clang-format on
 
 ///////////////////////////////////////////////////
-////                 DATA TYPES                ////
-///////////////////////////////////////////////////
-
-template<std::size_t N>
-struct RnSample
-{
-  /// @brief Time when sample was collected.
-  std::chrono::nanoseconds t_S;
-  /// @brief Measurement value [SI units].
-  Eigen::Vector<double, N> y;
-};
-
-// clang-format off
-using Sample = std::variant<
-  RnSample<2>,
-  RnSample<3>
->;
-// clang-format on
-
-struct SingleSensorData
-{
-  /// @brief Name of sensor that collected the data.
-  std::string sensor{};
-  /// @brief Data collected by sensor.
-  std::vector<Sample> data{};
-};
-
-// clang-format off
-using SensorData = std::variant<
-  SingleSensorData
->;
-// clang-format on
-
-///////////////////////////////////////////////////
 ////        DATA SOURCE CONFIGURAITON         /////
 ///////////////////////////////////////////////////
 
-struct RosBagConfig
-{
-  /// @brief Rosbag filename.
-  std::filesystem::path filename{};
-
-  struct Topic
-  {
-    /// @brief Topic name
-    std::string topic_name{};
-    /// @brief Topic type
-    std::string topic_type{};
-    /// @brief Sensor name. If unset, topic frame name is used to identify sensor.
-    std::optional<std::string> sensor_name{};
-  };
-
-  /// @brief Topics to read.
-  std::vector<Topic> topics{};
-  /// @brief Time to start reading (measured from first time in bag). If unset, read from beginning.
-  std::optional<std::chrono::milliseconds> t_beg{};
-  /// @brief Length of time to read (measured from t_beg). If unset, read until end.
-  std::optional<std::chrono::milliseconds> t_len{};
-};
+// clang-format off
+using DataSourceConfig = std::variant<
+  RosbagSource::Config
+>;
+// clang-format on
 
 ///////////////////////////////////////////////////
 ////        CALIBRATION CONFIGURAITON         /////
@@ -207,7 +157,7 @@ struct CalibrationConfig
   /// @brief Sensors.
   std::unordered_map<std::string, SensorConfig> sensors{};
   /// @brief Data sources.
-  std::vector<RosBagConfig> data_sources{};
+  std::vector<DataSourceConfig> data_sources{};
   /// @brief Calibration settings.
   Calibrator::Config config{};
 
