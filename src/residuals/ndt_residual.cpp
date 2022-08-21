@@ -143,6 +143,8 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
           all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 1}, IJK)]),
           all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 1}, IJK)]),
         };
+        if (std::ranges::size(bcluster) <= 3) { continue; }  // three points or fewer gives a smallest eigenvalue = 0
+
         const auto point_view = bcluster | join | transform(&TransformedPoint::p_A);
         const auto [n, mu, S] = covariance(point_view);
         Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver(S);
@@ -195,6 +197,8 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
           all(buckets[midx_to_idx({nx + 0, ny + 1, nz + 1}, IJK)]),
           all(buckets[midx_to_idx({nx + 1, ny + 1, nz + 1}, IJK)]),
         };
+        if (std::ranges::size(bcluster) <= 3) { continue; }  // three points or fewer gives a smallest eigenvalue = 0
+
         const auto point_view = bcluster | join | transform(&TransformedPoint::p_A);
         const auto idx_view   = bcluster | join | transform(&TransformedPoint::idx);
 

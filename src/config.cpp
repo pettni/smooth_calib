@@ -63,6 +63,9 @@ struct YAML::variant_type_names<smooth::calib::DataSourceConfig>
   };
 };
 
+template bool YAML::convert<smooth::calib::RosbagSource::Config>::decode(
+  const Node &, smooth::calib::RosbagSource::Config &);
+
 // BOOAT_HANA_ADAPT_STRUCT(smooth::calib::CalibrationConfig, variables, sensors, data_sources);
 
 namespace smooth::calib {

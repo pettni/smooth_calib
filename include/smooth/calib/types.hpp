@@ -23,6 +23,8 @@ using VarVariant = std::variant<double, VecXd, SE3d>;
 /// @brief Allowed reduced variables
 using RedVarVariant = std::variant<VecXd, SO3d, SE3d>;
 /// @brief 3-Vector
+using Vec2d = Eigen::Vector2d;
+/// @brief 3-Vector
 using Vec3d = Eigen::Vector3d;
 /// @brief 6-Vector
 using Vec6d = Eigen::Vector<double, 6>;

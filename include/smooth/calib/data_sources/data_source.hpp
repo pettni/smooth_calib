@@ -7,22 +7,29 @@
 #include <vector>
 
 #include <Eigen/Core>
+#include <smooth/se3.hpp>
+
+#include "../types.hpp"
 
 namespace smooth::calib {
 
-template<std::size_t N>
-struct RnSample
+template<typename SampleDataType>
+struct TypedSample
 {
   /// @brief Time when sample was collected.
   std::chrono::nanoseconds t_S;
   /// @brief Measurement value [SI units].
-  Eigen::Vector<double, N> y;
+  SampleDataType y;
 };
 
+template<typename SampleDataType>
+using TypedTimeSeries = std::vector<TypedSample<SampleDataType>>;
+
 // clang-format off
-using Sample = std::variant<
-  RnSample<2>,
-  RnSample<3>
+using TimeSeries = std::variant<
+  TypedTimeSeries<Vec2d>,
+  TypedTimeSeries<Vec3d>,
+  TypedTimeSeries<SE3d>
 >;
 // clang-format on
 
@@ -31,7 +38,7 @@ struct SingleSensorData
   /// @brief Name of sensor that collected the data.
   std::string sensor{};
   /// @brief Data collected by sensor.
-  std::vector<Sample> data{};
+  TimeSeries data{};
 };
 
 // clang-format off

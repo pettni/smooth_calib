@@ -36,7 +36,19 @@ int main(int argc, const char ** argv)
 
   smooth::calib::RosbagSource rb(config);
 
-  const auto data = rb.read();
+  const auto datasets = rb.read();
+
+  for (const auto & dataset : datasets) {
+    const auto & ss_dataset = std::get<smooth::calib::SingleSensorData>(dataset);
+
+    fmt::print("NEW DATASET FOR SENSOR {}\n", ss_dataset.sensor);
+
+    const auto & r3_data =
+      std::get<smooth::calib::TypedTimeSeries<smooth::calib::Vec3d>>(ss_dataset.data);
+    for (const auto & sample : r3_data) {
+      fmt::print("{}: {}, {}, {}\n", sample.t_S.count(), sample.y.x(), sample.y.y(), sample.y.z());
+    }
+  }
 
   return EXIT_SUCCESS;
 }

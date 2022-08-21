@@ -9,7 +9,7 @@ namespace smooth::calib {
 /**
  * @brief Dynamics with derivatives handled through automatic differentiation.
  *
- * f: (R, SE3, R6, Rk)
+ * f: (R, SE3, R6, Rk) -> R6
  *
  * @tparam F type with differentiable operator() that defines ODE.
  */

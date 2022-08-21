@@ -12,10 +12,12 @@ find_package(Eigen3 3.4 CONFIG REQUIRED)
 find_package(Open3D CONFIG REQUIRED)
 find_package(autodiff CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
-find_package(smooth CONFIG REQUIRED)
-find_package(yaml-cpp CONFIG REQUIRED)
+find_package(geometry_msgs CONFIG REQUIRED)
+find_package(nav_msgs CONFIG REQUIRED)
 find_package(rosbag2_cpp CONFIG REQUIRED)
 find_package(sensor_msgs CONFIG REQUIRED)
+find_package(smooth CONFIG REQUIRED)
+find_package(yaml-cpp CONFIG REQUIRED)
 
 # ---------------------------------------------------------------------------------------
 # TARGETS
@@ -71,6 +73,8 @@ PRIVATE
   ${YAML_CPP_LIBRARIES}
   Open3D::Open3D
   autodiff::autodiff
+  geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
+  nav_msgs::nav_msgs__rosidl_typesupport_cpp
   rosbag2_cpp::rosbag2_cpp
   sensor_msgs::sensor_msgs__rosidl_typesupport_cpp
 )

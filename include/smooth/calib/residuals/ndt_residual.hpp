@@ -11,7 +11,7 @@ namespace smooth::calib {
  * @brief Residual that aligns pointcloud via the Normal Distribution Transform.
  *
  * The residual takes in a time-stamped pointcloud \f$ \{ (t^i_S, p^i_S) \}_i \f$. 3D space is
- * partitioned into \f$ N_x N_y N_z \f$ buckets and each point is transformed into an into an
+ * partitioned into \f$ N_x N_y N_z \f$ buckets and each point is transformed into an
  * analysis frame \f$ A \f$ via  \f$ p_A^i = P_{AW} P_{WB}(t_{BS} + t^i_S) P_{BS} p^i_S \f$ and
  * assigned to a bucket. For each 2x2x2 bucket cluster \f$ (i,j,k) \f$ a normal distribution \f$
  * (\mu_{ijk}, \Sigma_{ijk}) \f$ is estimated. The residual is then the sum of smallest eigenvalues
