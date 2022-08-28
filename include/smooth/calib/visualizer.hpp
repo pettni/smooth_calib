@@ -9,6 +9,10 @@
 #include "sensors/sensor.hpp"
 #include "variable_manager.hpp"
 
+namespace open3d::geometry {
+class Geometry;  // forward-declaration
+};
+
 namespace smooth::calib {
 
 /**
@@ -47,6 +51,12 @@ public:
   ~Visualizer();
 
   /**
+   * @brief Add geometry to visualizer.
+   */
+  void
+  add_geometries(const std::vector<std::shared_ptr<const open3d::geometry::Geometry>> & geometries);
+
+  /**
    * @brief Update visualization.
    *
    * @param vm variable manager.
@@ -67,5 +77,16 @@ private:
 
   Config m_config;
 };
+
+/**
+ * @brief Create open3d geometries representing a pose trajectory.
+ *
+ * @param traj function representing trajectory.
+ * @param t0 first time to evaluate trajectory.
+ * @param t1 last time to evaluate trajectory.
+ * @paran N number of evaluations.
+ */
+std::vector<std::shared_ptr<const open3d::geometry::Geometry>> create_pose_trajectory_geometry(
+  const std::function<SE3d(double)> & traj, double t0, double t1, std::size_t N = 200);
 
 }  // namespace smooth::calib

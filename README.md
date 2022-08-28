@@ -65,6 +65,8 @@ ROADMAP
   - [x] Galilei/SE\_2(3)
   - [x] Differentiate 'at' member like autodiff...
   - [ ] Move new simpler optimization algo (with concept strategies) to smooth
+- Frontends
+  - [ ] Image: Shi-Tomasi and tracking
 
 FEATURES
   - [x] Robust loss function
@@ -87,6 +89,7 @@ VISUALIZATION
  - [x] Trajectory
  - [x] Threading
  - [x] Sensors
+ - [ ] Plot a trajectory
  - [ ] NDT residual
  - [ ] Landmarks
  - [ ] Use App interface instead of Visualizer: https://github.com/isl-org/Open3D/blob/master/examples/cpp/MultipleWindows.cpp
@@ -95,20 +98,38 @@ INTERFACE:
  - [ ] Rosbag + YAML config -> calibrate
  - [ ] Read prior frames from rosbag TF
 
-INITIALIZATION
-==============
 
-Velocity first:
- 1. Fit a velocity spline to residuals that do not need position.
-    - Only rate residual does not need position
- 2. Integrate velocity curve to get initial guess for position
- 3. Fit position spline
+PATH TO LIDAR TEST:
+ - [x] Finish data loading, including loading SE3
+ - [x] Plot a trajectory
+ - [ ] Convert data to residuals
+ - [ ] Experiment on lidar data:
+     a. initialize trajectory to ground-truth
+     b. visualize initial trajectory and iterative trajectory and pointcloud
+     c. optimize
 
-IMU pre-integration:
- 1. Use pre-integration to get initial guess for position curve
+ULTIMATE INITIALIZATION
+=======================
 
-Short time first
- 1. Start with a small window and gradually extend it. Initialize new pose variables extrapolated from the end of the previous solution
+Filter that estimates trajectory from priors.
+
+- All variables are fixed.
+- EKF, UKF, or NLE?
+  - EKF/UKF: Synchronize keyframes with all measurements
+    - Must pre-solve transformations for Camera/Lidar (5-pt RANSAC).
+  - NLE: linear pose graph
+    - Most residuals can be re-used. NDT must be made additive.
+- What state to use?
+  - Dynamics: Galileian x R3
+  - IMU: Galileian
+  - Camera/Lidar only: SE3
+- IMU only: Galileian group
+- Dynamics: Normal SE3 x R6
+
+NLE
+===
+
+- Must remove variables from variable manager. Use weak ptrs?
 
 FUTURE
 ======
@@ -117,10 +138,8 @@ FUTURE
    - l1^2 + l2^2 + ... + ln^2
    - (l1 + l2 + ... + ln)^2
    This simplifies block structure a lot, residual basically becomes dense in xs
- * Need robust loss fcns
+ * ~Need robust loss fcns~
  * Multi-phase calibration: jointly fit multiple movement splines. Use the same sensor objects but different Measurements and Samples.
- * Initialization: iteratively add samples by order of time
- * More general solver? Using Ceres is difficult due to variable block structure.
 
 MEASUREMENT FUNCTIONS
 =====================

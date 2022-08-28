@@ -29,8 +29,6 @@ public:
       std::string topic_name{};
       /// @brief Topic type
       std::string topic_type{};
-      /// @brief Sensor name. If unset, topic frame name is used to identify sensor.
-      std::optional<std::string> sensor_name{};
     };
 
     /// @brief Topics to read.

@@ -2,6 +2,7 @@
 
 #include "smooth/calib/data_sources/rosbag_source.hpp"
 
+#include <nav_msgs/msg/odometry.hpp>
 #include <rclcpp/time.hpp>
 #include <rmw/rmw.h>
 #include <rosbag2_cpp/readers/sequential_reader.hpp>
@@ -12,6 +13,7 @@
 #include <sensor_msgs/msg/imu.hpp>
 #include <sensor_msgs/msg/magnetic_field.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
+#include <smooth/compat/ros.hpp>
 #include <spdlog/spdlog.h>
 #include <std_msgs/msg/header.hpp>
 
@@ -30,6 +32,34 @@ RosbagSource::RosbagSource(const Config & config)
 
 RosbagSource::~RosbagSource() = default;
 
+Eigen::Vector3d from_ros(const geometry_msgs::msg::Point & x) { return {x.x, x.y, x.z}; }
+
+Eigen::Vector3d from_ros(const geometry_msgs::msg::Vector3 & x) { return {x.x, x.y, x.z}; }
+
+std::chrono::nanoseconds from_ros(const builtin_interfaces::msg::Time & x)
+{
+  return std::chrono::nanoseconds{rclcpp::Time(x).nanoseconds()};
+}
+
+template<typename SampleDataType>
+void add_single_sample(
+  std::unordered_map<std::string, SensorData> & datasets,
+  const SensorData::Type & type,
+  const std::string & sensor,
+  const TypedSample<SampleDataType> & sample)
+{
+  const std::string dataset_id = fmt::format("{}_{}", sensor, static_cast<int>(type));
+
+  if (!datasets.contains(dataset_id)) {
+    datasets.insert({
+      dataset_id,
+      SensorData{.type = type, .sensor = sensor, .data = TypedTimeSeries<SampleDataType>{}},
+    });
+  }
+
+  std::get<TypedTimeSeries<SampleDataType>>(datasets.at(dataset_id).data).push_back(sample);
+}
+
 std::vector<SensorData> RosbagSource::read() const
 {
   rosbag2_storage::StorageOptions sopts{m_config.filename, "sqlite3"};
@@ -39,13 +69,7 @@ std::vector<SensorData> RosbagSource::read() const
   reader.open(sopts, copts);
 
   rosbag2_storage::StorageFilter filter;
-  std::unordered_map<std::string, std::string> sensor_remaps;
-  for (auto & topic_config : m_config.topics) {
-    filter.topics.push_back(topic_config.topic_name);
-    if (topic_config.sensor_name.has_value()) {
-      sensor_remaps[topic_config.topic_name] = topic_config.sensor_name.value();
-    }
-  }
+  for (auto & topic_config : m_config.topics) { filter.topics.push_back(topic_config.topic_name); }
   reader.set_filter(filter);
 
   const auto & ti = rosidl_typesupport_cpp::typesupport_identifier;
@@ -60,68 +84,33 @@ std::vector<SensorData> RosbagSource::read() const
   }
 
   std::optional<std::chrono::nanoseconds> t_end{};
-  std::unordered_map<std::string, SensorData> mapped_datasets;
-
-  // helper function that adds a measurement into the right dataset
-  const auto add_single_sample = [&mapped_datasets, &sensor_remaps]<typename SampleDataType>(
-                                   const std::string & topic_name,
-                                   const std_msgs::msg::Header & header,
-                                   const SampleDataType & sample_data,
-                                   const std::string & tag = "") {
-    const std::string sensor =
-      sensor_remaps.contains(topic_name) ? sensor_remaps[topic_name] : header.frame_id;
-    const std::string dataset_id = fmt::format("{}_{}_{}", topic_name, sensor, tag);
-
-    if (!mapped_datasets.contains(dataset_id)) {
-      mapped_datasets.insert({
-        dataset_id,
-        SensorData{
-          SingleSensorData{
-            .sensor = sensor,
-            .data   = TypedTimeSeries<SampleDataType>{},
-          },
-        },
-      });
-    }
-
-    auto & dataset = std::get<SingleSensorData>(mapped_datasets.at(dataset_id));
-
-    const TypedSample<SampleDataType> new_sample{
-      .t_S = std::chrono::nanoseconds{rclcpp::Time(header.stamp).nanoseconds()},
-      .y   = sample_data,
-    };
-
-    std::get<TypedTimeSeries<SampleDataType>>(dataset.data).push_back(new_sample);
-  };
+  std::unordered_map<std::string, SensorData> data_map;
 
   while (reader.has_next()) {
-    const auto msg_serialized = reader.read_next();
-    std::chrono::nanoseconds time_stamp{rclcpp::Time(msg_serialized->time_stamp).nanoseconds()};
+    const auto msg_s = reader.read_next();
+    std::chrono::nanoseconds time_stamp{rclcpp::Time(msg_s->time_stamp).nanoseconds()};
 
     if (m_config.t_beg.has_value() && time_stamp < m_config.t_beg.value()) {
-      // before desired start
-      continue;
+      continue;  // before desired start
     }
 
     if (!t_end.has_value() && m_config.t_len.has_value()) {
-      // set desired end
-      t_end = time_stamp + m_config.t_len.value();
+      t_end = time_stamp + m_config.t_len.value();  // set desired end
     } else if (t_end.has_value() && time_stamp > t_end.value()) {
-      // after desired end
-      break;
+      break;  // after desired end
     }
 
-    const auto msg_topic_name = msg_serialized->topic_name;
+    const auto msg_topic_name = msg_s->topic_name;
     const auto msg_topic_type = msgtype_map[msg_topic_name];
 
     if (msg_topic_type == "sensor_msgs/msg/PointCloud2") {
-      auto msg = std::make_unique<sensor_msgs::msg::PointCloud2>();
-      auto ok  = rmw_deserialize(
-        msg_serialized->serialized_data.get(), ts_map.at(msg_topic_name), msg.get());
+      sensor_msgs::msg::PointCloud2 msg;
+      auto ok = rmw_deserialize(msg_s->serialized_data.get(), ts_map.at(msg_topic_name), &msg);
       if (ok == RMW_RET_OK) {
-        for (PclIterator it(*msg); it; ++it) {
-          Eigen::Vector3d y = (*it).cast<double>();
-          add_single_sample(msg_topic_name, msg->header, y);
+        const auto t_S = from_ros(msg.header.stamp);
+        for (PointCloud2Iterator it{msg}; it; ++it) {
+          TypedSample<Vec3d> sample{.t_S = t_S, .y = (*it).cast<double>()};
+          add_single_sample(data_map, SensorData::Type::POINT3D, msg.header.frame_id, sample);
         }
       } else {
         spdlog::warn("Failed to deserialize {} of type {}", msg_topic_name, msg_topic_type);
@@ -129,47 +118,56 @@ std::vector<SensorData> RosbagSource::read() const
     }
 
     if (msg_topic_type == "sensor_msgs/msg/Imu") {
-      auto msg = std::make_unique<sensor_msgs::msg::Imu>();
-      auto ok  = rmw_deserialize(
-        msg_serialized->serialized_data.get(), ts_map.at(msg_topic_name), msg.get());
+      sensor_msgs::msg::Imu msg;
+      auto ok = rmw_deserialize(msg_s->serialized_data.get(), ts_map.at(msg_topic_name), &msg);
       if (ok == RMW_RET_OK) {
-        spdlog::info("Deserialized {} of type {}", msg_topic_name, msg_topic_type);
-        spdlog::info("Message:\n{}", sensor_msgs::msg::to_yaml(*msg));
-        Eigen::Vector3d acceleration{
-          msg->linear_acceleration.x,
-          msg->linear_acceleration.y,
-          msg->linear_acceleration.z,
+        TypedSample<Vec3d> rate_s{
+          .t_S = from_ros(msg.header.stamp),
+          .y   = from_ros(msg.angular_velocity),
         };
-        Eigen::Vector3d rate{
-          msg->angular_velocity.x,
-          msg->angular_velocity.y,
-          msg->angular_velocity.z,
+        add_single_sample(
+          data_map, SensorData::Type::ANGULAR_VELOCITY, msg.header.frame_id, rate_s);
+        TypedSample<Vec3d> acc_s{
+          .t_S = from_ros(msg.header.stamp),
+          .y   = from_ros(msg.linear_acceleration),
         };
-        add_single_sample(msg_topic_name, msg->header, acceleration, "acc");
-        add_single_sample(msg_topic_name, msg->header, rate, "rate");
+        add_single_sample(
+          data_map, SensorData::Type::LINEAR_ACCELERATION, msg.header.frame_id, acc_s);
       } else {
         spdlog::warn("Failed to deserialize {} of type {}", msg_topic_name, msg_topic_type);
       }
     }
 
-    if (msg_topic_type == "sensor_msgs/msg/Image") {
-      auto msg = std::make_unique<sensor_msgs::msg::Image>();
-      auto ok  = rmw_deserialize(
-        msg_serialized->serialized_data.get(), ts_map.at(msg_topic_name), msg.get());
+    if (msg_topic_type == "nav_msgs/msg/Odometry") {
+      nav_msgs::msg::Odometry msg;
+      auto ok = rmw_deserialize(msg_s->serialized_data.get(), ts_map.at(msg_topic_name), &msg);
       if (ok == RMW_RET_OK) {
-        spdlog::info("Deserialized {} of type {}", msg_topic_name, msg_topic_type);
+        TypedSample<SE3d> sample{
+          .t_S = from_ros(msg.header.stamp),
+          .y   = Map<geometry_msgs::msg::Pose>(msg.pose.pose),
+        };
+        add_single_sample(data_map, SensorData::Type::POSE3D, msg.header.frame_id, sample);
+      }
+    }
+
+    if (msg_topic_type == "sensor_msgs/msg/Image") {
+      sensor_msgs::msg::Image msg;
+      auto ok = rmw_deserialize(msg_s->serialized_data.get(), ts_map.at(msg_topic_name), &msg);
+      if (ok == RMW_RET_OK) {
       } else {
         spdlog::warn("Failed to deserialize {} of type {}", msg_topic_name, msg_topic_type);
       }
     }
 
     if (msg_topic_type == "sensor_msgs/msg/MagneticField") {
-      auto msg = std::make_unique<sensor_msgs::msg::MagneticField>();
-      auto ok  = rmw_deserialize(
-        msg_serialized->serialized_data.get(), ts_map.at(msg_topic_name), msg.get());
+      sensor_msgs::msg::MagneticField msg;
+      auto ok = rmw_deserialize(msg_s->serialized_data.get(), ts_map.at(msg_topic_name), &msg);
       if (ok == RMW_RET_OK) {
-        spdlog::info("Deserialized {} of type {}", msg_topic_name, msg_topic_type);
-        spdlog::info("Message:\n{}", sensor_msgs::msg::to_yaml(*msg));
+        TypedSample<Vec3d> sample{
+          .t_S = from_ros(msg.header.stamp),
+          .y   = from_ros(msg.magnetic_field),
+        };
+        add_single_sample(data_map, SensorData::Type::MAGNETIC_FIELD, msg.header.frame_id, sample);
       } else {
         spdlog::warn("Failed to deserialize {} of type {}", msg_topic_name, msg_topic_type);
       }
@@ -177,7 +175,7 @@ std::vector<SensorData> RosbagSource::read() const
   }
 
   std::vector<SensorData> ret;
-  for (auto & [id, dataset] : mapped_datasets) { ret.push_back(std::move(dataset)); }
+  for (auto & [id, dataset] : data_map) { ret.push_back(std::move(dataset)); }
   return ret;
 }
 

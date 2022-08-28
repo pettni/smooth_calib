@@ -51,7 +51,7 @@ struct YAML::variant_type_names<smooth::calib::SensorConfig>
 };
 
 // clang-format off
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Topic, topic_name, topic_type, sensor_name);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Topic, topic_name, topic_type);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config, filename, topics, t_beg, t_len);
 // clang-format on
 

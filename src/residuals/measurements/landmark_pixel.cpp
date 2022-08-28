@@ -3,7 +3,6 @@
 #include "smooth/calib/residuals/measurements/landmark_pixel.hpp"
 
 #include <smooth/compat/autodiff.hpp>
-
 #include <smooth/diff.hpp>
 
 namespace smooth::calib {

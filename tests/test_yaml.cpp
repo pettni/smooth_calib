@@ -3,9 +3,9 @@
 #include <chrono>
 #include <numbers>
 
-#include <smooth/se3.hpp>
 #include <boost/hana/adapt_struct.hpp>
 #include <gtest/gtest.h>
+#include <smooth/se3.hpp>
 #include <yaml-cpp/yaml.h>
 
 #include "smooth/calib/detail/yaml_impl.hpp"

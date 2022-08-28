@@ -12,8 +12,8 @@ namespace smooth::calib {
  *
  * Measurement model:
  * \f[
- *   y = R_{SW} * \begin{bmatrix} 0 \ cos(\delta) \ sin(\delta) \end{bmatrix} + \mathcal N(0, \Sigma).
- * \f]
+ *   y = R_{SW} * \begin{bmatrix} 0 \ cos(\delta) \ sin(\delta) \end{bmatrix} + \mathcal N(0,
+ * \Sigma). \f]
  *
  * The angle is
  *  - 0 at the equator

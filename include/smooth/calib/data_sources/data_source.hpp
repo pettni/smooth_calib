@@ -33,19 +33,26 @@ using TimeSeries = std::variant<
 >;
 // clang-format on
 
-struct SingleSensorData
+struct SensorData
 {
+  /// @brief Data type
+  enum class Type {
+    ANGULAR_VELOCITY,
+    IMAGE,
+    LINEAR_ACCELERATION,
+    LINEAR_VELOCITY,
+    MAGNETIC_FIELD,
+    PIXEL,
+    POINT3D,
+    POSE3D,
+  } type{};
+
   /// @brief Name of sensor that collected the data.
   std::string sensor{};
+
   /// @brief Data collected by sensor.
   TimeSeries data{};
 };
-
-// clang-format off
-using SensorData = std::variant<
-  SingleSensorData
->;
-// clang-format on
 
 class DataSource
 {

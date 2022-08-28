@@ -61,7 +61,7 @@ public:
   }
 
   /**
-   * @brief Create a fixed variable (standard deviation = -1 for all dof's).
+   * @brief Create a variable.
    */
   static std::shared_ptr<Var> Create(const X & prior_val, const Eigen::VectorXd & prior_std)
   {

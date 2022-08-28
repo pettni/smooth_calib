@@ -82,6 +82,12 @@ Visualizer::~Visualizer()
   if (m_impl->viz_thread.joinable()) { m_impl->viz_thread.join(); }
 }
 
+void Visualizer::add_geometries(
+  const std::vector<std::shared_ptr<const open3d::geometry::Geometry>> & geometries)
+{
+  for (const auto & geometry : geometries) { m_impl->viz.AddGeometry(geometry); }
+}
+
 bool Visualizer::update(const VariableManager & vm)
 {
   const auto & P_WB_0 = std::get<0>(vm.P_WB(m_impl->traj_t0));
@@ -173,6 +179,49 @@ void Visualizer::viz_loop()
   }
 
   m_impl->viz.DestroyVisualizerWindow();
+}
+
+std::vector<std::shared_ptr<const open3d::geometry::Geometry>> create_pose_trajectory_geometry(
+  const std::function<SE3d(double)> & traj, double t0, double t1, std::size_t N)
+{
+  // trajectory as line
+  auto traj_geom = std::make_shared<open3d::geometry::LineSet>();
+  traj_geom->points_.resize(N, Eigen::Vector3d::Zero());
+  traj_geom->lines_.resize(N - 1);
+  for (auto i = 0u; i + 1 < N; ++i) { traj_geom->lines_[i] = {i, i + 1}; }
+  traj_geom->PaintUniformColor({0., 0., 0.});
+
+  const double dt_short = (t1 - t0) / static_cast<double>(N - 1);
+  for (auto i = 0u; i < N; ++i) {
+    const double t_i      = std::clamp(t0 + dt_short * i, t0, t1);
+    traj_geom->points_[i] = traj(t_i).r3();
+  }
+
+  std::vector<std::shared_ptr<const open3d::geometry::Geometry>> ret{traj_geom};
+
+  // frames
+  const double dt_long = (t1 - t0) / static_cast<double>(N / 10 - 1);
+  for (auto i = 0u; i < N / 10; ++i) {
+    const double t_i         = std::clamp(t0 + dt_long * i, t0, t1);
+    const SE3d P_i           = traj(t_i);
+    const Eigen::Vector3d ex = P_i * Eigen::Vector3d::UnitX();
+    const Eigen::Vector3d ey = P_i * Eigen::Vector3d::UnitY();
+    const Eigen::Vector3d ez = P_i * Eigen::Vector3d::UnitZ();
+
+    auto frame_geom     = std::make_shared<open3d::geometry::LineSet>();
+    frame_geom->points_ = {P_i.r3(), ex, ey, ez};
+    frame_geom->lines_  = {{0., 1.}, {0., 2.}, {0., 3.}};
+    frame_geom->colors_ = {{1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.}};
+    ret.push_back(std::move(frame_geom));
+  }
+
+  // green ball at start
+  auto ball = open3d::geometry::TriangleMesh::CreateSphere(0.1);
+  ball->PaintUniformColor({0., 1., 0.});
+  ball->Transform(traj(t0).matrix());
+  ret.push_back(ball);
+
+  return ret;
 }
 
 }  // namespace smooth::calib

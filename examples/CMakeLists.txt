@@ -1,3 +1,4 @@
+find_package(Open3D CONFIG REQUIRED)
 find_package(cxxopts CONFIG REQUIRED)
 
 add_executable(calibrate
@@ -15,6 +16,7 @@ PRIVATE
 target_link_libraries(rosbag_test
 PRIVATE
   ${YAML_CPP_LIBRARIES}
-  cxxopts::cxxopts
+  Open3D::Open3D
   calib
+  cxxopts::cxxopts
 )

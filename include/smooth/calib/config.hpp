@@ -44,9 +44,9 @@ template<int N>
 struct RnVariableConfig
 {
   /// @brief Prior value.
-  Eigen::Vector<double, N> prior{};
+  Eigen::Vector<double, N> prior{Eigen::Vector<double, N>::Zero()};
   /// @brief Standard deviation. Set members to -1 to fix variable elements to prior.
-  Eigen::Vector<double, N> stdev{};
+  Eigen::Vector<double, N> stdev{-Eigen::Vector<double, N>::Ones()};
 };
 
 struct ThreeAxisIntrinsicsVariableConfig

@@ -14,8 +14,8 @@
 #include <optional>
 #include <variant>
 #include <vector>
-#include <Eigen/Core>
 
+#include <Eigen/Core>
 #include <boost/hana/concept/struct.hpp>
 
 namespace smooth {

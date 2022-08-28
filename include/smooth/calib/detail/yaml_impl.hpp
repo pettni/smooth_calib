@@ -2,12 +2,12 @@
 
 #pragma once
 
+#include <Eigen/Core>
 #include <boost/hana/at_key.hpp>
 #include <boost/hana/for_each.hpp>
 #include <boost/hana/keys.hpp>
 #include <fmt/format.h>
 #include <yaml-cpp/yaml.h>
-#include <Eigen/Core>
 
 #include "../yaml.hpp"
 
