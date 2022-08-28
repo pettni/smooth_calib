@@ -19,4 +19,5 @@ PRIVATE
   Open3D::Open3D
   calib
   cxxopts::cxxopts
+  rosbag2_cpp::rosbag2_cpp
 )

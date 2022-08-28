@@ -24,6 +24,18 @@ bool convert<std::optional<T>>::decode(const Node & yaml, std::optional<T> & obj
   return true;
 }
 
+template<typename T>
+  requires magic_enum::is_scoped_enum_v<T>
+bool convert<T>::decode(const Node & yaml, T & obj)
+{
+  auto maybe_val = magic_enum::enum_cast<T>(yaml.as<std::string>());
+  if (maybe_val.has_value()) {
+    obj = maybe_val.value();
+    return true;
+  }
+  return false;
+}
+
 template<typename... Ts>
 bool convert<std::variant<Ts...>>::decode(const Node & yaml, std::variant<Ts...> & obj)
 {

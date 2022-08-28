@@ -89,15 +89,15 @@ VISUALIZATION
  - [x] Trajectory
  - [x] Threading
  - [x] Sensors
- - [ ] Plot a trajectory
+ - [x] Plot a trajectory
  - [ ] NDT residual
  - [ ] Landmarks
  - [ ] Use App interface instead of Visualizer: https://github.com/isl-org/Open3D/blob/master/examples/cpp/MultipleWindows.cpp
 
 INTERFACE:
  - [ ] Rosbag + YAML config -> calibrate
- - [ ] Read prior frames from rosbag TF
-
+    - [x] Figure how to separate IMU messages
+    - [x] Allow for custom decoders: topic type -> decoder function map
 
 PATH TO LIDAR TEST:
  - [x] Finish data loading, including loading SE3
@@ -167,4 +167,3 @@ NDT SCALE INVARIANCE
 If data is scaled: kp_i  ->  k^2 lambda
 
 If cells is sub-divided: does not affect smallest lambda for flat surface
-

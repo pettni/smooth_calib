@@ -8,15 +8,12 @@
 #include <yaml-cpp/yaml.h>
 
 #include "smooth/calib/data_sources/rosbag_source.hpp"
+#include "smooth/calib/detail/config_impl.hpp"
+#include "smooth/calib/detail/yaml_impl.hpp"
+#include "smooth/calib/ext/magic_enum/magic_enum.hpp"
 
 using namespace smooth;
 using namespace smooth::calib;
-
-template<>
-struct YAML::convert<RosbagSource::Config>
-{
-  static bool decode(const YAML::Node &, RosbagSource::Config &);
-};
 
 int main(int argc, const char ** argv)
 {
@@ -40,24 +37,8 @@ int main(int argc, const char ** argv)
   const auto yaml   = YAML::LoadFile(filename);
   const auto config = yaml.as<RosbagSource::Config>();
 
-  RosbagSource rb(config);
-
+  RosbagSource rb{config};
   const auto datasets = rb.read();
-
-  for (const auto & dataset : datasets) {
-    fmt::print(
-      "Dataset: sensor {}, type {}, size {}\n",
-      dataset.sensor,
-      static_cast<int>(dataset.type),
-      std::visit([](const auto & x) { return x.size(); }, dataset.data));
-
-    // const auto & r3_data =
-    //   std::get<TypedTimeSeries<Vec3d>>(dataset.data);
-    // for (const auto & sample : r3_data) {
-    //   fmt::print("{}: {}, {}, {}\n", sample.t_S.count(), sample.y.x(), sample.y.y(),
-    //   sample.y.z());
-    // }
-  }
 
   // find dataset
   auto it = std::find_if(

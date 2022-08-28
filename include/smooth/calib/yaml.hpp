@@ -18,6 +18,8 @@
 #include <Eigen/Core>
 #include <boost/hana/concept/struct.hpp>
 
+#include "ext/magic_enum/magic_enum.hpp"
+
 namespace smooth {
 template<typename Scalar>
 class SE3;
@@ -76,6 +78,20 @@ template<typename... Ts>
 struct convert<std::variant<Ts...>>
 {
   static bool decode(const Node & yaml, std::variant<Ts...> & obj);
+};
+
+/**
+ * @brief Decode an enumeration from yaml.
+ *
+ * Currently just does a static_cast from int.
+ *
+ * @todo Enable conversion from a string.
+ */
+template<typename T>
+  requires magic_enum::is_scoped_enum_v<T>
+struct convert<T>
+{
+  static bool decode(const Node & yaml, T & obj);
 };
 
 /**

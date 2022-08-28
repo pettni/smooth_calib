@@ -93,6 +93,17 @@ TEST(Yaml, VectorOfVariant)
   ASSERT_DOUBLE_EQ(std::get<double>(data[3]), 6.14);
 }
 
+TEST(Yaml, ScopedEnum)
+{
+  enum class MyEnum { ENUM1, ENUM2 };
+  auto x = YAML::Load("ENUM1").as<MyEnum>();
+  ASSERT_EQ(x, MyEnum::ENUM1);
+  auto y = YAML::Load("ENUM2").as<MyEnum>();
+  ASSERT_EQ(y, MyEnum::ENUM2);
+
+  ASSERT_ANY_THROW(YAML::Load("ENUM3").as<MyEnum>());
+}
+
 struct MyStruct
 {
   MyVariant member1;
