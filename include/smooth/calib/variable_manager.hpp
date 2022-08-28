@@ -55,8 +55,7 @@ public:
    * @param t0, t1 motion time interval
    * @param motion_prior function (R -> SE(3)) defining initial guess for motion
    */
-  void create_spline_vars(
-    double t0, double t1, const std::function<SE3d(double)> & motion_prior = identity_motion);
+  void create_spline_vars(double t0, double t1, const std::function<SE3d(double)> & motion_prior = identity_motion);
 
   /**
    * @brief Add variable to manager to make it accessible to residuals.

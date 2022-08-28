@@ -64,8 +64,7 @@ std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges
  * const auto [l, dldps] = dlambda_dps(M.rowwise());
  * @endcode
  */
-std::pair<double, std::vector<Eigen::RowVector3d>>
-dlambda_dps(std::ranges::range auto && ps, const Eigen::Index i = 0);
+std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps, const Eigen::Index i = 0);
 
 /**
  * @brief Find rotation that aligns point pairs.
@@ -84,15 +83,12 @@ dlambda_dps(std::ranges::range auto && ps, const Eigen::Index i = 0);
  * @return rotation matrix R
  */
 auto rotation_align_points(
-  std::ranges::sized_range auto && xs,
-  std::ranges::sized_range auto && ys,
-  std::ranges::range auto && ws);
+  std::ranges::sized_range auto && xs, std::ranges::sized_range auto && ys, std::ranges::range auto && ws);
 
 /**
  * @brief As rotation_align_points() but with unit weights.
  */
-auto rotation_align_points(
-  std::ranges::sized_range auto && xs, std::ranges::sized_range auto && ys);
+auto rotation_align_points(std::ranges::sized_range auto && xs, std::ranges::sized_range auto && ys);
 
 /**
  * @brief Find pose that aligns point pairs.
@@ -111,9 +107,7 @@ auto rotation_align_points(
  * @return {R, t}
  */
 auto pose_align_points(
-  std::ranges::sized_range auto && xs,
-  std::ranges::sized_range auto && ys,
-  std::ranges::range auto && ws);
+  std::ranges::sized_range auto && xs, std::ranges::sized_range auto && ys, std::ranges::range auto && ws);
 
 /**
  * @brief As pose_align_points() but with unit weights.

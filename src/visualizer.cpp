@@ -50,9 +50,7 @@ Visualizer::Visualizer(
     m_impl->traj_geom = std::make_shared<open3d::geometry::LineSet>();
     m_impl->traj_geom->points_.resize(m_config.num_traj_pts, Eigen::Vector3d::Zero());
     m_impl->traj_geom->lines_.resize(m_config.num_traj_pts - 1);
-    for (auto i = 0u; i + 1 < m_config.num_traj_pts; ++i) {
-      m_impl->traj_geom->lines_[i] = {i, i + 1};
-    }
+    for (auto i = 0u; i + 1 < m_config.num_traj_pts; ++i) { m_impl->traj_geom->lines_[i] = {i, i + 1}; }
     m_impl->traj_geom->PaintUniformColor({0., 0., 0.});
   }
 
@@ -82,8 +80,7 @@ Visualizer::~Visualizer()
   if (m_impl->viz_thread.joinable()) { m_impl->viz_thread.join(); }
 }
 
-void Visualizer::add_geometries(
-  const std::vector<std::shared_ptr<const open3d::geometry::Geometry>> & geometries)
+void Visualizer::add_geometries(const std::vector<std::shared_ptr<const open3d::geometry::Geometry>> & geometries)
 {
   for (const auto & geometry : geometries) { m_impl->viz.AddGeometry(geometry); }
 }
@@ -181,8 +178,8 @@ void Visualizer::viz_loop()
   m_impl->viz.DestroyVisualizerWindow();
 }
 
-std::vector<std::shared_ptr<const open3d::geometry::Geometry>> create_pose_trajectory_geometry(
-  const std::function<SE3d(double)> & traj, double t0, double t1, std::size_t N)
+std::vector<std::shared_ptr<const open3d::geometry::Geometry>>
+create_pose_trajectory_geometry(const std::function<SE3d(double)> & traj, double t0, double t1, std::size_t N)
 {
   // trajectory as line
   auto traj_geom = std::make_shared<open3d::geometry::LineSet>();

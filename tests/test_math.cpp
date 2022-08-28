@@ -70,8 +70,7 @@ TEST(Math, dlambda_dps)
         return std::get<0>(dlambda_dps(X.rowwise(), lambda_I));
       };
 
-      const auto [unused, dl] =
-        smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(ps.reshaped()));
+      const auto [unused, dl] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_diff, smooth::wrt(ps.reshaped()));
 
       Eigen::Matrix<double, 10, 3> dl_dps_num = dl.reshaped(10, 3);
 

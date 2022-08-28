@@ -39,8 +39,7 @@ std::tuple<std::size_t, Eigen::Vector3d, Eigen::Matrix3d> covariance(std::ranges
   return {n, mu, n == 0 ? c : c / n};
 }
 
-std::pair<double, std::vector<Eigen::RowVector3d>>
-dlambda_dps(std::ranges::range auto && ps, const Eigen::Index i)
+std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::range auto && ps, const Eigen::Index i)
 {
   const auto [n, mu, S] = covariance(ps);
 
@@ -56,9 +55,7 @@ dlambda_dps(std::ranges::range auto && ps, const Eigen::Index i)
 }
 
 auto rotation_align_points(
-  std::ranges::sized_range auto && xs,
-  std::ranges::sized_range auto && ys,
-  std::ranges::range auto && ws)
+  std::ranges::sized_range auto && xs, std::ranges::sized_range auto && ys, std::ranges::range auto && ws)
 {
   using Scalar = std::common_type_t<
     typename std::ranges::range_value_t<decltype(xs)>::Scalar,
@@ -89,9 +86,7 @@ auto rotation_align_points(std::ranges::sized_range auto && xs, std::ranges::siz
 }
 
 auto pose_align_points(
-  std::ranges::sized_range auto && xs,
-  std::ranges::sized_range auto && ys,
-  std::ranges::range auto && ws)
+  std::ranges::sized_range auto && xs, std::ranges::sized_range auto && ys, std::ranges::range auto && ws)
 {
   using Scalar = std::common_type_t<
     typename std::ranges::range_value_t<decltype(xs)>::Scalar,

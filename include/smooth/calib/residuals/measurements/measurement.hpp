@@ -137,16 +137,12 @@ public:
    * @note For testing purposes.
    */
   void sample_inplace(
-    const EvalData::Kinematics & kin,
-    const VecXd & std,
-    std::default_random_engine & eng,
-    const VecXd & std_store);
+    const EvalData::Kinematics & kin, const VecXd & std, std::default_random_engine & eng, const VecXd & std_store);
 
   /**
    * @brief As above, but store sampling standard deviation.
    */
-  void sample_inplace(
-    const EvalData::Kinematics & kin, const VecXd & std, std::default_random_engine & eng);
+  void sample_inplace(const EvalData::Kinematics & kin, const VecXd & std, std::default_random_engine & eng);
 
 protected:
   /**

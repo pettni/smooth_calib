@@ -61,7 +61,7 @@ IndentRequires: true
 
 InsertTrailingCommas: Wrapped
 
-ColumnLimit: 100
+ColumnLimit: 120
 
 SortUsingDeclarations: true
 SortIncludes: true

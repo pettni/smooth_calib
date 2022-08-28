@@ -60,9 +60,8 @@ int main(int argc, const char ** argv)
   }
 
   // find dataset
-  auto it        = std::find_if(datasets.begin(), datasets.end(), [](const SensorData & data) {
-    return data.type == SensorData::Type::POSE3D;
-  });
+  auto it = std::find_if(
+    datasets.begin(), datasets.end(), [](const SensorData & data) { return data.type == SensorData::Type::POSE3D; });
   auto pose_data = std::get<TypedTimeSeries<SE3d>>(it->data);
 
   const auto t_S0           = pose_data[0].t_S;

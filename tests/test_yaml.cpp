@@ -16,8 +16,7 @@ using namespace std::chrono_literals;
 TEST(Yaml, Vec3d)
 {
   ASSERT_TRUE(YAML::Load("[1., 2., 3.]").as<Eigen::Vector3d>().isApprox(Eigen::Vector3d{1, 2, 3}));
-  ASSERT_TRUE(
-    YAML::Load("[1., 2., 3., 4.]").as<Eigen::Vector4d>().isApprox(Eigen::Vector4d{1, 2, 3, 4}));
+  ASSERT_TRUE(YAML::Load("[1., 2., 3., 4.]").as<Eigen::Vector4d>().isApprox(Eigen::Vector4d{1, 2, 3, 4}));
 }
 
 TEST(Yaml, chrono)
@@ -32,10 +31,7 @@ TEST(Yaml, chrono)
   ASSERT_EQ(YAML::Load("5h").as<std::chrono::nanoseconds>(), 5h);
 }
 
-TEST(Yaml, path)
-{
-  ASSERT_EQ(YAML::Load("my/file").as<std::filesystem::path>(), std::filesystem::path("my/file"));
-}
+TEST(Yaml, path) { ASSERT_EQ(YAML::Load("my/file").as<std::filesystem::path>(), std::filesystem::path("my/file")); }
 
 TEST(Yaml, Optional)
 {

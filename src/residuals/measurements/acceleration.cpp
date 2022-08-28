@@ -25,11 +25,7 @@ inline const auto accel_h = []<typename T>(
 };
 
 Acceleration::Acceleration(
-  std::shared_ptr<const Accelerometer> sensor,
-  double t_S,
-  const VecXd & y,
-  const MatXd & sqrt_inf,
-  double g)
+  std::shared_ptr<const Accelerometer> sensor, double t_S, const VecXd & y, const MatXd & sqrt_inf, double g)
     : Measurement(sensor, t_S, y, sqrt_inf), m_g(g)
 {
   if (dynamic_cast<const Accelerometer *>(sensor.get()) == nullptr) {

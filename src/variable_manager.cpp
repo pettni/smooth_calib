@@ -14,8 +14,7 @@ namespace smooth::calib {
 
 VariableManager::VariableManager(const Config & config) : m_config(config), m_kin_t0{0} {}
 
-void VariableManager::create_spline_vars(
-  double t0, double t1, const std::function<SE3d(double)> & motion_prior)
+void VariableManager::create_spline_vars(double t0, double t1, const std::function<SE3d(double)> & motion_prior)
 {
   // clear old xs variables
   for (auto & var : m_kin_vars) { m_varindex.erase(&var); }
@@ -27,8 +26,7 @@ void VariableManager::create_spline_vars(
   if (!(t0 < t1)) { return; }
   m_kin_t0 = t0;
 
-  const auto n_knots =
-    kSplDeg + static_cast<std::size_t>((t1 + m_config.kin_dt - m_kin_t0) / m_config.kin_dt);
+  const auto n_knots = kSplDeg + static_cast<std::size_t>((t1 + m_config.kin_dt - m_kin_t0) / m_config.kin_dt);
 
   // add new variables (priors and stdev doesn't matter)
   m_kin_vars.resize(n_knots, Var<SE3d>{SE3d::Identity(), VecXd::Ones(6)});
@@ -49,9 +47,7 @@ void VariableManager::create_spline_vars(
 
 void VariableManager::insert(const VarBase * var)
 {
-  if (!m_varindex.contains(var)) {
-    m_varindex.insert({var, VarInfo{.value = var->prior_val_variant()}});
-  }
+  if (!m_varindex.contains(var)) { m_varindex.insert({var, VarInfo{.value = var->prior_val_variant()}}); }
 
   m_updated_index = false;
 }
@@ -142,11 +138,10 @@ std::pair<VariableManager::SplineDer, std::vector<const VarBase *>>
 VariableManager::dP_WB_dxs(double t_B, MaybeSplineDer dv_B_dxs, MaybeSplineDer da_B_dxs) const
 {
   const auto [u, xs_var] = get_kin(t_B);
-  const auto Fvar = [this](const VarBase * ptr) -> const SE3d & { return get_val<SE3d>(ptr); };
+  const auto Fvar        = [this](const VarBase * ptr) -> const SE3d & { return get_val<SE3d>(ptr); };
 
-  const auto xs = std::views::transform(xs_var, Fvar);
-  Eigen::Matrix<double, 6, -1> dP_WB_dxs =
-    cspline_eval_dg_dgs<kSplDeg>(xs, Bt, u, dv_B_dxs, da_B_dxs);
+  const auto xs                          = std::views::transform(xs_var, Fvar);
+  Eigen::Matrix<double, 6, -1> dP_WB_dxs = cspline_eval_dg_dgs<kSplDeg>(xs, Bt, u, dv_B_dxs, da_B_dxs);
 
   if (dv_B_dxs.has_value()) { *dv_B_dxs /= m_config.kin_dt; }
   if (da_B_dxs.has_value()) { *da_B_dxs /= fpow<2>(m_config.kin_dt); }
@@ -154,15 +149,9 @@ VariableManager::dP_WB_dxs(double t_B, MaybeSplineDer dv_B_dxs, MaybeSplineDer d
   return {std::move(dP_WB_dxs), std::move(xs_var)};
 }
 
-const VarVariant & VariableManager::get_val_variant(const VarBase * var) const
-{
-  return m_varindex.at(var).value;
-}
+const VarVariant & VariableManager::get_val_variant(const VarBase * var) const { return m_varindex.at(var).value; }
 
-VarVariant & VariableManager::get_val_variant(const VarBase * var)
-{
-  return m_varindex.at(var).value;
-}
+VarVariant & VariableManager::get_val_variant(const VarBase * var) { return m_varindex.at(var).value; }
 
 std::tuple<double, std::vector<const VarBase *>> VariableManager::get_kin(double t_B) const
 {
@@ -172,8 +161,7 @@ std::tuple<double, std::vector<const VarBase *>> VariableManager::get_kin(double
   }
 
   const auto istar = static_cast<std::size_t>((t_B - m_kin_t0) / m_config.kin_dt);
-  const double u =
-    (t_B - m_kin_t0 - static_cast<double>(istar) * m_config.kin_dt) / m_config.kin_dt;
+  const double u   = (t_B - m_kin_t0 - static_cast<double>(istar) * m_config.kin_dt) / m_config.kin_dt;
 
   std::vector<const VarBase *> ret(kSplDeg + 1);
   for (auto i = 0u; i < kSplDeg + 1; ++i) { ret[i] = &m_kin_vars[istar + i]; }

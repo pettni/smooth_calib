@@ -7,10 +7,9 @@
 
 namespace smooth::calib {
 
-inline const auto camera_h = []<typename T>(
-                               const SE3<T> & P_WS,
-                               const Eigen::Vector3<T> & lm_W,
-                               const Eigen::VectorX<T> & intr) -> Eigen::Vector2<T> {
+inline const auto camera_h =
+  []<typename T>(
+    const SE3<T> & P_WS, const Eigen::Vector3<T> & lm_W, const Eigen::VectorX<T> & intr) -> Eigen::Vector2<T> {
   const Eigen::Vector3<T> lm_S = P_WS.inverse() * lm_W;
 
   const T xp = lm_S.x() / lm_S.z();
@@ -42,9 +41,7 @@ LandMarkPixel::LandMarkPixel(
   const MatXd & sqrt_inf)
     : Measurement(sensor, t_S, y, sqrt_inf, std::move(lm))
 {
-  if (extravar()->dof() != 3) {
-    throw std::runtime_error("LandMarkPixel: Landmark variable must be a 3-vector");
-  }
+  if (extravar()->dof() != 3) { throw std::runtime_error("LandMarkPixel: Landmark variable must be a 3-vector"); }
 }
 
 Eigen::VectorXd LandMarkPixel::h(const EvalData & data) const
@@ -56,22 +53,22 @@ Eigen::VectorXd LandMarkPixel::h(const EvalData & data) const
 std::optional<Eigen::MatrixXd> LandMarkPixel::dh_dPS(const EvalData & data) const
 {
   const Eigen::Vector3d extra = data.extra;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(
-    camera_h, wrt(data.kin.P_WS, extra, data.intr), std::index_sequence<0>{}));
+  return std::get<1>(
+    diff::dr<1, diff::Type::Autodiff>(camera_h, wrt(data.kin.P_WS, extra, data.intr), std::index_sequence<0>{}));
 }
 
 std::optional<Eigen::MatrixXd> LandMarkPixel::dh_dintr(const EvalData & data) const
 {
   const Eigen::Vector3d extra = data.extra;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(
-    camera_h, wrt(data.kin.P_WS, extra, data.intr), std::index_sequence<2>{}));
+  return std::get<1>(
+    diff::dr<1, diff::Type::Autodiff>(camera_h, wrt(data.kin.P_WS, extra, data.intr), std::index_sequence<2>{}));
 }
 
 std::optional<Eigen::MatrixXd> LandMarkPixel::dh_dextra(const EvalData & data) const
 {
   const Eigen::Vector3d extra = data.extra;
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(
-    camera_h, wrt(data.kin.P_WS, extra, data.intr), std::index_sequence<1>{}));
+  return std::get<1>(
+    diff::dr<1, diff::Type::Autodiff>(camera_h, wrt(data.kin.P_WS, extra, data.intr), std::index_sequence<1>{}));
 }
 
 }  // namespace smooth::calib

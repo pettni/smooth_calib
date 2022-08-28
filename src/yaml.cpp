@@ -24,7 +24,7 @@ bool convert<smooth::SE3d>::decode(const Node & yaml, smooth::SE3d & obj)
 bool convert<Eigen::VectorXd>::decode(const Node & yaml, Eigen::VectorXd & obj)
 {
   const auto data = yaml.as<std::vector<double>>();
-  obj = Eigen::Map<const Eigen::VectorXd>(data.data(), static_cast<Eigen::Index>(data.size()));
+  obj             = Eigen::Map<const Eigen::VectorXd>(data.data(), static_cast<Eigen::Index>(data.size()));
   return true;
 }
 

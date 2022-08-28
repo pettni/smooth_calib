@@ -55,7 +55,6 @@ template<typename T, typename S>
 using copy_const = std::conditional_t<std::is_const_v<std::remove_reference_t<T>>, const S, S>;
 
 template<typename T, int Size>
-using MaybeConstRnRef =
-  Eigen::Ref<copy_const<T, Eigen::Vector<typename std::decay_t<T>::Scalar, Size>>>;
+using MaybeConstRnRef = Eigen::Ref<copy_const<T, Eigen::Vector<typename std::decay_t<T>::Scalar, Size>>>;
 
 }  // namespace smooth::calib

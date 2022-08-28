@@ -26,9 +26,7 @@ namespace smooth::calib {
 struct RosbagSource::Impl
 {};
 
-RosbagSource::RosbagSource(const Config & config)
-    : m_config(config), m_impl(std::make_unique<Impl>())
-{}
+RosbagSource::RosbagSource(const Config & config) : m_config(config), m_impl(std::make_unique<Impl>()) {}
 
 RosbagSource::~RosbagSource() = default;
 
@@ -125,14 +123,12 @@ std::vector<SensorData> RosbagSource::read() const
           .t_S = from_ros(msg.header.stamp),
           .y   = from_ros(msg.angular_velocity),
         };
-        add_single_sample(
-          data_map, SensorData::Type::ANGULAR_VELOCITY, msg.header.frame_id, rate_s);
+        add_single_sample(data_map, SensorData::Type::ANGULAR_VELOCITY, msg.header.frame_id, rate_s);
         TypedSample<Vec3d> acc_s{
           .t_S = from_ros(msg.header.stamp),
           .y   = from_ros(msg.linear_acceleration),
         };
-        add_single_sample(
-          data_map, SensorData::Type::LINEAR_ACCELERATION, msg.header.frame_id, acc_s);
+        add_single_sample(data_map, SensorData::Type::LINEAR_ACCELERATION, msg.header.frame_id, acc_s);
       } else {
         spdlog::warn("Failed to deserialize {} of type {}", msg_topic_name, msg_topic_type);
       }

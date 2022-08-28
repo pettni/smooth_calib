@@ -22,9 +22,7 @@ public:
    */
   static auto InclinationAngle(MaybeConstRn auto & intr)
   {
-    if (intr.size() != 1) {
-      throw std::out_of_range("Magnetometer intrinsices must be exactly 1 long");
-    }
+    if (intr.size() != 1) { throw std::out_of_range("Magnetometer intrinsices must be exactly 1 long"); }
     return intr.x();
   }
 };

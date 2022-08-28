@@ -12,10 +12,7 @@ ThreeAxisSensor::ThreeAxisSensor(std::string name) : Sensor(std::move(name), 12)
 
 Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::bias_prior_val() { return Bias(intr()->prior_val()); }
 
-Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::scaling_prior_val()
-{
-  return Scaling(intr()->prior_val());
-}
+Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::scaling_prior_val() { return Scaling(intr()->prior_val()); }
 
 Eigen::Ref<Eigen::Vector<double, 6>> ThreeAxisSensor::cross_sensitivity_prior_val()
 {
@@ -24,10 +21,7 @@ Eigen::Ref<Eigen::Vector<double, 6>> ThreeAxisSensor::cross_sensitivity_prior_va
 
 Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::bias_prior_std() { return Bias(intr()->prior_std()); }
 
-Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::scaling_prior_std()
-{
-  return Scaling(intr()->prior_std());
-}
+Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::scaling_prior_std() { return Scaling(intr()->prior_std()); }
 
 Eigen::Ref<Eigen::Vector<double, 6>> ThreeAxisSensor::cross_sensitivity_prior_std()
 {

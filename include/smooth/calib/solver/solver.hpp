@@ -38,8 +38,8 @@ struct SolveResult
   std::chrono::nanoseconds time;
 };
 
-SolveResult solve(auto && f, auto && x, auto && cb, const SolveOptions & opts = {}) requires
-  std::invocable<decltype(cb), decltype(x)>
+SolveResult solve(
+  auto && f, auto && x, auto && cb, const SolveOptions & opts = {}) requires std::invocable<decltype(cb), decltype(x)>
 {
   static constexpr auto D                   = diff::Type::Analytic;
   auto strat                                = strategy_factory(opts.strat);

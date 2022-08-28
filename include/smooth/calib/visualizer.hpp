@@ -53,8 +53,7 @@ public:
   /**
    * @brief Add geometry to visualizer.
    */
-  void
-  add_geometries(const std::vector<std::shared_ptr<const open3d::geometry::Geometry>> & geometries);
+  void add_geometries(const std::vector<std::shared_ptr<const open3d::geometry::Geometry>> & geometries);
 
   /**
    * @brief Update visualization.
@@ -86,7 +85,7 @@ private:
  * @param t1 last time to evaluate trajectory.
  * @paran N number of evaluations.
  */
-std::vector<std::shared_ptr<const open3d::geometry::Geometry>> create_pose_trajectory_geometry(
-  const std::function<SE3d(double)> & traj, double t0, double t1, std::size_t N = 200);
+std::vector<std::shared_ptr<const open3d::geometry::Geometry>>
+create_pose_trajectory_geometry(const std::function<SE3d(double)> & traj, double t0, double t1, std::size_t N = 200);
 
 }  // namespace smooth::calib

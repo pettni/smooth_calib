@@ -73,9 +73,7 @@ public:
    * @param settings residual parameters
    */
   NdtResidual(
-    std::shared_ptr<const Lidar> sensor,
-    const std::vector<Point> & pcl,
-    const Config & settings = Config::Default());
+    std::shared_ptr<const Lidar> sensor, const std::vector<Point> & pcl, const Config & settings = Config::Default());
 
   Eigen::Index n_y() const override;
   std::pair<double, double> t_lim() const override;

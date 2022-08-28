@@ -15,9 +15,7 @@ TEST(Calibrate, SplineData)
   std::default_random_engine rng(5);
   std::vector<smooth::SE3d> pp{smooth::SE3d::Identity()};
 
-  for (auto i = 0u; i < 10; ++i) {
-    pp.push_back(pp.back() + 0.3 * Eigen::Vector<double, 6>::Random());
-  }
+  for (auto i = 0u; i < 10; ++i) { pp.push_back(pp.back() + 0.3 * Eigen::Vector<double, 6>::Random()); }
 
   smooth::BSpline<5, smooth::SE3d> spline(0, 0.1, pp);
 

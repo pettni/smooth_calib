@@ -100,9 +100,7 @@ int main()
   camera->intr()->prior_std().setConstant(9, -1);
 
   std::vector<SE3d> xs{SE3d::Identity()};
-  for (auto i = 0u; i < kSplinePts; ++i) {
-    xs.push_back(xs.back() + 0.5 * Tangent<SE3d>{1, 0, 0, 0, 0, 1});
-  }
+  for (auto i = 0u; i < kSplinePts; ++i) { xs.push_back(xs.back() + 0.5 * Tangent<SE3d>{1, 0, 0, 0, 0, 1}); }
   const BSpline<5, SE3d> spline(0, kSplineDt, xs);
 
   std::vector<std::shared_ptr<const Residual>> residuals{
@@ -117,8 +115,7 @@ int main()
   const auto acc_res = sample<Acceleration>(spline, kImuDt, acce, P_BS_imu, t_BS_imu, std_imu, rng);
   std::ranges::copy(acc_res, std::back_inserter(residuals));
   for (const auto & landmark : landmarks) {
-    const auto lm_res =
-      sample<LandMarkPixel>(spline, kCamDt, camera, P_BS_cam, t_BS_cam, std_cam, rng, landmark);
+    const auto lm_res = sample<LandMarkPixel>(spline, kCamDt, camera, P_BS_cam, t_BS_cam, std_cam, rng, landmark);
     std::ranges::copy(lm_res, std::back_inserter(residuals));
   }
 

@@ -63,8 +63,8 @@ struct YAML::variant_type_names<smooth::calib::DataSourceConfig>
   };
 };
 
-template bool YAML::convert<smooth::calib::RosbagSource::Config>::decode(
-  const Node &, smooth::calib::RosbagSource::Config &);
+template bool
+YAML::convert<smooth::calib::RosbagSource::Config>::decode(const Node &, smooth::calib::RosbagSource::Config &);
 
 // BOOAT_HANA_ADAPT_STRUCT(smooth::calib::CalibrationConfig, variables, sensors, data_sources);
 
@@ -82,9 +82,7 @@ CalibrationConfig CalibrationConfig::Create(const YAML::Node & yaml)
     ret.sensors[node.first.as<std::string>()] = node.second.as<SensorConfig>();
   }
 
-  for (const auto & node : yaml["data_sources"]) {
-    ret.data_sources.push_back(node.as<DataSourceConfig>());
-  }
+  for (const auto & node : yaml["data_sources"]) { ret.data_sources.push_back(node.as<DataSourceConfig>()); }
 
   return ret;
 }

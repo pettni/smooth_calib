@@ -52,8 +52,7 @@ public:
    * A negative standard deviation entry means that the corresponding degree of freedom will not be
    * optimized.
    */
-  Var(const X & prior_val, const Eigen::VectorXd & prior_std)
-      : m_prior_val(prior_val), m_prior_std(prior_std)
+  Var(const X & prior_val, const Eigen::VectorXd & prior_std) : m_prior_val(prior_val), m_prior_std(prior_std)
   {
     if (::smooth::dof(m_prior_val) != ::smooth::dof(prior_std)) {
       throw std::runtime_error("Invalid variable dimension: dof(val) != dof(std)");

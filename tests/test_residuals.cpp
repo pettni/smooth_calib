@@ -135,9 +135,7 @@ const auto test_values = []() -> std::vector<TestValueType> {
 
   auto lidar = std::make_shared<Lidar>();
   std::vector<NdtResidual::Point> pcl;
-  for (auto i = 0u; i < 200; ++i) {
-    pcl.push_back({.t_S = 0.001 * i, .p_S = Eigen::Vector3d::Random()});
-  }
+  for (auto i = 0u; i < 200; ++i) { pcl.push_back({.t_S = 0.001 * i, .p_S = Eigen::Vector3d::Random()}); }
 
   ret.push_back({
     std::make_shared<NdtResidual>(
@@ -188,13 +186,8 @@ const auto test_values = []() -> std::vector<TestValueType> {
 
   /// DYNAMICS RESIDUAL
 
-  const auto f = []<typename T>(
-                   const T,
-                   const SE3<T> & x,
-                   const Eigen::Vector<T, 6> & v,
-                   const Eigen::VectorX<T> & phi) -> Eigen::Vector<T, 6> {
-    return x.log() + v.cwiseProduct(phi);
-  };
+  const auto f = []<typename T>(const T, const SE3<T> & x, const Eigen::Vector<T, 6> & v, const Eigen::VectorX<T> & phi)
+    -> Eigen::Vector<T, 6> { return x.log() + v.cwiseProduct(phi); };
 
   auto dyn = std::make_shared<smooth::calib::AutodiffDynamics<decltype(f)>>("ad_dyn", 6, f);
 
@@ -208,7 +201,6 @@ const auto test_names = [](const testing::TestParamInfo<ResidualTest::ParamType>
   return std::get<1>(info.param);
 };
 
-INSTANTIATE_TEST_SUITE_P(
-  ResidualTestSuite, ResidualTest, testing::ValuesIn(test_values()), test_names);
+INSTANTIATE_TEST_SUITE_P(ResidualTestSuite, ResidualTest, testing::ValuesIn(test_values()), test_names);
 
 }  // namespace

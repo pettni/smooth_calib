@@ -29,14 +29,12 @@ Eigen::VectorXd Rate::h(const EvalData & data) const { return gyro_h(data.kin.v_
 
 std::optional<Eigen::MatrixXd> Rate::dh_dvS(const EvalData & data) const
 {
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(
-    gyro_h, wrt(data.kin.v_S, data.intr), std::index_sequence<0>{}));
+  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(gyro_h, wrt(data.kin.v_S, data.intr), std::index_sequence<0>{}));
 }
 
 std::optional<Eigen::MatrixXd> Rate::dh_dintr(const EvalData & data) const
 {
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(
-    gyro_h, wrt(data.kin.v_S, data.intr), std::index_sequence<1>{}));
+  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(gyro_h, wrt(data.kin.v_S, data.intr), std::index_sequence<1>{}));
 }
 
 }  // namespace smooth::calib

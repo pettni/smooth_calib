@@ -34,16 +34,12 @@ protected:
 
     // create a random spline
     std::vector<SE3d> xs{SE3d::Identity()};
-    for (auto i = 0u; i < kSplinePts; ++i) {
-      xs.push_back(xs.back() + 0.5 * Tangent<SE3d>::Random());
-    }
+    for (auto i = 0u; i < kSplinePts; ++i) { xs.push_back(xs.back() + 0.5 * Tangent<SE3d>::Random()); }
     m_spline = BSpline<3, SE3d>(0, kSplineDt, xs);
 
-    const auto dynamics = [&]<typename T>(
-                            const T & t,
-                            const SE3<T> &,
-                            const Tangent<SE3<T>> &,
-                            const Eigen::VectorX<T> &) -> Tangent<SE3<T>> {
+    const auto dynamics =
+      [&]<typename T>(
+        const T & t, const SE3<T> &, const Tangent<SE3<T>> &, const Eigen::VectorX<T> &) -> Tangent<SE3<T>> {
       Tangent<SE3<T>> vel, acc;
       m_spline.template operator()<T>(t, vel, acc);
       return acc;
@@ -56,15 +52,12 @@ protected:
 
     // add dynamics residuals
     for (auto t = m_spline.t_min(); t < m_spline.t_max(); t += 0.25) {
-      auto residual_t = std::make_shared<DynamicsMeasurement>(
-        sensor, t, Eigen::VectorXd::Constant(6, 1.).asDiagonal());
+      auto residual_t = std::make_shared<DynamicsMeasurement>(sensor, t, Eigen::VectorXd::Constant(6, 1.).asDiagonal());
       m_residuals.push_back(residual_t);
     }
 
     // define a motion prior: ground truth + noise
-    m_motion_prior = [&](double t) -> SE3d {
-      return m_spline(t) + kInitNoise * Tangent<SE3d>::Random();
-    };
+    m_motion_prior = [&](double t) -> SE3d { return m_spline(t) + kInitNoise * Tangent<SE3d>::Random(); };
   }
 
   Calibrator::Config m_cal_cfg{

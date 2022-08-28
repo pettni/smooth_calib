@@ -30,8 +30,7 @@ bool convert<std::variant<Ts...>>::decode(const Node & yaml, std::variant<Ts...>
   const auto & type_names = variant_type_names<std::variant<Ts...>>::value;
 
   if (type_names.contains(yaml.Tag())) {
-    std::visit(
-      [&]<typename T>(const T &) { obj = yaml.template as<T>(); }, type_names.at(yaml.Tag()));
+    std::visit([&]<typename T>(const T &) { obj = yaml.template as<T>(); }, type_names.at(yaml.Tag()));
     return true;
   }
 
@@ -75,26 +74,19 @@ bool convert<std::chrono::duration<int64_t, std::ratio<Num, Den>>>::decode(
   using RetType  = std::chrono::duration<int64_t, std::ratio<Num, Den>>;
   const auto str = yaml.as<std::string>();
   if (str.ends_with("ms")) {
-    obj = std::chrono::duration_cast<RetType>(
-      std::chrono::milliseconds(std::stoi(str.substr(0, str.size() - 2))));
+    obj = std::chrono::duration_cast<RetType>(std::chrono::milliseconds(std::stoi(str.substr(0, str.size() - 2))));
   } else if (str.ends_with("us")) {
-    obj = std::chrono::duration_cast<RetType>(
-      std::chrono::microseconds(std::stoi(str.substr(0, str.size() - 2))));
+    obj = std::chrono::duration_cast<RetType>(std::chrono::microseconds(std::stoi(str.substr(0, str.size() - 2))));
   } else if (str.ends_with("ns")) {
-    obj = std::chrono::duration_cast<RetType>(
-      std::chrono::nanoseconds(std::stoi(str.substr(0, str.size() - 2))));
+    obj = std::chrono::duration_cast<RetType>(std::chrono::nanoseconds(std::stoi(str.substr(0, str.size() - 2))));
   } else if (str.ends_with("s")) {
-    obj = std::chrono::duration_cast<RetType>(
-      std::chrono::seconds(std::stoi(str.substr(0, str.size() - 1))));
+    obj = std::chrono::duration_cast<RetType>(std::chrono::seconds(std::stoi(str.substr(0, str.size() - 1))));
   } else if (str.ends_with("m")) {
-    obj = std::chrono::duration_cast<RetType>(
-      std::chrono::minutes(std::stoi(str.substr(0, str.size() - 1))));
+    obj = std::chrono::duration_cast<RetType>(std::chrono::minutes(std::stoi(str.substr(0, str.size() - 1))));
   } else if (str.ends_with("h")) {
-    obj = std::chrono::duration_cast<RetType>(
-      std::chrono::hours(std::stoi(str.substr(0, str.size() - 1))));
+    obj = std::chrono::duration_cast<RetType>(std::chrono::hours(std::stoi(str.substr(0, str.size() - 1))));
   } else {
-    throw std::invalid_argument(
-      fmt::format("Could not detect suffix in {}, expected s, ms, us, or ns", str));
+    throw std::invalid_argument(fmt::format("Could not detect suffix in {}, expected s, ms, us, or ns", str));
   }
 
   return true;

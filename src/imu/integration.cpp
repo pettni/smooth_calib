@@ -47,9 +47,7 @@ struct ImuIntegrator::Impl
   runge_kutta4<CovT, double, CovT, double, vector_space_algebra> stepper_cov{};
 };
 
-ImuIntegrator::ImuIntegrator(const Config & config)
-    : m_config(config), m_impl(std::make_unique<Impl>())
-{}
+ImuIntegrator::ImuIntegrator(const Config & config) : m_config(config), m_impl(std::make_unique<Impl>()) {}
 
 ImuIntegrator::~ImuIntegrator() = default;
 
@@ -63,8 +61,7 @@ void ImuIntegrator::reset(const smooth::Galileid & imu, const CovT & cov)
 
 const smooth::Galileid & ImuIntegrator::state() const { return m_impl->imu; }
 
-void ImuIntegrator::step(
-  const Eigen::Vector3d & vel_rot_S, const Eigen::Vector3d & acc_lin_S, double dt)
+void ImuIntegrator::step(const Eigen::Vector3d & vel_rot_S, const Eigen::Vector3d & acc_lin_S, double dt)
 {
   const auto cov_ode = [&](const CovT & cov, CovT & dcov, double) {
     const auto [fval, df_dg] = diff::dr<1, diff::Type::Autodiff>(
@@ -76,9 +73,7 @@ void ImuIntegrator::step(
   };
   m_impl->stepper_cov.do_step(cov_ode, m_impl->cov, 0., dt);
 
-  const auto state_ode = [&](const Xd & g, TXd & dg, double) {
-    dg = imu_f(g, vel_rot_S, acc_lin_S, m_config.g);
-  };
+  const auto state_ode = [&](const Xd & g, TXd & dg, double) { dg = imu_f(g, vel_rot_S, acc_lin_S, m_config.g); };
   m_impl->stepper_x.do_step(state_ode, m_impl->imu, 0., dt);
 }
 

@@ -54,8 +54,7 @@ VecXd Calibrator::operator()(const std::vector<RedVarVariant> & x)
   return r;
 }
 
-Eigen::SparseMatrix<double, Eigen::RowMajor>
-Calibrator::jacobian(const std::vector<RedVarVariant> & x)
+Eigen::SparseMatrix<double, Eigen::RowMajor> Calibrator::jacobian(const std::vector<RedVarVariant> & x)
 {
   m_vm.update_x(x);
 
@@ -85,8 +84,7 @@ double Calibrator::loss(const std::vector<RedVarVariant> & x)
   return ret;
 }
 
-VarVariant
-Calibrator::get_var_value(const VarBase * var, const std::vector<RedVarVariant> & x) const
+VarVariant Calibrator::get_var_value(const VarBase * var, const std::vector<RedVarVariant> & x) const
 {
   VarVariant ret = var->prior_val_variant();
   red_to_full(ret, x[m_vm.var_idx(var)], m_vm.var_I(var));

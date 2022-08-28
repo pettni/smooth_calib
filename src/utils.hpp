@@ -24,8 +24,7 @@ Eigen::VectorXi idx_of_positives(const Eigen::MatrixBase<Derived> & C)
 {
   Eigen::VectorXi I = Eigen::VectorXi::LinSpaced(C.size(), 0, static_cast<int>(C.size()) - 1);
   I.conservativeResize(
-    std::stable_partition(I.data(), I.data() + I.size(), [&C](int i) { return C(i) > 0; })
-    - I.data());
+    std::stable_partition(I.data(), I.data() + I.size(), [&C](int i) { return C(i) > 0; }) - I.data());
   return I;
 }
 
@@ -62,8 +61,7 @@ inline RedVarVariant full_to_red(const VarVariant & full_val, const Eigen::Vecto
     full_val);
 }
 
-inline void
-red_to_full(VarVariant & full_val, const RedVarVariant & redu_val, const Eigen::VectorXi & I)
+inline void red_to_full(VarVariant & full_val, const RedVarVariant & redu_val, const Eigen::VectorXi & I)
 {
   const auto dof = I.size();
 

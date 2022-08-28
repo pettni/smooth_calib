@@ -27,21 +27,18 @@ MagneticField::MagneticField(
     : Measurement(sensor, t_S, y, sqrt_inf)
 {}
 
-Eigen::VectorXd MagneticField::h(const EvalData & data) const
-{
-  return magnetometer_h(data.kin.P_WS, data.intr);
-}
+Eigen::VectorXd MagneticField::h(const EvalData & data) const { return magnetometer_h(data.kin.P_WS, data.intr); }
 
 std::optional<Eigen::MatrixXd> MagneticField::dh_dPS(const EvalData & data) const
 {
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(
-    magnetometer_h, wrt(data.kin.P_WS, data.intr), std::index_sequence<0>{}));
+  return std::get<1>(
+    diff::dr<1, diff::Type::Autodiff>(magnetometer_h, wrt(data.kin.P_WS, data.intr), std::index_sequence<0>{}));
 }
 
 std::optional<Eigen::MatrixXd> MagneticField::dh_dintr(const EvalData & data) const
 {
-  return std::get<1>(diff::dr<1, diff::Type::Autodiff>(
-    magnetometer_h, wrt(data.kin.P_WS, data.intr), std::index_sequence<1>{}));
+  return std::get<1>(
+    diff::dr<1, diff::Type::Autodiff>(magnetometer_h, wrt(data.kin.P_WS, data.intr), std::index_sequence<1>{}));
 }
 
 }  // namespace smooth::calib
