@@ -83,9 +83,7 @@ struct convert<std::variant<Ts...>>
 /**
  * @brief Decode an enumeration from yaml.
  *
- * Currently just does a static_cast from int.
- *
- * @todo Enable conversion from a string.
+ * The yaml representation is a string.
  */
 template<typename T>
   requires magic_enum::is_scoped_enum_v<T>

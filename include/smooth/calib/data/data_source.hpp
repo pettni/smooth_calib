@@ -26,7 +26,7 @@ template<typename SampleDataType>
 using TypedTimeSeries = std::vector<TypedSample<SampleDataType>>;
 
 // clang-format off
-using TimeSeries = std::variant<
+using Dataset = std::variant<
   TypedTimeSeries<Vec2d>,
   TypedTimeSeries<Vec3d>,
   TypedTimeSeries<Vec6d>,
@@ -34,30 +34,6 @@ using TimeSeries = std::variant<
   TypedTimeSeries<SE3d>
 >;
 // clang-format on
-
-struct SensorData
-{
-  /// @brief Data type
-  enum class Type {
-    ACCELERATION,         // Vec6d (ax, ay, az, αx, αy, αz) [m/s2, rad/s2]
-    ANGULAR_VELOCITY,     // Vec3d [rad/s]
-    ANY,                  // VecXd
-    IMAGE,                // cv::Image
-    LINEAR_ACCELERATION,  // Vec3d [m/s2]
-    LINEAR_VELOCITY,      // Vec3d [m/s]
-    MAGNETIC_FIELD,       // Vec3d [Tesla]
-    PIXEL,                // Vec2d
-    POINT3D,              // Vec3d [m]
-    POSE3D,               // SE3d  [m]
-    VELOCITY,             // Vec6d (vx, vy, vz, ωx, ωy, ωz) [m/s, rad/s]
-  } type{};
-
-  /// @brief Name of sensor that collected the data.
-  std::string sensor{};
-
-  /// @brief Data collected by sensor.
-  TimeSeries data{};
-};
 
 class DataSource
 {
@@ -75,7 +51,7 @@ public:
   /**
    * @brief Read data from source.
    */
-  virtual std::vector<SensorData> read() const = 0;
+  virtual std::unordered_map<std::string, Dataset> read() const = 0;
 };
 
 }  // namespace smooth::calib

@@ -4,6 +4,7 @@
 
 #include <concepts>
 #include <filesystem>
+#include <memory>
 #include <optional>
 
 #include "data_source.hpp"
@@ -18,14 +19,15 @@ requires {
 } &&
 requires(const T & t, const typename T::MsgType & msg)
 {
-  /// Extracted data type
-  {t.type()} -> std::convertible_to<SensorData::Type>;
   /// Frame extraction function
   {t.frame(msg)} -> std::convertible_to<std::string>;
   /// Data extraction function
-  {t(msg)} -> std::convertible_to<TimeSeries>;
+  {t(msg)} -> std::convertible_to<Dataset>;
 };
 // clang-format on
+
+// forward-declaration
+class WrappedExtractorBase;
 
 /**
  * @brief Rosbag data source.
@@ -46,20 +48,20 @@ public:
      *
      * The sensor name is taken from the topic name.
      */
-    struct TimeSeries
+    struct Dataset
     {
-      /// @brief Topic name.
-      std::string topic_name{};
-      /// @brief Identifier of extractor.
-      std::string extractor{};
-      /// @brief Sensor name that is assigned to time series.
-      std::string sensor{};
+      /// @brief Dataset name.
+      std::string name;
+      /// @brief Topic name to read.
+      std::string topic{};
       /// @brief Filter on message frame name.
       std::optional<std::string> frame{};
+      /// @brief Identifier of extractor.
+      std::string extractor{};
     };
 
     /// @brief Topics to read.
-    std::vector<TimeSeries> timeseries{};
+    std::vector<Dataset> datasets{};
     /// @brief Read start time (measured from first time in bag). If unset, read from beginning.
     std::optional<std::chrono::milliseconds> t_beg{};
     /// @brief Length of time to read (measured from t_beg). If unset, read until end.
@@ -84,8 +86,6 @@ public:
    *
    * @param name extractor identifier
    * @param extractor
-   *
-   * @note Must include "detail/rosbag_source_impl.hpp" for implementation.
    */
   template<RosbagExtractor Extractor>
   void add_extractor(const std::string & name, Extractor && extractor);
@@ -93,13 +93,14 @@ public:
   /**
    * @brief Read data.
    */
-  std::vector<SensorData> read() const override;
+  std::unordered_map<std::string, Dataset> read() const override;
 
 private:
   Config m_config;
 
-  struct Impl;
-  std::unique_ptr<Impl> m_impl;
+  std::unordered_map<std::string, std::unique_ptr<WrappedExtractorBase>> m_extractors;
 };
 
 }  // namespace smooth::calib
+
+#include "detail/rosbag_source_impl.hpp"

@@ -1,6 +1,6 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include "smooth/calib/data_sources/data_source.hpp"
+#include "smooth/calib/data/data_source.hpp"
 
 namespace smooth::calib {
 

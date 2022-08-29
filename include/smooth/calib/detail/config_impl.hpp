@@ -1,9 +1,11 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #pragma once
 
 #include <boost/hana.hpp>
 
 #include "../config.hpp"
-#include "smooth/calib/data_sources/rosbag_source.hpp"
+#include "smooth/calib/data/rosbag_source.hpp"
 #include "smooth/calib/detail/yaml_impl.hpp"
 
 // clang-format off
@@ -27,8 +29,8 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::MagnetometerConfig, frame, clock, inclina
 // clang-format on
 
 // clang-format off
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::TimeSeries, topic_name, extractor, sensor, frame);
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config, filename, timeseries, t_beg, t_len);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Dataset, name, topic, frame, extractor);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config, filename, datasets, t_beg, t_len);
 // clang-format on
 
 template<>

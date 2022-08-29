@@ -1,6 +1,6 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include "smooth/calib/data_sources/rosbag_source.hpp"
+#include "smooth/calib/data/rosbag_source.hpp"
 
 #include <nav_msgs/msg/odometry.hpp>
 #include <rclcpp/time.hpp>
@@ -18,8 +18,6 @@
 #include <std_msgs/msg/header.hpp>
 
 #include "pcl_iterator.hpp"
-#include "smooth/calib/data_sources/detail/rosbag_source_impl.hpp"
-#include "smooth/calib/ext/magic_enum/magic_enum.hpp"
 
 using namespace rosbag2_cpp;
 
@@ -32,12 +30,19 @@ inline std::chrono::nanoseconds from_ros(const builtin_interfaces::msg::Time & x
   return std::chrono::nanoseconds{rclcpp::Time(x).nanoseconds()};
 }
 
+void WrappedExtractorBase::set_msg(const rcutils_uint8_array_s & msg_s, const rosidl_message_type_support_t * typesupp)
+{
+
+  if (rmw_deserialize(&msg_s, typesupp, msg_ptr()) != RMW_RET_OK) {
+    throw std::runtime_error("Deserialization failed");
+  }
+}
+
 struct imu_rate_extractor
 {
   using MsgType = sensor_msgs::msg::Imu;
-  inline SensorData::Type type() const { return SensorData::Type::ANGULAR_VELOCITY; }
   inline std::string frame(const MsgType & msg) const { return msg.header.frame_id; }
-  inline TimeSeries operator()(const MsgType & msg) const
+  inline Dataset operator()(const MsgType & msg) const
   {
     return TypedTimeSeries<Vec3d>{{.t_S = from_ros(msg.header.stamp), .y = from_ros(msg.angular_velocity)}};
   }
@@ -46,9 +51,8 @@ struct imu_rate_extractor
 struct imu_linacc_extractor
 {
   using MsgType = sensor_msgs::msg::Imu;
-  inline SensorData::Type type() const { return SensorData::Type::LINEAR_ACCELERATION; }
   inline std::string frame(const MsgType & msg) const { return msg.header.frame_id; }
-  inline TimeSeries operator()(const MsgType & msg) const
+  inline Dataset operator()(const MsgType & msg) const
   {
     return TypedTimeSeries<Vec3d>{{.t_S = from_ros(msg.header.stamp), .y = from_ros(msg.linear_acceleration)}};
   }
@@ -57,9 +61,8 @@ struct imu_linacc_extractor
 struct pcl_extractor
 {
   using MsgType = sensor_msgs::msg::PointCloud2;
-  inline SensorData::Type type() const { return SensorData::Type::POINT3D; }
   inline std::string frame(const MsgType & msg) const { return msg.header.frame_id; }
-  inline TimeSeries operator()(const MsgType & msg) const
+  inline Dataset operator()(const MsgType & msg) const
   {
     const auto t_S = from_ros(msg.header.stamp);
     TypedTimeSeries<Vec3d> ret{};
@@ -73,16 +76,15 @@ struct pcl_extractor
 struct odom_extractor
 {
   using MsgType = nav_msgs::msg::Odometry;
-  inline SensorData::Type type() const { return SensorData::Type::POSE3D; }
   inline std::string frame(const MsgType & msg) const { return msg.child_frame_id; }
-  inline TimeSeries operator()(const MsgType & msg) const
+  inline Dataset operator()(const MsgType & msg) const
   {
     return TypedTimeSeries<SE3d>{
       {.t_S = from_ros(msg.header.stamp), .y = Map<const geometry_msgs::msg::Pose>(msg.pose.pose)}};
   }
 };
 
-RosbagSource::RosbagSource(const Config & config) : m_config(config), m_impl(std::make_unique<Impl>())
+RosbagSource::RosbagSource(const Config & config) : m_config{config}, m_extractors{}
 {
   add_extractor("imu_rate", imu_rate_extractor{});
   add_extractor("imu_accel", imu_linacc_extractor{});
@@ -92,7 +94,7 @@ RosbagSource::RosbagSource(const Config & config) : m_config(config), m_impl(std
 
 RosbagSource::~RosbagSource() = default;
 
-std::vector<SensorData> RosbagSource::read() const
+std::unordered_map<std::string, Dataset> RosbagSource::read() const
 {
   rosbag2_storage::StorageOptions sopts{m_config.filename, "sqlite3"};
   ConverterOptions copts{"cdr", rmw_get_serialization_format()};
@@ -109,19 +111,19 @@ std::vector<SensorData> RosbagSource::read() const
   std::unordered_map<std::string, const rosidl_message_type_support_t *> typesupp_map;
 
   spdlog::info("Generating type support");
-  for (const auto & data : m_config.timeseries) {
-    const auto name = data.topic_name;
-    if (lib_map.contains(name)) { continue; }
-    if (!topic2type.contains(name)) { throw std::runtime_error(fmt::format("Topic {} not in bag", name)); }
-    spdlog::info(" -{}: adding {} type support", data.topic_name, topic2type[data.topic_name]);
-    lib_map.emplace(name, get_typesupport_library(topic2type[name], "rosidl_typesupport_cpp"));
-    typesupp_map.emplace(name, get_typesupport_handle(topic2type[name], ti, lib_map[name]));
-    filter.topics.push_back(name);
+  for (const auto & data : m_config.datasets) {
+    const auto topic = data.topic;
+    if (lib_map.contains(topic)) { continue; }
+    if (!topic2type.contains(topic)) { throw std::runtime_error(fmt::format("Topic {} not in bag", topic)); }
+    spdlog::info(" -{}: adding {} type support", data.topic, topic2type[data.topic]);
+    lib_map.emplace(topic, get_typesupport_library(topic2type[topic], "rosidl_typesupport_cpp"));
+    typesupp_map.emplace(topic, get_typesupport_handle(topic2type[topic], ti, lib_map[topic]));
+    filter.topics.push_back(topic);
   }
   reader.set_filter(filter);
 
   std::optional<std::chrono::nanoseconds> t_end{};
-  std::vector<SensorData> datasets(m_config.timeseries.size());
+  std::unordered_map<std::string, Dataset> datasets{};
 
   while (reader.has_next()) {
     const auto msg_s = reader.read_next();
@@ -142,39 +144,36 @@ std::vector<SensorData> RosbagSource::read() const
     const auto & typesupp     = typesupp_map.at(msg_topic);
 
     // for all extractors associated with topic
-    for (auto i = 0u; i < m_config.timeseries.size(); ++i) {
-      const auto & ts = m_config.timeseries[i];
-      if (ts.topic_name == msg_topic) {
-        const auto & extractor = m_impl->extractors.at(ts.extractor);
+    for (const auto & ts : m_config.datasets) {
+      if (ts.topic == msg_topic) {
+        const auto & extractor = m_extractors.at(ts.extractor);
         extractor->set_msg(*msg_s->serialized_data, typesupp);
         if (!ts.frame.has_value() || ts.frame.value() == extractor->frame()) {
-          auto timeseries = extractor->extract();
-          if (std::visit([](const auto & x) { return x.empty(); }, datasets[i].data)) {
-            // first
-            datasets[i].type   = m_impl->types.at(ts.extractor);
-            datasets[i].sensor = ts.sensor;
-            datasets[i].data   = std::move(timeseries);
+          auto msg_data = extractor->extract();
+          if (!datasets.contains(ts.name)) {
+            datasets[ts.name] = std::move(msg_data);
           } else {
             // append to existing
             auto visitor = [&](auto & x) {
-              const auto & ts_deref = std::get<std::decay_t<decltype(x)>>(timeseries);
-              std::move(ts_deref.begin(), ts_deref.end(), std::back_inserter(x));
+              const auto & msg_data_ = std::get<std::decay_t<decltype(x)>>(msg_data);
+              std::move(msg_data_.begin(), msg_data_.end(), std::back_inserter(x));
             };
-            std::visit(visitor, datasets[i].data);
+            std::visit(visitor, datasets[ts.name]);
           }
         }
       }
     }
   }
 
-  spdlog::info("Summary:");
-  for (const auto & dataset : datasets) {
+  spdlog::info("Results:");
+  for (const auto & [name, dataset] : datasets) {
     spdlog::info(
       " -{}: {} samples of type {}",
-      dataset.sensor,
-      std::visit([](const auto & x) { return x.size(); }, dataset.data),
-      magic_enum::enum_name(dataset.type));
+      name,
+      std::visit([](const auto & x) { return x.size(); }, dataset),
+      dataset.index());
   }
+
   return datasets;
 }
 

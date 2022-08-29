@@ -2,7 +2,7 @@
 
 #include <yaml-cpp/yaml.h>
 
-#include "smooth/calib/data_sources/rosbag_source.hpp"
+#include "smooth/calib/data/rosbag_source.hpp"
 #include "smooth/calib/detail/config_impl.hpp"
 #include "smooth/calib/yaml.hpp"
 

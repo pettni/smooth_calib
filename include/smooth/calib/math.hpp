@@ -71,7 +71,7 @@ std::pair<double, std::vector<Eigen::RowVector3d>> dlambda_dps(std::ranges::rang
  *
  * Calculates the rotation matrix R that minimizes
  * \f[
- *  \sum_i \left\| w_i (R x - y_i) \right\|^2.
+ *  \sum_i \left\| w_i (R x_i - y_i) \right\|^2.
  * \f]
  *
  * The rotation is s.t. \f[ y_i \approx R x_i \f].
@@ -95,7 +95,7 @@ auto rotation_align_points(std::ranges::sized_range auto && xs, std::ranges::siz
  *
  * Calculates the pose (R, t) that minimizes
  * \f[
- *  \sum_i \left\| w_i (R x + t - y_i) \right\|^2.
+ *  \sum_i \left\| w_i (R x_i + t - y_i) \right\|^2.
  * \f]
  *
  * The pose is s.t. \f[ y_i \approx R x_i + t \f].

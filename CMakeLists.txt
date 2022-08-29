@@ -27,8 +27,8 @@ find_package(yaml-cpp CONFIG REQUIRED)
 add_library(calib SHARED
   src/calibrator.cpp
   src/config.cpp
-  src/data_sources/data_source.cpp
-  src/data_sources/rosbag_source.cpp
+  src/data/data_source.cpp
+  src/data/rosbag_source.cpp
   src/imu/integration.cpp
   src/losses/huber.cpp
   src/losses/loss.cpp

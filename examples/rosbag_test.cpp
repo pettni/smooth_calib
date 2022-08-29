@@ -7,10 +7,9 @@
 #include <spdlog/spdlog.h>
 #include <yaml-cpp/yaml.h>
 
-#include "smooth/calib/data_sources/rosbag_source.hpp"
+#include "smooth/calib/data/rosbag_source.hpp"
 #include "smooth/calib/detail/config_impl.hpp"
 #include "smooth/calib/detail/yaml_impl.hpp"
-#include "smooth/calib/ext/magic_enum/magic_enum.hpp"
 
 using namespace smooth;
 using namespace smooth::calib;
@@ -41,9 +40,11 @@ int main(int argc, const char ** argv)
   const auto datasets = rb.read();
 
   // find dataset
-  auto it = std::find_if(
-    datasets.begin(), datasets.end(), [](const SensorData & data) { return data.type == SensorData::Type::POSE3D; });
-  auto pose_data = std::get<TypedTimeSeries<SE3d>>(it->data);
+  auto it = std::find_if(datasets.begin(), datasets.end(), [](const auto & item) {
+    return std::holds_alternative<TypedTimeSeries<SE3d>>(item.second);
+  });
+
+  auto pose_data = std::get<TypedTimeSeries<SE3d>>(it->second);
 
   const auto t_S0           = pose_data[0].t_S;
   const auto time_transform = [&](const auto & sample) {

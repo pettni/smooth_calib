@@ -18,7 +18,7 @@
 #include <smooth/se3.hpp>
 
 #include "calibrator.hpp"
-#include "data_sources/rosbag_source.hpp"
+#include "data/rosbag_source.hpp"
 
 namespace YAML {
 class Node;
