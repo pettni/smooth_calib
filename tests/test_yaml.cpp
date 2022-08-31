@@ -93,6 +93,31 @@ TEST(Yaml, VectorOfVariant)
   ASSERT_DOUBLE_EQ(std::get<double>(data[3]), 6.14);
 }
 
+TEST(Yaml, MapOfVariant)
+{
+  const std::string yaml_str = R"(
+first_item: !double
+            3.14
+second_item: !int
+             3
+third_item: !string
+  3.14
+fourth_item: !double 6.14
+)";
+
+  const auto data = YAML::Load(yaml_str).as<std::unordered_map<std::string, MyVariant>>();
+
+  ASSERT_EQ(data.size(), 4);
+  ASSERT_EQ(data.at("first_item").index(), 0);
+  ASSERT_DOUBLE_EQ(std::get<double>(data.at("first_item")), 3.14);
+  ASSERT_EQ(data.at("second_item").index(), 2);
+  ASSERT_EQ(std::get<int>(data.at("second_item")), 3);
+  ASSERT_EQ(data.at("third_item").index(), 1);
+  ASSERT_EQ(std::get<std::string>(data.at("third_item")), "3.14");
+  ASSERT_EQ(data.at("fourth_item").index(), 0);
+  ASSERT_DOUBLE_EQ(std::get<double>(data.at("fourth_item")), 6.14);
+}
+
 TEST(Yaml, ScopedEnum)
 {
   enum class MyEnum { ENUM1, ENUM2 };

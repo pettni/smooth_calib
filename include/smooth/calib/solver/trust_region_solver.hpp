@@ -63,6 +63,8 @@ Eigen::VectorXd solve_linear_ldlt(
  * @return {dx, λ} where dx is the (approximate) minimizer of (1) and λ is the corresponding
  * Lagrange multiplier for the inequality constraints.
  *
+ * @note The current implementation sets the Lagrange multiplier to λ = 1 / Δ.
+ *
  * # Theory
  *
  * It can be shown that (1) is equivalent to

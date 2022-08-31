@@ -30,6 +30,14 @@ namespace smooth::calib {
 ////              VARIABLE TYPES               ////
 ///////////////////////////////////////////////////
 
+struct ScalarVariableConfig
+{
+  /// @brief Prior value
+  double prior{0.};
+  /// @brief Standard deviation. Set to -1 to fix value.
+  double stdev{-1.};
+};
+
 struct SE3VariableConfig
 {
   /// @brief Transformation prior.
@@ -68,8 +76,8 @@ struct PinholeIntrinsicsVariableConfig
 // clang-format off
 using VariableConfig = std::variant<
   PinholeIntrinsicsVariableConfig,
-  RnVariableConfig<1>,
   SE3VariableConfig,
+  ScalarVariableConfig,
   ThreeAxisIntrinsicsVariableConfig
 >;
 // clang-format on
@@ -147,6 +155,20 @@ using DataSourceConfig = std::variant<
 // clang-format on
 
 ///////////////////////////////////////////////////
+////           RESIDUAL GENERATION            /////
+///////////////////////////////////////////////////
+
+struct ResidualConfig
+{
+  /// @brief Residual type
+  std::string type{};
+  /// @brief Name of dataset
+  std::string dataset{};
+  /// @brief Name of sensor
+  std::string sensor{};
+};
+
+///////////////////////////////////////////////////
 ////        CALIBRATION CONFIGURAITON         /////
 ///////////////////////////////////////////////////
 
@@ -158,6 +180,9 @@ struct CalibrationConfig
   std::unordered_map<std::string, SensorConfig> sensors{};
   /// @brief Data sources.
   std::vector<DataSourceConfig> data_sources{};
+  /// @brief Residual generation.
+  std::vector<ResidualConfig> residuals{};
+
   /// @brief Calibration settings.
   Calibrator::Config config{};
 

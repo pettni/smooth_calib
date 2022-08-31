@@ -37,6 +37,8 @@ public:
   void set_intr(std::shared_ptr<Var<VecXd>> var);
   //!@}
 
+  std::string description() const;
+
 protected:
   /**
    * @brief Constructor.

@@ -102,6 +102,15 @@ struct convert<std::vector<T>>
 };
 
 /**
+ * @brief Decode a std::unordered_map<string, T> from yaml.
+ */
+template<typename T>
+struct convert<std::unordered_map<std::string, T>>
+{
+  static bool decode(const Node & yaml, std::unordered_map<std::string, T> & obj);
+};
+
+/**
  * @brief Decode a boost::hana struct from yaml.
  */
 template<typename T>

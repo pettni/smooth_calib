@@ -11,9 +11,9 @@ TEST(Config, LoadConfig)
 {
   const std::string yaml_str = R"(
 variables:
-  var1: !R1VariableConfig
-    prior: [1]
-    stdev: [-1]
+  var1: !ScalarVariableConfig
+    prior: 1.
+    stdev: -1.
   var2: !SE3VariableConfig
     prior:
       x: 1.2
@@ -25,6 +25,7 @@ variables:
       qz: 0.5
     stdev: [-1, -1, -1, 1, 1, 1]
     parent: null
+
 sensors:
   sensor1: !LidarConfig
     frame: var2
@@ -33,25 +34,29 @@ sensors:
     frame: var2
     clock: clock1
     intrinsics: camera_intrinsics
+
 data_sources:
   - !RosbagSourceConfig
     filename: my_rosbag
-    topics:
-      - topic_name: topic_name1
-        topic_type: topic_type1
-        sensor_name: null
-      - topic_name: topic_name2
-        topic_type: topic_type2
-        sensor_name: var2
+    datasets:
+      - name: my_dataset
+        topic: /my_topic
+        frame: null
+        extractor: my_extractor
     t_beg: null
     t_len: 4s
+
+residuals:
+  - type: AccelerationMeasurement
+    dataset: my_dataset
+    sensor: my_sensor
 )";
 
   const auto config = smooth::calib::CalibrationConfig::Create(YAML::Load(yaml_str));
 
   ASSERT_EQ(config.variables.size(), 2);
-  ASSERT_EQ(config.variables.at("var1").index(), 1);
-  ASSERT_EQ(config.variables.at("var2").index(), 2);
+  ASSERT_EQ(config.variables.at("var1").index(), 2);
+  ASSERT_EQ(config.variables.at("var2").index(), 1);
   ASSERT_EQ(config.sensors.size(), 2);
   ASSERT_EQ(config.sensors.at("sensor1").index(), 3);
   ASSERT_EQ(config.sensors.at("sensor2").index(), 1);

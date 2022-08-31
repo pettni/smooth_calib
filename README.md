@@ -95,7 +95,7 @@ VISUALIZATION
  - [ ] Use App interface instead of Visualizer: https://github.com/isl-org/Open3D/blob/master/examples/cpp/MultipleWindows.cpp
 
 INTERFACE:
- - [ ] Rosbag + YAML config -> calibrate
+ - [x] Rosbag + YAML config -> calibrate
     - [x] Figure how to separate IMU messages
     - [x] Allow for custom decoders: topic type -> decoder function map
 

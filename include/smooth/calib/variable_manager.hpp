@@ -12,7 +12,7 @@
 
 namespace smooth::calib {
 
-static constexpr auto identity_motion = [](double) -> SE3d { return SE3d::Identity(); };
+inline constexpr auto identity_motion = [](double) -> SE3d { return SE3d::Identity(); };
 
 /**
  * @brief Variable manageement object.

@@ -7,7 +7,7 @@ namespace smooth::calib {
 ThreeAxisSensor::ThreeAxisSensor(std::string name) : Sensor(std::move(name), 12)
 {
   // set scaling prior to identity
-  scaling_prior_val().setIdentity();
+  scaling_prior_val().setOnes();
 }
 
 Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::bias_prior_val() { return Bias(intr()->prior_val()); }

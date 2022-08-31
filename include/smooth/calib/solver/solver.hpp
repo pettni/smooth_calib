@@ -122,13 +122,11 @@ SolveResult solve(
     using namespace fmt;
     using namespace std::chrono;
 
-    // clang-format off
     print("{0:x^69s}\n", "");
     print("{:>10s}: {}\n", "Total time", duration_cast<milliseconds>(high_resolution_clock::now() - t0));
     print("{:>10s}: {}\n", "Iterations", iter);
     print("{:>10s}: {:.2f}\n", "Objective", std::apply(f, x).norm());
     print("{0:x^69s}\n", "");
-    // clang-format on
   }
 
   return {
@@ -138,11 +136,9 @@ SolveResult solve(
   };
 }
 
-/// @brief Just a function that doesn't do anything
-static constexpr auto do_nothing = [](const auto &) {};
-
 SolveResult solve(auto && f, auto && x, const SolveOptions & opts = {})
 {
+  static constexpr auto do_nothing = [](const auto &) {};
   return solve(std::forward<decltype(f)>(f), std::forward<decltype(x)>(x), do_nothing, opts);
 }
 

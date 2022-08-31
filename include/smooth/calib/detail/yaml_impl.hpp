@@ -7,6 +7,7 @@
 #include <boost/hana/for_each.hpp>
 #include <boost/hana/keys.hpp>
 #include <fmt/format.h>
+#include <yaml-cpp/exceptions.h>
 #include <yaml-cpp/yaml.h>
 
 #include "../yaml.hpp"
@@ -46,7 +47,10 @@ bool convert<std::variant<Ts...>>::decode(const Node & yaml, std::variant<Ts...>
     return true;
   }
 
-  throw std::invalid_argument(fmt::format("Tag {} not found in variant_type_names<>", yaml.Tag()));
+  throw YAML::ParserException{
+    yaml.Mark(),
+    fmt::format("Tag {} not found in variant_type_names<>", yaml.Tag()),
+  };
 }
 
 template<typename T>
@@ -54,6 +58,18 @@ bool convert<std::vector<T>>::decode(const Node & yaml, std::vector<T> & obj)
 {
   obj.clear();
   for (const auto & node : yaml) { obj.push_back(node.as<T>()); }
+  return true;
+}
+
+template<typename T>
+bool convert<std::unordered_map<std::string, T>>::decode(const Node & yaml, std::unordered_map<std::string, T> & obj)
+{
+  obj.clear();
+  for (const auto & node : yaml) {
+    const auto key = node.first.as<std::string>();
+    if (obj.contains(key)) { throw YAML::ParserException(yaml.Mark(), fmt::format("Double key {} in map", key)); }
+    obj[node.first.as<std::string>()] = node.second.as<T>();
+  }
   return true;
 }
 
@@ -74,7 +90,12 @@ template<int N>
 bool convert<Eigen::Vector<double, N>>::decode(const Node & yaml, Eigen::Vector<double, N> & obj)
 {
   const auto data = yaml.as<std::vector<double>>();
-  if (data.size() != N) { throw std::out_of_range("Invalid size of yaml vector"); }
+  if (data.size() != N) {
+    throw YAML::ParserException{
+      yaml.Mark(),
+      fmt::format("Invalid size of numeric yaml vector: expected {} but got {}", N, data.size()),
+    };
+  }
   obj = Eigen::Map<const Eigen::Vector<double, N>>(data.data());
   return true;
 }
@@ -98,7 +119,10 @@ bool convert<std::chrono::duration<int64_t, std::ratio<Num, Den>>>::decode(
   } else if (str.ends_with("h")) {
     obj = std::chrono::duration_cast<RetType>(std::chrono::hours(std::stoi(str.substr(0, str.size() - 1))));
   } else {
-    throw std::invalid_argument(fmt::format("Could not detect suffix in {}, expected s, ms, us, or ns", str));
+    throw YAML::ParserException{
+      yaml.Mark(),
+      fmt::format("Could not detect suffix in {}, expected s, ms, us, or ns", str),
+    };
   }
 
   return true;
