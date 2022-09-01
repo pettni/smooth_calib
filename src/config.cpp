@@ -6,6 +6,11 @@
 
 #include "smooth/calib/data/rosbag_source.hpp"
 #include "smooth/calib/detail/yaml_impl.hpp"
+#include "smooth/calib/sensors/accelerometer.hpp"
+#include "smooth/calib/sensors/camera.hpp"
+#include "smooth/calib/sensors/gyro.hpp"
+#include "smooth/calib/sensors/lidar.hpp"
+#include "smooth/calib/sensors/magnetometer.hpp"
 #include "smooth/calib/yaml.hpp"
 
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::PinholeIntrinsicsVariableConfig, camera_matrix, distortion);
@@ -32,29 +37,6 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::ResidualConfig, type, dataset, sensor);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::CalibrationConfig, variables, sensors, data_sources, residuals /* , config */);
 
 template<>
-struct YAML::variant_type_names<smooth::calib::VariableConfig>
-{
-  inline static const std::unordered_map<std::string, smooth::calib::VariableConfig> value{
-    {"!PinholeIntrinsicsVariableConfig", smooth::calib::PinholeIntrinsicsVariableConfig{}},
-    {"!SE3VariableConfig", smooth::calib::SE3VariableConfig{}},
-    {"!ScalarVariableConfig", smooth::calib::ScalarVariableConfig{}},
-    {"!ThreeAxisIntrinsicsVariableConfig", smooth::calib::ThreeAxisIntrinsicsVariableConfig{}},
-  };
-};
-
-template<>
-struct YAML::variant_type_names<smooth::calib::SensorConfig>
-{
-  inline static const std::unordered_map<std::string, smooth::calib::SensorConfig> value{
-    {"!AccelerometerConfig", smooth::calib::AccelerometerConfig{}},
-    {"!CameraConfig", smooth::calib::CameraConfig{}},
-    {"!GyroConfig", smooth::calib::GyroConfig{}},
-    {"!LidarConfig", smooth::calib::LidarConfig{}},
-    {"!MagnetometerConfig", smooth::calib::MagnetometerConfig{}},
-  };
-};
-
-template<>
 struct YAML::variant_type_names<smooth::calib::DataSourceConfig>
 {
   inline static const std::unordered_map<std::string, smooth::calib::DataSourceConfig> value{
@@ -63,6 +45,133 @@ struct YAML::variant_type_names<smooth::calib::DataSourceConfig>
 };
 
 namespace smooth::calib {
+
+std::shared_ptr<VarBase> ScalarVariableConfig::create_variable() const
+{
+  return Var<double>::Create(prior, Eigen::VectorXd{{stdev}});
+}
+
+std::shared_ptr<VarBase> SE3VariableConfig::create_variable() const
+{
+  if (parent.has_value()) { throw std::invalid_argument("parent frames not implemented..."); }
+
+  return Var<SE3d>::Create(prior, stdev);
+}
+
+std::shared_ptr<VarBase> ThreeAxisIntrinsicsVariableConfig::create_variable() const
+{
+  Eigen::VectorXd prior(12), stdev(12);
+  ThreeAxisSensor::Bias(prior)             = bias.prior;
+  ThreeAxisSensor::Scaling(prior)          = scaling.prior;
+  ThreeAxisSensor::CrossSensitivity(prior) = cross_sensitivity.prior;
+  ThreeAxisSensor::Bias(stdev)             = bias.stdev;
+  ThreeAxisSensor::Scaling(stdev)          = scaling.stdev;
+  ThreeAxisSensor::CrossSensitivity(stdev) = cross_sensitivity.stdev;
+  return Var<VecXd>::Create(prior, stdev);
+}
+
+std::shared_ptr<VarBase> PinholeIntrinsicsVariableConfig::create_variable() const
+{
+  Eigen::VectorXd prior(9), stdev(9);
+  prior << camera_matrix.prior, distortion.prior;
+  stdev << camera_matrix.stdev, distortion.stdev;
+  return Var<VecXd>::Create(prior, stdev);
+}
+
+void SensorConfig::set_frame_var(
+  std::shared_ptr<Sensor> & sensor, const std::string & var_name, const VariableMap & vars)
+{
+  if (!vars.contains(var_name) || std::dynamic_pointer_cast<Var<SE3d>>(vars.at(var_name)) == nullptr) {
+    throw std::runtime_error(fmt::format("No SE3 variable {} found", var_name));
+  }
+  sensor->set_P_BS(std::dynamic_pointer_cast<Var<SE3d>>(vars.at(var_name)));
+}
+
+void SensorConfig::set_clock_var(
+  std::shared_ptr<Sensor> & sensor, const std::optional<std::string> & var_name, const VariableMap & vars)
+{
+  if (var_name.has_value()) {
+    if (!vars.contains(*var_name) || std::dynamic_pointer_cast<Var<double>>(vars.at(*var_name)) == nullptr) {
+      throw std::runtime_error(fmt::format("No Scalar variable {} found", *var_name));
+    }
+    sensor->set_t_BS(std::dynamic_pointer_cast<Var<double>>(vars.at(*var_name)));
+  } else {
+    sensor->t_BS()->prior_std().setConstant(1, -1);
+  }
+}
+
+void SensorConfig::set_intr_var(
+  std::shared_ptr<Sensor> & sensor, const std::string & var_name, const VariableMap & vars)
+{
+  if (!vars.contains(var_name) || std::dynamic_pointer_cast<Var<VecXd>>(vars.at(var_name)) == nullptr) {
+    throw std::runtime_error(fmt::format("No VecX variable {} found", var_name));
+  }
+  sensor->set_intr(std::dynamic_pointer_cast<Var<VecXd>>(vars.at(var_name)));
+}
+
+std::shared_ptr<Sensor> AccelerometerConfig::create_sensor(const VariableMap & vars) const
+{
+  std::shared_ptr<Sensor> sensor = std::make_shared<Accelerometer>();
+  set_frame_var(sensor, frame, vars);
+  set_clock_var(sensor, clock, vars);
+  set_intr_var(sensor, intrinsics, vars);
+  return sensor;
+}
+
+std::shared_ptr<Sensor> CameraConfig::create_sensor(const VariableMap & vars) const
+{
+  std::shared_ptr<Sensor> sensor = std::make_shared<Camera>();
+  set_frame_var(sensor, frame, vars);
+  set_clock_var(sensor, clock, vars);
+  set_intr_var(sensor, intrinsics, vars);
+  return sensor;
+}
+
+std::shared_ptr<Sensor> GyroConfig::create_sensor(const VariableMap & vars) const
+{
+  std::shared_ptr<Sensor> sensor = std::make_shared<Gyro>();
+  set_frame_var(sensor, frame, vars);
+  set_clock_var(sensor, clock, vars);
+  set_intr_var(sensor, intrinsics, vars);
+  return sensor;
+}
+
+std::shared_ptr<Sensor> LidarConfig::create_sensor(const VariableMap & vars) const
+{
+  std::shared_ptr<Sensor> sensor = std::make_shared<Lidar>();
+  set_frame_var(sensor, frame, vars);
+  set_clock_var(sensor, clock, vars);
+  return sensor;
+}
+
+std::shared_ptr<Sensor> MagnetometerConfig::create_sensor(const VariableMap & vars) const
+{
+  std::shared_ptr<Sensor> sensor = std::make_shared<Magnetometer>();
+  set_frame_var(sensor, frame, vars);
+  set_clock_var(sensor, clock, vars);
+  set_intr_var(sensor, inclination, vars);
+  return sensor;
+}
+
+void CalibrationConfig::create_default_factories()
+{
+  static bool called{false};
+  if (!called) {
+    // variables
+    VariableConfig::add_cast_factory<PinholeIntrinsicsVariableConfig>("!PinholeIntrinsics");
+    VariableConfig::add_cast_factory<SE3VariableConfig>("!SE3");
+    VariableConfig::add_cast_factory<ScalarVariableConfig>("!Scalar");
+    VariableConfig::add_cast_factory<ThreeAxisIntrinsicsVariableConfig>("!ThreeAxisIntrinsics");
+
+    // sensors
+    SensorConfig::add_cast_factory<AccelerometerConfig>("!Accelerometer");
+    SensorConfig::add_cast_factory<CameraConfig>("!Camera");
+    SensorConfig::add_cast_factory<GyroConfig>("!Gyro");
+    SensorConfig::add_cast_factory<LidarConfig>("!Lidar");
+    SensorConfig::add_cast_factory<MagnetometerConfig>("!Magnetometer");
+  }
+  called = true;
+}
 
 CalibrationConfig CalibrationConfig::Create(const YAML::Node & yaml) { return yaml.as<CalibrationConfig>(); }
 

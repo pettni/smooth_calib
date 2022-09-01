@@ -11,12 +11,7 @@ Sensor::Sensor(std::string name, int n_intr)
     : m_name(std::move(name)), m_t_BS(Var<double>::Create(0., VecXd::Ones(1))),
       m_P_BS(Var<SE3d>::Create(SE3d::Identity(), VecXd::Ones(6))),
       m_intr(Var<VecXd>::Create(VecXd::Zero(n_intr), VecXd::Ones(n_intr)))
-{
-  fmt::print("CONSTRUCTED VARIABLE {}\n", m_name);
-  fmt::print(" t_BS: {} \n", reinterpret_cast<void *>(m_t_BS.get()));
-  fmt::print(" P_BS: {} \n", reinterpret_cast<void *>(m_P_BS.get()));
-  fmt::print(" intr: {} \n", reinterpret_cast<void *>(m_intr.get()));
-}
+{}
 
 Sensor::~Sensor() = default;
 

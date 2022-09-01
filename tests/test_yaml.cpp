@@ -9,6 +9,7 @@
 #include <yaml-cpp/yaml.h>
 
 #include "smooth/calib/detail/yaml_impl.hpp"
+#include "smooth/calib/industrial_park.hpp"
 #include "smooth/calib/yaml.hpp"
 
 using namespace std::chrono_literals;
@@ -174,4 +175,120 @@ member5:
     smooth::SO3d{Eigen::Quaterniond{0.5, -0.5, 0.5, -0.5}},
     Eigen::Vector3d{1.2, 2.3, 3.4},
   }));
+}
+
+struct MyClass : public smooth::calib::YamlIndustrialPark<MyClass>
+{
+  virtual ~MyClass() = default;
+
+  virtual std::string id() const = 0;
+};
+
+struct MyDerived1 : public MyClass
+{
+  BOOST_HANA_DEFINE_STRUCT(MyDerived1, (std::string, a), (int, b));
+
+  std::string id() const override { return "my_class1"; }
+};
+
+struct MyDerived2 : public MyClass
+{
+  BOOST_HANA_DEFINE_STRUCT(MyDerived2, (double, c));
+
+  std::string id() const override { return "my_class2"; }
+};
+
+TEST(Yaml, IndustrialPark1)
+{
+  const std::string yaml_str = R"(
+!tag1
+a: hello
+b: 27
+)";
+
+  MyClass::add_cast_factory<MyDerived1>("!tag1");
+
+  std::shared_ptr<MyClass> x = YAML::Load(yaml_str).as<std::shared_ptr<MyClass>>();
+  ASSERT_NE(std::dynamic_pointer_cast<MyDerived1>(x), nullptr);
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(x)->a, "hello");
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(x)->b, 27);
+}
+
+TEST(Yaml, IndustrialPark2)
+{
+  // MyClass::add_cast_factory<MyDerived1>("!tag1");  // already added..
+  MyClass::add_cast_factory<MyDerived2>("!tag2");
+  MyClass::add_factory<MyDerived1>("!tag3", [](const YAML::Node & yaml) {
+    MyDerived1 ret;
+    ret.a = yaml["a"].as<std::string>();
+    ret.b = -1;
+    return ret;
+  });
+
+  const std::string yaml_str = R"(
+- !tag1
+  a: hello
+  b: 27
+- !tag1
+  a: bye
+  b: 1
+- !tag2
+  c: 1.2
+- !tag3
+  a: good
+  b: 1234
+)";
+
+  const auto data = YAML::Load(yaml_str).as<std::vector<std::shared_ptr<MyClass>>>();
+
+  ASSERT_EQ(data.size(), 4);
+  ASSERT_NE(std::dynamic_pointer_cast<MyDerived1>(data[0]), nullptr);
+  ASSERT_NE(std::dynamic_pointer_cast<MyDerived1>(data[1]), nullptr);
+  ASSERT_NE(std::dynamic_pointer_cast<MyDerived2>(data[2]), nullptr);
+  ASSERT_NE(std::dynamic_pointer_cast<MyDerived1>(data[3]), nullptr);
+
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data[0])->a, "hello");
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data[0])->b, 27);
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data[1])->a, "bye");
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data[1])->b, 1);
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived2>(data[2])->c, 1.2);
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data[3])->a, "good");
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data[3])->b, -1);
+
+  const auto data_un = YAML::Load(yaml_str).as<std::vector<std::unique_ptr<MyClass>>>();
+
+  ASSERT_EQ(data_un.size(), 4);
+
+  ASSERT_EQ(data_un[0]->id(), "my_class1");
+  ASSERT_EQ(data_un[1]->id(), "my_class1");
+  ASSERT_EQ(data_un[2]->id(), "my_class2");
+  ASSERT_EQ(data_un[3]->id(), "my_class1");
+}
+
+TEST(Yaml, IndustrialParkMap)
+{
+  const std::string yaml_str = R"(
+obj1: !tag1
+      a: hello
+      b: 27
+obj2: !tag1
+      a: bye
+      b: 1
+obj3: !tag2
+      c: 1.2
+obj4: !tag3
+      a: good
+      b: 1234
+)";
+
+  const auto data = YAML::Load(yaml_str).as<std::unordered_map<std::string, std::shared_ptr<MyClass>>>();
+
+  ASSERT_EQ(data.size(), 4);
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data.at("obj1"))->a, "hello");
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data.at("obj1"))->b, 27);
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data.at("obj2"))->a, "bye");
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data.at("obj2"))->b, 1);
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived2>(data.at("obj3"))->c, 1.2);
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data.at("obj4"))->a, "good");
+  ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(data.at("obj4"))->b, -1);
 }

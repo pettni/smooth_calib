@@ -1,5 +1,7 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
+#include <ranges>
+
 #include <cxxopts.hpp>
 #include <open3d/visualization/utility/DrawGeometry.h>
 #include <smooth/calib/visualizer.hpp>
@@ -55,111 +57,45 @@ int main(int argc, const char ** argv)
   spdlog::info("Opening config file {}", filename);
   const auto yaml = YAML::LoadFile(filename);
 
+  CalibrationConfig::create_default_factories();
   const auto config = CalibrationConfig::Create(yaml);
 
-  // create variables
   spdlog::info("CREATING VARIABLES");
-
   std::unordered_map<std::string, std::shared_ptr<VarBase>> vars;
-  for (const auto & [var_name, var_config] : config.variables) {
-    std::visit(
-      overloaded{
-        [&](const PinholeIntrinsicsVariableConfig & piv_config) {
-          Eigen::VectorXd prior(9), stdev(9);
-          prior << piv_config.camera_matrix.prior, piv_config.distortion.prior;
-          stdev << piv_config.camera_matrix.stdev, piv_config.distortion.stdev;
-          vars[var_name] = Var<VecXd>::Create(prior, stdev);
-        },
-        [&](const ScalarVariableConfig & s_config) {
-          vars[var_name] = Var<double>::Create(s_config.prior, Eigen::VectorXd{{s_config.stdev}});
-        },
-        [&](const SE3VariableConfig & se3_config) {
-          vars[var_name] = Var<SE3d>::Create(se3_config.prior, se3_config.stdev);
-        },
-        [&](const ThreeAxisIntrinsicsVariableConfig & taiv_config) {
-          Eigen::VectorXd prior(12), stdev(12);
-          ThreeAxisSensor::Bias(prior)             = taiv_config.bias.prior;
-          ThreeAxisSensor::Scaling(prior)          = taiv_config.scaling.prior;
-          ThreeAxisSensor::CrossSensitivity(prior) = taiv_config.cross_sensitivity.prior;
-          ThreeAxisSensor::Bias(stdev)             = taiv_config.bias.stdev;
-          ThreeAxisSensor::Scaling(stdev)          = taiv_config.scaling.stdev;
-          ThreeAxisSensor::CrossSensitivity(stdev) = taiv_config.cross_sensitivity.stdev;
-
-          vars[var_name] = Var<VecXd>::Create(prior, stdev);
-        },
-      },
-      var_config);
-
+  for (const auto & [name, cfg] : config.variables) {
+    vars[name] = cfg->create_variable();
     spdlog::info(
-      "  Created {} at {} with dof={}",
-      var_name,
-      reinterpret_cast<void *>(vars[var_name].get()),
-      vars[var_name]->dof());
+      "  Created {} at {} with dof={}", name, reinterpret_cast<void *>(vars.at(name).get()), vars.at(name)->dof());
   }
 
   spdlog::info("CREATING SENSORS");
   std::unordered_map<std::string, std::shared_ptr<Sensor>> sensors;
-  for (const auto & [sensor_name, sensor_config] : config.sensors) {
-    std::shared_ptr<Sensor> sensor;
-    std::visit(
-      overloaded{
-        [&](const AccelerometerConfig & cfg) {
-          sensor        = std::make_shared<Accelerometer>(sensor_name);
-          auto intr_var = std::dynamic_pointer_cast<Var<VecXd>>(vars.at(cfg.intrinsics));
-          if (intr_var == nullptr) { throw std::runtime_error(fmt::format("No variable {} found", cfg.intrinsics)); }
-          sensor->set_intr(intr_var);
-        },
-        [&](const GyroConfig & cfg) {
-          sensor        = std::make_shared<Gyro>(sensor_name);
-          auto intr_var = std::dynamic_pointer_cast<Var<VecXd>>(vars.at(cfg.intrinsics));
-          if (intr_var == nullptr) { throw std::runtime_error(fmt::format("No variable {} found", cfg.intrinsics)); }
-          sensor->set_intr(intr_var);
-        },
-        [&](const auto & x) {},
-      },
-      sensor_config);
-
-    const std::string frame                = std::visit([](const auto & cfg) { return cfg.frame; }, sensor_config);
-    const std::optional<std::string> clock = std::visit([](const auto & cfg) { return cfg.clock; }, sensor_config);
-
-    auto P_BS_var = std::dynamic_pointer_cast<Var<SE3d>>(vars.at(frame));
-    if (P_BS_var == nullptr) { throw std::runtime_error(fmt::format("No variable {} found", frame)); }
-    sensor->set_P_BS(std::move(P_BS_var));
-
-    if (clock.has_value()) {
-      auto t_BS_var = std::dynamic_pointer_cast<Var<double>>(vars.at(clock.value()));
-      if (t_BS_var == nullptr) { throw std::runtime_error(fmt::format("No variable {} found", clock.value())); }
-      sensor->set_t_BS(std::move(t_BS_var));
-    } else {
-      sensor->t_BS()->prior_std().setConstant(1, -1);
-    }
-
-    sensors[sensor_name] = std::move(sensor);
+  for (const auto & [name, cfg] : config.sensors) {
+    sensors[name] = cfg->create_sensor(vars);
+    spdlog::info("  New sensor: {}\n", sensors.at(name)->description());
   }
 
-  for (const auto & [sensor_name, sensor] : sensors) { spdlog::info("  New sensor: {}", sensor->description()); }
-
-  spdlog::info("READING DATASETS");
-  std::unordered_map<std::string, Dataset> datasets;
-  for (const auto & data_source : config.data_sources) {
-    std::visit(
-      overloaded{
-        [&](const RosbagSource::Config & cfg) {
-          RosbagSource rb{cfg};
-          for (auto & [name, dataset] : rb.read()) {
-            datasets[name] = std::move(dataset);
-            spdlog::info("  Added {}", name);
-          }
-        },
-      },
-      data_source);
-  }
-
-  // find SE3 dataset
-  auto it = std::find_if(datasets.begin(), datasets.end(), [](const auto & item) {
-    return std::holds_alternative<TypedTimeSeries<SE3d>>(item.second);
-  });
-  // plot_timeseries(std::get<TypedTimeSeries<SE3d>>(it->second));
-
+  // spdlog::info("READING DATASETS");
+  // std::unordered_map<std::string, Dataset> datasets;
+  // for (const auto & data_source : config.data_sources) {
+  //   std::visit(
+  //     overloaded{
+  //       [&](const RosbagSource::Config & cfg) {
+  //         RosbagSource rb{cfg};
+  //         for (auto & [name, dataset] : rb.read()) {
+  //           datasets[name] = std::move(dataset);
+  //           spdlog::info("  Added {}", name);
+  //         }
+  //       },
+  //     },
+  //     data_source);
+  // }
+  //
+  // // find SE3 dataset
+  // auto it = std::find_if(datasets.begin(), datasets.end(), [](const auto & item) {
+  //   return std::holds_alternative<TypedTimeSeries<SE3d>>(item.second);
+  // });
+  // // plot_timeseries(std::get<TypedTimeSeries<SE3d>>(it->second));
+  //
   return EXIT_SUCCESS;
 }

@@ -40,14 +40,6 @@ public:
    */
   struct Config
   {
-    /// @brief Rosbag filename.
-    std::filesystem::path filename{};
-
-    /**
-     * @brief Timeseries to extract.
-     *
-     * The sensor name is taken from the topic name.
-     */
     struct Dataset
     {
       /// @brief Dataset name.
@@ -60,7 +52,10 @@ public:
       std::string extractor{};
     };
 
-    /// @brief Topics to read.
+    /// @brief Rosbag filename.
+    std::filesystem::path filename{};
+
+    /// @brief Datasets to read.
     std::vector<Dataset> datasets{};
     /// @brief Read start time (measured from first time in bag). If unset, read from beginning.
     std::optional<std::chrono::milliseconds> t_beg{};
