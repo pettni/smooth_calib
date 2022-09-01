@@ -32,7 +32,11 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::MagnetometerConfig, frame, clock, inclina
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config, filename, datasets, t_beg, t_len);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Dataset, name, topic, frame, extractor);
 
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::ResidualConfig, type, dataset, sensor);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::AccelerationResidualConfig, dataset, sensor);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::LandmarkPixelResidualConfig, dataset, sensor);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::MagneticFieldResidualConfig, dataset, sensor);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::RateResidualConfig, dataset, sensor);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::NdtResidualConfig, dataset, sensor);
 
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::CalibrationConfig, variables, sensors, data_sources, residuals /* , config */);
 
@@ -153,6 +157,30 @@ std::shared_ptr<Sensor> MagnetometerConfig::create_sensor(const VariableMap & va
   return sensor;
 }
 
+std::vector<std::shared_ptr<Residual>>
+AccelerationResidualConfig::create_residuals(const DataMap &, const SensorMap &) const
+{
+  return {};
+}
+std::vector<std::shared_ptr<Residual>>
+LandmarkPixelResidualConfig::create_residuals(const DataMap &, const SensorMap &) const
+{
+  return {};
+}
+std::vector<std::shared_ptr<Residual>>
+MagneticFieldResidualConfig::create_residuals(const DataMap &, const SensorMap &) const
+{
+  return {};
+}
+std::vector<std::shared_ptr<Residual>> RateResidualConfig::create_residuals(const DataMap &, const SensorMap &) const
+{
+  return {};
+}
+std::vector<std::shared_ptr<Residual>> NdtResidualConfig::create_residuals(const DataMap &, const SensorMap &) const
+{
+  return {};
+}
+
 void CalibrationConfig::create_default_factories()
 {
   static bool called{false};
@@ -169,6 +197,13 @@ void CalibrationConfig::create_default_factories()
     SensorConfig::add_cast_factory<GyroConfig>("!Gyro");
     SensorConfig::add_cast_factory<LidarConfig>("!Lidar");
     SensorConfig::add_cast_factory<MagnetometerConfig>("!Magnetometer");
+
+    // residuals
+    ResidualConfig::add_cast_factory<AccelerationResidualConfig>("!Acceleration");
+    ResidualConfig::add_cast_factory<LandmarkPixelResidualConfig>("!LandmarkPixel");
+    ResidualConfig::add_cast_factory<MagneticFieldResidualConfig>("!MagneticField");
+    ResidualConfig::add_cast_factory<RateResidualConfig>("!Rate");
+    ResidualConfig::add_cast_factory<NdtResidualConfig>("!Ndt");
   }
   called = true;
 }

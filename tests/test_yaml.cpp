@@ -198,7 +198,23 @@ struct MyDerived2 : public MyClass
   std::string id() const override { return "my_class2"; }
 };
 
-TEST(Yaml, IndustrialPark1)
+class IndustrialParkTest : public ::testing::Test
+{
+  void SetUp() override
+  {
+    MyClass::clear_factories();
+    MyClass::add_cast_factory<MyDerived1>("!tag1");
+    MyClass::add_cast_factory<MyDerived2>("!tag2");
+    MyClass::add_factory<MyDerived1>("!tag3", [](const YAML::Node & yaml) {
+      MyDerived1 ret;
+      ret.a = yaml["a"].as<std::string>();
+      ret.b = -1;
+      return ret;
+    });
+  }
+};
+
+TEST_F(IndustrialParkTest, Basic)
 {
   const std::string yaml_str = R"(
 !tag1
@@ -206,25 +222,14 @@ a: hello
 b: 27
 )";
 
-  MyClass::add_cast_factory<MyDerived1>("!tag1");
-
   std::shared_ptr<MyClass> x = YAML::Load(yaml_str).as<std::shared_ptr<MyClass>>();
   ASSERT_NE(std::dynamic_pointer_cast<MyDerived1>(x), nullptr);
   ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(x)->a, "hello");
   ASSERT_EQ(std::dynamic_pointer_cast<MyDerived1>(x)->b, 27);
 }
 
-TEST(Yaml, IndustrialPark2)
+TEST_F(IndustrialParkTest, Vec)
 {
-  // MyClass::add_cast_factory<MyDerived1>("!tag1");  // already added..
-  MyClass::add_cast_factory<MyDerived2>("!tag2");
-  MyClass::add_factory<MyDerived1>("!tag3", [](const YAML::Node & yaml) {
-    MyDerived1 ret;
-    ret.a = yaml["a"].as<std::string>();
-    ret.b = -1;
-    return ret;
-  });
-
   const std::string yaml_str = R"(
 - !tag1
   a: hello
@@ -265,7 +270,7 @@ TEST(Yaml, IndustrialPark2)
   ASSERT_EQ(data_un[3]->id(), "my_class1");
 }
 
-TEST(Yaml, IndustrialParkMap)
+TEST_F(IndustrialParkTest, Map)
 {
   const std::string yaml_str = R"(
 obj1: !tag1

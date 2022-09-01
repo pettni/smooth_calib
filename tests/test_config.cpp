@@ -11,10 +11,10 @@ TEST(Config, LoadConfig)
 {
   const std::string yaml_str = R"(
 variables:
-  var1: !ScalarVariableConfig
-    prior: 1.
+  var1: !Scalar
+    prior: 2.
     stdev: -1.
-  var2: !SE3VariableConfig
+  var2: !SE3
     prior:
       x: 1.2
       y: 2.2
@@ -27,10 +27,10 @@ variables:
     parent: null
 
 sensors:
-  sensor1: !LidarConfig
+  sensor1: !Lidar
     frame: var2
     clock: null
-  sensor2: !CameraConfig
+  sensor2: !Camera
     frame: var2
     clock: clock1
     intrinsics: camera_intrinsics
@@ -47,19 +47,37 @@ data_sources:
     t_len: 4s
 
 residuals:
-  - type: AccelerationMeasurement
+  - !Acceleration
     dataset: my_dataset
     sensor: my_sensor
 )";
 
+  smooth::calib::CalibrationConfig::create_default_factories();
   const auto config = smooth::calib::CalibrationConfig::Create(YAML::Load(yaml_str));
 
   ASSERT_EQ(config.variables.size(), 2);
-  ASSERT_EQ(config.variables.at("var1").index(), 2);
-  ASSERT_EQ(config.variables.at("var2").index(), 1);
+
+  auto v1 = std::dynamic_pointer_cast<smooth::calib::ScalarVariableConfig>(config.variables.at("var1"));
+  ASSERT_NE(v1, nullptr);
+  ASSERT_EQ(v1->prior, 2);
+  ASSERT_EQ(v1->stdev, -1);
+
+  auto v2 = std::dynamic_pointer_cast<smooth::calib::SE3VariableConfig>(config.variables.at("var2"));
+  ASSERT_NE(v2, nullptr);
+  ASSERT_EQ(v2->prior.r3().y(), 2.2);
+  ASSERT_EQ(v2->stdev.w(), 1);
+
   ASSERT_EQ(config.sensors.size(), 2);
-  ASSERT_EQ(config.sensors.at("sensor1").index(), 3);
-  ASSERT_EQ(config.sensors.at("sensor2").index(), 1);
+  auto s1 = std::dynamic_pointer_cast<smooth::calib::LidarConfig>(config.sensors.at("sensor1"));
+  auto s2 = std::dynamic_pointer_cast<smooth::calib::CameraConfig>(config.sensors.at("sensor2"));
+  ASSERT_NE(s1, nullptr);
+  ASSERT_NE(s2, nullptr);
+  ASSERT_EQ(s1->frame, "var2");
+  ASSERT_EQ(s1->clock, std::nullopt);
+  ASSERT_EQ(s2->frame, "var2");
+  ASSERT_EQ(s2->clock, "clock1");
+  ASSERT_EQ(s2->intrinsics, "camera_intrinsics");
+
   ASSERT_EQ(config.data_sources.size(), 1);
 
   auto rbconfig = std::get<smooth::calib::RosbagSource::Config>(config.data_sources[0]);

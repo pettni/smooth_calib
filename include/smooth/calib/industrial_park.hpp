@@ -83,6 +83,11 @@ public:
   }
 
   /**
+   * @brief Remove all factories.
+   */
+  static void clear_factories() { s_factories.clear(); }
+
+  /**
    * @brief Parse a single tagged object.
    */
   static std::shared_ptr<Base> from_yaml(const YAML::Node & yaml)

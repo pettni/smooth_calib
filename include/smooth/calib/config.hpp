@@ -188,14 +188,59 @@ using DataSourceConfig = std::variant<
 ////           RESIDUAL GENERATION            /////
 ///////////////////////////////////////////////////
 
-struct ResidualConfig
+struct ResidualConfig : public YamlIndustrialPark<ResidualConfig>
 {
-  /// @brief Residual type
-  std::string type{};
+  virtual ~ResidualConfig() = default;
+
+protected:
+  using DataMap   = std::unordered_map<std::string, Dataset>;
+  using SensorMap = std::unordered_map<std::string, std::shared_ptr<Sensor>>;
+
+  virtual std::vector<std::shared_ptr<Residual>>
+  create_residuals(const DataMap & data, const SensorMap & sensors) const = 0;
+};
+
+struct MeasurementResidualConfig : public ResidualConfig
+{
   /// @brief Name of dataset
   std::string dataset{};
   /// @brief Name of sensor
   std::string sensor{};
+};
+
+struct AccelerationResidualConfig : public MeasurementResidualConfig
+{
+  virtual std::vector<std::shared_ptr<Residual>>
+  create_residuals(const DataMap & data, const SensorMap & sensors) const override;
+};
+
+struct LandmarkPixelResidualConfig : public MeasurementResidualConfig
+{
+  virtual std::vector<std::shared_ptr<Residual>>
+  create_residuals(const DataMap & data, const SensorMap & sensors) const override;
+};
+
+struct MagneticFieldResidualConfig : public MeasurementResidualConfig
+{
+  virtual std::vector<std::shared_ptr<Residual>>
+  create_residuals(const DataMap & data, const SensorMap & sensors) const override;
+};
+
+struct RateResidualConfig : public MeasurementResidualConfig
+{
+  virtual std::vector<std::shared_ptr<Residual>>
+  create_residuals(const DataMap & data, const SensorMap & sensors) const override;
+};
+
+struct NdtResidualConfig : public ResidualConfig
+{
+  /// @brief Name of dataset
+  std::string dataset{};
+  /// @brief Name of sensor
+  std::string sensor{};
+
+  virtual std::vector<std::shared_ptr<Residual>>
+  create_residuals(const DataMap & data, const SensorMap & sensors) const override;
 };
 
 ///////////////////////////////////////////////////
@@ -211,7 +256,7 @@ struct CalibrationConfig
   /// @brief Data sources.
   std::vector<DataSourceConfig> data_sources{};
   /// @brief Residual generation.
-  std::vector<ResidualConfig> residuals{};
+  std::vector<std::shared_ptr<ResidualConfig>> residuals{};
 
   /// @brief Calibration settings.
   Calibrator::Config config{};
