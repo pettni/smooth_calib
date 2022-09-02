@@ -23,7 +23,14 @@ const std::shared_ptr<Var<VecXd>> & Sensor::intr() const { return m_intr; }
 
 void Sensor::set_t_BS(std::shared_ptr<Var<double>> var) { m_t_BS = std::move(var); }
 void Sensor::set_P_BS(std::shared_ptr<Var<SE3d>> var) { m_P_BS = std::move(var); }
-void Sensor::set_intr(std::shared_ptr<Var<VecXd>> var) { m_intr = std::move(var); }
+void Sensor::set_intr(std::shared_ptr<Var<VecXd>> var)
+{
+  if (var->dof() != m_intr->dof()) {
+    throw std::runtime_error(
+      fmt::format("{}: new intrinsics variable wrong size. Got {} expected {}", m_name, var->dof(), m_intr->dof()));
+  }
+  m_intr = std::move(var);
+}
 
 std::string Sensor::description() const
 {

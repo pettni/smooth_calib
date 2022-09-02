@@ -36,7 +36,7 @@ sensors:
     intrinsics: camera_intrinsics
 
 data_sources:
-  - !RosbagSourceConfig
+  - !Rosbag
     filename: my_rosbag
     datasets:
       - name: my_dataset
@@ -52,7 +52,7 @@ residuals:
     sensor: my_sensor
 )";
 
-  smooth::calib::CalibrationConfig::create_default_factories();
+  smooth::calib::CalibrationConfig::AddDefaultFactories();
   const auto config = smooth::calib::CalibrationConfig::Create(YAML::Load(yaml_str));
 
   ASSERT_EQ(config.variables.size(), 2);
@@ -80,8 +80,8 @@ residuals:
 
   ASSERT_EQ(config.data_sources.size(), 1);
 
-  auto rbconfig = std::get<smooth::calib::RosbagSource::Config>(config.data_sources[0]);
-  ASSERT_FALSE(rbconfig.t_beg.has_value());
-  ASSERT_TRUE(rbconfig.t_len.has_value());
-  ASSERT_EQ(rbconfig.t_len.value(), std::chrono::seconds(4));
+  auto rbconfig = std::dynamic_pointer_cast<smooth::calib::RosbagSource::Config>(config.data_sources[0]);
+  ASSERT_FALSE(rbconfig->t_beg.has_value());
+  ASSERT_TRUE(rbconfig->t_len.has_value());
+  ASSERT_EQ(rbconfig->t_len.value(), std::chrono::seconds(4));
 }

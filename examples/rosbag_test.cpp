@@ -57,45 +57,16 @@ int main(int argc, const char ** argv)
   spdlog::info("Opening config file {}", filename);
   const auto yaml = YAML::LoadFile(filename);
 
-  CalibrationConfig::create_default_factories();
+  CalibrationConfig::AddDefaultFactories();
   const auto config = CalibrationConfig::Create(yaml);
 
-  spdlog::info("CREATING VARIABLES");
-  std::unordered_map<std::string, std::shared_ptr<VarBase>> vars;
-  for (const auto & [name, cfg] : config.variables) {
-    vars[name] = cfg->create_variable();
-    spdlog::info(
-      "  Created {} at {} with dof={}", name, reinterpret_cast<void *>(vars.at(name).get()), vars.at(name)->dof());
-  }
+  const auto problem = create_problem(config);
 
-  spdlog::info("CREATING SENSORS");
-  std::unordered_map<std::string, std::shared_ptr<Sensor>> sensors;
-  for (const auto & [name, cfg] : config.sensors) {
-    sensors[name] = cfg->create_sensor(vars);
-    spdlog::info("  New sensor: {}\n", sensors.at(name)->description());
-  }
+  // find SE3 dataset
+  auto it = std::find_if(problem.datasets.begin(), problem.datasets.end(), [](const auto & item) {
+    return std::holds_alternative<TypedTimeSeries<SE3d>>(item.second);
+  });
+  plot_timeseries(std::get<TypedTimeSeries<SE3d>>(it->second));
 
-  // spdlog::info("READING DATASETS");
-  // std::unordered_map<std::string, Dataset> datasets;
-  // for (const auto & data_source : config.data_sources) {
-  //   std::visit(
-  //     overloaded{
-  //       [&](const RosbagSource::Config & cfg) {
-  //         RosbagSource rb{cfg};
-  //         for (auto & [name, dataset] : rb.read()) {
-  //           datasets[name] = std::move(dataset);
-  //           spdlog::info("  Added {}", name);
-  //         }
-  //       },
-  //     },
-  //     data_source);
-  // }
-  //
-  // // find SE3 dataset
-  // auto it = std::find_if(datasets.begin(), datasets.end(), [](const auto & item) {
-  //   return std::holds_alternative<TypedTimeSeries<SE3d>>(item.second);
-  // });
-  // // plot_timeseries(std::get<TypedTimeSeries<SE3d>>(it->second));
-  //
   return EXIT_SUCCESS;
 }

@@ -2,6 +2,7 @@
 
 #include <functional>
 #include <memory>
+#include <ranges>
 
 #include <fmt/format.h>
 #include <yaml-cpp/yaml.h>
@@ -76,7 +77,7 @@ public:
     if (tag.size() < 2 || tag[0] != '!') {
       throw std::invalid_argument("Tag must start with '!' and have at least one additional character");
     }
-    if (s_factories.contains(tag)) { throw std::invalid_argument(fmt::format("Duplicate factory tag {} added", tag)); }
+    if (s_factories.contains(tag)) { throw std::invalid_argument(fmt::format("Duplicate factory tag '{}' added", tag)); }
     s_factories[tag] = [f = std::forward<decltype(f)>(f)](const YAML::Node & yaml) -> std::unique_ptr<Base> {
       return std::make_unique<Derived>(f(yaml));
     };
@@ -93,7 +94,7 @@ public:
   static std::shared_ptr<Base> from_yaml(const YAML::Node & yaml)
   {
     const auto tag = yaml.Tag();
-    if (!s_factories.contains(tag)) { throw std::runtime_error(fmt::format("No factory available for tag {}", tag)); }
+    check_tag(tag);
     const auto & factory = s_factories.at(tag);
     return std::shared_ptr(std::move(factory(yaml)));
   }
@@ -104,12 +105,22 @@ public:
   static std::unique_ptr<Base> from_yaml_unique(const YAML::Node & yaml)
   {
     const auto tag = yaml.Tag();
-    if (!s_factories.contains(tag)) { throw std::runtime_error(fmt::format("No factory available for tag {}", tag)); }
+    check_tag(tag);
     const auto & factory = s_factories.at(tag);
     return factory(yaml);
   }
 
 private:
+  static void check_tag(const std::string & tag)
+  {
+    if (!s_factories.contains(tag)) {
+      const auto factory_tags =
+        s_factories | std::views::transform([](const auto x) { return fmt::format("'{}'", x.first); });
+      throw std::runtime_error(
+        fmt::format("Unknown tag '{}'. Known tags: {}", tag, fmt::join(factory_tags, ", ")));
+    }
+  }
+
   static std::unordered_map<std::string, std::function<std::unique_ptr<Base>(const YAML::Node &)>> s_factories;
 };
 

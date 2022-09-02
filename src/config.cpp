@@ -3,6 +3,7 @@
 #include "smooth/calib/config.hpp"
 
 #include <boost/hana/adapt_struct.hpp>
+#include <spdlog/spdlog.h>
 
 #include "smooth/calib/data/rosbag_source.hpp"
 #include "smooth/calib/detail/yaml_impl.hpp"
@@ -39,14 +40,6 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::RateResidualConfig, dataset, sensor);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::NdtResidualConfig, dataset, sensor);
 
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::CalibrationConfig, variables, sensors, data_sources, residuals /* , config */);
-
-template<>
-struct YAML::variant_type_names<smooth::calib::DataSourceConfig>
-{
-  inline static const std::unordered_map<std::string, smooth::calib::DataSourceConfig> value{
-    {"!RosbagSourceConfig", smooth::calib::RosbagSource::Config{}},
-  };
-};
 
 namespace smooth::calib {
 
@@ -181,7 +174,7 @@ std::vector<std::shared_ptr<Residual>> NdtResidualConfig::create_residuals(const
   return {};
 }
 
-void CalibrationConfig::create_default_factories()
+void CalibrationConfig::AddDefaultFactories()
 {
   static bool called{false};
   if (!called) {
@@ -198,6 +191,9 @@ void CalibrationConfig::create_default_factories()
     SensorConfig::add_cast_factory<LidarConfig>("!Lidar");
     SensorConfig::add_cast_factory<MagnetometerConfig>("!Magnetometer");
 
+    // data
+    DataSourceConfig::add_cast_factory<RosbagSource::Config>("!Rosbag");
+
     // residuals
     ResidualConfig::add_cast_factory<AccelerationResidualConfig>("!Acceleration");
     ResidualConfig::add_cast_factory<LandmarkPixelResidualConfig>("!LandmarkPixel");
@@ -209,5 +205,51 @@ void CalibrationConfig::create_default_factories()
 }
 
 CalibrationConfig CalibrationConfig::Create(const YAML::Node & yaml) { return yaml.as<CalibrationConfig>(); }
+
+CalibrationProblem create_problem(const CalibrationConfig & config)
+{
+  spdlog::info("CREATING VARIABLES");
+  std::unordered_map<std::string, std::shared_ptr<VarBase>> var_map{};
+  for (const auto & [name, cfg] : config.variables) {
+    var_map[name] = cfg->create_variable();
+    spdlog::info(
+      "  {:<20}   dof={:<2}   addr={}",
+      name,
+      var_map.at(name)->dof(),
+      reinterpret_cast<void *>(var_map.at(name).get()));
+  }
+
+  spdlog::info("CREATING SENSORS");
+  std::unordered_map<std::string, std::shared_ptr<Sensor>> sensor_map{};
+  for (const auto & [name, cfg] : config.sensors) {
+    sensor_map[name] = cfg->create_sensor(var_map);
+    spdlog::info("  {}", sensor_map.at(name)->description());
+  }
+
+  spdlog::info("READING DATASETS");
+  std::unordered_map<std::string, Dataset> datasets{};
+  for (const auto & cfg : config.data_sources) {
+    const auto data_source = cfg->create_data_source();
+    for (auto & [name, dataset] : data_source->read()) {
+      if (datasets.contains(name)) { throw std::runtime_error(fmt::format("Duplicate dataset name {}", name)); }
+      datasets[name] = std::move(dataset);
+      spdlog::info(
+        "  {:<20}   type={:<2}   size={:>10}",
+        name,
+        datasets.at(name).index(),
+        std::visit([](const auto & x) { return x.size(); }, datasets.at(name)));
+    }
+  }
+
+  spdlog::info("CREATING RESIDUALS");
+  std::vector<std::shared_ptr<Residual>> residuals;
+
+  return {
+    .variables = std::move(var_map),
+    .sensors   = std::move(sensor_map),
+    .residuals = std::move(residuals),
+    .datasets  = std::move(datasets),
+  };
+}
 
 }  // namespace smooth::calib

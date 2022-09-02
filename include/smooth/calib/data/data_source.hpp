@@ -9,6 +9,7 @@
 #include <Eigen/Core>
 #include <smooth/se3.hpp>
 
+#include "../industrial_park.hpp"
 #include "../types.hpp"
 
 namespace smooth::calib {
@@ -52,6 +53,12 @@ public:
    * @brief Read data from source.
    */
   virtual std::unordered_map<std::string, Dataset> read() const = 0;
+};
+
+struct DataSourceConfig : public YamlIndustrialPark<DataSourceConfig>
+{
+  virtual ~DataSourceConfig()                                    = default;
+  virtual std::shared_ptr<DataSource> create_data_source() const = 0;
 };
 
 }  // namespace smooth::calib

@@ -2,35 +2,23 @@
 
 #include "smooth/calib/data/rosbag_source.hpp"
 
-#include <nav_msgs/msg/odometry.hpp>
 #include <rclcpp/time.hpp>
 #include <rmw/rmw.h>
 #include <rosbag2_cpp/readers/sequential_reader.hpp>
 #include <rosbag2_cpp/typesupport_helpers.hpp>
 #include <rosbag2_storage/storage_options.hpp>
 #include <rosidl_typesupport_cpp/identifier.hpp>
-#include <sensor_msgs/msg/image.hpp>
-#include <sensor_msgs/msg/imu.hpp>
-#include <sensor_msgs/msg/magnetic_field.hpp>
-#include <sensor_msgs/msg/point_cloud2.hpp>
 #include <smooth/compat/ros.hpp>
 #include <spdlog/spdlog.h>
-#include <std_msgs/msg/header.hpp>
 
-#include "pcl_iterator.hpp"
+#include "smooth/calib/data/rosbag_topic_readers.hpp"
 
 using namespace rosbag2_cpp;
 
 namespace smooth::calib {
 
-inline Eigen::Vector3d from_ros(const geometry_msgs::msg::Vector3 & x) { return {x.x, x.y, x.z}; }
-
-inline std::chrono::nanoseconds from_ros(const builtin_interfaces::msg::Time & x)
-{
-  return std::chrono::nanoseconds{rclcpp::Time(x).nanoseconds()};
-}
-
-void WrappedExtractorBase::set_msg(const rcutils_uint8_array_s & msg_s, const rosidl_message_type_support_t * typesupp)
+void WrappedTopicReaderBase::set_msg(
+  const rcutils_uint8_array_s & msg_s, const rosidl_message_type_support_t * typesupp)
 {
 
   if (rmw_deserialize(&msg_s, typesupp, msg_ptr()) != RMW_RET_OK) {
@@ -38,51 +26,10 @@ void WrappedExtractorBase::set_msg(const rcutils_uint8_array_s & msg_s, const ro
   }
 }
 
-struct imu_rate_extractor
+std::shared_ptr<DataSource> RosbagSource::Config::create_data_source() const
 {
-  using MsgType = sensor_msgs::msg::Imu;
-  inline std::string frame(const MsgType & msg) const { return msg.header.frame_id; }
-  inline Dataset operator()(const MsgType & msg) const
-  {
-    return TypedTimeSeries<Vec3d>{{.t_S = from_ros(msg.header.stamp), .y = from_ros(msg.angular_velocity)}};
-  }
-};
-
-struct imu_linacc_extractor
-{
-  using MsgType = sensor_msgs::msg::Imu;
-  inline std::string frame(const MsgType & msg) const { return msg.header.frame_id; }
-  inline Dataset operator()(const MsgType & msg) const
-  {
-    return TypedTimeSeries<Vec3d>{{.t_S = from_ros(msg.header.stamp), .y = from_ros(msg.linear_acceleration)}};
-  }
-};
-
-struct pcl_extractor
-{
-  using MsgType = sensor_msgs::msg::PointCloud2;
-  inline std::string frame(const MsgType & msg) const { return msg.header.frame_id; }
-  inline Dataset operator()(const MsgType & msg) const
-  {
-    const auto t_S = from_ros(msg.header.stamp);
-    TypedTimeSeries<Vec3d> ret{};
-    for (PointCloud2Iterator it{msg}; it; ++it) {
-      ret.push_back(TypedSample<Vec3d>{.t_S = t_S, .y = (*it).cast<double>()});
-    }
-    return ret;
-  }
-};
-
-struct odom_extractor
-{
-  using MsgType = nav_msgs::msg::Odometry;
-  inline std::string frame(const MsgType & msg) const { return msg.child_frame_id; }
-  inline Dataset operator()(const MsgType & msg) const
-  {
-    return TypedTimeSeries<SE3d>{
-      {.t_S = from_ros(msg.header.stamp), .y = Map<const geometry_msgs::msg::Pose>(msg.pose.pose)}};
-  }
-};
+  return std::make_shared<RosbagSource>(*this);
+}
 
 RosbagSource::RosbagSource(const Config & config) : m_config{config}, m_extractors{}
 {

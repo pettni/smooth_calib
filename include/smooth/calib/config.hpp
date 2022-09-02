@@ -175,16 +175,6 @@ struct MagnetometerConfig : public SensorConfig
 };
 
 ///////////////////////////////////////////////////
-////        DATA SOURCE CONFIGURAITON         /////
-///////////////////////////////////////////////////
-
-// clang-format off
-using DataSourceConfig = std::variant<
-  RosbagSource::Config
->;
-// clang-format on
-
-///////////////////////////////////////////////////
 ////           RESIDUAL GENERATION            /////
 ///////////////////////////////////////////////////
 
@@ -247,6 +237,14 @@ struct NdtResidualConfig : public ResidualConfig
 ////        CALIBRATION CONFIGURAITON         /////
 ///////////////////////////////////////////////////
 
+struct CalibrationProblem
+{
+  std::unordered_map<std::string, std::shared_ptr<VarBase>> variables{};
+  std::unordered_map<std::string, std::shared_ptr<Sensor>> sensors{};
+  std::vector<std::shared_ptr<Residual>> residuals{};
+  std::unordered_map<std::string, Dataset> datasets{};
+};
+
 struct CalibrationConfig
 {
   /// @brief Calibration variables.
@@ -254,22 +252,22 @@ struct CalibrationConfig
   /// @brief Sensors.
   std::unordered_map<std::string, std::shared_ptr<SensorConfig>> sensors{};
   /// @brief Data sources.
-  std::vector<DataSourceConfig> data_sources{};
+  std::vector<std::shared_ptr<DataSourceConfig>> data_sources{};
   /// @brief Residual generation.
   std::vector<std::shared_ptr<ResidualConfig>> residuals{};
-
   /// @brief Calibration settings.
   Calibrator::Config config{};
 
-  /**
-   * @brief Create default factories.
-   */
-  static void create_default_factories();
+  /// @brief Create default factories.
+  static void AddDefaultFactories();
 
-  /**
-   * @brief Read CalibrationConfig from a YAML file.
-   */
+  ///@brief Read calibration config from yaml.
   static CalibrationConfig Create(const YAML::Node & yaml);
 };
+
+/**
+ * @brief Read CalibrationConfig from a YAML file.
+ */
+CalibrationProblem create_problem(const CalibrationConfig & config);
 
 }  // namespace smooth::calib

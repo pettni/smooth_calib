@@ -29,6 +29,7 @@ add_library(calib SHARED
   src/config.cpp
   src/data/data_source.cpp
   src/data/rosbag_source.cpp
+  src/data/rosbag_topic_readers.cpp
   src/imu/integration.cpp
   src/losses/huber.cpp
   src/losses/loss.cpp

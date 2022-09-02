@@ -13,7 +13,7 @@ namespace smooth::calib {
 
 // clang-format off
 template<typename T>
-concept RosbagExtractor =
+concept RosbagTopicReader =
 requires {
   typename T::MsgType;
 } &&
@@ -27,7 +27,7 @@ requires(const T & t, const typename T::MsgType & msg)
 // clang-format on
 
 // forward-declaration
-class WrappedExtractorBase;
+class WrappedTopicReaderBase;
 
 /**
  * @brief Rosbag data source.
@@ -38,7 +38,7 @@ public:
   /**
    * @brief Configuration.
    */
-  struct Config
+  struct Config : public DataSourceConfig
   {
     struct Dataset
     {
@@ -64,6 +64,9 @@ public:
 
     /// @brief Create default Config.
     static Config Default() { return Config{}; }
+
+    /// @brief Create datasource from config
+    std::shared_ptr<DataSource> create_data_source() const override;
   };
 
   /**
@@ -82,8 +85,8 @@ public:
    * @param name extractor identifier
    * @param extractor
    */
-  template<RosbagExtractor Extractor>
-  void add_extractor(const std::string & name, Extractor && extractor);
+  template<RosbagTopicReader Reader>
+  void add_extractor(const std::string & name, Reader && extractor);
 
   /**
    * @brief Read data.
@@ -93,7 +96,7 @@ public:
 private:
   Config m_config;
 
-  std::unordered_map<std::string, std::unique_ptr<WrappedExtractorBase>> m_extractors;
+  std::unordered_map<std::string, std::unique_ptr<WrappedTopicReaderBase>> m_extractors;
 };
 
 }  // namespace smooth::calib

@@ -10,11 +10,11 @@ struct rosidl_message_type_support_t;
 
 namespace smooth::calib {
 
-/// @brief Type erasure base class for extractors
-class WrappedExtractorBase
+/// @brief Type erasure base class for topic readers
+class WrappedTopicReaderBase
 {
 public:
-  virtual ~WrappedExtractorBase() = default;
+  virtual ~WrappedTopicReaderBase() = default;
 
   void set_msg(const rcutils_uint8_array_s & msg_s, const rosidl_message_type_support_t * typesupp);
 
@@ -23,26 +23,26 @@ public:
   virtual std::string frame() const = 0;
 };
 
-template<RosbagExtractor Extractor>
-class WrappedExtractor : public WrappedExtractorBase
+template<RosbagTopicReader Reader>
+class WrappedTopicReader : public WrappedTopicReaderBase
 {
 public:
-  WrappedExtractor(Extractor && extractor) : m_extractor{std::forward<Extractor>(extractor)}, m_msg{} {}
+  WrappedTopicReader(Reader && reader) : m_extractor{std::forward<Reader>(reader)}, m_msg{} {}
 
   void * msg_ptr() override { return &m_msg; }
   Dataset extract() const override { return m_extractor(m_msg); }
   std::string frame() const override { return m_extractor.frame(m_msg); }
 
 private:
-  Extractor m_extractor;
-  typename Extractor::MsgType m_msg{};
+  Reader m_extractor;
+  typename Reader::MsgType m_msg{};
 };
 
-template<RosbagExtractor Extractor>
-void RosbagSource::add_extractor(const std::string & name, Extractor && extractor)
+template<RosbagTopicReader Reader>
+void RosbagSource::add_extractor(const std::string & name, Reader && reader)
 {
-  if (m_extractors.contains(name)) { throw std::runtime_error("Extractor names must be distinct"); }
-  m_extractors[name] = std::make_unique<WrappedExtractor<Extractor>>(std::forward<Extractor>(extractor));
+  if (m_extractors.contains(name)) { throw std::runtime_error("Reader names must be distinct"); }
+  m_extractors[name] = std::make_unique<WrappedTopicReader<Reader>>(std::forward<Reader>(reader));
 }
 
 }  // namespace smooth::calib
