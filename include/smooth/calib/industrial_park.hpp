@@ -1,13 +1,22 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #pragma once
 
 #include <functional>
 #include <memory>
-#include <ranges>
+#include <unordered_map>
+#include <vector>
 
-#include <fmt/format.h>
 #include <yaml-cpp/yaml.h>
 
 namespace smooth::calib {
+
+// \cond
+namespace detail {
+void add_tag(const std::string & tag, std::size_t num, std::unordered_map<std::string, std::size_t> & map);
+std::size_t tag_index(const std::string & tag, const std::unordered_map<std::string, std::size_t> & map);
+}  // namespace detail
+// \endcond
 
 /**
  * @brief A YamlIndustrialPark is a collection of Yaml factories.
@@ -26,8 +35,8 @@ namespace smooth::calib {
  * struct MyDerived2 : public MyBase {};
  *
  * # Add factories
- * MyClass::add_cast_factory<MyDerived1>("tag1");
- * MyClass::add_cast_factory<MyDerived2>("tag2");
+ * MyClass::AddCastFactory<MyDerived1>("tag1");
+ * MyClass::AddCastFactory<MyDerived2>("tag2");
  * @endcode
  * A yaml string
  * > !tag1
@@ -49,19 +58,15 @@ public:
    *
    * Requires that yaml is directly convertible to Derived, i.e.
    * > yaml.as<Derived>();
-   * must be valid. If this is not the case, use add_factory().
+   * must be valid. If this is not the case, use AddFactory().
    */
   template<typename Derived>
     requires std::is_base_of_v<Base, Derived>
-  static void add_cast_factory(const std::string & tag)
+  static void AddCastFactory(const std::string & tag)
   {
-    if (tag.size() < 2 || tag[0] != '!') {
-      throw std::invalid_argument("Tag must start with '!' and have at least one additional character");
-    }
-    if (s_factories.contains(tag)) { throw std::invalid_argument(fmt::format("Duplicate factory tag {} added", tag)); }
-    s_factories[tag] = [](const YAML::Node & yaml) -> std::unique_ptr<Base> {
-      return std::make_unique<Derived>(yaml.as<Derived>());
-    };
+    s_factories.push_back(
+      [](const YAML::Node & yaml) -> std::unique_ptr<Base> { return std::make_unique<Derived>(yaml.as<Derived>()); });
+    detail::add_tag(tag, s_factories.size() - 1, s_tags);
   }
 
   /**
@@ -72,62 +77,51 @@ public:
    */
   template<typename Derived>
     requires std::is_base_of_v<Base, Derived>
-  static void add_factory(const std::string & tag, auto && f)
+  static void AddFactory(const std::string & tag, auto && f)
   {
-    if (tag.size() < 2 || tag[0] != '!') {
-      throw std::invalid_argument("Tag must start with '!' and have at least one additional character");
-    }
-    if (s_factories.contains(tag)) { throw std::invalid_argument(fmt::format("Duplicate factory tag '{}' added", tag)); }
-    s_factories[tag] = [f = std::forward<decltype(f)>(f)](const YAML::Node & yaml) -> std::unique_ptr<Base> {
+    s_factories.push_back([f = std::forward<decltype(f)>(f)](const YAML::Node & yaml) -> std::unique_ptr<Base> {
       return std::make_unique<Derived>(f(yaml));
-    };
+    });
+    detail::add_tag(tag, s_factories.size() - 1, s_tags);
   }
 
   /**
    * @brief Remove all factories.
    */
-  static void clear_factories() { s_factories.clear(); }
+  static void ClearFactories()
+  {
+    s_tags.clear();
+    s_factories.clear();
+  }
 
   /**
    * @brief Parse a single tagged object.
    */
-  static std::shared_ptr<Base> from_yaml(const YAML::Node & yaml)
+  static std::shared_ptr<Base> FromYaml(const YAML::Node & yaml)
   {
-    const auto tag = yaml.Tag();
-    check_tag(tag);
-    const auto & factory = s_factories.at(tag);
+    const auto & factory = s_factories[detail::tag_index(yaml.Tag(), s_tags)];
     return std::shared_ptr(std::move(factory(yaml)));
   }
 
   /**
    * @brief Parse a single tagged object.
    */
-  static std::unique_ptr<Base> from_yaml_unique(const YAML::Node & yaml)
+  static std::unique_ptr<Base> FromYamlUnique(const YAML::Node & yaml)
   {
-    const auto tag = yaml.Tag();
-    check_tag(tag);
-    const auto & factory = s_factories.at(tag);
+    const auto & factory = s_factories[detail::tag_index(yaml.Tag(), s_tags)];
     return factory(yaml);
   }
 
 private:
-  static void check_tag(const std::string & tag)
-  {
-    if (!s_factories.contains(tag)) {
-      const auto factory_tags =
-        s_factories | std::views::transform([](const auto x) { return fmt::format("'{}'", x.first); });
-      throw std::runtime_error(
-        fmt::format("Unknown tag '{}'. Known tags: {}", tag, fmt::join(factory_tags, ", ")));
-    }
-  }
-
-  static std::unordered_map<std::string, std::function<std::unique_ptr<Base>(const YAML::Node &)>> s_factories;
+  static std::unordered_map<std::string, std::size_t> s_tags;
+  static std::vector<std::function<std::unique_ptr<Base>(const YAML::Node &)>> s_factories;
 };
 
-/// @brief Instantiate static member
+/// @brief Instantiate static members
 template<typename Base>
-std::unordered_map<std::string, std::function<std::unique_ptr<Base>(const YAML::Node &)>>
-  YamlIndustrialPark<Base>::s_factories{};
+std::unordered_map<std::string, std::size_t> YamlIndustrialPark<Base>::s_tags{};
+template<typename Base>
+std::vector<std::function<std::unique_ptr<Base>(const YAML::Node &)>> YamlIndustrialPark<Base>::s_factories{};
 
 }  // namespace smooth::calib
 
@@ -142,7 +136,7 @@ struct convert<std::shared_ptr<Base>>
 {
   static bool decode(const YAML::Node & yaml, std::shared_ptr<Base> & obj)
   {
-    obj = Base::from_yaml(yaml);
+    obj = smooth::calib::YamlIndustrialPark<Base>::FromYaml(yaml);
     return true;
   }
 };
@@ -156,7 +150,7 @@ struct convert<std::unique_ptr<Base>>
 {
   static bool decode(const YAML::Node & yaml, std::unique_ptr<Base> & obj)
   {
-    obj = Base::from_yaml_unique(yaml);
+    obj = smooth::calib::YamlIndustrialPark<Base>::FromYamlUnique(yaml);
     return true;
   }
 };

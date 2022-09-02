@@ -202,10 +202,10 @@ class IndustrialParkTest : public ::testing::Test
 {
   void SetUp() override
   {
-    MyClass::clear_factories();
-    MyClass::add_cast_factory<MyDerived1>("!tag1");
-    MyClass::add_cast_factory<MyDerived2>("!tag2");
-    MyClass::add_factory<MyDerived1>("!tag3", [](const YAML::Node & yaml) {
+    MyClass::ClearFactories();
+    MyClass::AddCastFactory<MyDerived1>("!tag1");
+    MyClass::AddCastFactory<MyDerived2>("!tag2");
+    MyClass::AddFactory<MyDerived1>("!tag3", [](const YAML::Node & yaml) {
       MyDerived1 ret;
       ret.a = yaml["a"].as<std::string>();
       ret.b = -1;

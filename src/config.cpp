@@ -179,27 +179,27 @@ void CalibrationConfig::AddDefaultFactories()
   static bool called{false};
   if (!called) {
     // variables
-    VariableConfig::add_cast_factory<PinholeIntrinsicsVariableConfig>("!PinholeIntrinsics");
-    VariableConfig::add_cast_factory<SE3VariableConfig>("!SE3");
-    VariableConfig::add_cast_factory<ScalarVariableConfig>("!Scalar");
-    VariableConfig::add_cast_factory<ThreeAxisIntrinsicsVariableConfig>("!ThreeAxisIntrinsics");
+    VariableConfig::AddCastFactory<PinholeIntrinsicsVariableConfig>("!PinholeIntrinsics");
+    VariableConfig::AddCastFactory<SE3VariableConfig>("!SE3");
+    VariableConfig::AddCastFactory<ScalarVariableConfig>("!Scalar");
+    VariableConfig::AddCastFactory<ThreeAxisIntrinsicsVariableConfig>("!ThreeAxisIntrinsics");
 
     // sensors
-    SensorConfig::add_cast_factory<AccelerometerConfig>("!Accelerometer");
-    SensorConfig::add_cast_factory<CameraConfig>("!Camera");
-    SensorConfig::add_cast_factory<GyroConfig>("!Gyro");
-    SensorConfig::add_cast_factory<LidarConfig>("!Lidar");
-    SensorConfig::add_cast_factory<MagnetometerConfig>("!Magnetometer");
+    SensorConfig::AddCastFactory<AccelerometerConfig>("!Accelerometer");
+    SensorConfig::AddCastFactory<CameraConfig>("!Camera");
+    SensorConfig::AddCastFactory<GyroConfig>("!Gyro");
+    SensorConfig::AddCastFactory<LidarConfig>("!Lidar");
+    SensorConfig::AddCastFactory<MagnetometerConfig>("!Magnetometer");
 
     // data
-    DataSourceConfig::add_cast_factory<RosbagSource::Config>("!Rosbag");
+    DataSourceConfig::AddCastFactory<RosbagSource::Config>("!Rosbag");
 
     // residuals
-    ResidualConfig::add_cast_factory<AccelerationResidualConfig>("!Acceleration");
-    ResidualConfig::add_cast_factory<LandmarkPixelResidualConfig>("!LandmarkPixel");
-    ResidualConfig::add_cast_factory<MagneticFieldResidualConfig>("!MagneticField");
-    ResidualConfig::add_cast_factory<RateResidualConfig>("!Rate");
-    ResidualConfig::add_cast_factory<NdtResidualConfig>("!Ndt");
+    ResidualConfig::AddCastFactory<AccelerationResidualConfig>("!Acceleration");
+    ResidualConfig::AddCastFactory<LandmarkPixelResidualConfig>("!LandmarkPixel");
+    ResidualConfig::AddCastFactory<MagneticFieldResidualConfig>("!MagneticField");
+    ResidualConfig::AddCastFactory<RateResidualConfig>("!Rate");
+    ResidualConfig::AddCastFactory<NdtResidualConfig>("!Ndt");
   }
   called = true;
 }
