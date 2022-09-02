@@ -177,7 +177,7 @@ member5:
   }));
 }
 
-struct MyClass : public smooth::calib::YamlIndustrialPark<MyClass>
+struct MyClass
 {
   virtual ~MyClass() = default;
 
@@ -202,10 +202,10 @@ class IndustrialParkTest : public ::testing::Test
 {
   void SetUp() override
   {
-    MyClass::ClearFactories();
-    MyClass::AddCastFactory<MyDerived1>("!tag1");
-    MyClass::AddCastFactory<MyDerived2>("!tag2");
-    MyClass::AddFactory<MyDerived1>("!tag3", [](const YAML::Node & yaml) {
+    smooth::calib::YamlIndustrialPark<MyClass>::ClearFactories();
+    smooth::calib::YamlIndustrialPark<MyClass>::AddCastFactory<MyDerived1>("!tag1");
+    smooth::calib::YamlIndustrialPark<MyClass>::AddCastFactory<MyDerived2>("!tag2");
+    smooth::calib::YamlIndustrialPark<MyClass>::AddFactory<MyDerived1>("!tag3", [](const YAML::Node & yaml) {
       MyDerived1 ret;
       ret.a = yaml["a"].as<std::string>();
       ret.b = -1;

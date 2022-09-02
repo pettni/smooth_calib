@@ -16,7 +16,6 @@
 
 #include "calibrator.hpp"
 #include "data/rosbag_source.hpp"
-#include "industrial_park.hpp"
 #include "sensors/sensor.hpp"
 #include "variable.hpp"
 
@@ -30,7 +29,7 @@ namespace smooth::calib {
 ////              VARIABLE TYPES               ////
 ///////////////////////////////////////////////////
 
-struct VariableConfig : public YamlIndustrialPark<VariableConfig>
+struct VariableConfig
 {
   virtual ~VariableConfig() = default;
 
@@ -97,7 +96,7 @@ struct PinholeIntrinsicsVariableConfig : public VariableConfig
 ////               SENSOR TYPES                ////
 ///////////////////////////////////////////////////
 
-struct SensorConfig : public YamlIndustrialPark<SensorConfig>
+struct SensorConfig
 {
 public:
   virtual ~SensorConfig() = default;
@@ -178,7 +177,7 @@ struct MagnetometerConfig : public SensorConfig
 ////           RESIDUAL GENERATION            /////
 ///////////////////////////////////////////////////
 
-struct ResidualConfig : public YamlIndustrialPark<ResidualConfig>
+struct ResidualConfig
 {
   virtual ~ResidualConfig() = default;
 

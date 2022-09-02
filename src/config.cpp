@@ -179,27 +179,27 @@ void CalibrationConfig::AddDefaultFactories()
   static bool called{false};
   if (!called) {
     // variables
-    VariableConfig::AddCastFactory<PinholeIntrinsicsVariableConfig>("!PinholeIntrinsics");
-    VariableConfig::AddCastFactory<SE3VariableConfig>("!SE3");
-    VariableConfig::AddCastFactory<ScalarVariableConfig>("!Scalar");
-    VariableConfig::AddCastFactory<ThreeAxisIntrinsicsVariableConfig>("!ThreeAxisIntrinsics");
+    YamlIndustrialPark<VariableConfig>::AddCastFactory<PinholeIntrinsicsVariableConfig>("!PinholeIntrinsics");
+    YamlIndustrialPark<VariableConfig>::AddCastFactory<SE3VariableConfig>("!SE3");
+    YamlIndustrialPark<VariableConfig>::AddCastFactory<ScalarVariableConfig>("!Scalar");
+    YamlIndustrialPark<VariableConfig>::AddCastFactory<ThreeAxisIntrinsicsVariableConfig>("!ThreeAxisIntrinsics");
 
     // sensors
-    SensorConfig::AddCastFactory<AccelerometerConfig>("!Accelerometer");
-    SensorConfig::AddCastFactory<CameraConfig>("!Camera");
-    SensorConfig::AddCastFactory<GyroConfig>("!Gyro");
-    SensorConfig::AddCastFactory<LidarConfig>("!Lidar");
-    SensorConfig::AddCastFactory<MagnetometerConfig>("!Magnetometer");
+    YamlIndustrialPark<SensorConfig>::AddCastFactory<AccelerometerConfig>("!Accelerometer");
+    YamlIndustrialPark<SensorConfig>::AddCastFactory<CameraConfig>("!Camera");
+    YamlIndustrialPark<SensorConfig>::AddCastFactory<GyroConfig>("!Gyro");
+    YamlIndustrialPark<SensorConfig>::AddCastFactory<LidarConfig>("!Lidar");
+    YamlIndustrialPark<SensorConfig>::AddCastFactory<MagnetometerConfig>("!Magnetometer");
 
     // data
-    DataSourceConfig::AddCastFactory<RosbagSource::Config>("!Rosbag");
+    YamlIndustrialPark<DataSourceConfig>::AddCastFactory<RosbagSource::Config>("!Rosbag");
 
     // residuals
-    ResidualConfig::AddCastFactory<AccelerationResidualConfig>("!Acceleration");
-    ResidualConfig::AddCastFactory<LandmarkPixelResidualConfig>("!LandmarkPixel");
-    ResidualConfig::AddCastFactory<MagneticFieldResidualConfig>("!MagneticField");
-    ResidualConfig::AddCastFactory<RateResidualConfig>("!Rate");
-    ResidualConfig::AddCastFactory<NdtResidualConfig>("!Ndt");
+    YamlIndustrialPark<ResidualConfig>::AddCastFactory<AccelerationResidualConfig>("!Acceleration");
+    YamlIndustrialPark<ResidualConfig>::AddCastFactory<LandmarkPixelResidualConfig>("!LandmarkPixel");
+    YamlIndustrialPark<ResidualConfig>::AddCastFactory<MagneticFieldResidualConfig>("!MagneticField");
+    YamlIndustrialPark<ResidualConfig>::AddCastFactory<RateResidualConfig>("!Rate");
+    YamlIndustrialPark<ResidualConfig>::AddCastFactory<NdtResidualConfig>("!Ndt");
   }
   called = true;
 }

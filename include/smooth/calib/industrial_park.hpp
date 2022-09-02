@@ -21,22 +21,17 @@ std::size_t tag_index(const std::string & tag, const std::unordered_map<std::str
 /**
  * @brief A YamlIndustrialPark is a collection of Yaml factories.
  *
- * Inherit from this class to make a type parseble from YAML with tag dispatch.
+ * Use this class to make a type parseble from YAML with tag dispatch.
  *
  * Example:
  * @code
- * struct MyBase : public YamlIndustrialPark<MyBase>
- * {
- *   ...
- * };
- *
+ * struct MyBase {};
  * struct MyDerived1 : public MyBase {};
- *
  * struct MyDerived2 : public MyBase {};
  *
  * # Add factories
- * MyClass::AddCastFactory<MyDerived1>("tag1");
- * MyClass::AddCastFactory<MyDerived2>("tag2");
+ * YamlIndustrialPark<MyClass>::AddCastFactory<MyDerived1>("tag1");
+ * YamlIndustrialPark<MyClass>::AddCastFactory<MyDerived2>("tag2");
  * @endcode
  * A yaml string
  * > !tag1
@@ -58,7 +53,7 @@ public:
    *
    * Requires that yaml is directly convertible to Derived, i.e.
    * > yaml.as<Derived>();
-   * must be valid. If this is not the case, use AddFactory().
+   * must be valid. If this is not the case, use AddFactory() and provide a custom function.
    */
   template<typename Derived>
     requires std::is_base_of_v<Base, Derived>
@@ -128,10 +123,9 @@ std::vector<std::function<std::unique_ptr<Base>(const YAML::Node &)>> YamlIndust
 namespace YAML {
 
 /**
- * @brief Parser from yaml -> std::shared_ptr<Base> for Base that inherits from YamlIndustrialPark.
+ * @brief Parser from yaml -> std::shared_ptr<Base> using YamlIndustrialPark<Base>.
  */
 template<typename Base>
-  requires std::is_base_of_v<smooth::calib::YamlIndustrialPark<Base>, Base>
 struct convert<std::shared_ptr<Base>>
 {
   static bool decode(const YAML::Node & yaml, std::shared_ptr<Base> & obj)
@@ -142,10 +136,9 @@ struct convert<std::shared_ptr<Base>>
 };
 
 /**
- * @brief Parser from yaml -> std::unique_ptr<Base> for Base that inherits from YamlIndustrialPark.
+ * @brief Parser from yaml -> std::unique_ptr<Base> using YamlIndustrialPark<Base>.
  */
 template<typename Base>
-  requires std::is_base_of_v<smooth::calib::YamlIndustrialPark<Base>, Base>
 struct convert<std::unique_ptr<Base>>
 {
   static bool decode(const YAML::Node & yaml, std::unique_ptr<Base> & obj)
