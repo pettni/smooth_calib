@@ -31,7 +31,7 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::LidarConfig, frame, clock);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::MagnetometerConfig, frame, clock, inclination);
 
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config, filename, datasets, t_beg, t_len);
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Dataset, name, topic, frame, extractor);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Dataset, name, topic, frame, reader);
 
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::AccelerationResidualConfig, dataset, sensor);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::LandmarkPixelResidualConfig, dataset, sensor);

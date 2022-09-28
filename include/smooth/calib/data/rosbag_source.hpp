@@ -48,8 +48,8 @@ public:
       std::string topic{};
       /// @brief Filter on message frame name.
       std::optional<std::string> frame{};
-      /// @brief Identifier of extractor.
-      std::string extractor{};
+      /// @brief Identifier of reader.
+      std::string reader{};
     };
 
     /// @brief Rosbag filename.
@@ -80,13 +80,18 @@ public:
   ~RosbagSource();
 
   /**
-   * @brief Add extractor type.
+   * @brief Add topic reader.
    *
-   * @param name extractor identifier
-   * @param extractor
+   * @param name reader tag
+   * @param reader
    */
   template<RosbagTopicReader Reader>
-  void add_extractor(const std::string & name, Reader && extractor);
+  static void AddReader(const std::string & tag, Reader && extractor);
+
+  /**
+   * @brief Add default readers.
+   */
+  static void AddDefaultReaders();
 
   /**
    * @brief Read data.
@@ -96,7 +101,7 @@ public:
 private:
   Config m_config;
 
-  std::unordered_map<std::string, std::unique_ptr<WrappedTopicReaderBase>> m_extractors;
+  static std::unordered_map<std::string, std::unique_ptr<WrappedTopicReaderBase>> s_readers;
 };
 
 }  // namespace smooth::calib

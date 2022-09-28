@@ -10,32 +10,32 @@
 
 namespace smooth::calib {
 
-struct imu_rate_extractor
+struct ImuReaderRate
 {
   using MsgType = sensor_msgs::msg::Imu;
   std::string frame(const MsgType & msg) const;
-  Dataset operator()(const MsgType & msg) const;
+  TypedTimeSeries<Vec3d> operator()(const MsgType & msg) const;
 };
 
-struct imu_linacc_extractor
+struct ImuReaderLinearAcceleration
 {
   using MsgType = sensor_msgs::msg::Imu;
   std::string frame(const MsgType & msg) const;
-  Dataset operator()(const MsgType & msg) const;
+  TypedTimeSeries<Vec3d> operator()(const MsgType & msg) const;
 };
 
-struct pcl_extractor
+struct Pointcloud2Reader
 {
   using MsgType = sensor_msgs::msg::PointCloud2;
   std::string frame(const MsgType & msg) const;
-  Dataset operator()(const MsgType & msg) const;
+  TypedTimeSeries<Vec3d> operator()(const MsgType & msg) const;
 };
 
-struct odom_extractor
+struct OdometryReaderPose
 {
   using MsgType = nav_msgs::msg::Odometry;
   std::string frame(const MsgType & msg) const;
-  Dataset operator()(const MsgType & msg) const;
+  TypedTimeSeries<SE3d> operator()(const MsgType & msg) const;
 };
 
 }  // namespace smooth::calib

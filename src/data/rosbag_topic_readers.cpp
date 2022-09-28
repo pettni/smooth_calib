@@ -7,7 +7,6 @@
 #include <smooth/se3.hpp>
 
 #include "pcl_iterator.hpp"
-
 namespace smooth::calib {
 
 Eigen::Vector3d from_ros(const geometry_msgs::msg::Vector3 & x) { return {x.x, x.y, x.z}; }
@@ -17,9 +16,9 @@ inline std::chrono::nanoseconds from_ros(const builtin_interfaces::msg::Time & x
   return std::chrono::nanoseconds{rclcpp::Time(x).nanoseconds()};
 }
 
-std::string imu_rate_extractor::frame(const MsgType & msg) const { return msg.header.frame_id; }
+std::string ImuReaderRate::frame(const MsgType & msg) const { return msg.header.frame_id; }
 
-Dataset imu_rate_extractor::operator()(const MsgType & msg) const
+TypedTimeSeries<Vec3d> ImuReaderRate::operator()(const MsgType & msg) const
 {
   return TypedTimeSeries<Vec3d>{{
     .t_S = from_ros(msg.header.stamp),
@@ -27,9 +26,9 @@ Dataset imu_rate_extractor::operator()(const MsgType & msg) const
   }};
 }
 
-std::string imu_linacc_extractor::frame(const MsgType & msg) const { return msg.header.frame_id; }
+std::string ImuReaderLinearAcceleration::frame(const MsgType & msg) const { return msg.header.frame_id; }
 
-Dataset imu_linacc_extractor::operator()(const MsgType & msg) const
+TypedTimeSeries<Vec3d> ImuReaderLinearAcceleration::operator()(const MsgType & msg) const
 {
   return TypedTimeSeries<Vec3d>{{
     .t_S = from_ros(msg.header.stamp),
@@ -37,9 +36,9 @@ Dataset imu_linacc_extractor::operator()(const MsgType & msg) const
   }};
 }
 
-std::string pcl_extractor::frame(const MsgType & msg) const { return msg.header.frame_id; }
+std::string Pointcloud2Reader::frame(const MsgType & msg) const { return msg.header.frame_id; }
 
-Dataset pcl_extractor::operator()(const MsgType & msg) const
+TypedTimeSeries<Vec3d> Pointcloud2Reader::operator()(const MsgType & msg) const
 {
   const auto t_S = from_ros(msg.header.stamp);
   TypedTimeSeries<Vec3d> ret{};
@@ -49,9 +48,9 @@ Dataset pcl_extractor::operator()(const MsgType & msg) const
   return ret;
 }
 
-std::string odom_extractor::frame(const MsgType & msg) const { return msg.child_frame_id; }
+std::string OdometryReaderPose::frame(const MsgType & msg) const { return msg.child_frame_id; }
 
-Dataset odom_extractor::operator()(const MsgType & msg) const
+TypedTimeSeries<SE3d> OdometryReaderPose::operator()(const MsgType & msg) const
 {
   return TypedTimeSeries<SE3d>{{
     .t_S = from_ros(msg.header.stamp),

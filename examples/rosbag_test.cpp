@@ -12,15 +12,10 @@
 #include "smooth/calib/config.hpp"
 #include "smooth/calib/sensors/accelerometer.hpp"
 #include "smooth/calib/sensors/gyro.hpp"
+#include "smooth/calib/data/rosbag_source.hpp"
 
 using namespace smooth;
 using namespace smooth::calib;
-
-template<class... Ts>
-struct overloaded : Ts...
-{
-  using Ts::operator()...;
-};
 
 void plot_timeseries(const TypedTimeSeries<SE3d> & tts)
 {
@@ -60,6 +55,7 @@ int main(int argc, const char ** argv)
   CalibrationConfig::AddDefaultFactories();
   const auto config = CalibrationConfig::Create(yaml);
 
+  RosbagSource::AddDefaultReaders();
   const auto problem = create_problem(config);
 
   // find SE3 dataset

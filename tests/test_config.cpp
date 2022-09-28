@@ -42,7 +42,7 @@ data_sources:
       - name: my_dataset
         topic: /my_topic
         frame: null
-        extractor: my_extractor
+        reader: my_extractor
     t_beg: null
     t_len: 4s
 

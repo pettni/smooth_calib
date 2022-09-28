@@ -27,22 +27,22 @@ template<RosbagTopicReader Reader>
 class WrappedTopicReader : public WrappedTopicReaderBase
 {
 public:
-  WrappedTopicReader(Reader && reader) : m_extractor{std::forward<Reader>(reader)}, m_msg{} {}
+  WrappedTopicReader(Reader && reader) : m_reader{std::forward<Reader>(reader)}, m_msg{} {}
 
   void * msg_ptr() override { return &m_msg; }
-  Dataset extract() const override { return m_extractor(m_msg); }
-  std::string frame() const override { return m_extractor.frame(m_msg); }
+  Dataset extract() const override { return m_reader(m_msg); }
+  std::string frame() const override { return m_reader.frame(m_msg); }
 
 private:
-  Reader m_extractor;
+  Reader m_reader;
   typename Reader::MsgType m_msg{};
 };
 
 template<RosbagTopicReader Reader>
-void RosbagSource::add_extractor(const std::string & name, Reader && reader)
+void RosbagSource::AddReader(const std::string & name, Reader && reader)
 {
-  if (m_extractors.contains(name)) { throw std::runtime_error("Reader names must be distinct"); }
-  m_extractors[name] = std::make_unique<WrappedTopicReader<Reader>>(std::forward<Reader>(reader));
+  if (s_readers.contains(name)) { throw std::runtime_error("Reader names must be distinct"); }
+  s_readers[name] = std::make_unique<WrappedTopicReader<Reader>>(std::forward<Reader>(reader));
 }
 
 }  // namespace smooth::calib

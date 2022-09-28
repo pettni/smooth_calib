@@ -17,10 +17,12 @@ using namespace rosbag2_cpp;
 
 namespace smooth::calib {
 
+/// @brief Instantiate static members
+std::unordered_map<std::string, std::unique_ptr<WrappedTopicReaderBase>> RosbagSource::s_readers{};
+
 void WrappedTopicReaderBase::set_msg(
   const rcutils_uint8_array_s & msg_s, const rosidl_message_type_support_t * typesupp)
 {
-
   if (rmw_deserialize(&msg_s, typesupp, msg_ptr()) != RMW_RET_OK) {
     throw std::runtime_error("Deserialization failed");
   }
@@ -31,18 +33,31 @@ std::shared_ptr<DataSource> RosbagSource::Config::create_data_source() const
   return std::make_shared<RosbagSource>(*this);
 }
 
-RosbagSource::RosbagSource(const Config & config) : m_config{config}, m_extractors{}
-{
-  add_extractor("imu_rate", imu_rate_extractor{});
-  add_extractor("imu_accel", imu_linacc_extractor{});
-  add_extractor("pcl", pcl_extractor{});
-  add_extractor("odom", odom_extractor{});
-}
+RosbagSource::RosbagSource(const Config & config) : m_config{config} {}
 
 RosbagSource::~RosbagSource() = default;
 
+void RosbagSource::AddDefaultReaders()
+{
+  static bool called{false};
+  if (!called) {
+    AddReader("imu_rate", ImuReaderRate{});
+    AddReader("imu_accel", ImuReaderLinearAcceleration{});
+    AddReader("pcl", Pointcloud2Reader{});
+    AddReader("odom", OdometryReaderPose{});
+  }
+  called = true;
+}
+
 std::unordered_map<std::string, Dataset> RosbagSource::read() const
 {
+  // check that readers are available
+  for (const auto & ts : m_config.datasets) {
+    if (!s_readers.contains(ts.reader)) {
+      throw std::runtime_error(fmt::format("Reader {} not available", ts.reader));
+    }
+  }
+
   rosbag2_storage::StorageOptions sopts{m_config.filename, "sqlite3"};
   ConverterOptions copts{"cdr", rmw_get_serialization_format()};
   readers::SequentialReader reader{};
@@ -93,7 +108,7 @@ std::unordered_map<std::string, Dataset> RosbagSource::read() const
     // for all extractors associated with topic
     for (const auto & ts : m_config.datasets) {
       if (ts.topic == msg_topic) {
-        const auto & extractor = m_extractors.at(ts.extractor);
+        const auto & extractor = s_readers.at(ts.reader);
         extractor->set_msg(*msg_s->serialized_data, typesupp);
         if (!ts.frame.has_value() || ts.frame.value() == extractor->frame()) {
           auto msg_data = extractor->extract();
