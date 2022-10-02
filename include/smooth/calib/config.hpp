@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <chrono>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -17,6 +18,7 @@
 #include "calibrator.hpp"
 #include "data/rosbag_source.hpp"
 #include "sensors/sensor.hpp"
+#include "residuals/ndt_residual.hpp"
 #include "variable.hpp"
 
 namespace YAML {
@@ -179,14 +181,13 @@ struct MagnetometerConfig : public SensorConfig
 
 struct ResidualConfig
 {
-  virtual ~ResidualConfig() = default;
-
-protected:
   using DataMap   = std::unordered_map<std::string, Dataset>;
   using SensorMap = std::unordered_map<std::string, std::shared_ptr<Sensor>>;
 
+  virtual ~ResidualConfig() = default;
+
   virtual std::vector<std::shared_ptr<Residual>>
-  create_residuals(const DataMap & data, const SensorMap & sensors) const = 0;
+  create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const = 0;
 };
 
 struct MeasurementResidualConfig : public ResidualConfig
@@ -199,26 +200,41 @@ struct MeasurementResidualConfig : public ResidualConfig
 
 struct AccelerationResidualConfig : public MeasurementResidualConfig
 {
+  /// @brief Residual standard deviation
+  Eigen::Vector3d sqrt_inf{};
+  /// @brief Gravity acceleration.
+  double g = 9.81;
+
   virtual std::vector<std::shared_ptr<Residual>>
-  create_residuals(const DataMap & data, const SensorMap & sensors) const override;
+  create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const override;
 };
 
 struct LandmarkPixelResidualConfig : public MeasurementResidualConfig
 {
+  /// @brief Residual standard deviation
+  Eigen::Vector2d sqrt_inf_px{};
+  Eigen::Vector3d sqrt_inf_lm{};
+
   virtual std::vector<std::shared_ptr<Residual>>
-  create_residuals(const DataMap & data, const SensorMap & sensors) const override;
+  create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const override;
 };
 
 struct MagneticFieldResidualConfig : public MeasurementResidualConfig
 {
+  /// @brief Residual standard deviation
+  Eigen::Vector3d sqrt_inf{};
+
   virtual std::vector<std::shared_ptr<Residual>>
-  create_residuals(const DataMap & data, const SensorMap & sensors) const override;
+  create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const override;
 };
 
 struct RateResidualConfig : public MeasurementResidualConfig
 {
+  /// @brief Residual standard deviation
+  Eigen::Vector3d sqrt_inf{};
+
   virtual std::vector<std::shared_ptr<Residual>>
-  create_residuals(const DataMap & data, const SensorMap & sensors) const override;
+  create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const override;
 };
 
 struct NdtResidualConfig : public ResidualConfig
@@ -227,9 +243,11 @@ struct NdtResidualConfig : public ResidualConfig
   std::string dataset{};
   /// @brief Name of sensor
   std::string sensor{};
+  /// @brief Discretization parameters
+  NdtResidual::Config discretization{};
 
   virtual std::vector<std::shared_ptr<Residual>>
-  create_residuals(const DataMap & data, const SensorMap & sensors) const override;
+  create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const override;
 };
 
 ///////////////////////////////////////////////////

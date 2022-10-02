@@ -24,6 +24,17 @@ struct TypedSample
 };
 
 template<typename SampleDataType>
+struct TypedSampleWithId
+{
+  /// @brief Time when sample was collected.
+  std::chrono::nanoseconds t_S;
+  /// @brief Sample identity
+  int64_t id;
+  /// @brief Measurement value [SI units].
+  SampleDataType y;
+};
+
+template<typename SampleDataType>
 using TypedTimeSeries = std::vector<TypedSample<SampleDataType>>;
 
 // clang-format off
@@ -32,7 +43,8 @@ using Dataset = std::variant<
   TypedTimeSeries<Vec3d>,
   TypedTimeSeries<Vec6d>,
   TypedTimeSeries<VecXd>,
-  TypedTimeSeries<SE3d>
+  TypedTimeSeries<SE3d>,
+  std::vector<TypedSampleWithId<Vec2d>>
 >;
 // clang-format on
 

@@ -7,6 +7,10 @@
 
 #include "smooth/calib/data/rosbag_source.hpp"
 #include "smooth/calib/detail/yaml_impl.hpp"
+#include "smooth/calib/residuals/measurements/acceleration.hpp"
+#include "smooth/calib/residuals/measurements/landmark_pixel.hpp"
+#include "smooth/calib/residuals/measurements/magnetic_field.hpp"
+#include "smooth/calib/residuals/measurements/rate.hpp"
 #include "smooth/calib/sensors/accelerometer.hpp"
 #include "smooth/calib/sensors/camera.hpp"
 #include "smooth/calib/sensors/gyro.hpp"
@@ -33,10 +37,10 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::MagnetometerConfig, frame, clock, inclina
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config, filename, datasets, t_beg, t_len);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Dataset, name, topic, frame, reader);
 
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::AccelerationResidualConfig, dataset, sensor);
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::LandmarkPixelResidualConfig, dataset, sensor);
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::MagneticFieldResidualConfig, dataset, sensor);
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::RateResidualConfig, dataset, sensor);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::AccelerationResidualConfig, dataset, sensor, sqrt_inf, g);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::LandmarkPixelResidualConfig, dataset, sensor, sqrt_inf_px, sqrt_inf_lm);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::MagneticFieldResidualConfig, dataset, sensor, sqrt_inf);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::RateResidualConfig, dataset, sensor, sqrt_inf);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::NdtResidualConfig, dataset, sensor);
 
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::CalibrationConfig, variables, sensors, data_sources, residuals /* , config */);
@@ -150,28 +154,89 @@ std::shared_ptr<Sensor> MagnetometerConfig::create_sensor(const VariableMap & va
   return sensor;
 }
 
-std::vector<std::shared_ptr<Residual>>
-AccelerationResidualConfig::create_residuals(const DataMap &, const SensorMap &) const
+std::vector<std::shared_ptr<Residual>> AccelerationResidualConfig::create_residuals(
+  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
 {
-  return {};
+  auto sensor_obj  = std::dynamic_pointer_cast<const Accelerometer>(sensors.at(sensor));
+  const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
+
+  std::vector<std::shared_ptr<Residual>> ret;
+
+  for (const auto & sample : dataset_obj) {
+    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
+    ret.push_back(std::make_shared<Acceleration>(sensor_obj, t_dbl, sample.y, sqrt_inf, g));
+  }
+
+  return ret;
 }
-std::vector<std::shared_ptr<Residual>>
-LandmarkPixelResidualConfig::create_residuals(const DataMap &, const SensorMap &) const
+
+std::vector<std::shared_ptr<Residual>> LandmarkPixelResidualConfig::create_residuals(
+  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
 {
-  return {};
+  auto sensor_obj  = std::dynamic_pointer_cast<const Camera>(sensors.at(sensor));
+  const auto & dataset_obj = std::get<std::vector<TypedSampleWithId<Vec2d>>>(datasets.at(dataset));
+
+  std::vector<std::shared_ptr<Residual>> ret;
+
+  for (const auto & sample : dataset_obj) {
+    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
+    // TODO: how to create/retrieve landmark variable
+    // how to set initial guess?
+    auto var = Var<VecXd>::Create(VecXd::Zero(3), sqrt_inf_lm);
+    ret.push_back(std::make_shared<LandMarkPixel>(sensor_obj, var, t_dbl, sample.y, sqrt_inf_px));
+  }
+
+  // TODO: go through and set initial guesses via triangulation
+
+  return ret;
 }
-std::vector<std::shared_ptr<Residual>>
-MagneticFieldResidualConfig::create_residuals(const DataMap &, const SensorMap &) const
+
+std::vector<std::shared_ptr<Residual>> MagneticFieldResidualConfig::create_residuals(
+  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
 {
-  return {};
+  auto sensor_obj  = std::dynamic_pointer_cast<const Magnetometer>(sensors.at(sensor));
+  const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
+
+  std::vector<std::shared_ptr<Residual>> ret;
+
+  for (const auto & sample : dataset_obj) {
+    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
+    ret.push_back(std::make_shared<MagneticField>(sensor_obj, t_dbl, sample.y, sqrt_inf));
+  }
+
+  return ret;
 }
-std::vector<std::shared_ptr<Residual>> RateResidualConfig::create_residuals(const DataMap &, const SensorMap &) const
+
+std::vector<std::shared_ptr<Residual>> RateResidualConfig::create_residuals(
+  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
 {
-  return {};
+  auto sensor_obj  = std::dynamic_pointer_cast<const Gyro>(sensors.at(sensor));
+  const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
+
+  std::vector<std::shared_ptr<Residual>> ret;
+
+  for (const auto & sample : dataset_obj) {
+    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
+    ret.push_back(std::make_shared<Rate>(sensor_obj, t_dbl, sample.y, sqrt_inf));
+  }
+
+  return ret;
 }
-std::vector<std::shared_ptr<Residual>> NdtResidualConfig::create_residuals(const DataMap &, const SensorMap &) const
+
+std::vector<std::shared_ptr<Residual>> NdtResidualConfig::create_residuals(
+  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
 {
-  return {};
+  auto sensor_obj  = std::dynamic_pointer_cast<const Lidar>(sensors.at(sensor));
+  const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
+
+  std::vector<NdtResidual::Point> pcl;
+
+  for (const auto & sample : dataset_obj) {
+    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
+    pcl.push_back(NdtResidual::Point{t_dbl, sample.y});
+  }
+
+  return {std::make_shared<NdtResidual>(sensor_obj, pcl, discretization)};
 }
 
 void CalibrationConfig::AddDefaultFactories()
@@ -209,21 +274,21 @@ CalibrationConfig CalibrationConfig::Create(const YAML::Node & yaml) { return ya
 CalibrationProblem create_problem(const CalibrationConfig & config)
 {
   spdlog::info("CREATING VARIABLES");
-  std::unordered_map<std::string, std::shared_ptr<VarBase>> var_map{};
+  std::unordered_map<std::string, std::shared_ptr<VarBase>> variables{};
   for (const auto & [name, cfg] : config.variables) {
-    var_map[name] = cfg->create_variable();
+    variables[name] = cfg->create_variable();
     spdlog::info(
       "  {:<20}   dof={:<2}   addr={}",
       name,
-      var_map.at(name)->dof(),
-      reinterpret_cast<void *>(var_map.at(name).get()));
+      variables.at(name)->dof(),
+      reinterpret_cast<void *>(variables.at(name).get()));
   }
 
   spdlog::info("CREATING SENSORS");
-  std::unordered_map<std::string, std::shared_ptr<Sensor>> sensor_map{};
+  std::unordered_map<std::string, std::shared_ptr<Sensor>> sensors{};
   for (const auto & [name, cfg] : config.sensors) {
-    sensor_map[name] = cfg->create_sensor(var_map);
-    spdlog::info("  {}", sensor_map.at(name)->description());
+    sensors[name] = cfg->create_sensor(variables);
+    spdlog::info("  {}", sensors.at(name)->description());
   }
 
   spdlog::info("READING DATASETS");
@@ -241,12 +306,27 @@ CalibrationProblem create_problem(const CalibrationConfig & config)
     }
   }
 
+  // find minimal time among samples
+  std::chrono::nanoseconds t0{std::numeric_limits<int64_t>::max()};  // todo: underlying type
+  for (const auto & [name, dataset] : datasets) {
+    std::visit(
+      [&t0](const auto & x) {
+        for (const auto & sample : x) { t0 = std::min(t0, sample.t_S); }
+      },
+      dataset);
+  }
+
   spdlog::info("CREATING RESIDUALS");
   std::vector<std::shared_ptr<Residual>> residuals;
+  for (const auto & cfg : config.residuals) {
+    auto new_residuals = cfg->create_residuals(t0, datasets, sensors);
+    spdlog::info("  created {} new residuals", new_residuals.size());
+    std::move(new_residuals.begin(), new_residuals.end(), std::back_inserter(residuals));
+  }
 
   return {
-    .variables = std::move(var_map),
-    .sensors   = std::move(sensor_map),
+    .variables = std::move(variables),
+    .sensors   = std::move(sensors),
     .residuals = std::move(residuals),
     .datasets  = std::move(datasets),
   };

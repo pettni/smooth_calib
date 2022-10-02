@@ -103,6 +103,7 @@ PATH TO LIDAR TEST:
  - [x] Finish data loading, including loading SE3
  - [x] Plot a trajectory
  - [ ] Convert data to residuals
+ - [ ] Move config stuff into the classes
  - [ ] Experiment on lidar data:
      a. initialize trajectory to ground-truth
      b. visualize initial trajectory and iterative trajectory and pointcloud
