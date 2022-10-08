@@ -75,10 +75,7 @@ int main(int argc, const char ** argv)
   auto x0 = cal.get_x0();
   auto x  = x0;
 
-  auto callback = [&](const auto & x_cur) {
-    spdlog::info("In callback...");
-    viz.update(cal.vm());
-  };
+  auto callback = [&](const auto & x_cur) { viz.update(cal.vm()); };
 
   const SolveOptions opts{
     .strat    = StrategyType::Ceres,

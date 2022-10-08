@@ -53,9 +53,7 @@ std::unordered_map<std::string, Dataset> RosbagSource::read() const
 {
   // check that readers are available
   for (const auto & ts : m_config.datasets) {
-    if (!s_readers.contains(ts.reader)) {
-      throw std::runtime_error(fmt::format("Reader {} not available", ts.reader));
-    }
+    if (!s_readers.contains(ts.reader)) { throw std::runtime_error(fmt::format("Reader {} not available", ts.reader)); }
   }
 
   rosbag2_storage::StorageOptions sopts{m_config.filename, "sqlite3"};
@@ -84,22 +82,31 @@ std::unordered_map<std::string, Dataset> RosbagSource::read() const
   }
   reader.set_filter(filter);
 
-  std::optional<std::chrono::nanoseconds> t_end{};
+  std::optional<std::chrono::nanoseconds> t_start{};  // smallest timestamp in bag to read [absolute time]
+  std::optional<std::chrono::nanoseconds> t_end{};    // largest timestamp in bag to read [absolute time]
   std::unordered_map<std::string, Dataset> datasets{};
 
   while (reader.has_next()) {
     const auto msg_s = reader.read_next();
     std::chrono::nanoseconds time_stamp{rclcpp::Time(msg_s->time_stamp).nanoseconds()};
 
-    if (m_config.t_beg.has_value() && time_stamp < m_config.t_beg.value()) {
+    if (!t_start.has_value()) {
+      t_start = time_stamp;
+      if (m_config.t_beg.has_value()) { t_start.value() += m_config.t_beg.value(); }
+
+      t_end = std::chrono::nanoseconds{std::numeric_limits<int64_t>::max()};
+      if (m_config.t_len.has_value()) { t_end.value() = t_start.value() + m_config.t_len.value(); }
+    }
+
+    if (time_stamp < t_start.value()) {
       continue;  // before desired start
     }
 
-    if (!t_end.has_value() && m_config.t_len.has_value()) {
-      t_end = time_stamp + m_config.t_len.value();  // set desired end
-    } else if (t_end.has_value() && time_stamp > t_end.value()) {
+    if (time_stamp > t_end.value()) {
       break;  // after desired end
     }
+
+    spdlog::info("Storing {}", time_stamp.count());
 
     const auto msg_topic      = msg_s->topic_name;
     const auto msg_topic_type = topic2type[msg_topic];
