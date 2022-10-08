@@ -41,4 +41,22 @@ std::optional<Eigen::MatrixXd> MagneticField::dh_dintr(const EvalData & data) co
     diff::dr<1, diff::Type::Autodiff>(magnetometer_h, wrt(data.kin.P_WS, data.intr), std::index_sequence<1>{}));
 }
 
+std::vector<std::shared_ptr<Residual>> MagneticField::Config::create_residuals(
+  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
+{
+  auto sensor_obj          = std::dynamic_pointer_cast<const Magnetometer>(sensors.at(sensor));
+  const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
+
+  const Eigen::Vector3d sqrt_inf = stdev.cwiseInverse().cwiseSqrt();
+
+  std::vector<std::shared_ptr<Residual>> ret;
+
+  for (const auto & sample : dataset_obj) {
+    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
+    ret.push_back(std::make_shared<MagneticField>(sensor_obj, t_dbl, sample.y, sqrt_inf));
+  }
+
+  return ret;
+}
+
 }  // namespace smooth::calib

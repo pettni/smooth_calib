@@ -3,6 +3,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 #include <variant>
 
 #include <smooth/se3.hpp>
@@ -17,6 +18,16 @@ namespace smooth::calib {
 class VarBase
 {
 public:
+  struct Config
+  {
+    virtual ~Config() = default;
+
+    /**
+     * @brief Create variable from config.
+     */
+    virtual std::shared_ptr<VarBase> create_variable() const = 0;
+  };
+
   /// @brief Destructor
   virtual ~VarBase() = default;
 
@@ -93,6 +104,37 @@ public:
 private:
   X m_prior_val;
   Eigen::VectorXd m_prior_std;
+};
+
+struct ScalarVariableConfig : public VarBase::Config
+{
+  /// @brief Prior value
+  double prior{0.};
+  /// @brief Standard deviation. Set to -1 to fix value.
+  double stdev{-1.};
+
+  std::shared_ptr<VarBase> create_variable() const override;
+};
+
+struct SE3VariableConfig : public VarBase::Config
+{
+  /// @brief Transformation prior.
+  SE3d prior{SE3d::Identity()};
+  /// @brief Standard deviation. Set members to -1 to fix variable elements to prior.
+  Tangent<SE3d> stdev{-Tangent<SE3d>::Ones()};
+  /// @brief Parent frame. If empty, parent frame is the body frame.
+  std::optional<std::string> parent{};
+
+  std::shared_ptr<VarBase> create_variable() const override;
+};
+
+template<int N>
+struct RnVariableConfig
+{
+  /// @brief Prior value.
+  Eigen::Vector<double, N> prior{Eigen::Vector<double, N>::Zero()};
+  /// @brief Standard deviation. Set members to -1 to fix variable elements to prior.
+  Eigen::Vector<double, N> stdev{-Eigen::Vector<double, N>::Ones()};
 };
 
 }  // namespace smooth::calib

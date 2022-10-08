@@ -51,8 +51,8 @@ std::optional<Vec3i> world_to_midx(const Vec3d & pt, const Vec3i & IJK, double r
 }
 
 NdtResidual::NdtResidual(
-  std::shared_ptr<const Lidar> sensor, const std::vector<Point> & pointcloud, const Config & settings)
-    : m_sensor(sensor), m_pcl(pointcloud), m_settings(settings)
+  std::shared_ptr<const Lidar> sensor, const std::vector<Point> & pointcloud, const Discretization & discretization)
+    : m_sensor(sensor), m_pcl(pointcloud), m_discretization(discretization)
 {
   std::ranges::sort(m_pcl, {}, &Point::t_S);
 
@@ -60,21 +60,21 @@ NdtResidual::NdtResidual(
   const auto [pmin, pmax]  = std::ranges::minmax_element(m_pcl, {}, &Point::t_S);
   std::tie(m_tmin, m_tmax) = {pmin->t_S, pmax->t_S};
 
-  if (m_settings.Nx <= 1 || m_settings.Ny <= 1 || m_settings.Nz <= 1) {
+  if (m_discretization.Nx <= 1 || m_discretization.Ny <= 1 || m_discretization.Nz <= 1) {
     throw std::invalid_argument("At least two buckets along each dimension needed");
   }
 }
 
 Eigen::Index NdtResidual::n_y() const
 {
-  if (m_settings.single) {
+  if (m_discretization.single) {
     return 1;
   } else {
-    return (m_settings.Nx - 1u) * (m_settings.Ny - 1u) * (m_settings.Nz - 1u);
+    return (m_discretization.Nx - 1u) * (m_discretization.Ny - 1u) * (m_discretization.Nz - 1u);
   }
 }
 
-Eigen::Index NdtResidual::n_buckets() const { return m_settings.Nx * m_settings.Ny * m_settings.Nz; }
+Eigen::Index NdtResidual::n_buckets() const { return m_discretization.Nx * m_discretization.Ny * m_discretization.Nz; }
 
 std::pair<double, double> NdtResidual::t_lim() const { return {m_tmin, m_tmax}; }
 
@@ -82,7 +82,7 @@ std::vector<const VarBase *> NdtResidual::variables() const { return {m_sensor->
 
 std::vector<std::vector<NdtResidual::TransformedPoint>> NdtResidual::bucketize(const VariableManager & vm) const
 {
-  const Vec3i IJK{m_settings.Nx, m_settings.Ny, m_settings.Nz};
+  const Vec3i IJK{m_discretization.Nx, m_discretization.Ny, m_discretization.Nz};
 
   const auto P_BS = vm.get_val<SE3d>(m_sensor->P_BS().get());
   const auto t_BS = vm.get_val<double>(m_sensor->t_BS().get());
@@ -98,7 +98,7 @@ std::vector<std::vector<NdtResidual::TransformedPoint>> NdtResidual::bucketize(c
   for (auto i = 0u; i < m_pcl.size(); ++i) {
     const auto [P_WB, xs_var] = vm.P_WB(t_BS + m_pcl[i].t_S);
     const Vec3d p_A           = P_WB0.inverse() * P_WB * P_BS * m_pcl[i].p_S;
-    const auto midx           = world_to_midx(p_A, IJK, m_settings.delta);
+    const auto midx           = world_to_midx(p_A, IJK, m_discretization.delta);
     if (midx.has_value()) {
       const auto idx = midx_to_idx(*midx, IJK);
       buckets[idx].push_back({.idx = i, .p_A = p_A});
@@ -110,9 +110,9 @@ std::vector<std::vector<NdtResidual::TransformedPoint>> NdtResidual::bucketize(c
 
 Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 {
-  const double scaling = 1. / (m_settings.delta * static_cast<double>(n_buckets()));
+  const double scaling = 1. / (m_discretization.delta * static_cast<double>(n_buckets()));
 
-  const Vec3i IJK{m_settings.Nx, m_settings.Ny, m_settings.Nz};
+  const Vec3i IJK{m_discretization.Nx, m_discretization.Ny, m_discretization.Nz};
 
   const auto buckets = bucketize(vm);
 
@@ -120,9 +120,9 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 
   Eigen::VectorXd r = Eigen::VectorXd::Zero(static_cast<Eigen::Index>(n_y()));
 
-  for (auto nx = 0u; nx + 1 < m_settings.Nx; ++nx) {
-    for (auto ny = 0u; ny + 1 < m_settings.Ny; ++ny) {
-      for (auto nz = 0u; nz + 1 < m_settings.Nz; ++nz) {
+  for (auto nx = 0u; nx + 1 < m_discretization.Nx; ++nx) {
+    for (auto ny = 0u; ny + 1 < m_discretization.Ny; ++ny) {
+      for (auto nz = 0u; nz + 1 < m_discretization.Nz; ++nz) {
         const auto row0     = static_cast<Eigen::Index>(midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones()));
         const auto bcluster = {
           all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),
@@ -140,7 +140,7 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
         const auto [n, mu, S] = covariance(point_view);
         Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver(S);
 
-        if (m_settings.single) {
+        if (m_discretization.single) {
           r(0) += scaling * std::max(0., solver.eigenvalues().x());
         } else {
           r(static_cast<Eigen::Index>(row0)) = scaling * std::max(0., solver.eigenvalues().x());
@@ -156,9 +156,9 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
 {
   using RVec6d = Eigen::RowVector<double, 6>;
 
-  const double scaling = 1. / (m_settings.delta * static_cast<double>(n_buckets()));
+  const double scaling = 1. / (m_discretization.delta * static_cast<double>(n_buckets()));
 
-  const Vec3i IJK{m_settings.Nx, m_settings.Ny, m_settings.Nz};
+  const Vec3i IJK{m_discretization.Nx, m_discretization.Ny, m_discretization.Nz};
 
   const auto buckets = bucketize(vm);
 
@@ -170,11 +170,11 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
 
   std::vector<JacobianBlock> blocks;
 
-  for (auto nx = 0u; nx + 1 < m_settings.Nx; ++nx) {
-    for (auto ny = 0u; ny + 1 < m_settings.Ny; ++ny) {
-      for (auto nz = 0u; nz + 1 < m_settings.Nz; ++nz) {
+  for (auto nx = 0u; nx + 1 < m_discretization.Nx; ++nx) {
+    for (auto ny = 0u; ny + 1 < m_discretization.Ny; ++ny) {
+      for (auto nz = 0u; nz + 1 < m_discretization.Nz; ++nz) {
         const Eigen::Index row0 =
-          m_settings.single ? 0 : static_cast<Eigen::Index>(midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones()));
+          m_discretization.single ? 0 : static_cast<Eigen::Index>(midx_to_idx({nx, ny, nz}, IJK - Vec3i::Ones()));
 
         const auto bcluster = {
           all(buckets[midx_to_idx({nx + 0, ny + 0, nz + 0}, IJK)]),
@@ -230,6 +230,22 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
   }
 
   return blocks;
+}
+
+std::vector<std::shared_ptr<Residual>> NdtResidual::Config::create_residuals(
+  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
+{
+  auto sensor_obj          = std::dynamic_pointer_cast<const Lidar>(sensors.at(sensor));
+  const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
+
+  std::vector<NdtResidual::Point> pcl;
+
+  for (const auto & sample : dataset_obj) {
+    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
+    pcl.push_back(NdtResidual::Point{t_dbl, sample.y});
+  }
+
+  return {std::make_shared<NdtResidual>(sensor_obj, pcl, discretization)};
 }
 
 }  // namespace smooth::calib

@@ -71,6 +71,7 @@ ROADMAP
 FEATURES
   - [x] Robust loss function
   - [ ] Vision frontend
+    - AKAZE features?
   - [ ] Data filtering..
   - [x] Add loss function to Residual (NLS, TNLS, Huber, ...)
   - [ ] Sensitivity from gradient at solution..

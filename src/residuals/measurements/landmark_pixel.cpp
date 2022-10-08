@@ -71,4 +71,28 @@ std::optional<Eigen::MatrixXd> LandMarkPixel::dh_dextra(const EvalData & data) c
     diff::dr<1, diff::Type::Autodiff>(camera_h, wrt(data.kin.P_WS, extra, data.intr), std::index_sequence<1>{}));
 }
 
+std::vector<std::shared_ptr<Residual>> LandMarkPixel::Config::create_residuals(
+  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
+{
+  auto sensor_obj          = std::dynamic_pointer_cast<const Camera>(sensors.at(sensor));
+  const auto & dataset_obj = std::get<std::vector<TypedSampleWithId<Vec2d>>>(datasets.at(dataset));
+
+  const Eigen::Vector2d sqrt_inf_px = stdev_px.cwiseInverse().cwiseSqrt();
+  const Eigen::Vector3d sqrt_inf_lm = stdev_lm.cwiseInverse().cwiseSqrt();
+
+  std::vector<std::shared_ptr<Residual>> ret;
+
+  for (const auto & sample : dataset_obj) {
+    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
+    // TODO: how to create/retrieve landmark variable
+    // how to set initial guess?
+    auto var = Var<VecXd>::Create(VecXd::Zero(3), sqrt_inf_lm);
+    ret.push_back(std::make_shared<LandMarkPixel>(sensor_obj, var, t_dbl, sample.y, sqrt_inf_px));
+  }
+
+  // TODO: go through and set initial guesses via triangulation
+
+  return ret;
+}
+
 }  // namespace smooth::calib

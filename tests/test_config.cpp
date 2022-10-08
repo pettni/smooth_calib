@@ -6,6 +6,7 @@
 #include <yaml-cpp/yaml.h>
 
 #include "smooth/calib/config.hpp"
+#include "smooth/calib/sensors/camera.hpp"
 
 TEST(Config, LoadConfig)
 {
@@ -50,6 +51,8 @@ residuals:
   - !Acceleration
     dataset: my_dataset
     sensor: my_sensor
+    stdev: [1, 1, 1]
+    g: 9.81
 )";
 
   smooth::calib::CalibrationConfig::AddDefaultFactories();
@@ -68,8 +71,8 @@ residuals:
   ASSERT_EQ(v2->stdev.w(), 1);
 
   ASSERT_EQ(config.sensors.size(), 2);
-  auto s1 = std::dynamic_pointer_cast<smooth::calib::LidarConfig>(config.sensors.at("sensor1"));
-  auto s2 = std::dynamic_pointer_cast<smooth::calib::CameraConfig>(config.sensors.at("sensor2"));
+  auto s1 = std::dynamic_pointer_cast<smooth::calib::Lidar::Config>(config.sensors.at("sensor1"));
+  auto s2 = std::dynamic_pointer_cast<smooth::calib::Camera::Config>(config.sensors.at("sensor2"));
   ASSERT_NE(s1, nullptr);
   ASSERT_NE(s2, nullptr);
   ASSERT_EQ(s1->frame, "var2");

@@ -26,9 +26,17 @@ namespace smooth::calib {
  *
  * where y is the measured sensor output.
  */
-class Measurement : public smooth::calib::Residual
+class Measurement : public Residual
 {
 public:
+  struct Config : public Residual::Config
+  {
+    /// @brief Name of dataset
+    std::string dataset{};
+    /// @brief Name of sensor
+    std::string sensor{};
+  };
+
   /**
    * @brief Data for evaluating measurement functions.
    */

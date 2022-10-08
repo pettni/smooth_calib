@@ -37,7 +37,7 @@ public:
   /**
    * @brief Parameters.
    */
-  struct Config
+  struct Discretization
   {
     /// @brief If true, sum eigenvalues across all buckets into a single residual, If false, each
     /// eigenvalues is a separate residual.
@@ -53,7 +53,20 @@ public:
     double delta{1};
 
     /// @brief Factory returning default-constructed Config.
-    static Config Default() { return Config{}; }
+    static Discretization Default() { return Discretization{}; }
+  };
+
+  struct Config : public Residual::Config
+  {
+    /// @brief Name of dataset
+    std::string dataset{};
+    /// @brief Name of sensor
+    std::string sensor{};
+    /// @brief Discretization parameters
+    Discretization discretization{};
+
+    virtual std::vector<std::shared_ptr<Residual>>
+    create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const override;
   };
 
   /// @brief 3D point with time stamp.
@@ -73,7 +86,9 @@ public:
    * @param settings residual parameters
    */
   NdtResidual(
-    std::shared_ptr<const Lidar> sensor, const std::vector<Point> & pcl, const Config & settings = Config::Default());
+    std::shared_ptr<const Lidar> sensor,
+    const std::vector<Point> & pcl,
+    const Discretization & settings = Discretization::Default());
 
   Eigen::Index n_y() const override;
   std::pair<double, double> t_lim() const override;
@@ -98,7 +113,7 @@ private:
   std::shared_ptr<const Lidar> m_sensor;
   std::vector<Point> m_pcl;
 
-  Config m_settings;
+  Discretization m_discretization;
 };
 
 }  // namespace smooth::calib

@@ -38,7 +38,7 @@ public:
   /**
    * @brief Configuration.
    */
-  struct Config : public DataSourceConfig
+  struct Config : public DataSource::Config
   {
     struct Dataset
     {

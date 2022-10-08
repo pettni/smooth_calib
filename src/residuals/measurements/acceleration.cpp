@@ -58,4 +58,22 @@ std::optional<Eigen::MatrixXd> Acceleration::dh_dintr(const EvalData & data) con
     accel_h, wrt(data.kin.P_WS, data.kin.a_S, data.intr, m_g), std::index_sequence<2>{}));
 }
 
+std::vector<std::shared_ptr<Residual>> Acceleration::Config::create_residuals(
+  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
+{
+  auto sensor_obj          = std::dynamic_pointer_cast<const Accelerometer>(sensors.at(sensor));
+  const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
+
+  const Eigen::Vector3d sqrt_inf = stdev.cwiseInverse().cwiseSqrt();
+
+  std::vector<std::shared_ptr<Residual>> ret;
+
+  for (const auto & sample : dataset_obj) {
+    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
+    ret.push_back(std::make_shared<Acceleration>(sensor_obj, t_dbl, sample.y, sqrt_inf, g));
+  }
+
+  return ret;
+}
+
 }  // namespace smooth::calib

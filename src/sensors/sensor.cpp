@@ -48,4 +48,37 @@ std::string Sensor::description() const
   return ss.str();
 }
 
+Sensor::Config::~Config() = default;
+
+void Sensor::Config::set_frame_var(
+  std::shared_ptr<Sensor> & sensor, const std::string & var_name, const VariableMap & vars)
+{
+  if (!vars.contains(var_name) || std::dynamic_pointer_cast<Var<SE3d>>(vars.at(var_name)) == nullptr) {
+    throw std::runtime_error(fmt::format("No SE3 variable {} found", var_name));
+  }
+  sensor->set_P_BS(std::dynamic_pointer_cast<Var<SE3d>>(vars.at(var_name)));
+}
+
+void Sensor::Config::set_clock_var(
+  std::shared_ptr<Sensor> & sensor, const std::optional<std::string> & var_name, const VariableMap & vars)
+{
+  if (var_name.has_value()) {
+    if (!vars.contains(*var_name) || std::dynamic_pointer_cast<Var<double>>(vars.at(*var_name)) == nullptr) {
+      throw std::runtime_error(fmt::format("No Scalar variable {} found", *var_name));
+    }
+    sensor->set_t_BS(std::dynamic_pointer_cast<Var<double>>(vars.at(*var_name)));
+  } else {
+    sensor->t_BS()->prior_std().setConstant(1, -1);
+  }
+}
+
+void Sensor::Config::set_intr_var(
+  std::shared_ptr<Sensor> & sensor, const std::string & var_name, const VariableMap & vars)
+{
+  if (!vars.contains(var_name) || std::dynamic_pointer_cast<Var<VecXd>>(vars.at(var_name)) == nullptr) {
+    throw std::runtime_error(fmt::format("No VecX variable {} found", var_name));
+  }
+  sensor->set_intr(std::dynamic_pointer_cast<Var<VecXd>>(vars.at(var_name)));
+}
+
 }  // namespace smooth::calib

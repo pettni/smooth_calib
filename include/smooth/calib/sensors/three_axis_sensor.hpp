@@ -15,6 +15,18 @@ namespace smooth::calib {
 class ThreeAxisSensor : public Sensor
 {
 public:
+  struct IntrinsicsVariableConfig : public VarBase::Config
+  {
+    /// @brief Bias variable.
+    RnVariableConfig<3> bias{};
+    /// @brief Scaling variable.
+    RnVariableConfig<3> scaling{};
+    /// @brief Cross sensitivity variable.
+    RnVariableConfig<6> cross_sensitivity{};
+
+    std::shared_ptr<VarBase> create_variable() const override;
+  };
+
   /**
    * @brief Bias part of intrinsic calibration (mutable).
    */

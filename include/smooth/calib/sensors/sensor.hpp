@@ -3,6 +3,7 @@
 #pragma once
 
 #include <memory>
+#include <optional>
 
 #include "../types.hpp"
 #include "../variable.hpp"
@@ -17,6 +18,25 @@ namespace smooth::calib {
 class Sensor
 {
 public:
+  class Config
+  {
+  public:
+    using VariableMap = std::unordered_map<std::string, std::shared_ptr<VarBase>>;
+
+    virtual ~Config();
+
+    virtual std::shared_ptr<Sensor>
+    create_sensor(const std::unordered_map<std::string, std::shared_ptr<VarBase>> & vars) const = 0;
+
+  protected:
+    static void set_frame_var(std::shared_ptr<Sensor> & sensor, const std::string & var_name, const VariableMap & vars);
+
+    static void set_clock_var(
+      std::shared_ptr<Sensor> & sensor, const std::optional<std::string> & var_name, const VariableMap & vars);
+
+    static void set_intr_var(std::shared_ptr<Sensor> & sensor, const std::string & var_name, const VariableMap & vars);
+  };
+
   /// @brief Destructor.
   virtual ~Sensor();
 

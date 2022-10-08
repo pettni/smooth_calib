@@ -139,12 +139,12 @@ const auto test_values = []() -> std::vector<TestValueType> {
 
   ret.push_back({
     std::make_shared<NdtResidual>(
-      lidar, pcl, NdtResidual::Config{.single = true, .Nx = 4, .Ny = 4, .Nz = 4, .delta = 0.5}),
+      lidar, pcl, NdtResidual::Discretization{.single = true, .Nx = 4, .Ny = 4, .Nz = 4, .delta = 0.5}),
     "ndt_single",
   });
   ret.push_back({
     std::make_shared<NdtResidual>(
-      lidar, pcl, NdtResidual::Config{.single = false, .Nx = 4, .Ny = 4, .Nz = 4, .delta = 0.5}),
+      lidar, pcl, NdtResidual::Discretization{.single = false, .Nx = 4, .Ny = 4, .Nz = 4, .delta = 0.5}),
     "ndt_multi",
   });
 

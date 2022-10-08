@@ -4,7 +4,9 @@
 
 #include <memory>
 
+#include "../data/data_source.hpp"
 #include "../losses/loss.hpp"
+#include "../sensors/sensor.hpp"
 #include "../variable_manager.hpp"
 
 namespace open3d::geometry {
@@ -21,6 +23,17 @@ namespace smooth::calib {
 class Residual
 {
 public:
+  struct Config
+  {
+    using DataMap   = std::unordered_map<std::string, Dataset>;
+    using SensorMap = std::unordered_map<std::string, std::shared_ptr<Sensor>>;
+
+    virtual ~Config() = default;
+
+    virtual std::vector<std::shared_ptr<Residual>>
+    create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const = 0;
+  };
+
   /**
    * @brief Non-zero block of the jacobian of a residual w.r.t. a variable block.
    */

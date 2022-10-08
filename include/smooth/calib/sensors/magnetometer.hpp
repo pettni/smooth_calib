@@ -14,6 +14,18 @@ namespace smooth::calib {
 class Magnetometer : public Sensor
 {
 public:
+  struct Config : public Sensor::Config
+  {
+    /// @brief Name of an SE3VariableConfig
+    std::string frame{};
+    /// @brief Name of a RnVariableConfig<1>
+    std::optional<std::string> clock{};
+    /// @brief Name of a RnVariableConfig<-1>
+    std::string inclination{};
+
+    std::shared_ptr<Sensor> create_sensor(const VariableMap & vars) const override;
+  };
+
   /// @brief Constructor.
   Magnetometer(std::string name = "magnetometer");
 

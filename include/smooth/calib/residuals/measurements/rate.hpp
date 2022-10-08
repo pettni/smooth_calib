@@ -13,6 +13,15 @@ namespace smooth::calib {
 class Rate : public Measurement
 {
 public:
+  struct Config : public Measurement::Config
+  {
+    /// @brief Residual standard deviation
+    Eigen::Vector3d stdev{};
+
+    virtual std::vector<std::shared_ptr<Residual>>
+    create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const override;
+  };
+
   /**
    * @brief Constructor.
    *

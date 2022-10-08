@@ -56,6 +56,7 @@ add_library(calib SHARED
   src/sensors/three_axis_sensor.cpp
   src/solver/trust_region_solver.cpp
   src/solver/trust_region_strategy.cpp
+  src/variable.cpp
   src/variable_manager.cpp
   src/visualizer.cpp
   src/yaml.cpp
