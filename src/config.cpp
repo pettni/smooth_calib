@@ -43,11 +43,12 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::MagneticField::Config, dataset, sensor, s
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::Rate::Config, dataset, sensor, stdev);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::NdtResidual::Config, dataset, sensor);
 
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::CalibrationConfig, variables, sensors, data_sources, residuals /* , config */);
+BOOST_HANA_ADAPT_STRUCT(
+  smooth::calib::CalibrationProblem::Config, variables, sensors, data_sources, residuals /* , config */);
 
 namespace smooth::calib {
 
-void CalibrationConfig::AddDefaultFactories()
+void CalibrationProblem::Config::AddDefaultFactories()
 {
   static bool called{false};
   if (!called) {
@@ -78,9 +79,12 @@ void CalibrationConfig::AddDefaultFactories()
   called = true;
 }
 
-CalibrationConfig CalibrationConfig::Create(const YAML::Node & yaml) { return yaml.as<CalibrationConfig>(); }
+CalibrationProblem::Config CalibrationProblem::Config::FromYaml(const YAML::Node & yaml)
+{
+  return yaml.as<CalibrationProblem::Config>();
+}
 
-CalibrationProblem create_problem(const CalibrationConfig & config)
+CalibrationProblem create_problem(const CalibrationProblem::Config & config)
 {
   spdlog::info("CREATING VARIABLES");
   std::unordered_map<std::string, std::shared_ptr<VarBase>> variables{};

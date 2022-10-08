@@ -43,7 +43,8 @@ TypedTimeSeries<Vec3d> Pointcloud2Reader::operator()(const MsgType & msg) const
   const auto t_S = from_ros(msg.header.stamp);
   TypedTimeSeries<Vec3d> ret{};
   for (PointCloud2Iterator it{msg}; it; ++it) {
-    ret.push_back(TypedSample<Vec3d>{.t_S = t_S, .y = (*it).cast<double>()});
+    Vec3d y = (*it).cast<double>();
+    if (y.array().isFinite().all()) { ret.push_back(TypedSample<Vec3d>{.t_S = t_S, .y = (*it).cast<double>()}); }
   }
   return ret;
 }

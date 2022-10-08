@@ -12,6 +12,8 @@
 #include <open3d/geometry/TriangleMesh.h>
 #include <open3d/visualization/visualizer/VisualizerWithKeyCallback.h>
 
+#include "utils.hpp"
+
 using namespace std::chrono_literals;
 
 namespace smooth::calib {
@@ -73,6 +75,13 @@ Visualizer::Visualizer(
   m_impl->viz_pause    = false;
   m_impl->viz_thread   = std::thread([this] { Visualizer::viz_loop(); });
 }
+
+Visualizer::Visualizer(
+  const std::vector<std::shared_ptr<Sensor>> & sensors,
+  const std::vector<std::shared_ptr<Residual>> & residuals,
+  const Config & config)
+    : Visualizer(to_const_vector(sensors), to_const_vector(residuals), config)
+{}
 
 Visualizer::~Visualizer()
 {

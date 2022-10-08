@@ -46,6 +46,18 @@ public:
     const Config & config = Config::Default());
 
   /**
+   * @brief Constructor (non-const vectors).
+   *
+   * @param sensors sensors to visualize.
+   * @param residuals residuals to visualize.
+   * @param config settings.
+   */
+  Visualizer(
+    const std::vector<std::shared_ptr<Sensor>> & sensors,
+    const std::vector<std::shared_ptr<Residual>> & residuals,
+    const Config & config = Config::Default());
+
+  /**
    * @brief Destructor.
    */
   ~Visualizer();

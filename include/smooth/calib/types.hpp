@@ -28,6 +28,10 @@ using Vec2d = Eigen::Vector2d;
 using Vec3d = Eigen::Vector3d;
 /// @brief 6-Vector
 using Vec6d = Eigen::Vector<double, 6>;
+/// @brief 2x2-matrix
+using Mat2d = Eigen::Matrix2d;
+/// @brief 3x3-matrix
+using Mat3d = Eigen::Matrix3d;
 /// @brief 6x6-matrix
 using Mat6d = Eigen::Matrix<double, 6, 6>;
 /// @brief 6xsomething -matrix

@@ -4,7 +4,10 @@
 
 #include <ranges>
 
+#include <fmt/format.h>
+#include <open3d/geometry/PointCloud.h>
 #include <smooth/detail/utils.hpp>
+#include <spdlog/spdlog.h>
 
 #include "../common.hpp"
 #include "smooth/calib/math.hpp"
@@ -15,6 +18,22 @@ namespace smooth::calib {
 
 using Vec3d = Eigen::Vector3d;
 using Vec3i = Eigen::Vector3<Eigen::Index>;
+
+std::vector<std::shared_ptr<Residual>> NdtResidual::Config::create_residuals(
+  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
+{
+  auto sensor_obj          = std::dynamic_pointer_cast<const Lidar>(sensors.at(sensor));
+  const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
+
+  std::vector<NdtResidual::Point> pcl;
+
+  for (const auto & sample : dataset_obj) {
+    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
+    pcl.push_back(NdtResidual::Point{t_dbl, sample.y});
+  }
+
+  return {std::make_shared<NdtResidual>(sensor_obj, pcl, discretization)};
+}
 
 /**
  * @brief Multiindex to index.
@@ -27,7 +46,14 @@ using Vec3i = Eigen::Vector3<Eigen::Index>;
 std::size_t midx_to_idx(const Vec3i & ijk, const Vec3i & IJK)
 {
   if (ijk.minCoeff() < 0 || (ijk.array() >= IJK.array()).any()) {
-    throw std::runtime_error("midx_to_idx: ijk outside of bounds");
+    throw std::runtime_error(fmt::format(
+      "midx_to_idx: ijk=[{}, {}, {}] outside of bounds [{}, {}, {}]",
+      ijk.x(),
+      ijk.y(),
+      ijk.z(),
+      IJK.x(),
+      IJK.y(),
+      IJK.z()));
   }
   return static_cast<std::size_t>(IJK.y() * IJK.z() * ijk.x() + IJK.z() * ijk.y() + ijk.z());
 }
@@ -57,12 +83,27 @@ NdtResidual::NdtResidual(
   std::ranges::sort(m_pcl, {}, &Point::t_S);
 
   if (m_pcl.size() < 2) { throw std::runtime_error("Pointcloud size less than 2"); }
+
+  for (const auto & pt : m_pcl) {
+    if (!pt.p_S.array().isFinite().all()) {
+      throw std::invalid_argument(
+        fmt::format("NdtResidual points must be finite, got [{}, {}, {}]", pt.p_S.x(), pt.p_S.y(), pt.p_S.z()));
+    }
+  }
+
   const auto [pmin, pmax]  = std::ranges::minmax_element(m_pcl, {}, &Point::t_S);
   std::tie(m_tmin, m_tmax) = {pmin->t_S, pmax->t_S};
 
   if (m_discretization.Nx <= 1 || m_discretization.Ny <= 1 || m_discretization.Nz <= 1) {
     throw std::invalid_argument("At least two buckets along each dimension needed");
   }
+
+  // create geometry
+  auto pt_range = m_pcl | transform([](const Point & pt) -> Eigen::Vector3d { return pt.p_S; });
+  m_geometry    = std::make_shared<open3d::geometry::PointCloud>(
+    std::vector<Eigen::Vector3d>{std::ranges::begin(pt_range), std::ranges::end(pt_range)});
+
+  spdlog::trace("Created NDT residual with {} points", m_pcl.size());
 }
 
 Eigen::Index NdtResidual::n_y() const
@@ -232,20 +273,24 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
   return blocks;
 }
 
-std::vector<std::shared_ptr<Residual>> NdtResidual::Config::create_residuals(
-  const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
+std::shared_ptr<open3d::geometry::Geometry3D> NdtResidual::get_geometry() const { return m_geometry; }
+
+void NdtResidual::update_geometry(const VariableManager & vm) const
 {
-  auto sensor_obj          = std::dynamic_pointer_cast<const Lidar>(sensors.at(sensor));
-  const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
+  auto pointcloud = std::dynamic_pointer_cast<open3d::geometry::PointCloud>(m_geometry);
 
-  std::vector<NdtResidual::Point> pcl;
+  const auto P_BS = vm.get_val<SE3d>(m_sensor->P_BS().get());
+  const auto t_BS = vm.get_val<double>(m_sensor->t_BS().get());
 
-  for (const auto & sample : dataset_obj) {
-    const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
-    pcl.push_back(NdtResidual::Point{t_dbl, sample.y});
+  if (m_pcl.size() != pointcloud->points_.size()) {
+    throw std::runtime_error("NdtResidual::update_geometry: Pointcloud size disagreement");
   }
 
-  return {std::make_shared<NdtResidual>(sensor_obj, pcl, discretization)};
+  for (auto i = 0u; i < m_pcl.size(); ++i) {
+    const auto [P_WB, xs_var] = vm.P_WB(t_BS + m_pcl[i].t_S);
+    const Vec3d p_A           = P_WB * P_BS * m_pcl[i].p_S;
+    pointcloud->points_[i]    = p_A;
+  }
 }
 
 }  // namespace smooth::calib

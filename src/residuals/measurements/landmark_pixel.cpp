@@ -37,9 +37,9 @@ LandMarkPixel::LandMarkPixel(
   std::shared_ptr<const Camera> sensor,
   std::shared_ptr<Var<VecXd>> lm,
   double t_S,
-  const VecXd & y,
-  const MatXd & sqrt_inf)
-    : Measurement(sensor, t_S, y, sqrt_inf, std::move(lm))
+  const Vec2d & y,
+  const Mat2d & sqrt_inf)
+    : Measurement(std::move(sensor), t_S, y, sqrt_inf, std::move(lm))
 {
   if (extravar()->dof() != 3) { throw std::runtime_error("LandMarkPixel: Landmark variable must be a 3-vector"); }
 }
@@ -77,20 +77,37 @@ std::vector<std::shared_ptr<Residual>> LandMarkPixel::Config::create_residuals(
   auto sensor_obj          = std::dynamic_pointer_cast<const Camera>(sensors.at(sensor));
   const auto & dataset_obj = std::get<std::vector<TypedSampleWithId<Vec2d>>>(datasets.at(dataset));
 
-  const Eigen::Vector2d sqrt_inf_px = stdev_px.cwiseInverse().cwiseSqrt();
-  const Eigen::Vector3d sqrt_inf_lm = stdev_lm.cwiseInverse().cwiseSqrt();
+  const Eigen::Matrix2d sqrt_inf_px = stdev_px.cwiseInverse().cwiseSqrt().asDiagonal();
+
+  std::unordered_map<int64_t, std::shared_ptr<Var<VecXd>>> landmark_vars{};
+  std::unordered_map<int64_t, std::vector<std::shared_ptr<LandMarkPixel>>> landmark_to_residuals{};
 
   std::vector<std::shared_ptr<Residual>> ret;
 
   for (const auto & sample : dataset_obj) {
     const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
-    // TODO: how to create/retrieve landmark variable
-    // how to set initial guess?
-    auto var = Var<VecXd>::Create(VecXd::Zero(3), sqrt_inf_lm);
-    ret.push_back(std::make_shared<LandMarkPixel>(sensor_obj, var, t_dbl, sample.y, sqrt_inf_px));
+
+    std::shared_ptr<Var<VecXd>> landmark_var{};
+
+    if (landmark_vars.contains(sample.id)) {
+      landmark_var = landmark_vars.at(sample.id);
+    } else {
+      landmark_var                     = Var<VecXd>::Create(VecXd::Zero(3), stdev_lm);
+      landmark_vars[sample.id]         = landmark_var;
+      landmark_to_residuals[sample.id] = {};
+    }
+
+    auto new_residual = std::make_shared<LandMarkPixel>(sensor_obj, landmark_var, t_dbl, sample.y, sqrt_inf_px);
+
+    ret.push_back(new_residual);
+    landmark_to_residuals[sample.id].push_back(new_residual);
   }
 
-  // TODO: go through and set initial guesses via triangulation
+  for (const auto & [landmark_id, landmark_var] : landmark_vars) {
+    [[maybe_unused]] const auto & residuals = landmark_to_residuals[landmark_id];
+
+    // TODO: set initial guess for landmark_var from triangulation
+  }
 
   return ret;
 }

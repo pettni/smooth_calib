@@ -23,8 +23,8 @@ const inline auto magnetometer_h =
 };
 
 MagneticField::MagneticField(
-  std::shared_ptr<const Magnetometer> sensor, double t_S, const VecXd & y, const MatXd & sqrt_inf)
-    : Measurement(sensor, t_S, y, sqrt_inf)
+  std::shared_ptr<const Magnetometer> sensor, double t_S, const Vec3d & y, const Mat3d & sqrt_inf)
+    : Measurement(std::move(sensor), t_S, y, sqrt_inf)
 {}
 
 Eigen::VectorXd MagneticField::h(const EvalData & data) const { return magnetometer_h(data.kin.P_WS, data.intr); }
@@ -47,7 +47,7 @@ std::vector<std::shared_ptr<Residual>> MagneticField::Config::create_residuals(
   auto sensor_obj          = std::dynamic_pointer_cast<const Magnetometer>(sensors.at(sensor));
   const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
 
-  const Eigen::Vector3d sqrt_inf = stdev.cwiseInverse().cwiseSqrt();
+  const Eigen::Matrix3d sqrt_inf = stdev.cwiseInverse().cwiseSqrt().asDiagonal();
 
   std::vector<std::shared_ptr<Residual>> ret;
 

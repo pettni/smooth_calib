@@ -4,8 +4,8 @@
 
 namespace smooth::calib {
 
-DynamicsMeasurement::DynamicsMeasurement(std::shared_ptr<const Dynamics> sensor, double t_B, const MatXd & sqrt_inf)
-    : Measurement(sensor, t_B, VecXd::Zero(6), sqrt_inf)
+DynamicsMeasurement::DynamicsMeasurement(std::shared_ptr<const Dynamics> sensor, double t_B, const Mat6d & sqrt_inf)
+    : Measurement(std::move(sensor), t_B, Vec6d::Zero(), sqrt_inf)
 {}
 
 VecXd DynamicsMeasurement::h(const EvalData & data) const

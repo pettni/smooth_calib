@@ -30,7 +30,7 @@ public:
    * @param t time of evaluation.
    * @param sqrt_inf square root information of measurement.
    */
-  DynamicsMeasurement(std::shared_ptr<const Dynamics> sensor, double t, const MatXd & sqrt_inf = MatXd::Identity(6, 6));
+  DynamicsMeasurement(std::shared_ptr<const Dynamics> sensor, double t, const Mat6d & sqrt_inf = Mat6d::Identity());
 
   VecXd h(const EvalData & data) const override;
   std::optional<MatXd> dh_dPS(const EvalData & data) const override;

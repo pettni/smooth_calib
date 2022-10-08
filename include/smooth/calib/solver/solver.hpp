@@ -20,7 +20,7 @@ namespace smooth::calib {
 struct SolveOptions
 {
   /// strategy
-  StrategyType strat;
+  StrategyType strat{StrategyType::Ceres};
   /// relative parameter tolerance for convergence
   double ptol{1e-6};
   /// relative function tolerance for convergence
@@ -28,7 +28,7 @@ struct SolveOptions
   /// maximum number of iterations
   std::size_t max_iter{1000};
   /// print solver status to stdout
-  bool verbose{0};
+  bool verbose{false};
 };
 
 struct SolveResult

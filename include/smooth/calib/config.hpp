@@ -29,35 +29,35 @@ namespace smooth::calib {
 
 struct CalibrationProblem
 {
+  struct Config
+  {
+    /// @brief Calibration variables.
+    std::unordered_map<std::string, std::shared_ptr<VarBase::Config>> variables{};
+    /// @brief Sensors.
+    std::unordered_map<std::string, std::shared_ptr<Sensor::Config>> sensors{};
+    /// @brief Data sources.
+    std::vector<std::shared_ptr<DataSource::Config>> data_sources{};
+    /// @brief Residual generation.
+    std::vector<std::shared_ptr<Residual::Config>> residuals{};
+    /// @brief Calibration settings.
+    Calibrator::Config config{};
+
+    /// @brief Create default factories.
+    static void AddDefaultFactories();
+
+    ///@brief Read calibration config from yaml.
+    static Config FromYaml(const YAML::Node & yaml);
+  };
+
   std::unordered_map<std::string, std::shared_ptr<VarBase>> variables{};
   std::unordered_map<std::string, std::shared_ptr<Sensor>> sensors{};
   std::vector<std::shared_ptr<Residual>> residuals{};
   std::unordered_map<std::string, Dataset> datasets{};
 };
 
-struct CalibrationConfig
-{
-  /// @brief Calibration variables.
-  std::unordered_map<std::string, std::shared_ptr<VarBase::Config>> variables{};
-  /// @brief Sensors.
-  std::unordered_map<std::string, std::shared_ptr<Sensor::Config>> sensors{};
-  /// @brief Data sources.
-  std::vector<std::shared_ptr<DataSource::Config>> data_sources{};
-  /// @brief Residual generation.
-  std::vector<std::shared_ptr<Residual::Config>> residuals{};
-  /// @brief Calibration settings.
-  Calibrator::Config config{};
-
-  /// @brief Create default factories.
-  static void AddDefaultFactories();
-
-  ///@brief Read calibration config from yaml.
-  static CalibrationConfig Create(const YAML::Node & yaml);
-};
-
 /**
  * @brief Read CalibrationConfig from a YAML file.
  */
-CalibrationProblem create_problem(const CalibrationConfig & config);
+CalibrationProblem create_problem(const CalibrationProblem::Config & config);
 
 }  // namespace smooth::calib

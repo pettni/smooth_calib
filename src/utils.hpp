@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <ranges>
 #include <variant>
 
 #include <Eigen/Sparse>
@@ -125,6 +126,16 @@ inline void block_add(
       }
     }
   }
+}
+
+template<typename T>
+inline std::vector<std::shared_ptr<const T>> to_const_vector(const std::vector<std::shared_ptr<T>> & x)
+{
+  auto r = std::views::transform(x, [](const std::shared_ptr<T> y) -> std::shared_ptr<const T> { return y; });
+  return std::vector<std::ranges::range_value_t<decltype(r)>>{
+    std::ranges::begin(x),
+    std::ranges::end(x),
+  };
 }
 
 }  // namespace smooth::calib

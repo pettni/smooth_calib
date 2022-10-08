@@ -55,8 +55,8 @@ residuals:
     g: 9.81
 )";
 
-  smooth::calib::CalibrationConfig::AddDefaultFactories();
-  const auto config = smooth::calib::CalibrationConfig::Create(YAML::Load(yaml_str));
+  smooth::calib::CalibrationProblem::Config::AddDefaultFactories();
+  const auto config = smooth::calib::CalibrationProblem::Config::FromYaml(YAML::Load(yaml_str));
 
   ASSERT_EQ(config.variables.size(), 2);
 

@@ -25,13 +25,9 @@ inline const auto accel_h = []<typename T>(
 };
 
 Acceleration::Acceleration(
-  std::shared_ptr<const Accelerometer> sensor, double t_S, const VecXd & y, const MatXd & sqrt_inf, double g)
-    : Measurement(sensor, t_S, y, sqrt_inf), m_g(g)
-{
-  if (dynamic_cast<const Accelerometer *>(sensor.get()) == nullptr) {
-    throw std::runtime_error("Acceleration not associated with an accelerometer");
-  }
-}
+  std::shared_ptr<const Accelerometer> sensor, double t_S, const Vec3d & y, const Mat3d & sqrt_inf, double g)
+    : Measurement(std::move(sensor), t_S, y, sqrt_inf), m_g(g)
+{}
 
 double Acceleration::g() const { return m_g; }
 
@@ -64,7 +60,7 @@ std::vector<std::shared_ptr<Residual>> Acceleration::Config::create_residuals(
   auto sensor_obj          = std::dynamic_pointer_cast<const Accelerometer>(sensors.at(sensor));
   const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
 
-  const Eigen::Vector3d sqrt_inf = stdev.cwiseInverse().cwiseSqrt();
+  const Eigen::Matrix3d sqrt_inf = stdev.cwiseInverse().cwiseSqrt().asDiagonal();
 
   std::vector<std::shared_ptr<Residual>> ret;
 

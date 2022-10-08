@@ -10,6 +10,9 @@
 
 namespace smooth::calib {
 
+/**
+ * @brief Reads angular velocity from an Imu message.
+ */
 struct ImuReaderRate
 {
   using MsgType = sensor_msgs::msg::Imu;
@@ -17,6 +20,9 @@ struct ImuReaderRate
   TypedTimeSeries<Vec3d> operator()(const MsgType & msg) const;
 };
 
+/**
+ * @brief Reads linear acceleration from an Imu message.
+ */
 struct ImuReaderLinearAcceleration
 {
   using MsgType = sensor_msgs::msg::Imu;
@@ -24,6 +30,11 @@ struct ImuReaderLinearAcceleration
   TypedTimeSeries<Vec3d> operator()(const MsgType & msg) const;
 };
 
+/**
+ * @brief Reads 3D points from a PointCloud2 message.
+ *
+ * @note Skips any NaN points.
+ */
 struct Pointcloud2Reader
 {
   using MsgType = sensor_msgs::msg::PointCloud2;
@@ -31,6 +42,9 @@ struct Pointcloud2Reader
   TypedTimeSeries<Vec3d> operator()(const MsgType & msg) const;
 };
 
+/**
+ * @brief Reads poses from an Odometry message.
+ */
 struct OdometryReaderPose
 {
   using MsgType = nav_msgs::msg::Odometry;

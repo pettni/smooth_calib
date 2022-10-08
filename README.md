@@ -65,13 +65,14 @@ ROADMAP
   - [x] Galilei/SE\_2(3)
   - [x] Differentiate 'at' member like autodiff...
   - [ ] Move new simpler optimization algo (with concept strategies) to smooth
-- Frontends
-  - [ ] Image: Shi-Tomasi and tracking
 
 FEATURES
   - [x] Robust loss function
   - [ ] Vision frontend
     - AKAZE features?
+    - Shi-Tomasi?
+  - [ ] Pointcloud frontend
+    - Extract edge and plane features from continuous laser scans
   - [ ] Data filtering..
   - [x] Add loss function to Residual (NLS, TNLS, Huber, ...)
   - [ ] Sensitivity from gradient at solution..
@@ -91,7 +92,7 @@ VISUALIZATION
  - [x] Threading
  - [x] Sensors
  - [x] Plot a trajectory
- - [ ] NDT residual
+ - [x] NDT residual
  - [ ] Landmarks
  - [ ] Use App interface instead of Visualizer: https://github.com/isl-org/Open3D/blob/master/examples/cpp/MultipleWindows.cpp
 
@@ -103,8 +104,8 @@ INTERFACE:
 PATH TO LIDAR TEST:
  - [x] Finish data loading, including loading SE3
  - [x] Plot a trajectory
- - [ ] Convert data to residuals
- - [ ] Move config stuff into the classes
+ - [x] Convert data to residuals
+ - [x] Move config stuff into the classes
  - [ ] Experiment on lidar data:
      a. initialize trajectory to ground-truth
      b. visualize initial trajectory and iterative trajectory and pointcloud

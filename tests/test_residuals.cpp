@@ -53,6 +53,7 @@ protected:
         overloaded{
           [](Eigen::VectorXd & var) {
             var.setRandom();
+            var = var + Eigen::VectorXd::Constant(var.size(), 1.001);  // avoid zero
             var *= 0.1;
           },
           [](auto & var) { var.setRandom(); },
@@ -135,16 +136,16 @@ const auto test_values = []() -> std::vector<TestValueType> {
 
   auto lidar = std::make_shared<Lidar>();
   std::vector<NdtResidual::Point> pcl;
-  for (auto i = 0u; i < 200; ++i) { pcl.push_back({.t_S = 0.001 * i, .p_S = Eigen::Vector3d::Random()}); }
+  for (auto i = 0u; i < 50; ++i) { pcl.push_back({.t_S = 0.001 * i, .p_S = Eigen::Vector3d::Random()}); }
 
   ret.push_back({
     std::make_shared<NdtResidual>(
-      lidar, pcl, NdtResidual::Discretization{.single = true, .Nx = 4, .Ny = 4, .Nz = 4, .delta = 0.5}),
+      lidar, pcl, NdtResidual::Discretization{.single = true, .Nx = 2, .Ny = 2, .Nz = 2, .delta = 1.0}),
     "ndt_single",
   });
   ret.push_back({
     std::make_shared<NdtResidual>(
-      lidar, pcl, NdtResidual::Discretization{.single = false, .Nx = 4, .Ny = 4, .Nz = 4, .delta = 0.5}),
+      lidar, pcl, NdtResidual::Discretization{.single = false, .Nx = 2, .Ny = 2, .Nz = 2, .delta = 1.0}),
     "ndt_multi",
   });
 

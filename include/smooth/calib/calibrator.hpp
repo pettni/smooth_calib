@@ -45,6 +45,18 @@ public:
     const Config & config                            = Config::Default());
 
   /**
+   * @brief Construct calibrator from residuals (non-const residuals).
+   *
+   * @param residuals all residuals to calibrate.
+   * @param motion_prior initial guess for system trajectory.
+   * @param config settings
+   */
+  Calibrator(
+    const std::vector<std::shared_ptr<Residual>> & residuals,
+    const std::function<SE3d(double)> & motion_prior = identity_motion,
+    const Config & config                            = Config::Default());
+
+  /**
    * @brief Destructor.
    */
   ~Calibrator();

@@ -30,6 +30,15 @@ public:
 
     virtual ~Config() = default;
 
+    /**
+     * @brief Create residuals from data and sensors.
+     *
+     * @param t0 base time. Residuals for a data sample with time t are created with relative time stamp tau = t - t0.
+     * @param data available datasets.
+     * @param sensors available sensors.
+     *
+     * @note Implementations of this function may create additional variables pertaining to the residuals themselves.
+     */
     virtual std::vector<std::shared_ptr<Residual>>
     create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const = 0;
   };

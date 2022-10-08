@@ -42,8 +42,8 @@ public:
   MagneticField(
     std::shared_ptr<const Magnetometer> sensor,
     double t_S             = 0,
-    const VecXd & y        = VecXd::Zero(3),
-    const MatXd & sqrt_inf = MatXd::Identity(3, 3));
+    const Vec3d & y        = Vec3d::Zero(),
+    const Mat3d & sqrt_inf = Mat3d::Identity());
 
   Eigen::VectorXd h(const EvalData & data) const override;
   std::optional<Eigen::MatrixXd> dh_dPS(const EvalData & data) const override;

@@ -96,6 +96,9 @@ public:
   Eigen::VectorXd operator()(const VariableManager & vm) const override;
   std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const override;
 
+  std::shared_ptr<open3d::geometry::Geometry3D> get_geometry() const override;
+  void update_geometry(const VariableManager & vm) const override;
+
 private:
   struct TransformedPoint
   {
@@ -114,6 +117,8 @@ private:
   std::vector<Point> m_pcl;
 
   Discretization m_discretization;
+
+  std::shared_ptr<open3d::geometry::Geometry3D> m_geometry{};
 };
 
 }  // namespace smooth::calib

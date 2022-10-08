@@ -35,8 +35,8 @@ public:
     std::shared_ptr<const Camera> sensor,
     std::shared_ptr<Var<VecXd>> lm,
     double t_S             = 0,
-    const VecXd & y        = VecXd{{0, 0}},
-    const MatXd & sqrt_inf = MatXd::Identity(2, 2));
+    const Vec2d & y        = Vec2d::Zero(),
+    const Mat2d & sqrt_inf = Mat2d::Identity());
 
   Eigen::VectorXd h(const EvalData & data) const override;
   std::optional<Eigen::MatrixXd> dh_dPS(const EvalData & data) const override;

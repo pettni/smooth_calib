@@ -35,6 +35,13 @@ Calibrator::Calibrator(
   m_vm.build_index();
 }
 
+Calibrator::Calibrator(
+  const std::vector<std::shared_ptr<Residual>> & residuals,
+  const std::function<SE3d(double)> & motion_prior,
+  const Config & config)
+    : Calibrator(to_const_vector(residuals), motion_prior, config)
+{}
+
 Calibrator::~Calibrator() = default;
 
 std::vector<RedVarVariant> Calibrator::get_x0() const { return m_vm.get_x0(); }
@@ -92,5 +99,4 @@ VarVariant Calibrator::get_var_value(const VarBase * var, const std::vector<RedV
 }
 
 const VariableManager & Calibrator::vm() const { return m_vm; }
-
 }  // namespace smooth::calib

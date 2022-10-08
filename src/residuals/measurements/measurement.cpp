@@ -5,6 +5,8 @@
 #include <random>
 #include <ranges>
 
+#include <fmt/format.h>
+
 #include "../../common.hpp"
 
 namespace smooth::calib {
@@ -18,7 +20,8 @@ Measurement::Measurement(
     : Residual(), m_sensor(std::move(sensor)), m_t_S(t_S), m_y(y), m_sqrt_inf(sqrt_inf), m_extravar(std::move(extravar))
 {
   if (m_y.size() != m_sqrt_inf.cols() || m_y.size() != m_sqrt_inf.rows()) {
-    throw std::invalid_argument("y and sqrt_inf must have same size");
+    throw std::invalid_argument(
+      fmt::format("got y of size {} and sqrt_inf of size {}x{}", m_y.size(), m_sqrt_inf.rows(), m_sqrt_inf.rows()));
   }
 }
 

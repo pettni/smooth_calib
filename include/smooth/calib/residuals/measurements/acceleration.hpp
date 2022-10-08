@@ -36,8 +36,8 @@ public:
   Acceleration(
     std::shared_ptr<const Accelerometer> sensor,
     double t_S             = 0,
-    const VecXd & y        = VecXd::Zero(3),
-    const MatXd & sqrt_inf = MatXd::Identity(3, 3),
+    const Vec3d & y        = Vec3d::Zero(3),
+    const Mat3d & sqrt_inf = Mat3d::Identity(3, 3),
     double g               = 9.81);
 
   /**
