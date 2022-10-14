@@ -4,8 +4,6 @@
 
 #include <variant>
 
-#include <smooth/manifold.hpp>
-
 namespace smooth::calib {
 
 PriorResidual::PriorResidual(std::shared_ptr<const VarBase> var) : m_var(std::move(var))

@@ -65,6 +65,13 @@ ROADMAP
   - [x] Galilei/SE\_2(3)
   - [x] Differentiate 'at' member like autodiff...
   - [ ] Move new simpler optimization algo (with concept strategies) to smooth
+  - [ ] Move filter to smooth
+  - Things that don't make sense to have as header only:
+    - Dubins
+    - Parts of spline fitting
+    - Can pre-compile some lie groups
+    - Spline reparameterization interior
+    - lp2d
 
 FEATURES
   - [x] Robust loss function

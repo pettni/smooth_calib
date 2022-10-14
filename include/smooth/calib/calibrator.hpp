@@ -5,8 +5,8 @@
 #include <memory>
 
 #include <Eigen/Sparse>
-#include <smooth/manifold_variant.hpp>
-#include <smooth/manifold_vector.hpp>
+#include <smooth/manifolds/variant.hpp>
+#include <smooth/manifolds/vector.hpp>
 
 #include "residuals/residual.hpp"
 #include "types.hpp"

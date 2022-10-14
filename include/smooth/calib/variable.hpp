@@ -6,6 +6,7 @@
 #include <optional>
 #include <variant>
 
+#include <smooth/concepts/lie_group.hpp>
 #include <smooth/se3.hpp>
 
 #include "types.hpp"

@@ -4,7 +4,7 @@
 
 #include <ranges>
 
-#include <smooth/manifold_variant.hpp>
+#include <smooth/manifolds/variant.hpp>
 
 #include "utils.hpp"
 
