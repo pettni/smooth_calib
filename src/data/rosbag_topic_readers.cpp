@@ -36,6 +36,16 @@ TypedTimeSeries<Vec3d> ImuReaderLinearAcceleration::operator()(const MsgType & m
   }};
 }
 
+std::string MagneticFieldReader::frame(const MsgType & msg) const { return msg.header.frame_id; }
+
+TypedTimeSeries<Vec3d> MagneticFieldReader::operator()(const MsgType & msg) const
+{
+  return TypedTimeSeries<Vec3d>{{
+    .t_S = from_ros(msg.header.stamp),
+    .y   = from_ros(msg.magnetic_field),
+  }};
+}
+
 std::string Pointcloud2Reader::frame(const MsgType & msg) const { return msg.header.frame_id; }
 
 TypedTimeSeries<Vec3d> Pointcloud2Reader::operator()(const MsgType & msg) const

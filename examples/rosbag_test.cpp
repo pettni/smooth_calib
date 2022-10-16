@@ -1,11 +1,7 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include <ranges>
-
 #include <cxxopts.hpp>
-#include <open3d/visualization/utility/DrawGeometry.h>
 #include <smooth/calib/visualizer.hpp>
-// #include <smooth/spline/fit.hpp>
 #include <spdlog/spdlog.h>
 #include <yaml-cpp/yaml.h>
 
@@ -17,20 +13,6 @@
 
 using namespace smooth;
 using namespace smooth::calib;
-
-// void plot_timeseries(const TypedTimeSeries<SE3d> & tts)
-// {
-//   const auto t_S0           = tts[0].t_S;
-//   const auto time_transform = [&](const auto & sample) {
-//     return std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t_S0).count();
-//   };
-//   const auto pose_transform = [&](const auto & sample) { return sample.y; };
-//   auto ts                   = tts | std::views::transform(time_transform);
-//   auto xs                   = tts | std::views::transform(pose_transform);
-//   auto spline               = fit_spline(ts, xs, spline_specs::PiecewiseLinear<SE3d>{});
-//   auto spline_geometry      = create_pose_trajectory_geometry(spline, spline.t_min(), spline.t_max());
-//   open3d::visualization::DrawGeometries(spline_geometry);
-// }
 
 int main(int argc, const char ** argv)
 {
@@ -70,12 +52,35 @@ int main(int argc, const char ** argv)
     },
   };
 
-  Calibrator cal{problem.residuals, identity_motion};
+  // find SE3 dataset and transform it
+  auto odom_data = std::get<TypedTimeSeries<SE3d>>(problem.datasets.at("odom"));
+  // transform it
+  const SE3d tf_pre = odom_data[0].y.inverse();
+  for (auto & x : odom_data) { x.y = tf_pre * x.y; }
 
-  auto x0 = cal.get_x0();
-  auto x  = x0;
+  std::function<SE3d(double)> motion_prior = fit_spline(odom_data);
 
-  auto callback = [&](const auto & x_cur) { viz.update(cal.vm()); };
+  Calibrator cal{
+    problem.residuals,
+    motion_prior,
+    Calibrator::Config{
+      .variable_manager =
+        VariableManager::Config{
+          .kin_dt                  = 0.5,
+          .fix_initial_translation = true,
+          .fix_initial_orientation = true,
+        },
+    },
+  };
+
+  std::vector<RedVarVariant> x0 = cal.get_x0();
+  std::vector<RedVarVariant> x  = x0;
+
+  auto callback = [&](const auto & x_cur) {
+    // std::cout << x_cur << std::endl;
+    const auto xx = std::invoke(cal, x_cur);
+    viz.update(cal.vm());
+  };
 
   const SolveOptions opts{
     .strat    = StrategyType::Ceres,
@@ -88,11 +93,7 @@ int main(int argc, const char ** argv)
   spdlog::info("Solving...");
   [[maybe_unused]] auto result = solve(cal, wrt(x), callback, opts);
 
-  // // find SE3 dataset
-  // auto it = std::find_if(problem.datasets.begin(), problem.datasets.end(), [](const auto & item) {
-  //   return std::holds_alternative<TypedTimeSeries<SE3d>>(item.second);
-  // });
-  // plot_timeseries(std::get<TypedTimeSeries<SE3d>>(it->second));
+  callback(x);
 
   return EXIT_SUCCESS;
 }

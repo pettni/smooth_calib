@@ -154,6 +154,11 @@ public:
   dP_WB_dxs(double t_B, MaybeSplineDer dv_B_dxs = {}, MaybeSplineDer da_B_dxs = {}) const;
 
   /**
+   * @brief Return true if variable is managed.
+   */
+  bool has_variable(const VarBase * var) const;
+
+  /**
    * @brief Get value of optimization variable.
    *
    * This function is called from Residuals.
@@ -188,6 +193,16 @@ public:
   {
     return std::get<T>(m_varindex.at(var).value);
   }
+
+  /**
+   * @brief Number of knots.
+   */
+  std::size_t n_knots() const;
+
+  /**
+   * @brief Get knot by knot index.
+   */
+  SE3d knot(std::size_t i) const;
 
 private:
   struct VarInfo

@@ -6,6 +6,8 @@
 #include <spdlog/spdlog.h>
 
 #include "smooth/calib/data/rosbag_source.hpp"
+#include "smooth/calib/data/transforms/frame.hpp"
+#include "smooth/calib/data/transforms/subsample.hpp"
 #include "smooth/calib/detail/yaml_impl.hpp"
 #include "smooth/calib/residuals/measurements/acceleration.hpp"
 #include "smooth/calib/residuals/measurements/landmark_pixel.hpp"
@@ -24,7 +26,7 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::RnVariableConfig<3>, prior, stdev);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RnVariableConfig<4>, prior, stdev);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RnVariableConfig<5>, prior, stdev);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RnVariableConfig<6>, prior, stdev);
-BOOST_HANA_ADAPT_STRUCT(smooth::calib::SE3VariableConfig, prior, stdev, parent);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::SE3VariableConfig, prior, stdev);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::ScalarVariableConfig, prior, stdev);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::ThreeAxisSensor::IntrinsicsVariableConfig, bias, scaling, cross_sensitivity);
 
@@ -37,6 +39,9 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::Magnetometer::Config, frame, clock, incli
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config, filename, datasets, t_beg, t_len);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Dataset, name, topic, frame, reader);
 
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::Frame::Config, T_left, T_right);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::Subsample::Config, type, dt, k);
+
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::Acceleration::Config, dataset, sensor, stdev, g);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::LandMarkPixel::Config, dataset, sensor, stdev_px, stdev_lm);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::MagneticField::Config, dataset, sensor, stdev);
@@ -44,7 +49,7 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::Rate::Config, dataset, sensor, stdev);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::NdtResidual::Config, dataset, sensor);
 
 BOOST_HANA_ADAPT_STRUCT(
-  smooth::calib::CalibrationProblem::Config, variables, sensors, data_sources, residuals /* , config */);
+  smooth::calib::CalibrationProblem::Config, variables, sensors, data_sources, transforms, residuals /* , config */);
 
 namespace smooth::calib {
 
@@ -53,11 +58,32 @@ void CalibrationProblem::Config::AddDefaultFactories()
   static bool called{false};
   if (!called) {
     // variables
-    YamlIndustrialPark<VarBase::Config>::AddCastFactory<PinholeIntrinsicsVariableConfig>("!PinholeIntrinsics");
-    YamlIndustrialPark<VarBase::Config>::AddCastFactory<SE3VariableConfig>("!SE3");
-    YamlIndustrialPark<VarBase::Config>::AddCastFactory<ScalarVariableConfig>("!Scalar");
-    YamlIndustrialPark<VarBase::Config>::AddCastFactory<ThreeAxisSensor::IntrinsicsVariableConfig>(
-      "!ThreeAxisIntrinsics");
+    YamlIndustrialPark<VarBase>::AddFactory<Var<VecXd>>("!PinholeIntrinsics", [](const YAML::Node & yaml) {
+      const auto cfg = yaml.as<PinholeIntrinsicsVariableConfig>();
+      Eigen::VectorXd prior(9), stdev(9);
+      prior << cfg.camera_matrix.prior, cfg.distortion.prior;
+      stdev << cfg.camera_matrix.stdev, cfg.distortion.stdev;
+      return Var<VecXd>(prior, stdev);
+    });
+    YamlIndustrialPark<VarBase>::AddFactory<Var<SE3d>>("!SE3", [](const YAML::Node & yaml) {
+      const auto cfg = yaml.as<SE3VariableConfig>();
+      return Var<SE3d>(cfg.prior, cfg.stdev);
+    });
+    YamlIndustrialPark<VarBase>::AddFactory<Var<double>>("!Scalar", [](const YAML::Node & yaml) {
+      const auto cfg = yaml.as<ScalarVariableConfig>();
+      return Var<double>(cfg.prior, VecXd{{cfg.stdev}});
+    });
+    YamlIndustrialPark<VarBase>::AddFactory<Var<VecXd>>("!ThreeAxisIntrinsics", [](const YAML::Node & yaml) {
+      const auto cfg = yaml.as<ThreeAxisSensor::IntrinsicsVariableConfig>();
+      Eigen::VectorXd prior(12), stdev(12);
+      ThreeAxisSensor::Bias(prior)             = cfg.bias.prior;
+      ThreeAxisSensor::Scaling(prior)          = cfg.scaling.prior;
+      ThreeAxisSensor::CrossSensitivity(prior) = cfg.cross_sensitivity.prior;
+      ThreeAxisSensor::Bias(stdev)             = cfg.bias.stdev;
+      ThreeAxisSensor::Scaling(stdev)          = cfg.scaling.stdev;
+      ThreeAxisSensor::CrossSensitivity(stdev) = cfg.cross_sensitivity.stdev;
+      return Var<VecXd>(prior, stdev);
+    });
 
     // sensors
     YamlIndustrialPark<Sensor::Config>::AddCastFactory<Accelerometer::Config>("!Accelerometer");
@@ -67,7 +93,11 @@ void CalibrationProblem::Config::AddDefaultFactories()
     YamlIndustrialPark<Sensor::Config>::AddCastFactory<Magnetometer::Config>("!Magnetometer");
 
     // data
-    YamlIndustrialPark<DataSource::Config>::AddCastFactory<RosbagSource::Config>("!Rosbag");
+    YamlIndustrialPark<DataSource>::AddConfigFactory<RosbagSource::Config, RosbagSource>("!Rosbag");
+
+    // transforms
+    YamlIndustrialPark<Transform>::AddConfigFactory<Frame::Config, Frame>("!Frame");
+    YamlIndustrialPark<Transform>::AddConfigFactory<Subsample::Config, Subsample>("!Subsample");
 
     // residuals
     YamlIndustrialPark<Residual::Config>::AddCastFactory<Acceleration::Config>("!Acceleration");
@@ -86,15 +116,10 @@ CalibrationProblem::Config CalibrationProblem::Config::FromYaml(const YAML::Node
 
 CalibrationProblem create_problem(const CalibrationProblem::Config & config)
 {
-  spdlog::info("CREATING VARIABLES");
-  std::unordered_map<std::string, std::shared_ptr<VarBase>> variables{};
-  for (const auto & [name, cfg] : config.variables) {
-    variables[name] = cfg->create_variable();
-    spdlog::info(
-      "  {:<20}   dof={:<2}   addr={}",
-      name,
-      variables.at(name)->dof(),
-      reinterpret_cast<void *>(variables.at(name).get()));
+  spdlog::info("VARIABLES");
+  auto variables = config.variables;
+  for (const auto & [name, variable] : variables) {
+    spdlog::info("  {:<20}   dof={:<2}   addr={}", name, variable->dof(), reinterpret_cast<void *>(variable.get()));
   }
 
   spdlog::info("CREATING SENSORS");
@@ -106,8 +131,7 @@ CalibrationProblem create_problem(const CalibrationProblem::Config & config)
 
   spdlog::info("READING DATASETS");
   std::unordered_map<std::string, Dataset> datasets{};
-  for (const auto & cfg : config.data_sources) {
-    const auto data_source = cfg->create_data_source();
+  for (const auto & data_source : config.data_sources) {
     for (auto & [name, dataset] : data_source->read()) {
       if (datasets.contains(name)) { throw std::runtime_error(fmt::format("Duplicate dataset name {}", name)); }
       datasets[name] = std::move(dataset);
@@ -119,8 +143,14 @@ CalibrationProblem create_problem(const CalibrationProblem::Config & config)
     }
   }
 
+  spdlog::info("TRANSFORMING DATASETS");
+  for (const auto & [name, transforms] : config.transforms) {
+    spdlog::info("  Applying {} transforms to {}", transforms.size(), name);
+    for (const auto & transform : transforms) { transform->apply(datasets.at(name)); }
+  }
+
   // find minimal time among samples
-  std::chrono::nanoseconds t0{std::numeric_limits<int64_t>::max()};  // todo: underlying type
+  std::chrono::nanoseconds t0{std::numeric_limits<std::chrono::nanoseconds::rep>::max()};  // todo: underlying type
   for (const auto & [name, dataset] : datasets) {
     std::visit(
       [&t0](const auto & x) {
@@ -129,7 +159,7 @@ CalibrationProblem create_problem(const CalibrationProblem::Config & config)
       dataset);
   }
 
-  spdlog::info("CREATING RESIDUALS");
+  spdlog::info("CREATING RESIDUALS WITH T0={}ns", t0.count());
   std::vector<std::shared_ptr<Residual>> residuals;
   for (const auto & cfg : config.residuals) {
     auto new_residuals = cfg->create_residuals(t0, datasets, sensors);
@@ -140,8 +170,8 @@ CalibrationProblem create_problem(const CalibrationProblem::Config & config)
   return {
     .variables = std::move(variables),
     .sensors   = std::move(sensors),
-    .residuals = std::move(residuals),
     .datasets  = std::move(datasets),
+    .residuals = std::move(residuals),
   };
 }
 

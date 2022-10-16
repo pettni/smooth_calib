@@ -30,6 +30,9 @@ add_library(calib SHARED
   src/data/data_source.cpp
   src/data/rosbag_source.cpp
   src/data/rosbag_topic_readers.cpp
+  src/data/transforms/frame.cpp
+  src/data/transforms/subsample.cpp
+  src/data/transforms/transform.cpp
   src/imu/integration.cpp
   src/industrial_park.cpp
   src/losses/huber.cpp
@@ -56,7 +59,6 @@ add_library(calib SHARED
   src/sensors/three_axis_sensor.cpp
   src/solver/trust_region_solver.cpp
   src/solver/trust_region_strategy.cpp
-  src/variable.cpp
   src/variable_manager.cpp
   src/visualizer.cpp
   src/yaml.cpp

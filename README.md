@@ -43,6 +43,7 @@ ROADMAP
   - [x] Math: derivatives of smallest eigenvalue
   - [x] Derivative
   - [ ] Option to minimize second smallest eigenvalue (might be good for edge features)
+  - [ ] Current version is garbage, need one with a KD tree and nearest neighbors
 - [x] Solve optimization problem
   - [x] Prior residuals type
      - [x] Implementation
@@ -80,7 +81,7 @@ FEATURES
     - Shi-Tomasi?
   - [ ] Pointcloud frontend
     - Extract edge and plane features from continuous laser scans
-  - [ ] Data filtering..
+  - [x] Data filtering..
   - [x] Add loss function to Residual (NLS, TNLS, Huber, ...)
   - [ ] Sensitivity from gradient at solution..
 
@@ -108,12 +109,16 @@ INTERFACE:
     - [x] Figure how to separate IMU messages
     - [x] Allow for custom decoders: topic type -> decoder function map
 
+DATA ANALYSIS:
+ - [ ] Plot datasets
+ - [ ] Savitsky-Golay filter to smoothen data
+
 PATH TO LIDAR TEST:
  - [x] Finish data loading, including loading SE3
  - [x] Plot a trajectory
  - [x] Convert data to residuals
  - [x] Move config stuff into the classes
- - [ ] Experiment on lidar data:
+ - [x] Experiment on lidar data:
      a. initialize trajectory to ground-truth
      b. visualize initial trajectory and iterative trajectory and pointcloud
      c. optimize

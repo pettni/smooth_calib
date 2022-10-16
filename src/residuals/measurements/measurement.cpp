@@ -33,11 +33,7 @@ std::pair<double, double> Measurement::t_lim() const { return std::make_pair(m_t
 
 std::vector<const VarBase *> Measurement::variables() const
 {
-  std::vector<const VarBase *> ret{
-    m_sensor->t_BS().get(),
-    m_sensor->P_BS().get(),
-    m_sensor->intr().get(),
-  };
+  std::vector<const VarBase *> ret{m_sensor->t_BS().get(), m_sensor->P_BS().get(), m_sensor->intr().get()};
   if (m_extravar != nullptr) { ret.push_back(m_extravar.get()); }
   return ret;
 }

@@ -38,7 +38,7 @@ public:
   /**
    * @brief Configuration.
    */
-  struct Config : public DataSource::Config
+  struct Config
   {
     struct Dataset
     {
@@ -64,9 +64,6 @@ public:
 
     /// @brief Create default Config.
     static Config Default() { return Config{}; }
-
-    /// @brief Create datasource from config
-    std::shared_ptr<DataSource> create_data_source() const override;
   };
 
   /**

@@ -107,26 +107,20 @@ private:
   Eigen::VectorXd m_prior_std;
 };
 
-struct ScalarVariableConfig : public VarBase::Config
+struct ScalarVariableConfig
 {
   /// @brief Prior value
   double prior{0.};
   /// @brief Standard deviation. Set to -1 to fix value.
   double stdev{-1.};
-
-  std::shared_ptr<VarBase> create_variable() const override;
 };
 
-struct SE3VariableConfig : public VarBase::Config
+struct SE3VariableConfig
 {
   /// @brief Transformation prior.
   SE3d prior{SE3d::Identity()};
   /// @brief Standard deviation. Set members to -1 to fix variable elements to prior.
   Tangent<SE3d> stdev{-Tangent<SE3d>::Ones()};
-  /// @brief Parent frame. If empty, parent frame is the body frame.
-  std::optional<std::string> parent{};
-
-  std::shared_ptr<VarBase> create_variable() const override;
 };
 
 template<int N>

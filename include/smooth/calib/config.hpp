@@ -17,6 +17,7 @@
 
 #include "calibrator.hpp"
 #include "data/rosbag_source.hpp"
+#include "data/transforms/transform.hpp"
 #include "residuals/ndt_residual.hpp"
 #include "sensors/sensor.hpp"
 #include "variable.hpp"
@@ -32,11 +33,13 @@ struct CalibrationProblem
   struct Config
   {
     /// @brief Calibration variables.
-    std::unordered_map<std::string, std::shared_ptr<VarBase::Config>> variables{};
+    std::unordered_map<std::string, std::shared_ptr<VarBase>> variables{};
     /// @brief Sensors.
     std::unordered_map<std::string, std::shared_ptr<Sensor::Config>> sensors{};
     /// @brief Data sources.
-    std::vector<std::shared_ptr<DataSource::Config>> data_sources{};
+    std::vector<std::shared_ptr<DataSource>> data_sources{};
+    /// @brief Dataset transforms.
+    std::unordered_map<std::string, std::vector<std::shared_ptr<Transform>>> transforms{};
     /// @brief Residual generation.
     std::vector<std::shared_ptr<Residual::Config>> residuals{};
     /// @brief Calibration settings.
@@ -51,8 +54,8 @@ struct CalibrationProblem
 
   std::unordered_map<std::string, std::shared_ptr<VarBase>> variables{};
   std::unordered_map<std::string, std::shared_ptr<Sensor>> sensors{};
-  std::vector<std::shared_ptr<Residual>> residuals{};
   std::unordered_map<std::string, Dataset> datasets{};
+  std::vector<std::shared_ptr<Residual>> residuals{};
 };
 
 /**

@@ -28,11 +28,6 @@ void WrappedTopicReaderBase::set_msg(
   }
 }
 
-std::shared_ptr<DataSource> RosbagSource::Config::create_data_source() const
-{
-  return std::make_shared<RosbagSource>(*this);
-}
-
 RosbagSource::RosbagSource(const Config & config) : m_config{config} {}
 
 RosbagSource::~RosbagSource() = default;
@@ -43,6 +38,7 @@ void RosbagSource::AddDefaultReaders()
   if (!called) {
     AddReader("imu_rate", ImuReaderRate{});
     AddReader("imu_accel", ImuReaderLinearAcceleration{});
+    AddReader("magnetic_field", MagneticFieldReader{});
     AddReader("pcl", Pointcloud2Reader{});
     AddReader("odom", OdometryReaderPose{});
   }
@@ -105,8 +101,6 @@ std::unordered_map<std::string, Dataset> RosbagSource::read() const
     if (time_stamp > t_end.value()) {
       break;  // after desired end
     }
-
-    spdlog::info("Storing {}", time_stamp.count());
 
     const auto msg_topic      = msg_s->topic_name;
     const auto msg_topic_type = topic2type[msg_topic];

@@ -8,6 +8,9 @@
 #include "smooth/calib/config.hpp"
 #include "smooth/calib/sensors/camera.hpp"
 
+using namespace smooth;
+using namespace smooth::calib;
+
 TEST(Config, LoadConfig)
 {
   const std::string yaml_str = R"(
@@ -47,6 +50,8 @@ data_sources:
     t_beg: null
     t_len: 4s
 
+transforms:
+
 residuals:
   - !Acceleration
     dataset: my_dataset
@@ -55,24 +60,24 @@ residuals:
     g: 9.81
 )";
 
-  smooth::calib::CalibrationProblem::Config::AddDefaultFactories();
-  const auto config = smooth::calib::CalibrationProblem::Config::FromYaml(YAML::Load(yaml_str));
+  CalibrationProblem::Config::AddDefaultFactories();
+  const auto config = CalibrationProblem::Config::FromYaml(YAML::Load(yaml_str));
 
   ASSERT_EQ(config.variables.size(), 2);
 
-  auto v1 = std::dynamic_pointer_cast<smooth::calib::ScalarVariableConfig>(config.variables.at("var1"));
+  auto v1 = std::dynamic_pointer_cast<Var<double>>(config.variables.at("var1"));
   ASSERT_NE(v1, nullptr);
-  ASSERT_EQ(v1->prior, 2);
-  ASSERT_EQ(v1->stdev, -1);
+  ASSERT_EQ(v1->prior_val(), 2);
+  ASSERT_EQ(v1->prior_std().x(), -1);
 
-  auto v2 = std::dynamic_pointer_cast<smooth::calib::SE3VariableConfig>(config.variables.at("var2"));
+  auto v2 = std::dynamic_pointer_cast<Var<SE3d>>(config.variables.at("var2"));
   ASSERT_NE(v2, nullptr);
-  ASSERT_EQ(v2->prior.r3().y(), 2.2);
-  ASSERT_EQ(v2->stdev.w(), 1);
+  ASSERT_EQ(v2->prior_val().r3().y(), 2.2);
+  ASSERT_EQ(v2->prior_std().w(), 1);
 
   ASSERT_EQ(config.sensors.size(), 2);
-  auto s1 = std::dynamic_pointer_cast<smooth::calib::Lidar::Config>(config.sensors.at("sensor1"));
-  auto s2 = std::dynamic_pointer_cast<smooth::calib::Camera::Config>(config.sensors.at("sensor2"));
+  auto s1 = std::dynamic_pointer_cast<Lidar::Config>(config.sensors.at("sensor1"));
+  auto s2 = std::dynamic_pointer_cast<Camera::Config>(config.sensors.at("sensor2"));
   ASSERT_NE(s1, nullptr);
   ASSERT_NE(s2, nullptr);
   ASSERT_EQ(s1->frame, "var2");
@@ -83,8 +88,6 @@ residuals:
 
   ASSERT_EQ(config.data_sources.size(), 1);
 
-  auto rbconfig = std::dynamic_pointer_cast<smooth::calib::RosbagSource::Config>(config.data_sources[0]);
-  ASSERT_FALSE(rbconfig->t_beg.has_value());
-  ASSERT_TRUE(rbconfig->t_len.has_value());
-  ASSERT_EQ(rbconfig->t_len.value(), std::chrono::seconds(4));
+  auto rbconfig = std::dynamic_pointer_cast<RosbagSource>(config.data_sources[0]);
+  ASSERT_NE(rbconfig, nullptr);
 }

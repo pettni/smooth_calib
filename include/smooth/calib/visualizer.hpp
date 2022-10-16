@@ -79,6 +79,11 @@ public:
 
 private:
   /**
+   * @brief Visualization initialization.
+   */
+  void viz_init();
+
+  /**
    * @brief Visualization loop running in separate thread.
    */
   void viz_loop();

@@ -30,8 +30,8 @@ std::size_t tag_index(const std::string & tag, const std::unordered_map<std::str
  * struct MyDerived2 : public MyBase {};
  *
  * # Add factories
- * YamlIndustrialPark<MyClass>::AddCastFactory<MyDerived1>("tag1");
- * YamlIndustrialPark<MyClass>::AddCastFactory<MyDerived2>("tag2");
+ * YamlIndustrialPark<MyClass>::AddCastFactory<MyDerived1>("!tag1");
+ * YamlIndustrialPark<MyClass>::AddCastFactory<MyDerived2>("!tag2");
  * @endcode
  * A yaml string
  * > !tag1
@@ -61,6 +61,25 @@ public:
   {
     s_factories.push_back(
       [](const YAML::Node & yaml) -> std::unique_ptr<Base> { return std::make_unique<Derived>(yaml.as<Derived>()); });
+    detail::add_tag(tag, s_factories.size() - 1, s_tags);
+  }
+
+  /**
+   * @brief Add an implicit factory to the park.
+   *
+   * @param tag factory yaml tag
+   *
+   * Requires that yaml is directly convertible to Config, i.e.
+   * > yaml.as<Config>();
+   * must be valid, and that Derived can be constructed from Config. If this is not the case, use AddFactory() and provide
+   * a custom function.
+   */
+  template<typename Config, typename Derived>
+    requires std::is_base_of_v<Base, Derived>
+  static void AddConfigFactory(const std::string & tag)
+  {
+    s_factories.push_back(
+      [](const YAML::Node & yaml) -> std::unique_ptr<Base> { return std::make_unique<Derived>(yaml.as<Config>()); });
     detail::add_tag(tag, s_factories.size() - 1, s_tags);
   }
 

@@ -28,16 +28,4 @@ Eigen::Ref<Eigen::Vector<double, 6>> ThreeAxisSensor::cross_sensitivity_prior_st
   return CrossSensitivity(intr()->prior_std());
 }
 
-std::shared_ptr<VarBase> ThreeAxisSensor::IntrinsicsVariableConfig::create_variable() const
-{
-  Eigen::VectorXd prior(12), stdev(12);
-  ThreeAxisSensor::Bias(prior)             = bias.prior;
-  ThreeAxisSensor::Scaling(prior)          = scaling.prior;
-  ThreeAxisSensor::CrossSensitivity(prior) = cross_sensitivity.prior;
-  ThreeAxisSensor::Bias(stdev)             = bias.stdev;
-  ThreeAxisSensor::Scaling(stdev)          = scaling.stdev;
-  ThreeAxisSensor::CrossSensitivity(stdev) = cross_sensitivity.stdev;
-  return Var<VecXd>::Create(prior, stdev);
-}
-
 }  // namespace smooth::calib

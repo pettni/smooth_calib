@@ -19,12 +19,4 @@ std::shared_ptr<Sensor> Camera::Config::create_sensor(const VariableMap & vars) 
   return sensor;
 }
 
-std::shared_ptr<VarBase> PinholeIntrinsicsVariableConfig::create_variable() const
-{
-  Eigen::VectorXd prior(9), stdev(9);
-  prior << camera_matrix.prior, distortion.prior;
-  stdev << camera_matrix.stdev, distortion.stdev;
-  return Var<VecXd>::Create(prior, stdev);
-}
-
 }  // namespace smooth::calib

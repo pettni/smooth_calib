@@ -38,8 +38,8 @@ struct SolveResult
   std::chrono::nanoseconds time;
 };
 
-SolveResult solve(
-  auto && f, auto && x, auto && cb, const SolveOptions & opts = {}) requires std::invocable<decltype(cb), decltype(x)>
+SolveResult solve(auto && f, auto && x, auto && cb, const SolveOptions & opts = {}) requires(
+  !std::is_same_v<std::decay_t<decltype(cb)>, SolveOptions>)
 {
   static constexpr auto D                   = diff::Type::Analytic;
   auto strat                                = strategy_factory(opts.strat);
@@ -57,7 +57,7 @@ SolveResult solve(
     }
 
     // execute callback on current solution
-    std::invoke(cb, x);
+    std::apply(cb, x);
 
     // diagonal scaling parameters
     static constexpr auto clamper = [](double el) { return std::clamp(el, 1e-6, 1e32); };

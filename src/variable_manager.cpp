@@ -5,6 +5,7 @@
 #include <ranges>
 
 #include <smooth/spline/cumulative_spline.hpp>
+#include <spdlog/spdlog.h>
 
 #include "common.hpp"
 #include "smooth/calib/math.hpp"
@@ -27,6 +28,8 @@ void VariableManager::create_spline_vars(double t0, double t1, const std::functi
   m_kin_t0 = t0;
 
   const auto n_knots = kSplDeg + static_cast<std::size_t>((t1 + m_config.kin_dt - m_kin_t0) / m_config.kin_dt);
+
+  spdlog::info("Creating {} spline knots on [{}, {}]", n_knots, m_kin_t0, t1);
 
   // add new variables (priors and stdev doesn't matter)
   m_kin_vars.resize(n_knots, Var<SE3d>{SE3d::Identity(), VecXd::Ones(6)});
@@ -149,7 +152,20 @@ VariableManager::dP_WB_dxs(double t_B, MaybeSplineDer dv_B_dxs, MaybeSplineDer d
   return {std::move(dP_WB_dxs), std::move(xs_var)};
 }
 
+bool VariableManager::has_variable(const VarBase * var) const { return m_varindex.contains(var); }
+
 const VarVariant & VariableManager::get_val_variant(const VarBase * var) const { return m_varindex.at(var).value; }
+
+std::size_t VariableManager::n_knots() const { return m_kin_vars.size(); }
+
+SE3d VariableManager::knot(std::size_t i) const
+{
+  if (i >= n_knots()) {
+    throw std::invalid_argument(fmt::format("Can't get {}:th knot, there are only {}", i, n_knots()));
+  }
+
+  return get_val<SE3d>(&m_kin_vars[i]);
+}
 
 VarVariant & VariableManager::get_val_variant(const VarBase * var) { return m_varindex.at(var).value; }
 

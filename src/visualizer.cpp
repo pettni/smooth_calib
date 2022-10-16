@@ -11,6 +11,7 @@
 #include <open3d/geometry/LineSet.h>
 #include <open3d/geometry/TriangleMesh.h>
 #include <open3d/visualization/visualizer/VisualizerWithKeyCallback.h>
+#include <spdlog/spdlog.h>
 
 #include "utils.hpp"
 
@@ -23,7 +24,6 @@ struct Visualizer::Impl
   std::vector<std::shared_ptr<const Sensor>> sensors{};
   std::vector<std::shared_ptr<const Residual>> residuals{};
 
-  double traj_t0{};
   std::shared_ptr<open3d::geometry::LineSet> traj_geom{};
 
   std::shared_ptr<open3d::geometry::LineSet> sensortree_geom{};
@@ -54,6 +54,11 @@ Visualizer::Visualizer(
     m_impl->traj_geom->lines_.resize(m_config.num_traj_pts - 1);
     for (auto i = 0u; i + 1 < m_config.num_traj_pts; ++i) { m_impl->traj_geom->lines_[i] = {i, i + 1}; }
     m_impl->traj_geom->PaintUniformColor({0., 0., 0.});
+    // start is green, end is red
+    for (auto i = 0u; i < (m_config.num_traj_pts - 1) / 10; ++i) {
+      m_impl->traj_geom->colors_[i]                             = {0., 1., 0.};
+      m_impl->traj_geom->colors_[m_config.num_traj_pts - 2 - i] = {1., 0., 0.};
+    }
   }
 
   // build sensor tree geometry
@@ -73,7 +78,10 @@ Visualizer::Visualizer(
 
   m_impl->viz_canceled = false;
   m_impl->viz_pause    = false;
-  m_impl->viz_thread   = std::thread([this] { Visualizer::viz_loop(); });
+
+  viz_init();
+
+  m_impl->viz_thread = std::thread([this] { Visualizer::viz_loop(); });
 }
 
 Visualizer::Visualizer(
@@ -96,8 +104,6 @@ void Visualizer::add_geometries(const std::vector<std::shared_ptr<const open3d::
 
 bool Visualizer::update(const VariableManager & vm)
 {
-  const auto & P_WB_0 = std::get<0>(vm.P_WB(m_impl->traj_t0));
-
   // update trajectory geometry
   if (m_impl->traj_geom) {
     const double t0  = vm.t_min();
@@ -115,14 +121,20 @@ bool Visualizer::update(const VariableManager & vm)
   for (const auto & residual : m_impl->residuals) { residual->update_geometry(vm); }
 
   // update sensor geometries
-  auto id_frame = open3d::geometry::TriangleMesh::CreateCoordinateFrame();
+  auto id_frame       = open3d::geometry::TriangleMesh::CreateCoordinateFrame();
+  const auto & P_WB_0 = std::get<0>(vm.P_WB(vm.t_min() + 1e-8));
   for (auto i = 0u; auto & sensor : m_impl->sensors) {
-    const auto & P_BS                       = vm.get_val<smooth::SE3d>(sensor->P_BS().get());
-    const auto & P_WS                       = P_WB_0 * P_BS;
-    m_impl->sensortree_geom->points_[i + 1] = P_WS.r3();
-    // set transformation to zero, then apply transformation
-    *(m_impl->sensor_geom[i]) = *id_frame;
-    m_impl->sensor_geom[i]->Transform(P_WS.matrix());
+    if (vm.has_variable(sensor->P_BS().get())) {
+      const auto & P_BS                       = vm.get_val<smooth::SE3d>(sensor->P_BS().get());
+      const auto & P_WS                       = P_WB_0 * P_BS;
+      m_impl->sensortree_geom->points_[i + 1] = P_WS.r3();
+      // set transformation to zero, then apply transformation
+      *(m_impl->sensor_geom[i]) = *id_frame;
+      m_impl->sensor_geom[i]->Transform(P_WS.matrix());
+    } else {
+      spdlog::warn("Viz: Pose for {} not managed by VariableManager, can not update", sensor->name());
+    }
+    ++i;
   }
 
   m_impl->viz.UpdateGeometry();
@@ -141,7 +153,7 @@ bool Visualizer::update(const VariableManager & vm)
   return m_impl->viz_canceled;
 }
 
-void Visualizer::viz_loop()
+void Visualizer::viz_init()
 {
   m_impl->viz.CreateVisualizerWindow("Calibration");
 
@@ -175,6 +187,20 @@ void Visualizer::viz_loop()
     return false;
   };
   m_impl->viz.RegisterKeyCallback(GLFW_KEY_SPACE, f_cb);
+}
+
+void Visualizer::viz_loop()
+{
+  // TODO f_cb is duplicated..
+  const auto f_cb = [this](open3d::visualization::Visualizer *) {
+    {
+      std::unique_lock lock(m_impl->cv_mtx);
+      m_impl->viz_pause = false;
+    }
+
+    m_impl->cv.notify_all();
+    return false;
+  };
 
   while (!m_impl->viz_canceled) {
     if (!m_impl->viz.PollEvents()) {

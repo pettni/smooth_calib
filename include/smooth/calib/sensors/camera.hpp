@@ -6,14 +6,12 @@
 
 namespace smooth::calib {
 
-struct PinholeIntrinsicsVariableConfig : public VarBase::Config
+struct PinholeIntrinsicsVariableConfig
 {
   /// @brief Camera matrix [fx, fy, cx, cy]
   RnVariableConfig<4> camera_matrix{};
   /// @brief Distortion parameters
   RnVariableConfig<5> distortion{};
-
-  std::shared_ptr<VarBase> create_variable() const override;
 };
 
 class Camera : public Sensor

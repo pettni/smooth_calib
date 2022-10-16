@@ -5,6 +5,7 @@
 #include <ranges>
 
 #include <smooth/manifolds/variant.hpp>
+#include <spdlog/spdlog.h>
 
 #include "utils.hpp"
 
@@ -19,10 +20,11 @@ Calibrator::Calibrator(
   // create spline vars
   const auto get_tmin = [](const auto & x) { return x->t_lim().first; };
   const auto get_tmax = [](const auto & x) { return x->t_lim().second; };
-  m_vm.create_spline_vars(
-    std::ranges::min(std::views::transform(m_residuals, get_tmin)),
-    std::ranges::max(std::views::transform(m_residuals, get_tmax)),
-    motion_prior);
+
+  const auto tmin = std::ranges::min(std::views::transform(m_residuals, get_tmin));
+  const auto tmax = std::ranges::max(std::views::transform(m_residuals, get_tmax));
+
+  m_vm.create_spline_vars(tmin, tmax, motion_prior);
 
   // manage regular vars
   m_nres = 0;
@@ -99,4 +101,5 @@ VarVariant Calibrator::get_var_value(const VarBase * var, const std::vector<RedV
 }
 
 const VariableManager & Calibrator::vm() const { return m_vm; }
+
 }  // namespace smooth::calib

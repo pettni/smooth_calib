@@ -64,3 +64,7 @@ gtest_discover_tests(test_config)
 add_executable(test_yaml test_yaml.cpp)
 target_link_libraries(test_yaml PRIVATE TestConfig ${YAML_CPP_LIBRARIES})
 gtest_discover_tests(test_yaml)
+
+add_executable(test_data_transforms test_data_transforms.cpp)
+target_link_libraries(test_data_transforms PRIVATE TestConfig ${YAML_CPP_LIBRARIES})
+gtest_discover_tests(test_data_transforms)

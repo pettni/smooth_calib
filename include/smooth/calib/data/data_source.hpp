@@ -51,12 +51,6 @@ using Dataset = std::variant<
 class DataSource
 {
 public:
-  struct Config
-  {
-    virtual ~Config()                                              = default;
-    virtual std::shared_ptr<DataSource> create_data_source() const = 0;
-  };
-
   /**
    * @brief Constructor.
    */
@@ -72,5 +66,10 @@ public:
    */
   virtual std::unordered_map<std::string, Dataset> read() const = 0;
 };
+
+/**
+ * @brief Fit a pose spline to a SE3 timeseries.
+ */
+std::function<SE3d(double)> fit_spline(const TypedTimeSeries<SE3d> & data);
 
 }  // namespace smooth::calib

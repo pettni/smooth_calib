@@ -1,5 +1,7 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
+#pragma once
+
 #include <ranges>
 #include <unordered_map>
 #include <vector>
