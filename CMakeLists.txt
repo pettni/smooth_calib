@@ -19,18 +19,24 @@ find_package(rosbag2_cpp CONFIG REQUIRED)
 find_package(sensor_msgs CONFIG REQUIRED)
 find_package(smooth CONFIG REQUIRED)
 find_package(yaml-cpp CONFIG REQUIRED)
+find_package(Python REQUIRED COMPONENTS Development)
 
 # ---------------------------------------------------------------------------------------
 # TARGETS
 # ---------------------------------------------------------------------------------------
 
+add_library(third_party_libs INTERFACE)
+target_include_directories(third_party_libs SYSTEM INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+
 add_library(calib SHARED
   src/calibrator.cpp
   src/config.cpp
   src/data/data_source.cpp
+  src/data/plot.cpp
   src/data/rosbag_source.cpp
   src/data/rosbag_topic_readers.cpp
   src/data/transforms/frame.cpp
+  src/data/transforms/smoothen.cpp
   src/data/transforms/subsample.cpp
   src/data/transforms/transform.cpp
   src/imu/integration.cpp
@@ -40,6 +46,7 @@ add_library(calib SHARED
   src/losses/square.cpp
   src/losses/truncated_square.cpp
   src/math.cpp
+  src/math/savitzky_golay.cpp
   src/residuals/measurements/acceleration.cpp
   src/residuals/measurements/dynamics_measurement.cpp
   src/residuals/measurements/landmark_pixel.cpp
@@ -78,12 +85,14 @@ PUBLIC
 PRIVATE
   ${YAML_CPP_LIBRARIES}
   Open3D::Open3D
+  Python::Python
   autodiff::autodiff
   geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
   nav_msgs::nav_msgs__rosidl_typesupport_cpp
   nav_msgs::nav_msgs__rosidl_typesupport_cpp
   rosbag2_cpp::rosbag2_cpp
   sensor_msgs::sensor_msgs__rosidl_typesupport_cpp
+  third_party_libs
 )
 target_compile_options(calib
 PRIVATE

@@ -30,6 +30,7 @@ target_link_libraries(
   INTERFACE
   calib
   GTest::Main
+  third_party_libs
   -fsanitize=undefined,address
 )
 
@@ -68,3 +69,7 @@ gtest_discover_tests(test_yaml)
 add_executable(test_data_transforms test_data_transforms.cpp)
 target_link_libraries(test_data_transforms PRIVATE TestConfig ${YAML_CPP_LIBRARIES})
 gtest_discover_tests(test_data_transforms)
+
+add_executable(test_savitzky_golay test_savitzky_golay.cpp)
+target_link_libraries(test_savitzky_golay PRIVATE TestConfig ${YAML_CPP_LIBRARIES})
+gtest_discover_tests(test_savitzky_golay)

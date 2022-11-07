@@ -18,7 +18,7 @@
 #include <Eigen/Core>
 #include <boost/hana/concept/struct.hpp>
 
-#include "ext/magic_enum/magic_enum.hpp"
+#include "types.hpp"
 
 namespace smooth {
 template<typename Scalar>
@@ -86,7 +86,7 @@ struct convert<std::variant<Ts...>>
  * The yaml representation is a string.
  */
 template<typename T>
-  requires magic_enum::is_scoped_enum_v<T>
+  requires(smooth::calib::is_scoped_enum<T>::value)
 struct convert<T>
 {
   static bool decode(const Node & yaml, T & obj);

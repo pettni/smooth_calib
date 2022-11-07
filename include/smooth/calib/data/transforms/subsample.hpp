@@ -1,3 +1,5 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #pragma once
 
 #include <optional>
@@ -28,7 +30,7 @@ public:
 
   ~Subsample() override;
 
-  void apply(Dataset & dataset) const override;
+  Dataset apply(const Dataset & dataset) const override;
 
 private:
   Config m_config{};

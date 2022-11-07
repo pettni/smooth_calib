@@ -7,6 +7,7 @@
 
 #include "smooth/calib/calibrator.hpp"
 #include "smooth/calib/config.hpp"
+#include "smooth/calib/data/plot.hpp"
 #include "smooth/calib/data/rosbag_source.hpp"
 #include "smooth/calib/solver/solver.hpp"
 #include "smooth/calib/utils.hpp"
@@ -42,6 +43,12 @@ int main(int argc, const char ** argv)
 
   const auto config                = CalibrationProblem::Config::FromYaml(yaml);
   const CalibrationProblem problem = create_problem(config);
+
+  // plot_timeseries(std::get<TypedTimeSeries<Vec3d>>(problem.datasets.at("imu_rate_data")), "rate");
+  plot_timeseries(std::get<TypedTimeSeries<Vec3d>>(problem.datasets.at("imu_acc_data")), "accel");
+  plot_timeseries(std::get<TypedTimeSeries<Vec3d>>(problem.datasets.at("imu_acc_data_smooth")), "accel_smooth");
+
+  std::terminate();
 
   Visualizer viz{
     map_values(problem.sensors),

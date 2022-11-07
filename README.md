@@ -50,7 +50,6 @@ ROADMAP
      - [x] Testing
   - [x] Freeze x0 translation of spline
   - [x] Extract variable values
-  - [ ] Initialize close to final value
 - [x] Solver
   - LDLt + simple lambda rule
 - Math stuff:
@@ -110,8 +109,8 @@ INTERFACE:
     - [x] Allow for custom decoders: topic type -> decoder function map
 
 DATA ANALYSIS:
- - [ ] Plot datasets
- - [ ] Savitsky-Golay filter to smoothen data
+ - [x] Plot datasets [lava/matplotlib-cpp]
+ - [ ] Savitsky-Golay filter for smoothening
 
 PATH TO LIDAR TEST:
  - [x] Finish data loading, including loading SE3

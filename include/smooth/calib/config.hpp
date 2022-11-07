@@ -28,6 +28,22 @@ class Node;
 
 namespace smooth::calib {
 
+/**
+ * @brief Settings for a dataset transformation.
+ */
+struct TransformConfig
+{
+  /// @brief Input dataset name.
+  std::string input{};
+  /// @brief Output dataset name.
+  std::string output{};
+  /// @brief Dataset transform.
+  std::shared_ptr<Transform> transform{};
+};
+
+/**
+ * @brief Calibration problem description.
+ */
 struct CalibrationProblem
 {
   struct Config
@@ -39,7 +55,7 @@ struct CalibrationProblem
     /// @brief Data sources.
     std::vector<std::shared_ptr<DataSource>> data_sources{};
     /// @brief Dataset transforms.
-    std::unordered_map<std::string, std::vector<std::shared_ptr<Transform>>> transforms{};
+    std::vector<TransformConfig> transforms{};
     /// @brief Residual generation.
     std::vector<std::shared_ptr<Residual::Config>> residuals{};
     /// @brief Calibration settings.

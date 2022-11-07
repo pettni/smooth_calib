@@ -7,8 +7,10 @@
 
 #include "smooth/calib/data/rosbag_source.hpp"
 #include "smooth/calib/data/transforms/frame.hpp"
+#include "smooth/calib/data/transforms/smoothen.hpp"
 #include "smooth/calib/data/transforms/subsample.hpp"
 #include "smooth/calib/detail/yaml_impl.hpp"
+#include "smooth/calib/industrial_park.hpp"
 #include "smooth/calib/residuals/measurements/acceleration.hpp"
 #include "smooth/calib/residuals/measurements/landmark_pixel.hpp"
 #include "smooth/calib/residuals/measurements/magnetic_field.hpp"
@@ -41,12 +43,15 @@ BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Dataset, name, topi
 
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::Frame::Config, T_left, T_right);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::Subsample::Config, type, dt, k);
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::Smoothen::Config, k, n);
 
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::Acceleration::Config, dataset, sensor, stdev, g);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::LandMarkPixel::Config, dataset, sensor, stdev_px, stdev_lm);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::MagneticField::Config, dataset, sensor, stdev);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::Rate::Config, dataset, sensor, stdev);
 BOOST_HANA_ADAPT_STRUCT(smooth::calib::NdtResidual::Config, dataset, sensor);
+
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::TransformConfig, input, output, transform);
 
 BOOST_HANA_ADAPT_STRUCT(
   smooth::calib::CalibrationProblem::Config, variables, sensors, data_sources, transforms, residuals /* , config */);
@@ -98,6 +103,7 @@ void CalibrationProblem::Config::AddDefaultFactories()
     // transforms
     YamlIndustrialPark<Transform>::AddConfigFactory<Frame::Config, Frame>("!Frame");
     YamlIndustrialPark<Transform>::AddConfigFactory<Subsample::Config, Subsample>("!Subsample");
+    YamlIndustrialPark<Transform>::AddConfigFactory<Smoothen::Config, Smoothen>("!Smoothen");
 
     // residuals
     YamlIndustrialPark<Residual::Config>::AddCastFactory<Acceleration::Config>("!Acceleration");
@@ -144,9 +150,9 @@ CalibrationProblem create_problem(const CalibrationProblem::Config & config)
   }
 
   spdlog::info("TRANSFORMING DATASETS");
-  for (const auto & [name, transforms] : config.transforms) {
-    spdlog::info("  Applying {} transforms to {}", transforms.size(), name);
-    for (const auto & transform : transforms) { transform->apply(datasets.at(name)); }
+  for (auto i = 0u; const auto & [input, output, transform] : config.transforms) {
+    spdlog::info("  Applying transform {}: {}->{}", i++, input, output);
+    datasets[output] = transform->apply(datasets.at(input));
   }
 
   // find minimal time among samples

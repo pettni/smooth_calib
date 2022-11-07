@@ -8,6 +8,7 @@
 #pragma once
 
 #include <ranges>
+#include <span>
 
 #include <Eigen/Core>
 #include <Eigen/Sparse>

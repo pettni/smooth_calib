@@ -83,11 +83,6 @@ private:
    */
   void viz_init();
 
-  /**
-   * @brief Visualization loop running in separate thread.
-   */
-  void viz_loop();
-
   struct Impl;
   std::unique_ptr<Impl> m_impl;
 

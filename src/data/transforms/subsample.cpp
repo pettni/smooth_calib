@@ -1,3 +1,5 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #include "smooth/calib/data/transforms/subsample.hpp"
 
 #include <iostream>
@@ -9,8 +11,10 @@ Subsample::Subsample(const Subsample::Config & config) : m_config(config) {}
 
 Subsample::~Subsample() = default;
 
-void Subsample::apply(Dataset & dataset) const
+Dataset Subsample::apply(const Dataset & dataset) const
 {
+  Dataset result = dataset;
+
   if (m_config.type == Config::Type::DT) {
     if (!m_config.dt.has_value() || m_config.k.has_value()) {
       throw std::invalid_argument("Subsample: type DT requires dt (and not k) to be set");
@@ -36,7 +40,7 @@ void Subsample::apply(Dataset & dataset) const
       x.erase(it1, std::end(x));
     };
 
-    std::visit(visitor, dataset);
+    std::visit(visitor, result);
 
   } else if (m_config.type == Config::Type::DK) {
     if (m_config.dt.has_value() || !m_config.k.has_value()) {
@@ -57,7 +61,7 @@ void Subsample::apply(Dataset & dataset) const
       x.erase(it1, x.end());
     };
 
-    if (dk > 1) { std::visit(visitor, dataset); }
+    if (dk > 1) { std::visit(visitor, result); }
 
   } else if (m_config.type == Config::Type::TOTAL) {
     if (m_config.dt.has_value() || !m_config.k.has_value()) {
@@ -66,7 +70,7 @@ void Subsample::apply(Dataset & dataset) const
 
     if (m_config.k.value() < 2) { throw std::invalid_argument("Subsample: type TOTAL requires k >= 1"); }
 
-    const std::size_t N = std::visit([](const auto & x) { return x.size(); }, dataset);
+    const std::size_t N = std::visit([](const auto & x) { return x.size(); }, result);
     const double dk     = static_cast<double>(N - 1) / static_cast<double>(m_config.k.value() - 1);
 
     const auto visitor = [dk, N](auto & x) {
@@ -81,8 +85,10 @@ void Subsample::apply(Dataset & dataset) const
       x.erase(it1, x.end());
     };
 
-    if (dk > 1) { std::visit(visitor, dataset); }
+    if (dk > 1) { std::visit(visitor, result); }
   }
+
+  return result;
 }
 
 }  // namespace smooth::calib

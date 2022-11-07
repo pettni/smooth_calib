@@ -19,6 +19,13 @@ using namespace std::chrono_literals;
 
 namespace smooth::calib {
 
+enum class VizState {
+  Closed,
+  Running,
+  Paused,
+  Canceled,
+};
+
 struct Visualizer::Impl
 {
   std::vector<std::shared_ptr<const Sensor>> sensors{};
@@ -30,11 +37,12 @@ struct Visualizer::Impl
   std::vector<std::shared_ptr<open3d::geometry::TriangleMesh>> sensor_geom{};
 
   std::thread viz_thread;
-  std::atomic<bool> viz_canceled;
+  std::atomic<VizState> state;
+  std::atomic<bool> new_geometry;
 
   std::mutex cv_mtx;
   std::condition_variable cv;
-  bool viz_pause;
+
   open3d::visualization::VisualizerWithKeyCallback viz;
 };
 
@@ -44,6 +52,8 @@ Visualizer::Visualizer(
   const Config & config)
     : m_impl(std::make_unique<Impl>()), m_config(config)
 {
+  m_impl->state = VizState::Closed;
+
   m_impl->sensors   = sensors;
   m_impl->residuals = residuals;
 
@@ -76,12 +86,13 @@ Visualizer::Visualizer(
     m_impl->sensor_geom.push_back(open3d::geometry::TriangleMesh::CreateCoordinateFrame());
   }
 
-  m_impl->viz_canceled = false;
-  m_impl->viz_pause    = false;
-
   viz_init();
 
-  m_impl->viz_thread = std::thread([this] { Visualizer::viz_loop(); });
+  m_impl->viz_thread = std::thread([this] {
+    m_impl->viz.Run();  // blocking
+    m_impl->state = VizState::Canceled;
+    m_impl->cv.notify_all();
+  });
 }
 
 Visualizer::Visualizer(
@@ -93,8 +104,11 @@ Visualizer::Visualizer(
 
 Visualizer::~Visualizer()
 {
-  m_impl->viz_canceled = true;
+  m_impl->viz.Close();
+
   if (m_impl->viz_thread.joinable()) { m_impl->viz_thread.join(); }
+
+  if (m_impl->state != VizState::Closed) { m_impl->viz.DestroyVisualizerWindow(); }
 }
 
 void Visualizer::add_geometries(const std::vector<std::shared_ptr<const open3d::geometry::Geometry>> & geometries)
@@ -137,25 +151,31 @@ bool Visualizer::update(const VariableManager & vm)
     ++i;
   }
 
-  m_impl->viz.UpdateGeometry();
+  m_impl->new_geometry = true;
 
-  if (!m_impl->viz_canceled && m_config.wait_for_keypress) {
+  if (m_impl->state == VizState::Canceled) {
+    m_impl->viz.DestroyVisualizerWindow();
+    m_impl->state = VizState::Closed;
+  }
+
+  if (m_impl->state == VizState::Running && m_config.wait_for_keypress) {
     std::cout << "[Paused] Press SPACE in viz window to continue... ";
     std::cout.flush();
     {
       std::unique_lock lock(m_impl->cv_mtx);
-      m_impl->viz_pause = true;
-      m_impl->cv.wait(lock, [this] { return !m_impl->viz_pause; });
+      m_impl->state = VizState::Paused;
+      m_impl->cv.wait(lock, [this] { return m_impl->state != VizState::Paused; });
     }
     std::cout << "OK" << std::endl;
   }
 
-  return m_impl->viz_canceled;
+  return m_impl->state == VizState::Running;
 }
 
 void Visualizer::viz_init()
 {
   m_impl->viz.CreateVisualizerWindow("Calibration");
+  m_impl->state = VizState::Running;
 
   // build and add geometry to show origin
   auto axes     = std::make_shared<open3d::geometry::LineSet>();
@@ -180,37 +200,16 @@ void Visualizer::viz_init()
   const auto f_cb = [this](open3d::visualization::Visualizer *) {
     {
       std::unique_lock lock(m_impl->cv_mtx);
-      m_impl->viz_pause = false;
+      m_impl->state = VizState::Running;
     }
 
     m_impl->cv.notify_all();
     return false;
   };
+
   m_impl->viz.RegisterKeyCallback(GLFW_KEY_SPACE, f_cb);
-}
-
-void Visualizer::viz_loop()
-{
-  // TODO f_cb is duplicated..
-  const auto f_cb = [this](open3d::visualization::Visualizer *) {
-    {
-      std::unique_lock lock(m_impl->cv_mtx);
-      m_impl->viz_pause = false;
-    }
-
-    m_impl->cv.notify_all();
-    return false;
-  };
-
-  while (!m_impl->viz_canceled) {
-    if (!m_impl->viz.PollEvents()) {
-      m_impl->viz_canceled = true;
-      f_cb(&m_impl->viz);  // unpause if currently paused
-      break;
-    }
-  }
-
-  m_impl->viz.DestroyVisualizerWindow();
+  m_impl->viz.RegisterAnimationCallback(
+    [this](open3d::visualization::Visualizer *) -> bool { return m_impl->new_geometry.exchange(false); });
 }
 
 std::vector<std::shared_ptr<const open3d::geometry::Geometry>>

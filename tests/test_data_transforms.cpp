@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include "smooth/calib/data/transforms/frame.hpp"
+#include "smooth/calib/data/transforms/smoothen.hpp"
 #include "smooth/calib/data/transforms/subsample.hpp"
 
 using namespace smooth;
@@ -88,13 +89,14 @@ TEST_F(TransformTest, SubsampleTotal)
 
   const std::shared_ptr<const Transform> tf = std::make_shared<const Subsample>(config);
 
-  tf->apply(data_vec3);
+  auto result            = tf->apply(data_vec3);
+  const auto result_vec3 = std::get<TypedTimeSeries<Vec3d>>(result);
 
-  ASSERT_EQ(ts_vec3().size(), 4);
-  ASSERT_EQ(ts_vec3()[0].t_S, 100ms);
-  ASSERT_EQ(ts_vec3()[1].t_S, 400ms);
-  ASSERT_EQ(ts_vec3()[2].t_S, 1600ms);
-  ASSERT_EQ(ts_vec3()[3].t_S, 2201ms);
+  ASSERT_EQ(result_vec3.size(), 4);
+  ASSERT_EQ(result_vec3[0].t_S, 100ms);
+  ASSERT_EQ(result_vec3[1].t_S, 400ms);
+  ASSERT_EQ(result_vec3[2].t_S, 1600ms);
+  ASSERT_EQ(result_vec3[3].t_S, 2201ms);
 }
 
 TEST_F(TransformTest, SubsampleDt)
@@ -106,12 +108,13 @@ TEST_F(TransformTest, SubsampleDt)
 
   const std::shared_ptr<const Transform> tf = std::make_shared<const Subsample>(config);
 
-  tf->apply(data_vec3);
+  auto result            = tf->apply(data_vec3);
+  const auto result_vec3 = std::get<TypedTimeSeries<Vec3d>>(result);
 
-  ASSERT_EQ(ts_vec3().size(), 3);
-  ASSERT_EQ(ts_vec3()[0].t_S, 100ms);
-  ASSERT_EQ(ts_vec3()[1].t_S, 1500ms);
-  ASSERT_EQ(ts_vec3()[2].t_S, 2200ms);
+  ASSERT_EQ(result_vec3.size(), 3);
+  ASSERT_EQ(result_vec3[0].t_S, 100ms);
+  ASSERT_EQ(result_vec3[1].t_S, 1500ms);
+  ASSERT_EQ(result_vec3[2].t_S, 2200ms);
 }
 
 TEST_F(TransformTest, SubsampleDk)
@@ -123,12 +126,13 @@ TEST_F(TransformTest, SubsampleDk)
 
   const std::shared_ptr<const Transform> tf = std::make_shared<const Subsample>(config);
 
-  tf->apply(data_vec3);
+  auto result            = tf->apply(data_vec3);
+  const auto result_vec3 = std::get<TypedTimeSeries<Vec3d>>(result);
 
-  ASSERT_EQ(ts_vec3().size(), 3);
-  ASSERT_EQ(ts_vec3()[0].t_S, 100ms);
-  ASSERT_EQ(ts_vec3()[1].t_S, 400ms);
-  ASSERT_EQ(ts_vec3()[2].t_S, 1700ms);
+  ASSERT_EQ(result_vec3.size(), 3);
+  ASSERT_EQ(result_vec3[0].t_S, 100ms);
+  ASSERT_EQ(result_vec3[1].t_S, 400ms);
+  ASSERT_EQ(result_vec3[2].t_S, 1700ms);
 }
 
 TEST_F(TransformTest, FrameVec3)
@@ -142,12 +146,13 @@ TEST_F(TransformTest, FrameVec3)
 
   const std::shared_ptr<const Transform> tf = std::make_shared<const Frame>(config);
 
-  tf->apply(data_vec3);
+  auto result            = tf->apply(data_vec3);
+  const auto result_vec3 = std::get<TypedTimeSeries<Vec3d>>(result);
 
-  ASSERT_EQ(ts_vec3().size(), 9);
-  ASSERT_TRUE(ts_vec3()[0].y.isApprox(T_left * Vec3d{1, 2, 1}));
-  ASSERT_TRUE(ts_vec3()[3].y.isApprox(T_left * Vec3d{4, 2, 2}));
-  ASSERT_TRUE(ts_vec3()[6].y.isApprox(T_left * Vec3d{7, 2, 2}));
+  ASSERT_EQ(result_vec3.size(), 9);
+  ASSERT_TRUE(result_vec3[0].y.isApprox(T_left * Vec3d{1, 2, 1}));
+  ASSERT_TRUE(result_vec3[3].y.isApprox(T_left * Vec3d{4, 2, 2}));
+  ASSERT_TRUE(result_vec3[6].y.isApprox(T_left * Vec3d{7, 2, 2}));
 }
 
 TEST_F(TransformTest, FrameVec3None)
@@ -186,13 +191,29 @@ TEST_F(TransformTest, FrameSE3)
 
   const std::shared_ptr<const Transform> tf = std::make_shared<const Frame>(config);
 
-  const auto data_pre = ts_se3();
+  auto result           = tf->apply(data_se3);
+  const auto result_se3 = std::get<TypedTimeSeries<SE3d>>(result);
 
-  tf->apply(data_se3);
-
-  ASSERT_EQ(ts_se3().size(), data_pre.size());
-  for (auto i = 0u; i < data_pre.size(); ++i) {
-    ASSERT_EQ(ts_se3()[i].t_S, data_pre[i].t_S);
-    ASSERT_TRUE(ts_se3()[i].y.isApprox(T_left * data_pre[i].y * T_rght));
+  ASSERT_EQ(result_se3.size(), ts_se3().size());
+  for (auto i = 0u; i < ts_se3().size(); ++i) {
+    ASSERT_EQ(result_se3[i].t_S, ts_se3()[i].t_S);
+    ASSERT_TRUE(result_se3[i].y.isApprox(T_left * ts_se3()[i].y * T_rght));
   }
+}
+
+TEST_F(TransformTest, SmoothenVec3)
+{
+  Smoothen::Config config{
+    .k = 2,
+    .n = 2,
+  };
+
+  const std::shared_ptr<const Transform> tf = std::make_shared<const Smoothen>(config);
+
+  auto result            = tf->apply(data_vec3);
+  const auto result_vec3 = std::get<TypedTimeSeries<Vec3d>>(result);
+
+  ASSERT_EQ(result_vec3.size(), ts_vec3().size() - 2 * 2);
+  ASSERT_NEAR(result_vec3[0].y(0), 3.0617, 1e-3);
+  ASSERT_NEAR(result_vec3[0].y(2), 1.9325, 1e-3);
 }

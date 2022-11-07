@@ -61,4 +61,12 @@ using copy_const = std::conditional_t<std::is_const_v<std::remove_reference_t<T>
 template<typename T, int Size>
 using MaybeConstRnRef = Eigen::Ref<copy_const<T, Eigen::Vector<typename std::decay_t<T>::Scalar, Size>>>;
 
+template<typename T, bool = std::is_enum_v<T>>
+struct is_scoped_enum : std::false_type
+{};
+
+template<typename T>
+struct is_scoped_enum<T, true> : std::bool_constant<!std::is_convertible_v<T, std::underlying_type_t<T>>>
+{};
+
 }  // namespace smooth::calib

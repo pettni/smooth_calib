@@ -7,6 +7,7 @@
 #include <boost/hana/for_each.hpp>
 #include <boost/hana/keys.hpp>
 #include <fmt/format.h>
+#include <magic_enum/magic_enum.hpp>
 #include <yaml-cpp/exceptions.h>
 #include <yaml-cpp/yaml.h>
 
@@ -26,7 +27,7 @@ bool convert<std::optional<T>>::decode(const Node & yaml, std::optional<T> & obj
 }
 
 template<typename T>
-  requires magic_enum::is_scoped_enum_v<T>
+  requires(smooth::calib::is_scoped_enum<T>::value)
 bool convert<T>::decode(const Node & yaml, T & obj)
 {
   auto maybe_val = magic_enum::enum_cast<T>(yaml.as<std::string>());

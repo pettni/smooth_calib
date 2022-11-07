@@ -1,3 +1,5 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
 #pragma once
 
 #include "../data_source.hpp"
@@ -9,7 +11,7 @@ class Transform
 public:
   virtual ~Transform();
 
-  virtual void apply(Dataset & dataset) const = 0;
+  virtual Dataset apply(const Dataset & dataset) const = 0;
 };
 
 }  // namespace smooth::calib
