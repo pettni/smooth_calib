@@ -11,7 +11,7 @@
 #include <fmt/format.h>
 #include <smooth/diff.hpp>
 
-#include "../math.hpp"
+#include "../math/utils.hpp"
 #include "trust_region_solver.hpp"
 #include "trust_region_strategy.hpp"
 

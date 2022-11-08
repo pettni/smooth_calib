@@ -7,6 +7,7 @@
 #include "smooth/calib/residuals/measurements/acceleration.hpp"
 
 #include <iostream>
+
 #include <smooth/diff.hpp>
 
 namespace smooth::calib {

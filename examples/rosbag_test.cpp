@@ -44,11 +44,11 @@ int main(int argc, const char ** argv)
   const auto config                = CalibrationProblem::Config::FromYaml(yaml);
   const CalibrationProblem problem = create_problem(config);
 
-  // plot_timeseries(std::get<TypedTimeSeries<Vec3d>>(problem.datasets.at("imu_rate_data")), "rate");
-  plot_timeseries(std::get<TypedTimeSeries<Vec3d>>(problem.datasets.at("imu_acc_data")), "accel");
-  plot_timeseries(std::get<TypedTimeSeries<Vec3d>>(problem.datasets.at("imu_acc_data_smooth")), "accel_smooth");
+  const auto & acc_raw    = problem.datasets.at("imu_acc_data");
+  const auto & acc_smooth = problem.datasets.at("imu_acc_data_smooth");
 
-  std::terminate();
+  plot_timeseries({problem.datasets.at("imu_rate_data")}, {"imu rate"});
+  plot_timeseries({acc_raw, acc_smooth}, {"raw", "smoothened"});
 
   Visualizer viz{
     map_values(problem.sensors),

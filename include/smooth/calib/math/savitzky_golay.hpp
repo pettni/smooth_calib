@@ -6,7 +6,7 @@
 namespace smooth::calib {
 
 /**
- * @brief Savitsky-Golay filtering of a signal sampled at irregular time points.
+ * @brief Savitzky-Golay filtering of a signal sampled at irregular time points.
  *
  * @param t_in signal sample points.
  * @param x_in signal sample values.
@@ -27,7 +27,7 @@ std::tuple<std::vector<double>, std::vector<double>, std::vector<double>>
 savitzky_golay(std::span<const double> t_in, std::span<const double> x_in, unsigned k, unsigned n);
 
 /**
- * @brief Savitsky-Golay filtering of a signal sampled with a constant sample rate.
+ * @brief Savitzky-Golay filtering of a signal sampled with a constant sample rate.
  *
  * This is faster than the irregularly sampled version.
  *

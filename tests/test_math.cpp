@@ -1,7 +1,9 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
 #include <gtest/gtest.h>
-#include <smooth/calib/math.hpp>
+#include <smooth/calib/math/pose_align.hpp>
+#include <smooth/calib/math/statistics.hpp>
+#include <smooth/calib/math/utils.hpp>
 #include <smooth/diff.hpp>
 #include <smooth/se2.hpp>
 #include <smooth/se3.hpp>

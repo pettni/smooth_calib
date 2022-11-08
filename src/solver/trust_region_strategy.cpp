@@ -2,7 +2,7 @@
 
 #include "smooth/calib/solver/trust_region_strategy.hpp"
 
-#include "smooth/calib/math.hpp"
+#include "smooth/calib/math/utils.hpp"
 
 namespace smooth::calib {
 

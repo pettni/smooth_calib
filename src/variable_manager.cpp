@@ -8,7 +8,7 @@
 #include <spdlog/spdlog.h>
 
 #include "common.hpp"
-#include "smooth/calib/math.hpp"
+#include "smooth/calib/math/utils.hpp"
 #include "utils.hpp"
 
 namespace smooth::calib {

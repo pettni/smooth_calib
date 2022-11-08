@@ -10,7 +10,7 @@
 #include <smooth/compat/odeint.hpp>
 #include <smooth/diff.hpp>
 
-#include "smooth/calib/math.hpp"
+#include "smooth/calib/math/pose_align.hpp"
 
 using namespace boost::numeric::odeint;
 

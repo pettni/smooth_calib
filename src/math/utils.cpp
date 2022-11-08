@@ -1,6 +1,6 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include "smooth/calib/math.hpp"
+#include "smooth/calib/math/utils.hpp"
 
 namespace smooth::calib {
 

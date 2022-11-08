@@ -45,8 +45,8 @@ add_library(calib SHARED
   src/losses/loss.cpp
   src/losses/square.cpp
   src/losses/truncated_square.cpp
-  src/math.cpp
   src/math/savitzky_golay.cpp
+  src/math/utils.cpp
   src/residuals/measurements/acceleration.cpp
   src/residuals/measurements/dynamics_measurement.cpp
   src/residuals/measurements/landmark_pixel.cpp

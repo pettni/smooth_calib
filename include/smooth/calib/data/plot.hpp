@@ -4,6 +4,10 @@
 
 namespace smooth::calib {
 
-void plot_timeseries(const TypedTimeSeries<Vec3d> & dataset, const std::string & title = "Vec3 plot");
+/**
+ * @brief Plot multiple Rn-like timeseries in the same plot.
+ */
+void plot_timeseries(
+  const std::vector<std::reference_wrapper<const Dataset>> & datasets, const std::vector<std::string_view> & labels);
 
-}
+}  // namespace smooth::calib

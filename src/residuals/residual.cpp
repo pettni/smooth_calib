@@ -2,7 +2,8 @@
 
 #include "smooth/calib/residuals/residual.hpp"
 
-#include "smooth/calib/math.hpp"
+#include "smooth/calib/math/statistics.hpp"
+#include "smooth/calib/math/utils.hpp"
 
 namespace smooth::calib {
 

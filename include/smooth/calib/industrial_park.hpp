@@ -71,8 +71,8 @@ public:
    *
    * Requires that yaml is directly convertible to Config, i.e.
    * > yaml.as<Config>();
-   * must be valid, and that Derived can be constructed from Config. If this is not the case, use AddFactory() and provide
-   * a custom function.
+   * must be valid, and that Derived can be constructed from Config. If this is not the case, use AddFactory() and
+   * provide a custom function.
    */
   template<typename Config, typename Derived>
     requires std::is_base_of_v<Base, Derived>
