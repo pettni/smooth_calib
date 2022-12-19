@@ -71,5 +71,9 @@ target_link_libraries(test_data_transforms PRIVATE TestConfig ${YAML_CPP_LIBRARI
 gtest_discover_tests(test_data_transforms)
 
 add_executable(test_savitzky_golay test_savitzky_golay.cpp)
-target_link_libraries(test_savitzky_golay PRIVATE TestConfig ${YAML_CPP_LIBRARIES})
+target_link_libraries(test_savitzky_golay PRIVATE TestConfig)
 gtest_discover_tests(test_savitzky_golay)
+
+add_executable(test_ndt test_ndt.cpp)
+target_link_libraries(test_ndt PRIVATE TestConfig Open3D::Open3D)
+gtest_discover_tests(test_ndt)

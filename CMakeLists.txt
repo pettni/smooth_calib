@@ -13,12 +13,13 @@ find_package(Open3D CONFIG REQUIRED)
 find_package(autodiff CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
 find_package(geometry_msgs CONFIG REQUIRED)
-find_package(nav_msgs CONFIG REQUIRED)
+find_package(nanoflann CONFIG REQUIRED)
 find_package(nav_msgs CONFIG REQUIRED)
 find_package(rosbag2_cpp CONFIG REQUIRED)
 find_package(sensor_msgs CONFIG REQUIRED)
 find_package(smooth CONFIG REQUIRED)
 find_package(yaml-cpp CONFIG REQUIRED)
+
 find_package(Python REQUIRED COMPONENTS Development)
 
 # ---------------------------------------------------------------------------------------
@@ -88,6 +89,7 @@ PRIVATE
   Python::Python
   autodiff::autodiff
   geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
+  nanoflann::nanoflann
   nav_msgs::nav_msgs__rosidl_typesupport_cpp
   nav_msgs::nav_msgs__rosidl_typesupport_cpp
   rosbag2_cpp::rosbag2_cpp

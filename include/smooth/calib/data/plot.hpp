@@ -1,5 +1,7 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
+#pragma once
+
 #include "dataset.hpp"
 
 namespace smooth::calib {

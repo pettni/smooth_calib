@@ -31,7 +31,7 @@ void VariableManager::create_spline_vars(double t0, double t1, const std::functi
 
   spdlog::info("Creating {} spline knots on [{}, {}]", n_knots, m_kin_t0, t1);
 
-  // add new variables (priors and stdev doesn't matter)
+  // add new variables (priors and stdev value don't matter)
   m_kin_vars.resize(n_knots, Var<SE3d>{SE3d::Identity(), VecXd::Ones(6)});
 
   if (m_config.fix_initial_translation) { m_kin_vars.front().prior_std().head(3).fill(-1); }
@@ -44,6 +44,31 @@ void VariableManager::create_spline_vars(double t0, double t1, const std::functi
     const SE3d initial_value = motion_prior(t_i);
     m_varindex.insert({&m_kin_vars[i], VarInfo{.value = initial_value}});
   }
+
+  m_updated_index = false;
+}
+
+void VariableManager::set_spline_vars(const std::vector<SE3d> & knots, const double t0)
+{
+  // clear old xs variables
+  for (auto & var : m_kin_vars) { m_varindex.erase(&var); }
+  m_kin_vars.clear();
+
+  m_kin_t0 = t0;
+
+  spdlog::info(
+    "Copying {} spline knots on [{}, {}]",
+    knots.size(),
+    m_kin_t0,
+    m_kin_t0 + static_cast<double>(knots.size() - 1) * m_config.kin_dt);
+
+  // add new variables (priors and stdev value don't matter)
+  m_kin_vars.resize(knots.size(), Var<SE3d>{SE3d::Identity(), VecXd::Ones(6)});
+
+  if (m_config.fix_initial_translation) { m_kin_vars.front().prior_std().head(3).fill(-1); }
+  if (m_config.fix_initial_orientation) { m_kin_vars.front().prior_std().tail(3).fill(-1); }
+
+  for (auto i = 0u; i < knots.size(); ++i) { m_varindex.insert({&m_kin_vars[i], VarInfo{.value = knots[i]}}); }
 
   m_updated_index = false;
 }
@@ -158,7 +183,16 @@ const VarVariant & VariableManager::get_val_variant(const VarBase * var) const {
 
 std::size_t VariableManager::n_knots() const { return m_kin_vars.size(); }
 
-SE3d VariableManager::knot(std::size_t i) const
+const SE3d & VariableManager::knot(std::size_t i) const
+{
+  if (i >= n_knots()) {
+    throw std::invalid_argument(fmt::format("Can't get {}:th knot, there are only {}", i, n_knots()));
+  }
+
+  return get_val<SE3d>(&m_kin_vars[i]);
+}
+
+SE3d & VariableManager::knot(std::size_t i)
 {
   if (i >= n_knots()) {
     throw std::invalid_argument(fmt::format("Can't get {}:th knot, there are only {}", i, n_knots()));

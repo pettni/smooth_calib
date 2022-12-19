@@ -107,6 +107,11 @@ public:
    */
   const VariableManager & vm() const;
 
+  /**
+   * @brief Access variable manager (mutable).
+   */
+  VariableManager & vm();
+
 private:
   // problem data
   Eigen::Index m_nres;

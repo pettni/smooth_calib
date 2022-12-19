@@ -1,5 +1,7 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
+#pragma once
+
 #include <span>
 #include <vector>
 
@@ -11,7 +13,7 @@ namespace smooth::calib {
  * @param t_in signal sample points.
  * @param x_in signal sample values.
  * @param k polynomial degree.
- * @param n number of datapoints to fit. @return (t_out, x_out).
+ * @param n number of datapoints to fit.
  *
  * @return {t_out, x_out, dx_out}
  *
@@ -19,7 +21,7 @@ namespace smooth::calib {
  *
  * The smoothened at t_k is obtained by fitting a polynomial
  * \f[
- *   p(t) = Σ_{i=0}^k c_i b_i(t),
+ *   p(t) = \sum_{i=0}^k c_i b_i(t),
  * \f]
  * to the input data points (t_{k-n}, x_{k-n}), ..., (t_{k+n}, x_{k+n}).
  */

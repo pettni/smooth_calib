@@ -1,0 +1,98 @@
+// Copyright (C) 2022 Petter Nilsson. MIT License.
+
+#include <gtest/gtest.h>
+#include <open3d/geometry/PointCloud.h>
+#include <open3d/geometry/TriangleMesh.h>
+#include <open3d/visualization/utility/DrawGeometry.h>
+#include <smooth/calib/calibrator.hpp>
+#include <smooth/calib/residuals/ndt_residual.hpp>
+#include <smooth/calib/sensors/lidar.hpp>
+#include <smooth/calib/solver/solver.hpp>
+#include <smooth/calib/types.hpp>
+#include <smooth/calib/visualizer.hpp>
+#include <smooth/se3.hpp>
+#include <smooth/spline/bspline.hpp>
+
+using namespace smooth::calib;
+
+TEST(Ndt, Cube)
+{
+  std::srand(5);
+
+  const double dt_spline = 1.;
+  const double dt_sample = 0.01;
+  const int N_sample     = 12;  // one point per triangle
+  const double R         = 4.;
+
+  // generate random motion
+  std::vector<smooth::SE3d> pp1{smooth::SE3d::Identity()}, pp2{smooth::SE3d::Identity()};
+  for (auto i = 0u; i < 8; ++i) {
+    pp1.push_back(pp1.back() + (Vec6d::UnitX() + 0.2 * Vec6d::Random()));
+    pp2.push_back(pp2.back() + Vec6d::UnitX());
+  }
+  smooth::BSpline<3, smooth::SE3d> spline_noise(0, dt_spline, pp1);
+  smooth::BSpline<3, smooth::SE3d> spline_exact(0, dt_spline, pp2);
+
+  auto geoms = create_pose_trajectory_geometry(spline_exact, spline_exact.t_min(), spline_exact.t_max());
+
+  // generate box
+  auto box = open3d::geometry::TriangleMesh::CreateBox(2 * R, 2 * R, 2 * R);
+  box->Translate(-Vec3d::Constant(R));
+
+  // sample box
+  std::vector<NdtResidual::Point> pcl;
+  for (double t = spline_exact.t_min(); t < spline_exact.t_max(); t += dt_sample) {
+    const auto seed = std::rand();
+    auto box_pts    = box->SamplePointsUniformly(N_sample, false, seed);
+    box_pts->Transform(spline_exact(t).inverse().matrix());
+    for (const auto & p_ik : box_pts->points_) { pcl.push_back(NdtResidual::Point{.t_S = t, .p_S = p_ik}); }
+  }
+
+  auto lidar = std::make_shared<Lidar>();
+  lidar->t_BS()->prior_std().setConstant(1, -1);
+  lidar->P_BS()->prior_std().setConstant(6, -1);
+
+  auto ndt_residual = std::make_shared<NdtResidual>(
+    lidar,
+    pcl,
+    NdtResidual::Settings{
+      .num_nns       = 20,
+      .pt_separation = 10,
+    });
+  auto residual_geom = ndt_residual->get_geometry();
+  geoms.push_back(residual_geom);
+
+  // variable manager
+  VariableManager vm{VariableManager::Config{.kin_dt = spline_exact.dt()}};
+  vm.set_spline_vars(spline_exact.ctrl_pts(), spline_exact.t_min());
+  vm.insert(lidar->t_BS().get());
+  vm.insert(lidar->P_BS().get());
+  vm.build_index();
+
+  const double organized_value = ndt_residual->operator()(vm).norm();
+
+  Calibrator cal(
+    std::vector<std::shared_ptr<const Residual>>{ndt_residual},
+    spline_noise,
+    Calibrator::Config{
+      .variable_manager =
+        {
+          .kin_dt                  = 1.0,
+          .fix_initial_translation = true,
+          .fix_initial_orientation = true,
+        },
+    });
+  cal.vm().set_spline_vars(spline_noise.ctrl_pts(), spline_noise.t_min());
+  cal.vm().build_index();
+  auto x = cal.get_x0();
+
+  const SolveOptions opts{.verbose = true};
+
+  solve(cal, wrt(x), opts);
+
+  // this is solved
+  const double solved_value = ndt_residual->operator()(cal.vm()).norm();
+  ndt_residual->update_geometry(cal.vm());
+
+  ASSERT_LE(solved_value, organized_value * 1.1);
+}

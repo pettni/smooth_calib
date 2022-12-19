@@ -58,6 +58,16 @@ public:
   void create_spline_vars(double t0, double t1, const std::function<SE3d(double)> & motion_prior = identity_motion);
 
   /**
+   * @brief Set spline variables from knots. Primarily for testing.
+   *
+   * @param knots spline knot points.
+   * @param t0 time point for first knot.
+   *
+   * The time delta between knots is given by Config::kin_dt.
+   */
+  void set_spline_vars(const std::vector<SE3d> & knots, const double t0);
+
+  /**
    * @brief Add variable to manager to make it accessible to residuals.
    *
    * @note Does nothing if variable pointer already inserted.
@@ -67,7 +77,7 @@ public:
   /**
    * @brief Build variable index.
    *
-   * @warn Must be called after inserting all variables, and before calling the methords below.
+   * @warn Must be called after inserting all variables, and before calling the methods below.
    */
   void build_index();
 
@@ -202,7 +212,12 @@ public:
   /**
    * @brief Get knot by knot index.
    */
-  SE3d knot(std::size_t i) const;
+  const SE3d & knot(std::size_t i) const;
+
+  /**
+   * @brief Get knot by knot index (mutable).
+   */
+  SE3d & knot(std::size_t i);
 
 private:
   struct VarInfo

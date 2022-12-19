@@ -42,8 +42,8 @@ ROADMAP
   - [x] Objective
   - [x] Math: derivatives of smallest eigenvalue
   - [x] Derivative
-  - [ ] Option to minimize second smallest eigenvalue (might be good for edge features)
-  - [ ] Current version is garbage, need one with a KD tree and nearest neighbors
+  - [x] Option to minimize second smallest eigenvalue (might be good for edge features)
+  - [x] Current version is garbage, need one with a KD tree and nearest neighbors
 - [x] Solve optimization problem
   - [x] Prior residuals type
      - [x] Implementation
@@ -91,7 +91,7 @@ PRE-INTEGRATION: QUEST fusion of attitude (needs magnetometer..). It's like a fi
 
 VALIDATION
   - [ ] Test pre-integration
-  - [ ] Is lidar strategy good? Generate artificial data and test.
+  - [x] Is lidar strategy good? Generate artificial data and test.
   - [ ] Tests of dynamics + single type of measurement
 
 VISUALIZATION
@@ -110,7 +110,7 @@ INTERFACE:
 
 DATA ANALYSIS:
  - [x] Plot datasets [lava/matplotlib-cpp]
- - [ ] Savitsky-Golay filter for smoothening
+ - [x] Savitsky-Golay filter for smoothening
 
 PATH TO LIDAR TEST:
  - [x] Finish data loading, including loading SE3

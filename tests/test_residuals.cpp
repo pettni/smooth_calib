@@ -139,14 +139,8 @@ const auto test_values = []() -> std::vector<TestValueType> {
   for (auto i = 0u; i < 50; ++i) { pcl.push_back({.t_S = 0.001 * i, .p_S = Eigen::Vector3d::Random()}); }
 
   ret.push_back({
-    std::make_shared<NdtResidual>(
-      lidar, pcl, NdtResidual::Discretization{.single = true, .Nx = 2, .Ny = 2, .Nz = 2, .delta = 1.0}),
-    "ndt_single",
-  });
-  ret.push_back({
-    std::make_shared<NdtResidual>(
-      lidar, pcl, NdtResidual::Discretization{.single = false, .Nx = 2, .Ny = 2, .Nz = 2, .delta = 1.0}),
-    "ndt_multi",
+    std::make_shared<NdtResidual>(lidar, pcl, NdtResidual::Settings{.num_nns = 10, .pt_separation = 10}),
+    "ndt",
   });
 
   /// MEASUREMENT RESIDUALS

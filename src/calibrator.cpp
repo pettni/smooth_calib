@@ -102,4 +102,6 @@ VarVariant Calibrator::get_var_value(const VarBase * var, const std::vector<RedV
 
 const VariableManager & Calibrator::vm() const { return m_vm; }
 
+VariableManager & Calibrator::vm() { return m_vm; }
+
 }  // namespace smooth::calib

@@ -47,6 +47,9 @@ SolveResult solve(auto && f, auto && x, auto && cb, const SolveOptions & opts = 
   const auto t0                             = std::chrono::high_resolution_clock::now();
   auto iter                                 = 0u;
 
+  // execute callback on initial value
+  std::apply(cb, x);
+
   for (; iter < opts.max_iter && !status.has_value(); ++iter) {
     // evaluate residuals and jacobian
     const auto [r, J] = diff::dr<1, D>(f, x);
@@ -56,8 +59,6 @@ SolveResult solve(auto && f, auto && x, auto && cb, const SolveOptions & opts = 
       fmt::print("Optimizing {} residuals in {} degrees of freedom\n", J.rows(), J.cols());
     }
 
-    // execute callback on current solution
-    std::apply(cb, x);
 
     // diagonal scaling parameters
     static constexpr auto clamper = [](double el) { return std::clamp(el, 1e-6, 1e32); };
@@ -108,6 +109,9 @@ SolveResult solve(auto && f, auto && x, auto && cb, const SolveOptions & opts = 
     // step
     if (r_n == 0 || pred_red <= 0 || take_step) {
       x = xp;
+
+      // execute callback on updated value
+      std::apply(cb, x);
 
       // check for convergence
       if (std::abs(actu_red) < opts.ftol && pred_red < opts.ftol && rho <= 2.) {
