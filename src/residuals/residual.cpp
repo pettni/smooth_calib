@@ -17,74 +17,95 @@ std::pair<double, double> Residual::t_lim() const { return {inf, -inf}; }
 
 std::vector<const VarBase *> Residual::variables() const { return {}; }
 
-void Residual::set_loss(std::unique_ptr<Loss> && rho) { m_loss = std::move(rho); }
-
-void Residual::set_loss_scaling(const double alpha) { m_loss_scaling = alpha; }
-
-std::pair<double, double> Residual::loss_alpha(const double x) const
+void Residual::set_loss_function(std::shared_ptr<Loss> && rho, bool is_coefwise)
 {
-  double drho = 1., d2rho = 0.;  // no-loss values
+  m_loss          = std::move(rho);
+  m_loss_coefwise = is_coefwise;
+}
 
-  if (m_loss) { std::tie(drho, d2rho) = m_loss->derivatives(x / fpow<2>(m_loss_scaling)); }
-  d2rho /= fpow<2>(m_loss_scaling);
-
-  if (x < 0 || drho <= 0) { throw std::runtime_error("Negative number in loss_alpha"); }
-
-  // if (d2rho < 0) {
-  // This follows Ceres, but is stupid since we never apply curvature correction:
-  //  - Inlier : d2rho = 0, so alpha = 0
-  //  - Outlier: d2rho < 0, and we set alpha = 0
-  // return {0., std::sqrt(drho)};
-  // }
-
-  static constexpr double k_eps = std::numeric_limits<double>::epsilon();
-  const double D                = std::max(k_eps, 1. + 2. * x * d2rho / drho);
-  const double alpha            = 1. - sqrt(D);
-
-  return {alpha, std::sqrt(drho)};
+void Residual::set_loss_function(const std::shared_ptr<Loss> & rho, bool is_coefwise)
+{
+  m_loss          = rho;
+  m_loss_coefwise = is_coefwise;
 }
 
 double Residual::loss(const VariableManager & vm) const
 {
   const Eigen::VectorXd r = operator()(vm);
-  const double s2         = fpow<2>(m_loss_scaling);
-  const double z          = r.squaredNorm() / s2;
-  if (m_loss) { return 0.5 * s2 * m_loss->operator()(z); }
-  return 0.5 * s2 * z;
+
+  const auto f_applyloss = [this](double z) {
+    if (m_loss) { z = m_loss->operator()(z); }
+    return z;
+  };
+
+  if (m_loss_coefwise) {
+    return 0.5 * r.cwiseAbs2().unaryExpr(f_applyloss).sum();
+  } else {
+    return 0.5 * f_applyloss(r.squaredNorm());
+  }
 }
 
 Eigen::VectorXd Residual::r_comp(const VariableManager & vm) const
 {
-  const Eigen::VectorXd r       = operator()(vm);
-  const double sq_norm          = r.squaredNorm();
-  const auto [alpha, sqrt_drho] = loss_alpha(sq_norm);
+  if (!m_loss) { return operator()(vm); }
+
+  Eigen::VectorXd r = operator()(vm);
 
   // rtilde = sqrt(rho') / (1 - alpha) * r
-  const double factor = sqrt_drho / (1. - alpha);
-  return factor * r;
+
+  const auto f_multiplier = [this](const double z) -> double {
+    const auto [alpha, sqrt_drho] = m_loss->alpha(z);
+    const double factor           = sqrt_drho / (1. - alpha);
+    return factor;
+  };
+
+  if (m_loss_coefwise) {
+    r.applyOnTheLeft(r.cwiseAbs2().unaryExpr(f_multiplier).asDiagonal());
+  } else {
+    r *= f_multiplier(r.squaredNorm());
+  }
+  return r;
 }
 
 std::vector<Residual::JacobianBlock> Residual::Jblocks_comp(const VariableManager & vm) const
 {
-  const Eigen::VectorXd r       = operator()(vm);
-  const double sq_norm          = r.squaredNorm();
-  const auto [alpha, sqrt_drho] = loss_alpha(sq_norm);
+  if (!m_loss) { return Jblocks(vm); }
+
+  std::vector<JacobianBlock> J = Jblocks(vm);
+  const Eigen::VectorXd r      = operator()(vm);
 
   // Jtilde = sqrt(rho') * (I - alpha r r' / r^2) J
-  std::vector<JacobianBlock> J = Jblocks(vm);
-  if (sq_norm > 0) {
-    const double alpha_sqnorm = alpha / sq_norm;
+
+  const auto f_multiplier = [this](const double z) -> double {
+    const auto [alpha, sqrt_drho] = m_loss->alpha(z);
+    const double factor           = sqrt_drho * (1. - alpha);
+    return factor;
+  };
+
+  if (m_loss_coefwise) {
+    const Eigen::VectorXd factors = r.cwiseAbs2().unaryExpr(f_multiplier);
     for (auto & block : J) {
       const auto row0  = block.row0;
       const auto nrows = block.J.rows();
-      for (auto col = 0; col < block.J.cols(); ++col) {
-        const double tmp = alpha_sqnorm * r.segment(row0, nrows).transpose() * block.J.col(col);
-        block.J.col(col) -= tmp * r.segment(row0, nrows);
+      block.J.applyOnTheLeft(factors.segment(row0, nrows).asDiagonal());
+    }
+  } else {
+    const double sq_norm          = r.squaredNorm();
+    const auto [alpha, sqrt_drho] = m_loss->alpha(sq_norm);
+
+    if (sq_norm > 0) {
+      const double alpha_sqnorm = alpha / sq_norm;
+      for (auto & block : J) {
+        const auto row0  = block.row0;
+        const auto nrows = block.J.rows();
+        for (auto col = 0; col < block.J.cols(); ++col) {
+          const double tmp = alpha_sqnorm * r.segment(row0, nrows).transpose() * block.J.col(col);
+          block.J.col(col) -= tmp * r.segment(row0, nrows);
+        }
       }
     }
+    for (auto & block : J) { block.J *= sqrt_drho; }
   }
-  for (auto & block : J) { block.J *= sqrt_drho; }
-
   return J;
 }
 

@@ -1,10 +1,15 @@
 \documentclass[letterpaper, 12pt]{scrartcl}
-\usepackage{amsmath, amsthm, amssymb, xcolor, booktabs}
+\usepackage{amsmath, amsthm, amssymb, xcolor, booktabs, mathtools}
 \usepackage[colorlinks, linkcolor={blue!50!black}, citecolor={blue!50!black}, urlcolor={red!50!black}]{hyperref}
 
+\usepackage{tikz}
+\usepackage{pgfplots}
 \usepackage{biblatex}
+\usepackage{todonotes}
 % \addbibresource{refs.bib}
 \usepackage{fullpage}
+
+\pgfplotsset{compat=1.18}
 
 \title{\texttt{smooth\_calib}: Multi-Sensor Calibration and Fusion}
 
@@ -20,7 +25,7 @@ Sensor fusion for robotic systems with multiple sensors requires calibrated sens
 \section{Unknowns}
 
 \begin{itemize}
- \item SE3 or SO3 x R3?
+	\item SE3 or SO3 x R3?
 \end{itemize}
 
 \section{Problem Description}
@@ -35,21 +40,21 @@ Sensor data is collection while the robot is moving in the world. Let ${^W}P_B(t
 
 For each sensor type we define measurement functions $h_i$ that model how sensor data depends on the position of the sensor. The sensor calibration problem is then the nonlinear least squares problem
 \begin{equation}
-  \min_{{^W}P_B(t), {^B}P_{S_i}, \Omega_i} \sum_{i = 0}^I \sum_{k=0}^N \left\| \sqrt{I_i} r_{ik} \right\|^2_2,
+	\min_{{^W}P_B(t), {^B}P_{S_i}, \Omega_i} \sum_{i = 0}^I \sum_{k=0}^N \left\| \sqrt{I_i} r_{ik} \right\|^2_2,
 \end{equation}
 where the residual $r_{ik}$ for the $k$th measurement of sensor $i$ is
 \begin{equation}
-  r_{ik} = h_i\left({^W}P_B\left(^{B}\delta_{S_i} + t_{S_i, k}\right); {^B}P_{S_i}, \Omega_i\right),
+	r_{ik} = h_i\left({^W}P_B\left(^{B}\delta_{S_i} + t_{S_i, k}\right); {^B}P_{S_i}, \Omega_i\right),
 \end{equation}
 % x_B = P_BS * x_S
 % t_B = t_BS + t_S
 and
 \begin{itemize}
-  \item $I_i$ is the information matrix of the measurement,
-  \item $t_{S_i, k}$ is the sensor time stamp of the $k$th measurement of sensor $i$,
-  \item $^WP_B(t)$ is the world position of the robot,
-  \item $^B P_S$ is the body pose of sensor $i$,
-  \item $\Omega_i$ are the intrinsic parameters of sensor $i$.
+	\item $I_i$ is the information matrix of the measurement,
+	\item $t_{S_i, k}$ is the sensor time stamp of the $k$th measurement of sensor $i$,
+	\item $^WP_B(t)$ is the world position of the robot,
+	\item $^B P_S$ is the body pose of sensor $i$,
+	\item $\Omega_i$ are the intrinsic parameters of sensor $i$.
 \end{itemize}
 Since the position is time-dependent it also defines velocity $\mathbf{v}_B(t)$ and acceleration $\mathbf{a}_B(t)$.
 
@@ -57,17 +62,17 @@ Since the position is time-dependent it also defines velocity $\mathbf{v}_B(t)$ 
 
 The body velocity $v_B(t)$ and body acceleration $a_B(t)$ are the first two derivatives of the pose of the robot in the world:
 \begin{equation}
-  \begin{aligned}
-    v_B(t) = \mathrm{d}^r \left( {^W}P_B(t) \right) _t \\
-    a_B(t) = \mathrm{d}^{2r} \left( {^W}P_B(t) \right) _{tt} \\
-  \end{aligned}
+	\begin{aligned}
+		v_B(t) = \mathrm{d}^r \left( {^W}P_B(t) \right) _t       \\
+		a_B(t) = \mathrm{d}^{2r} \left( {^W}P_B(t) \right) _{tt} \\
+	\end{aligned}
 \end{equation}
 Let ${^A}\textbf{Ad}_B$ denote the Adjoint transform from frame $B$ to frame $A$, i.e. ${^A} \textbf{Ad}_B = \textbf{Ad}_{^A P_B}$. The  Adjoint transforms velocities and accelerations between frames as
 \begin{equation}
-  \begin{aligned}
-    v_A = {^A} \mathbf{Ad}_B \; v_B,  \\
-    a_A = {^A} \mathbf{Ad}_B \; a_B.
-  \end{aligned}
+	\begin{aligned}
+		v_A = {^A} \mathbf{Ad}_B \; v_B, \\
+		a_A = {^A} \mathbf{Ad}_B \; a_B.
+	\end{aligned}
 \end{equation}
 
 \subsection{IMU (Gyro + Accelerometer) (absolute)}
@@ -75,74 +80,71 @@ Let ${^A}\textbf{Ad}_B$ denote the Adjoint transform from frame $B$ to frame $A$
 \paragraph{Intrinsic Parameters.} IMU intrinsics are captured by an imperfection model that captures scaling, cross-sensitivity, and bias.
 $$
 	\underbrace{\begin{bmatrix} x \\ y \\ z \end{bmatrix}}_{\text{sensor output}}
-	 =
+	=
 	\underbrace{\begin{bmatrix} s_x & & \\ & s_y & \\ & & s_z \end{bmatrix}}_{\text{scale}}
 	\underbrace{\begin{bmatrix} 1 & \alpha_1 & \alpha_2 \\ \alpha_3 & 1 & \alpha_4 \\ \alpha_5 & \alpha_6 & 1 \end{bmatrix}}_{\text{cross-sensitivity}}
 	\left(
 	\underbrace{\begin{bmatrix} \tilde x \\ \tilde y \\ \tilde z \end{bmatrix}}_{\text{ideal output}}
-	 + \underbrace{\begin{bmatrix} b_ x \\ b_ y \\ b_ z \end{bmatrix}}_{\text{bias}}
+	+ \underbrace{\begin{bmatrix} b_ x \\ b_ y \\ b_ z \end{bmatrix}}_{\text{bias}}
 	\right).
 $$
 
 \paragraph{Measurements.}
 The gyro measures angular velocity, and the accelerometer measures linear acceleration (including due to gravity). Applying the imperfection model gives the measurement functions
 $$
-\begin{aligned}
-	h_{\text{gyro}}(t) &= \left[ v_S(t) \right]_{RPY},   \\
-	h_{\text{accel}}(t) &= \left[ a_S(t) \right]_{xyz} + R_{SB} R_{BW} \begin{bmatrix} 0 \\ 0 \\ g \end{bmatrix}.
-\end{aligned}
+	\begin{aligned}
+		h_{\text{gyro}}(t)  & = \left[ v_S(t) \right]_{RPY},                                                                         \\
+		h_{\text{accel}}(t) & = \left[ a_S(t) \right]_{xyz} + R_{SB} R_{BW} \begin{bmatrix} 0 \\ 0 \\ g \end{bmatrix}.
+	\end{aligned}
 $$
 
 This model is applied to both the ideal gyro and accelerometer measurements. Thus the IMU residuals are:
 $$
-\begin{aligned}
-  h_{\text{gyro}}\left(t, {^B} P_{S_i}\right) &=
-  \begin{bmatrix} s_x & & \\ & s_y & \\ & & s_z \end{bmatrix}
-	\begin{bmatrix} 1 & \alpha_1 & \alpha_2 \\ \alpha_3 & 1 & \alpha_4 \\ \alpha_5 & \alpha_6 & 1 \end{bmatrix}
-	\left(
-    \left[ {^{S_i}}\textbf{Ad}_{B} v_B(t) \right]_{RPY}
-	 + \begin{bmatrix} b_ x \\ b_ y \\ b_ z \end{bmatrix}
-	\right),  \\
-  h_{\text{acc}}\left(t, {^B} P_{S_i}\right) &=
-  \begin{bmatrix} s_x & & \\ & s_y & \\ & & s_z \end{bmatrix}
-	\begin{bmatrix} 1 & \alpha_1 & \alpha_2 \\ \alpha_3 & 1 & \alpha_4 \\ \alpha_5 & \alpha_6 & 1 \end{bmatrix}
-	\left(
-    \left[ {^{S_i}}\textbf{Ad}_{B} a_B(t) \right]_{xyz} + R_{SB} R_{BW} \begin{bmatrix} 0 \\ 0 \\ g \end{bmatrix}
-	 + \begin{bmatrix} b_ x \\ b_ y \\ b_ z \end{bmatrix}
-	\right).
-\end{aligned}
+	\begin{aligned}
+		h_{\text{gyro}}\left(t, {^B} P_{S_i}\right) & =
+		\begin{bmatrix} s_x & & \\ & s_y & \\ & & s_z \end{bmatrix}
+		\begin{bmatrix} 1 & \alpha_1 & \alpha_2 \\ \alpha_3 & 1 & \alpha_4 \\ \alpha_5 & \alpha_6 & 1 \end{bmatrix}
+		\left(
+		\left[ {^{S_i}}\textbf{Ad}_{B} v_B(t) \right]_{RPY}
+		+ \begin{bmatrix} b_ x \\ b_ y \\ b_ z \end{bmatrix}
+		\right),                                        \\
+		h_{\text{acc}}\left(t, {^B} P_{S_i}\right)  & =
+		\begin{bmatrix} s_x & & \\ & s_y & \\ & & s_z \end{bmatrix}
+		\begin{bmatrix} 1 & \alpha_1 & \alpha_2 \\ \alpha_3 & 1 & \alpha_4 \\ \alpha_5 & \alpha_6 & 1 \end{bmatrix}
+		\left(
+		\left[ {^{S_i}}\textbf{Ad}_{B} a_B(t) \right]_{xyz} + R_{SB} R_{BW} \begin{bmatrix} 0 \\ 0 \\ g \end{bmatrix}
+		+ \begin{bmatrix} b_ x \\ b_ y \\ b_ z \end{bmatrix}
+		\right).
+	\end{aligned}
 $$
-
 
 \subsection{Dynamics (absolute)}
 
 Consider a model for world motion:
 \begin{equation}
-  \begin{aligned}
-    \mathrm{d}^r \left({^W}P_B(t)\right)_t &= v_B(t), \\
-    \frac{\mathrm{d}}{\mathrm{d}t} v_B(t) &= f\left(^W P_B(t), v_B(t), \Omega\right),
-  \end{aligned}
+	\begin{aligned}
+		\mathrm{d}^r \left({^W}P_B(t)\right)_t & = v_B(t),                                  \\
+		\frac{\mathrm{d}}{\mathrm{d}t} v_B(t)  & = f\left(^W P_B(t), v_B(t), \Omega\right),
+	\end{aligned}
 \end{equation}
 where $\Omega$ are the model intrinsics.
 
 The sensor model for acceleration is then
 \begin{equation}
-  h_{dyn}(t) = f\left(^W P_B(t), v_B(t), \Omega\right).
+	h_{dyn}(t) = f\left(^W P_B(t), v_B(t), \Omega\right).
 \end{equation}
 This type of measurement is special since there is no extrinsic calibration---the body frame is the center of body motion.
-
 
 \subsection{Camera}
 
 Camera projection model. Let $\mathbf{x}_S = \begin{bmatrix} x \\ y \\ z \end{bmatrix}$ be the location of a landmark in the camera frame. It corresponds to the ray
 \begin{equation}
-  \tilde {\mathbf{x}} = \begin{bmatrix} \tilde x \\ \tilde y \\ 1 \end{bmatrix} = \begin{bmatrix}
-    \frac{x}{z} \\
-    \frac{y}{z} \\
-    1
-  \end{bmatrix}.
+	\tilde {\mathbf{x}} = \begin{bmatrix} \tilde x \\ \tilde y \\ 1 \end{bmatrix} = \begin{bmatrix}
+		\frac{x}{z} \\
+		\frac{y}{z} \\
+		1
+	\end{bmatrix}.
 \end{equation}
-
 
 \subsubsection{Option A: Optical flow (absolute)}
 \paragraph{Intrinsic Model}
@@ -153,20 +155,19 @@ Calculate sparse optical flow (xpix/s, ypix/s) at points in image (for instance 
 
 Feature detection + matching across frames. Add relative factors that represent reprojection error using a given camera model.
 
-
 \subsection{Lidar}
 
 The lidar returns stamped 3D measurements $(t_{S}^k, \mathbf{x}_{S}^k)_{k = 1}^K$. Transform those into the sensor frame to get the accumulated point cloud
 \begin{equation}
-  \left\{ {^W}P_B\left({^B}\delta_{S} + t_k\right) {^B} P_S \; \mathbf{x}_{S}^k \right\}.
+	\left\{ {^W}P_B\left({^B}\delta_{S} + t_k\right) {^B} P_S \; \mathbf{x}_{S}^k \right\}.
 \end{equation}
 Each point depends on the world position as well as on the extrinsic calibration parameters.
 
 Next compute the normal distribution transform of this point cloud. The measurements are taken as the \textbf{smallest eigenvalue of the variance of the normal distribution transform} evaluated at a uniform 3D grid (or maybe at each point). That's a pretty complicated function to differentiate.
 
 \begin{itemize}
-  \item Smallest eigenvalue of variance in world frame, evaluated on uniform grid
-  \item Smallest eigenvalue of variance in world frame, evaluated at each sample
+	\item Smallest eigenvalue of variance in world frame, evaluated on uniform grid
+	\item Smallest eigenvalue of variance in world frame, evaluated at each sample
 \end{itemize}
 
 The smallest eigenvalue should be close to zero since the lidar can not see through objects.
@@ -178,11 +179,11 @@ Approach: structure lib w/ class hierarchy.
 \subsection{Implement Sensor Models}
 
 \begin{enumerate}
-  \item Sensor base class (intrinsics, diff-able measurment function)
-  \item IMU
-  \item Bicycle Dynamical Model
-  \item Camera optical flow
-  \item Lidar w/ fixed objects
+	\item Sensor base class (intrinsics, diff-able measurment function)
+	\item IMU
+	\item Bicycle Dynamical Model
+	\item Camera optical flow
+	\item Lidar w/ fixed objects
 \end{enumerate}
 
 \subsection{Example that samples sensor models}
@@ -190,15 +191,203 @@ Approach: structure lib w/ class hierarchy.
 \subsection{Optimization Problem}
 
 \begin{enumerate}
-  \item Measurement base class (must def. dependente parameters)
-  \item World B-spline with sparsity structure functions
-  \item Facilitate adding factors
-  \item Sparsity
-  \item Nasty: Sparsity structure may change between iterations (time offsets, lidar)
-    \begin{itemize}
-      \item Custom solver
-      \item Ceres solver 1-step at a time
-    \end{itemize}
+	\item Measurement base class (must def. dependente parameters)
+	\item World B-spline with sparsity structure functions
+	\item Facilitate adding factors
+	\item Sparsity
+	\item Nasty: Sparsity structure may change between iterations (time offsets, lidar)
+	      \begin{itemize}
+		      \item Custom solver
+		      \item Ceres solver 1-step at a time
+	      \end{itemize}
 \end{enumerate}
+
+\section{Sparse Nonlinear Least Squares}
+
+A typical least squares problem is
+\begin{equation}
+	\min_{x} \left\| r(x) \right\|_2^2 = \min_{x}  r(x)^T r(x).
+\end{equation}
+A first-order expansion of the residual around $x = \bar x$ in $\epsilon = x - \bar x$ is
+\begin{equation}
+	\| r(x) \|^2_2 \approx  \| r(\bar x) + J(\bar x) \epsilon \|_2^2 = \bar r(\bar x)^T r(\bar x) + 2 r(\bar x)^T J(\bar x) \epsilon + \epsilon^T J(\bar x)^T J(\bar x) \epsilon.
+\end{equation}
+First-order methods only use $r(x)$ and $J(x)$ to optimize, so if two problems ``look the same'' in this first-order expansion a first-order methods will converge to the same value for both problems.
+
+This can be leveraged to solve robustified nonlinear least squares as a regular least squares problem.
+
+\subsection{Outer robustification}
+\label{ssec:outer_robustification}
+
+Let the robustified problem be
+\begin{equation}
+	\label{eq:robust_obj1}
+	\min_x \rho \left( \left\| r(x) \right\|^2_2 \right)
+\end{equation}
+for some function $\rho$. Assuming that the second derivative of $r$ is zero, the first two derivatives of \eqref{eq:robust_obj1} are
+\begin{equation}
+	\begin{aligned}
+		\frac{\mathrm{d}}{\mathrm{d}x} \rho \left( \left\| r(x) \right\|^2_2 \right)     & = 2 \rho' r(x)^T J(x),                             \\
+		\frac{\mathrm{d^2}}{\mathrm{d}x^2} \rho \left( \left\| r(x) \right\|^2_2 \right) & = 2 \rho' J(x)^T J(x) + 4 J(x)^T r(x) r(x)^T J(x).
+	\end{aligned}
+\end{equation}
+Taylor expanding \eqref{eq:robust_obj1} at $x = \bar x$ thus gives, using $\rho' \coloneqq \left. \frac{d}{dy} \rho(x) \right|_{y = \| r(x) \|^2_2}$,
+\begin{equation*}
+	\rho \left( \left\| r(\bar x + \epsilon) \right\|_2^2 \right) \approx \rho \left( \left\| r(\bar x) \right\|_2^2 \right) + 2 \rho' r(\bar x)^T J(\bar x) \epsilon +  \epsilon^T \left(\rho' J(\bar x)^T J(\bar x) + 2 \rho'' J(\bar x)^T r(\bar x) r(\bar x)^T J(\bar x) \right) \epsilon.
+\end{equation*}
+By matching the terms in the expansion it follows that for \eqref{eq:robust_obj1} we should use a modified residual $\tilde r$ and modified Jacobian $\tilde J$ s.t.
+\begin{equation}
+	\begin{aligned}
+		\tilde r^T \tilde J & = \rho' r^T J,                        \\
+		\tilde J^T \tilde J & = \rho' J^T J + 2 \rho'' J^T r r^T J.
+	\end{aligned}
+\end{equation}
+This is achieved by
+\begin{equation}
+	\label{eq:robust_adjustment}
+	\begin{aligned}
+		\tilde r & = \frac{\sqrt{\rho'}} { 1 - \alpha } r,                           \\
+		\tilde J & = \sqrt{\rho'} \left( I - \alpha \frac{r r^T}{\|r \|^2}\right) J,
+	\end{aligned}
+\end{equation}
+for $\alpha$ such that
+\begin{equation}
+	\alpha^2 - 2 \alpha - 2 \frac{\rho''}{\rho'} \| r \|^2 = 0.
+\end{equation}
+
+\subsection{Inner robustification}
+
+Let the robustified problem be
+\begin{equation}
+	\label{eq:robust_obj2}
+	\min_x \left\| \zeta \left( r(x) \right) \right\|^2_2
+\end{equation}
+for some function $\zeta$ evaluated component-wise.
+Let $\rho$ be such that $\rho(x) = \zeta\left(\sqrt{x}\right)^2$, then $\rho(x^2) = \zeta(x)^2$ and
+\begin{equation}
+	\left\| \zeta \left( r(x) \right) \right\|^2_2 = \sum_i \zeta(r_i(x))^2 = \sum_i \rho\left(r_i(x)^2\right).
+\end{equation}
+This is a component-wise expression of \eqref{eq:robust_obj1}, and since each residual is one-dimensional \eqref{eq:robust_adjustment} simplifies to
+\begin{equation}
+	\begin{aligned}
+		\tilde r_i        & = \frac{\sqrt{\rho'}}{1 - \alpha} r_i,               \\
+		\tilde J_{i\cdot} & = \sqrt{\rho'} \left( 1 - \alpha \right) J_{i\cdot},
+	\end{aligned}
+\end{equation}
+for $\alpha$ such that
+\begin{equation}
+	\alpha^2 - 2 \alpha - 2 \frac{\rho''}{\rho'} r_i^2 = 0.
+\end{equation}
+
+\subsection{Robust losses}
+
+Inner-outer conversions are obtained via
+\begin{equation}
+	\begin{aligned}
+		\zeta(x) = \sqrt{\rho(x^2)},                       \\
+		\rho(x) = \zeta(\sqrt{x})^2,                       \\
+		l(x) = \frac{\rho(x^2)}{2} = \frac{\zeta(x)^2}{2}, \\
+	\end{aligned}
+\end{equation}
+
+\begin{itemize}
+	\item L2 loss
+	      \begin{itemize}
+		      \item Outer formula: $\rho(x) = x$
+		      \item Inner formula: $\zeta(x) = x$
+		      \item Loss: $l(x) = \frac{x^2}{2}$
+	      \end{itemize}
+	\item Soft L1 loss
+	      \begin{itemize}
+		      \item Outer formula: $\rho(x) = 2 (\sqrt{1+x} - 1)$
+		      \item Inner formula: $\zeta(x) = \sqrt{2 (\sqrt{1 + x^2} - 1)}$
+		      \item Loss: $l(x) = \sqrt{1 + x^2} - 1$
+	      \end{itemize}
+	\item Truncated L2 loss
+	      \begin{itemize}
+		      \item Outer formula: $\rho(x) = \min(x, 1)$
+		      \item Inner formula: $\zeta(x) = \min(x, 1)$
+		      \item Loss: $l(x) = \frac{1}{2} \min(x^2, 1)$
+	      \end{itemize}
+	\item Huber loss
+	      \begin{itemize}
+		      \item Outer formula: $\rho(x) = \begin{cases}
+				            x              & \text{if} \; x \leq 1 \\
+				            2 \sqrt{x} - 1 & \text{otherwise}      \\
+			            \end{cases}$
+		      \item Inner formula: $\zeta(x) = \begin{cases}
+				            x              & \text{if} \; x \leq 1 \\
+				            \sqrt{2 x - 1} & \text{otherwise}      \\
+			            \end{cases}$
+		      \item Loss: $l(x) = \begin{cases}
+				            x^2/2           & \text{if} \; x \leq 1 \\
+				            x - \frac{1}{2} & \text{otherwise}      \\
+			            \end{cases}$
+	      \end{itemize}
+	\item Cauchy loss
+	      \begin{itemize}
+		      \item Outer formula: $\rho(x) = \log\left( 1 + x \right)$
+		      \item Inner formula: $\zeta(x) = \sqrt{\log \left( 1 + x^2 \right)}$
+		      \item Loss: $l(x) = \frac{\log(1 + x^2)}{2}$
+	      \end{itemize}
+	\item German-McClure loss
+	      \begin{itemize}
+		      \item Outer formula: $\rho(x) = \frac{x}{1 + x}$
+		      \item Inner formula: $\zeta(x) = \sqrt{\frac{x^2}{1 + x^2}}$
+		      \item Loss: $l(x) = \frac{1}{2} \frac{x^2}{1 + x^2}$
+	      \end{itemize}
+	\item Tukey loss
+	      \begin{itemize}
+		      \item Outer formula: $\rho(x) = \begin{cases}
+				            \frac{1}{3} \left(1 - \left(1 - x\right)^3\right) & \text{if} \; x \leq 1, \\
+				            \frac{1}{3}                                       & \text{otherwise}.
+			            \end{cases}$
+		      \item Inner formula: $\zeta(x) = \begin{cases}
+				            \frac{1}{3}\sqrt{1 - (1 - x^2)^3} & \text{if} \; x \leq 1, \\
+				            \frac{1}{3}                       & \text{otherwise}.
+			            \end{cases} $
+		      \item Loss: $\zeta(x) = \begin{cases}
+				            \frac{1}{6} \left(1 - (1 - x^2)^3\right) & \text{if} \; x \leq 1, \\
+				            \frac{1}{6}                              & \text{otherwise}.
+			            \end{cases} $
+	      \end{itemize}
+\end{itemize}
+
+\begin{figure}
+	\begin{center}
+		\begin{tikzpicture}
+			\begin{axis}[
+					cycle list name=color list,
+					domain=0:5,
+					line width=2,
+					no marks,
+					samples=201,
+					height=0.6\columnwidth,
+					legend pos=north west,
+					width=0.8\columnwidth,
+					xlabel={Residual value $x$},
+					xmax=5,
+					xmin=0,
+					ylabel={Double loss value $2 l(x)$},
+					ymax=8,
+					ymin=0,
+				]
+				\addplot {x^2};
+				\addlegendentry{L2};
+				\addplot {sqrt(1 + x^2) - 1};
+				\addlegendentry{Soft L1};
+				\addplot {(x <= 1) * x^2 + (x > 1) * (2 * x-1)};
+				\addlegendentry{Huber};
+				\addplot {ln(1 + x^2)};
+				\addlegendentry{Cauchy};
+				\addplot {x^2 / ((1 + x^2)};
+				\addlegendentry{German-McClure};
+				\addplot {(x <= 1) * (1 - (1 - x^2)^3) / 3 + (x > 1) / 3};
+				\addlegendentry{Tukey};
+			\end{axis}
+		\end{tikzpicture}
+	\end{center}
+	\caption{Loss functions.}
+\end{figure}
 
 \end{document}

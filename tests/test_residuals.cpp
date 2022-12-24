@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 #include <smooth/calib/calibrator.hpp>
 #include <smooth/calib/losses/huber.hpp>
+#include <smooth/calib/losses/square.hpp>
 #include <smooth/calib/residuals/measurements/acceleration.hpp>
 #include <smooth/calib/residuals/measurements/dynamics_measurement.hpp>
 #include <smooth/calib/residuals/measurements/landmark_pixel.hpp>
@@ -76,6 +77,21 @@ TEST_P(ResidualTest, Value)
   }
 }
 
+/// @brief Check that coefficient-wise loss is the same for no loss function
+TEST_P(ResidualTest, CoefWise)
+{
+  auto residual = std::get<0>(GetParam());
+
+  for (auto i = 0u; i < 5; ++i) {
+    randomize();
+    const auto lval1 = (*cal).loss(xs);
+    residual->set_loss_function(std::make_shared<SquareLoss>(1.), true);
+    const auto lval2 = (*cal).loss(xs);
+    residual->set_loss_function(nullptr);
+    ASSERT_DOUBLE_EQ(lval1, lval2);
+  }
+}
+
 /// @brief Check derivative of residual by comparing with numerical derivative
 TEST_P(ResidualTest, Derivative)
 {
@@ -95,10 +111,9 @@ TEST_P(ResidualTest, HuberLoss)
   static constexpr double scaling = 1.5;
 
   auto residual = std::get<0>(GetParam());
-  residual->set_loss(std::make_unique<HuberLoss>());
-  residual->set_loss_scaling(scaling);
+  residual->set_loss_function(std::make_unique<HuberLoss>(scaling));
 
-  for (auto i = 0u; i < 15; ++i) {
+  for (auto i = 0u; i < 5; ++i) {
     randomize();
 
     const auto f_diff      = [&](const auto & var) { return cal->loss(var); };
@@ -111,8 +126,31 @@ TEST_P(ResidualTest, HuberLoss)
     ASSERT_TRUE((rtilde.transpose() * Jtilde).isApprox(J_num, 1e-4));
   }
 
-  residual->set_loss(nullptr);
-  residual->set_loss_scaling(1.0);
+  residual->set_loss_function(nullptr);
+}
+
+TEST_P(ResidualTest, HuberLossCoefWise)
+{
+  using namespace smooth;
+  static constexpr double scaling = 1.5;
+
+  auto residual = std::get<0>(GetParam());
+  residual->set_loss_function(std::make_shared<HuberLoss>(scaling), true);
+
+  for (auto i = 0u; i < 5; ++i) {
+    randomize();
+
+    const auto f_diff      = [&](const auto & var) { return cal->loss(var); };
+    const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(f_diff, wrt(xs));
+
+    const Eigen::VectorXd rtilde(cal->operator()(xs));
+    const Eigen::MatrixXd Jtilde(cal->jacobian(xs));
+
+    // expect derivative of 0.5 rho(r'r)  to be rtilde' Jtilde
+    ASSERT_TRUE((rtilde.transpose() * Jtilde).isApprox(J_num, 1e-4));
+  }
+
+  residual->set_loss_function(nullptr);
 }
 
 /// @brief Generate residuals for testing

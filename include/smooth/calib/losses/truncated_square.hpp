@@ -11,16 +11,20 @@ namespace smooth::calib {
  *
  * Defined as
  * \f[
- *  \rho(x) = \begin{cases}
- *    x    & x \leq 1.
- *    1    & x > 1.
+ *  \rho(x) =
+ *    \begin{cases}
+ *      x    & x \leq 1.
+ *      1    & x > 1.
+ *    \end{cases}
  * \f]
  */
 class TruncatedSquareLoss : public Loss
 {
 public:
-  double operator()(const double x) override;
-  std::pair<double, double> derivatives(const double x) override;
+  TruncatedSquareLoss(double scaling = 1.);
+
+protected:
+  std::array<double, 3> eval(const double x) const override;
 };
 
 }  // namespace smooth::calib

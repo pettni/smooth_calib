@@ -19,8 +19,10 @@ namespace smooth::calib {
 class HuberLoss : public Loss
 {
 public:
-  double operator()(const double x) override;
-  std::pair<double, double> derivatives(const double x) override;
+  HuberLoss(double scaling = 1.);
+
+protected:
+  std::array<double, 3> eval(const double x) const override;
 };
 
 }  // namespace smooth::calib

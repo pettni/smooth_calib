@@ -96,28 +96,35 @@ public:
    * @brief Set loss function.
    *
    * @param rho loss function (nullptr corresponds to square loss).
+   * @param is_coefwise use coefficient-wise loss
    *
    * rho defines a function \f$ \rho(x) \f$ s.t. the loss is
    * \f[
    *   l(x) = (1/2) \rho \left( r^T(x) r(x) \right)
    * \f]
+   * or, in the coefficient-wise case,
+   * \f[
+   *   l(x) = \frac{1}{2} a^2 \sum_i \rho \left( r_i^2 / a^2 \right)
+   * \f]
    */
-  void set_loss(std::unique_ptr<Loss> && rho = nullptr);
+  void set_loss_function(const std::shared_ptr<Loss> & rho = nullptr, bool is_coefwise = false);
 
   /**
-   * @brief Set loss scaling.
-   *
-   * Scales the loss s.t.
-   * \f[
-   *   l(x) = (1/2) a^2 \rho \left( r^T(x) r(x) / a^2 \right)
-   * \f]
-   *
-   * A larger value of alpha expands the inlier region where the loss is square.
+   * @brief Set loss function (rvalue version).
    */
-  void set_loss_scaling(const double alpha = 1);
+  void set_loss_function(std::shared_ptr<Loss> && rho, bool is_coefwise = false);
 
   /**
    * Residual loss value.
+   *
+   * If the loss is not coefficient-wise, it is
+   * \f[
+   *   l(x) = \frac{1}{2} a^2 \rho \left( r^T(x) r(x) / a^2 \right)
+   * \f]
+   * for a coefficient-wise loss, it is
+   * \f[
+   *   l(x) = \frac{1}{2} a^2 \sum_i \rho \left( r_i^2 / a^2 \right)
+   * \f]
    */
   double loss(const VariableManager & vm) const;
 
@@ -153,40 +160,8 @@ protected:
   Residual();
 
 private:
-  /**
-   * @brief Calculate {alpha, sqrt(drho)} associated with effective squared error.
-   *
-   * The robustified loss is
-   * \f[
-   *  l(x) = (1/2) \rho \left( r(x)^T r(x) \right).
-   * \f]
-   *
-   * We want to find \f$ \tilde r \f$ and \f$ \tilde J \f$ s.t.
-   * \f[
-   *   l(x) \approx \left\| \tilde r + \tilde J x \right\|^2,
-   * \f]
-   * because then we can apply regular least squares methods to the adjusted
-   * residual and jacobian \f$ (\tilde r, \tilde J) \f$.
-   *
-   * It can be shown that
-   * \f[
-   *   \tilde r = \sqrt{\rho'}{1 - \alpha} r,  \\
-   *   \tilde J = \sqrt(\rho') \left( I - \alpha \frac{r'r}{\| r \|^2} \right) J,
-   * \f]
-   * where \f$ \alpha \f$ solves
-   * \f[
-   *  \alpha^2 - 2 \alpha - 2 \frac{\rho''}{\rho'} \| r \|^2,
-   * \f]
-   * satisfies the desired properties.
-   *
-   * There are two kinds of updates involved:
-   *  - \f$ \sqrt{\rho} \f$ is a re-weighting of the residual.
-   *  - \f$ -\alpha \frac{r'r}{\|r\|^2} \f$ is a rank-1 Jacobian update.
-   */
-  std::pair<double, double> loss_alpha(const double x) const;
-
-  std::unique_ptr<Loss> m_loss{};
-  double m_loss_scaling{1.};
+  std::shared_ptr<Loss> m_loss{nullptr};
+  bool m_loss_coefwise{false};
 };
 
 }  // namespace smooth::calib

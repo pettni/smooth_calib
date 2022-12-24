@@ -4,18 +4,23 @@
 
 namespace smooth::calib {
 
-double TruncatedSquareLoss::operator()(const double x)
+TruncatedSquareLoss::TruncatedSquareLoss(double scaling) : Loss(scaling) {}
+
+std::array<double, 3> TruncatedSquareLoss::eval(const double x) const
 {
-  if (x <= 1) { return x; }
+  if (x <= 1) {
+    return {
+      x,
+      1.,
+      0.,
+    };
+  }
 
-  return 1.;
-}
-
-std::pair<double, double> TruncatedSquareLoss::derivatives(const double x)
-{
-  if (x <= 1) { return {1., 0.}; }
-
-  return {0., 0.};
+  return {
+    1.,
+    0.,
+    0.,
+  };
 }
 
 }  // namespace smooth::calib

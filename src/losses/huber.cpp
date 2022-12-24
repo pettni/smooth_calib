@@ -6,19 +6,24 @@
 
 namespace smooth::calib {
 
-double HuberLoss::operator()(const double x)
-{
-  if (x <= 1) { return x; }
+HuberLoss::HuberLoss(double scaling) : Loss(scaling) {}
 
-  return 2. * std::sqrt(x) - 1.;
-}
-
-std::pair<double, double> HuberLoss::derivatives(const double x)
+std::array<double, 3> HuberLoss::eval(const double x) const
 {
-  if (x <= 1) { return {1., 0.}; }
+  if (x <= 1) {
+    return {
+      x,
+      1.,
+      0.,
+    };
+  }
 
   const double sqrt_x = std::sqrt(x);
-  return {1. / sqrt_x, -0.5 / (x * sqrt_x)};
+  return {
+    2. * sqrt_x - 1.,
+    1. / sqrt_x,
+    -0.5 / (x * sqrt_x),
+  };
 }
 
 }  // namespace smooth::calib

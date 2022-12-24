@@ -18,6 +18,7 @@ find_package(nav_msgs CONFIG REQUIRED)
 find_package(rosbag2_cpp CONFIG REQUIRED)
 find_package(sensor_msgs CONFIG REQUIRED)
 find_package(smooth CONFIG REQUIRED)
+find_package(spdlog CONFIG REQUIRED)
 find_package(yaml-cpp CONFIG REQUIRED)
 
 find_package(Python REQUIRED COMPONENTS Development)
@@ -44,8 +45,12 @@ add_library(calib SHARED
   src/industrial_park.cpp
   src/losses/huber.cpp
   src/losses/loss.cpp
+  src/losses/cauchy.cpp
+  src/losses/german_mcclure.cpp
+  src/losses/soft_l1.cpp
   src/losses/square.cpp
   src/losses/truncated_square.cpp
+  src/losses/tukey.cpp
   src/math/savitzky_golay.cpp
   src/math/utils.cpp
   src/residuals/measurements/acceleration.cpp
@@ -91,9 +96,9 @@ PRIVATE
   geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
   nanoflann::nanoflann
   nav_msgs::nav_msgs__rosidl_typesupport_cpp
-  nav_msgs::nav_msgs__rosidl_typesupport_cpp
   rosbag2_cpp::rosbag2_cpp
   sensor_msgs::sensor_msgs__rosidl_typesupport_cpp
+  spdlog::spdlog
   third_party_libs
 )
 target_compile_options(calib

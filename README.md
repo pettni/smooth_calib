@@ -75,6 +75,7 @@ ROADMAP
 
 FEATURES
   - [x] Robust loss function
+    - [x] Coefficient-wise robustification
   - [ ] Vision frontend
     - AKAZE features?
     - Shi-Tomasi?

@@ -4,8 +4,15 @@
 
 namespace smooth::calib {
 
-double SquareLoss::operator()(double x) { return x; }
+SquareLoss::SquareLoss(double scaling) : Loss(scaling) {}
 
-std::pair<double, double> SquareLoss::derivatives(double) { return {1., 0.}; }
+std::array<double, 3> SquareLoss::eval(const double x) const
+{
+  return {
+    x,
+    1.,
+    0.,
+  };
+}
 
 }  // namespace smooth::calib

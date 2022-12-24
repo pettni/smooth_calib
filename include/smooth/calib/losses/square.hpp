@@ -12,8 +12,10 @@ namespace smooth::calib {
 class SquareLoss : public Loss
 {
 public:
-  double operator()(const double x) override;
-  std::pair<double, double> derivatives(const double x) override;
+  SquareLoss(double scaling = 1.);
+
+protected:
+  std::array<double, 3> eval(const double x) const override;
 };
 
 }  // namespace smooth::calib
