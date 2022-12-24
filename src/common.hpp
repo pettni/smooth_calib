@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <Eigen/Dense>
 #include <smooth/polynomial/basis.hpp>
 
 #include "smooth/calib/definitions.hpp"

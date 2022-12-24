@@ -48,7 +48,7 @@ inline RedVarVariant full_to_red(const VarVariant & full_val, const Eigen::Vecto
           throw std::runtime_error("Invalid param of SE3");
         }
       },
-      [&](const VecXd & x) -> RedVarVariant {
+      [&](const RnType auto & x) -> RedVarVariant {
         VecXd var_red(dof);
         for (auto i = 0u; i < dof; ++i) { var_red(i) = x(I(i)); }
         return var_red;
@@ -81,7 +81,7 @@ inline void red_to_full(VarVariant & full_val, const RedVarVariant & redu_val, c
           throw std::runtime_error("Invalid param of SE3");
         }
       },
-      [&](VecXd & x) {
+      [&](RnType auto & x) {
         const auto & var_red = std::get<VecXd>(redu_val);
         for (auto i = 0u; i < dof; ++i) { x(I(i)) = var_red(i); }
       },

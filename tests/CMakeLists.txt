@@ -79,5 +79,9 @@ target_link_libraries(test_ndt PRIVATE TestConfig Open3D::Open3D)
 gtest_discover_tests(test_ndt)
 
 add_executable(test_loss test_loss.cpp)
-target_link_libraries(test_loss PRIVATE TestConfig Open3D::Open3D)
+target_link_libraries(test_loss PRIVATE TestConfig)
 gtest_discover_tests(test_loss)
+
+add_executable(test_spline_var test_spline_var.cpp)
+target_link_libraries(test_spline_var PRIVATE TestConfig)
+gtest_discover_tests(test_spline_var)

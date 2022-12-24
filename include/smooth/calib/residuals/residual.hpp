@@ -64,13 +64,6 @@ public:
   virtual Eigen::Index n_y() const = 0;
 
   /**
-   * @brief Smallest and largest time that Residual needs kinematics information.
-   *
-   * Returns {inf, -inf} if kinematics information is not needed.
-   */
-  virtual std::pair<double, double> t_lim() const;
-
-  /**
    * @brief Report all variables that are required to calculate Residual.
    *
    * It is the responsability of the optimizer to add all of those variables to the VariableManager

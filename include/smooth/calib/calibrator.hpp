@@ -9,10 +9,21 @@
 #include <smooth/manifolds/vector.hpp>
 
 #include "residuals/residual.hpp"
+#include "spline_var.hpp"
 #include "types.hpp"
 #include "variable_manager.hpp"
 
 namespace smooth::calib {
+
+/**
+ * @breif Create a single SplineVar and use it for all KinematicResidual's.
+ */
+std::shared_ptr<SplineVar<SE3d, 3>> create_and_set_trajectory_var(
+  const std::vector<std::shared_ptr<Residual>> & residuals,
+  double dt                                        = 1.,
+  const std::function<SE3d(double)> & motion_prior = identity_motion,
+  bool fix_initial_translation                     = false,
+  bool fix_initial_orientation                     = false);
 
 /**
  * @brief Calibration of sensors and extra variables.
@@ -25,9 +36,6 @@ public:
    */
   struct Config
   {
-    /// @brief Spacing between spline knot points.
-    VariableManager::Config variable_manager{};
-
     /// @brief Factory returning default-constructed Config.
     static Config Default() { return Config{}; }
   };
@@ -36,25 +44,17 @@ public:
    * @brief Construct calibrator from residuals.
    *
    * @param residuals all residuals to calibrate.
-   * @param motion_prior initial guess for system trajectory.
    * @param config settings
    */
-  Calibrator(
-    const std::vector<std::shared_ptr<const Residual>> & residuals,
-    const std::function<SE3d(double)> & motion_prior = identity_motion,
-    const Config & config                            = Config::Default());
+  Calibrator(const std::vector<std::shared_ptr<const Residual>> & residuals, const Config & config = Config::Default());
 
   /**
    * @brief Construct calibrator from residuals (non-const residuals).
    *
    * @param residuals all residuals to calibrate.
-   * @param motion_prior initial guess for system trajectory.
    * @param config settings
    */
-  Calibrator(
-    const std::vector<std::shared_ptr<Residual>> & residuals,
-    const std::function<SE3d(double)> & motion_prior = identity_motion,
-    const Config & config                            = Config::Default());
+  Calibrator(const std::vector<std::shared_ptr<Residual>> & residuals, const Config & config = Config::Default());
 
   /**
    * @brief Destructor.

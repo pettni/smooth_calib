@@ -83,7 +83,15 @@ FEATURES
     - Extract edge and plane features from continuous laser scans
   - [x] Data filtering..
   - [x] Add loss function to Residual (NLS, TNLS, Huber, ...)
+  - [ ] Formalize time-dependent variables using B-Splines.
   - [ ] Sensitivity from gradient at solution..
+
+FILTERING (NLF / EKF):
+  - [ ] Time-dependent variables using B-Splines. Special case of singleton interval should be supported.
+  - [ ] Extend NDT residual with fixed world pointcloud
+     * Can be used to "freeze" points that fall out of time window
+  - [ ] Figure out marginalization of B-Splines.
+     * Could be trivial: keep K + 2 knots, shift forward in time when current time moves past window where oldest knot is used.
 
 PRE-INTEGRATION: QUEST fusion of attitude (needs magnetometer..). It's like a filter with step (pre-integration) and updates (QUEST)
   - [x] Basic pre-integration

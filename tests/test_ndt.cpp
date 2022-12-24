@@ -13,6 +13,7 @@
 #include <smooth/se3.hpp>
 #include <smooth/spline/bspline.hpp>
 
+using namespace smooth;
 using namespace smooth::calib;
 
 TEST(Ndt, Cube)
@@ -62,37 +63,34 @@ TEST(Ndt, Cube)
   auto residual_geom = ndt_residual->get_geometry();
   geoms.push_back(residual_geom);
 
-  // variable manager
-  VariableManager vm{VariableManager::Config{.kin_dt = spline_exact.dt()}};
-  vm.set_spline_vars(spline_exact.ctrl_pts(), spline_exact.t_min());
-  vm.insert(lidar->t_BS().get());
-  vm.insert(lidar->P_BS().get());
-  vm.build_index();
+  auto trajectory =
+    SplineVar<SE3d, 3>::CreateWithKnots(spline_exact.t_min(), spline_exact.dt(), spline_exact.ctrl_pts().size());
+  ndt_residual->set_trajectory(trajectory);
 
-  const double organized_value = ndt_residual->operator()(vm).norm();
+  Calibrator cal(std::vector<std::shared_ptr<const Residual>>{ndt_residual});
 
-  Calibrator cal(
-    std::vector<std::shared_ptr<const Residual>>{ndt_residual},
-    spline_noise,
-    Calibrator::Config{
-      .variable_manager =
-        {
-          .kin_dt                  = 1.0,
-          .fix_initial_translation = true,
-          .fix_initial_orientation = true,
-        },
-    });
-  cal.vm().set_spline_vars(spline_noise.ctrl_pts(), spline_noise.t_min());
-  cal.vm().build_index();
+  // set trajectory to exact trajectory
+  for (auto i = 0u; i < trajectory->n_knots(); ++i) {
+    cal.vm().get_val<SE3d>(&(trajectory->atomic_vars().at(i))) = spline_exact.ctrl_pts().at(i);
+  }
+
+  const double ideal_val = ndt_residual->operator()(cal.vm()).norm();
+
+  // set trajectory to noisy trajectory
+  for (auto i = 0u; i < trajectory->n_knots(); ++i) {
+    cal.vm().get_val<SE3d>(&(trajectory->atomic_vars().at(i))) = spline_noise.ctrl_pts().at(i);
+  }
+
+  const double pre_solve_val = ndt_residual->operator()(cal.vm()).norm();
+
   auto x = cal.get_x0();
-
   const SolveOptions opts{.verbose = true};
-
   solve(cal, wrt(x), opts);
 
-  // this is solved
-  const double solved_value = ndt_residual->operator()(cal.vm()).norm();
+  const double post_solve_val = ndt_residual->operator()(cal.vm()).norm();
   ndt_residual->update_geometry(cal.vm());
 
-  ASSERT_LE(solved_value, organized_value * 1.1);
+  ASSERT_LE(post_solve_val, ideal_val * 1.1);
+  ASSERT_LE(post_solve_val, 2.5e-3);
+  ASSERT_GE(pre_solve_val, 1e-2);
 }

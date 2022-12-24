@@ -33,17 +33,12 @@ public:
   void SetUp() override
   {
     std::srand(10);
-    auto r       = std::get<0>(GetParam());
-    auto r_const = std::static_pointer_cast<const Residual>(r);
+    auto r    = std::get<0>(GetParam());
+    auto traj = create_and_set_trajectory_var({r}, 0.5);
 
-    Calibrator::Config cal_cfg{
-      .variable_manager =
-        {
-          .kin_dt = 0.5,
-        },
-    };
-    cal = std::make_shared<Calibrator>(std::vector{r_const}, identity_motion, cal_cfg);
-    xs  = cal->get_x0();
+    cal = std::make_shared<Calibrator>(std::vector{r});
+
+    xs = cal->get_x0();
   }
 
 protected:

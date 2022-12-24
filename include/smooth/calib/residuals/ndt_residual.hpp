@@ -3,7 +3,7 @@
 #pragma once
 
 #include "../sensors/lidar.hpp"
-#include "residual.hpp"
+#include "kinematic_residual.hpp"
 
 namespace smooth::calib {
 
@@ -18,7 +18,7 @@ namespace smooth::calib {
  *  - A plane has eigenvalues l0 << l1 < l2, so l0 / l2 is a scale-invariant measure of plane-ness..
  *  - An edge has eigenvalues l0 < l1 << l2, so l1 / l2 is a scale-invariant measure of edge-ness.
  */
-class NdtResidual : public Residual
+class NdtResidual : public KinematicResidual
 {
 public:
   /// @brief Residual settings.
@@ -71,7 +71,7 @@ public:
 
   Eigen::Index n_y() const override;
   std::pair<double, double> t_lim() const override;
-  std::vector<const VarBase *> variables() const override;
+  std::vector<const VarBase *> variables_nonkinematic() const override;
   Eigen::VectorXd operator()(const VariableManager & vm) const override;
   std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const override;
 

@@ -43,16 +43,17 @@ add_library(calib SHARED
   src/data/transforms/transform.cpp
   src/imu/integration.cpp
   src/industrial_park.cpp
-  src/losses/huber.cpp
-  src/losses/loss.cpp
   src/losses/cauchy.cpp
   src/losses/german_mcclure.cpp
+  src/losses/huber.cpp
+  src/losses/loss.cpp
   src/losses/soft_l1.cpp
   src/losses/square.cpp
   src/losses/truncated_square.cpp
   src/losses/tukey.cpp
   src/math/savitzky_golay.cpp
   src/math/utils.cpp
+  src/residuals/kinematic_residual.cpp
   src/residuals/measurements/acceleration.cpp
   src/residuals/measurements/dynamics_measurement.cpp
   src/residuals/measurements/landmark_pixel.cpp
@@ -72,6 +73,7 @@ add_library(calib SHARED
   src/sensors/three_axis_sensor.cpp
   src/solver/trust_region_solver.cpp
   src/solver/trust_region_strategy.cpp
+  src/spline_var.cpp
   src/variable_manager.cpp
   src/visualizer.cpp
   src/yaml.cpp

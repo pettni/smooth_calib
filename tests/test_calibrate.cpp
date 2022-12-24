@@ -32,7 +32,7 @@ TEST(Calibrate, SplineData)
   smooth::SE3d P_BS2(smooth::SO3d::rot_x(0.5), Eigen::Vector3d{0, 0.2, 0});
   smooth::SE3d P_BS3(smooth::SO3d::rot_y(-0.5), Eigen::Vector3d{0.2, 0, 0});
 
-  std::vector<std::shared_ptr<const Residual>> residuals;
+  std::vector<std::shared_ptr<Residual>> residuals;
 
   for (auto t_B = spline.t_min(); t_B < spline.t_max(); t_B += 0.1) {
     smooth::Tangent<smooth::SE3d> vel_B, acc_B;
@@ -78,6 +78,8 @@ TEST(Calibrate, SplineData)
 
     residuals.push_back(m3);
   }
+
+  auto trajectory = create_and_set_trajectory_var(residuals);
 
   Calibrator cal(residuals);
 

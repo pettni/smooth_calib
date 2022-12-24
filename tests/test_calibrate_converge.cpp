@@ -60,15 +60,6 @@ protected:
     m_motion_prior = [&](double t) -> SE3d { return m_spline(t) + kInitNoise * Tangent<SE3d>::Random(); };
   }
 
-  Calibrator::Config m_cal_cfg{
-    .variable_manager =
-      {
-        .kin_dt                  = 0.5,
-        .fix_initial_translation = true,
-        .fix_initial_orientation = true,
-      },
-  };
-
   SolveOptions m_sol_cfg{
     .strat    = StrategyType::Ceres,
     .ptol     = 1e-7,
@@ -78,13 +69,14 @@ protected:
   };
 
   BSpline<3, SE3d> m_spline;
-  std::vector<std::shared_ptr<const Residual>> m_residuals;
+  std::vector<std::shared_ptr<Residual>> m_residuals;
   std::function<SE3d(double)> m_motion_prior;
 };
 
 TEST_F(CalibrateTest, MotionOnly)
 {
-  Calibrator cal{m_residuals, m_motion_prior, m_cal_cfg};
+  auto trajectory = create_and_set_trajectory_var(m_residuals, 0.5, identity_motion, true, true);
+  Calibrator cal{m_residuals};
   auto x = cal.get_x0();
   solve(cal, wrt(x), m_sol_cfg);
 
@@ -93,7 +85,7 @@ TEST_F(CalibrateTest, MotionOnly)
     m_spline(t, vel_spl, acc_spl);
 
     Tangent<SE3d> vel_sol, acc_sol;
-    cal.vm().P_WB(t, vel_sol, acc_sol);
+    trajectory->operator()(cal.vm(), t, vel_sol, acc_sol);
 
     ASSERT_LE((acc_spl - acc_sol).norm(), 1e-2);
   }
@@ -134,7 +126,9 @@ TEST_F(CalibrateTest, Landmark)
     m_residuals.push_back(measurement);
   }
 
-  Calibrator cal{m_residuals, m_motion_prior, m_cal_cfg};
+  auto trajectory = create_and_set_trajectory_var(m_residuals, 0.5);
+  Calibrator cal{m_residuals};
+
   auto x = cal.get_x0();
   solve(cal, wrt(x), m_sol_cfg);
 
@@ -143,7 +137,7 @@ TEST_F(CalibrateTest, Landmark)
     m_spline(t, vel_spl, acc_spl);
 
     Tangent<SE3d> vel_sol, acc_sol;
-    cal.vm().P_WB(t, vel_sol, acc_sol);
+    trajectory->operator()(cal.vm(), t, vel_sol, acc_sol);
 
     ASSERT_LE((acc_spl - acc_sol).norm(), 1e-2);
   }

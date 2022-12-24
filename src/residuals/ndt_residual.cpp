@@ -47,7 +47,7 @@ std::vector<std::shared_ptr<Residual>> NdtResidual::Config::create_residuals(
 
 NdtResidual::NdtResidual(
   std::shared_ptr<const Lidar> sensor, const std::vector<Point> & pointcloud, const Settings & settings)
-    : m_settings(settings), m_sensor(sensor), m_pcl(pointcloud)
+    : KinematicResidual(), m_settings(settings), m_sensor(sensor), m_pcl(pointcloud)
 {
   std::ranges::sort(m_pcl, {}, &Point::t_S);
 
@@ -75,7 +75,10 @@ Eigen::Index NdtResidual::n_y() const { return static_cast<Eigen::Index>(1 + m_p
 
 std::pair<double, double> NdtResidual::t_lim() const { return {m_tmin, m_tmax}; }
 
-std::vector<const VarBase *> NdtResidual::variables() const { return {m_sensor->P_BS().get(), m_sensor->t_BS().get()}; }
+std::vector<const VarBase *> NdtResidual::variables_nonkinematic() const
+{
+  return {m_sensor->P_BS().get(), m_sensor->t_BS().get()};
+}
 
 Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 {
@@ -144,11 +147,10 @@ void NdtResidual::update_geometry(const VariableManager & vm) const
   if (m_pcl.size() != pointcloud->points_.size()) {
     throw std::runtime_error("NdtResidual::update_geometry: Pointcloud size disagreement");
   }
-
   for (auto i = 0u; i < m_pcl.size(); ++i) {
-    const auto [P_WB, xs_var] = vm.P_WB(t_BS + m_pcl[i].t_S);
-    const Vec3d p_A           = P_WB * P_BS * m_pcl[i].p_S;
-    pointcloud->points_[i]    = p_A;
+    const SE3d P_WB        = m_trajectory->operator()(vm, t_BS + m_pcl[i].t_S);
+    const Vec3d p_A        = P_WB * P_BS * m_pcl[i].p_S;
+    pointcloud->points_[i] = p_A;
   }
 }
 
@@ -185,14 +187,15 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
   const auto t_BS = vm.get_val<double>(m_sensor->t_BS().get());
 
   const auto pcl_transformer = [&](const NdtResidual::Point & x) -> Vec3d {
-    const auto [P_WB, xs_var] = vm.P_WB(t_BS + x.t_S);
-    const SE3d P_WS           = P_WB * P_BS;
+    const SE3d P_WB = m_trajectory->operator()(vm, t_BS + x.t_S);
+    const SE3d P_WS = P_WB * P_BS;
     return P_WS * x.p_S;
   };
 
   const auto pcl_transformer_deriv = [&](const NdtResidual::Point & x) -> DerivTuple {
     Tangent<SE3d> v_B;
-    const auto [P_WB, xs_var] = vm.P_WB(t_BS + x.t_S, v_B);
+    const auto P_WB   = m_trajectory->operator()(vm, t_BS + x.t_S, v_B);
+    const auto xs_var = m_trajectory->atomic_var_ptrs(t_BS + x.t_S);
 
     const SE3d P_WS                            = P_WB * P_BS;
     const Eigen::Matrix<double, 3, 6> dp_dP_WS = P_WS.dr_action(x.p_S);
@@ -206,14 +209,14 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
     const Eigen::Matrix<double, 3, 6> dp_dP_BS = dp_dP_WS;
 
     // w.r.t. xs
-    const auto [dP_WB_dxs, unused]                           = vm.dP_WB_dxs(t_BS + x.t_S);
+    const auto dP_WB_dxs                                     = m_trajectory->dx_dxs(vm, t_BS + x.t_S);
     const Eigen::Matrix<double, 3, 6 * (kSplDeg + 1)> dp_dxs = dp_dP_WB * dP_WB_dxs;
 
     return DerivTuple{
       .dp_dt_BS = dp_dt_BS,
       .dp_dP_BS = dp_dP_BS,
       .dp_dxs   = dp_dxs,
-      .xs_var   = xs_var,
+      .xs_var   = std::vector(xs_var.begin(), xs_var.end()),
     };
   };
 

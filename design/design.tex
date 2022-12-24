@@ -9,6 +9,8 @@
 % \addbibresource{refs.bib}
 \usepackage{fullpage}
 
+\newtheorem{definition}{Definition}
+
 \pgfplotsset{compat=1.18}
 
 \title{\texttt{smooth\_calib}: Multi-Sensor Calibration and Fusion}
@@ -18,17 +20,74 @@
 \begin{document}
 
 \maketitle
-\section{Objective}
+
+\tableofcontents
+
+\section{Introduction}
 
 Sensor fusion for robotic systems with multiple sensors requires calibrated sensors. Sensors have both intrinsic and extrinsic calibration parameters. \texttt{smooth\_calib} finds extrinsic and extrinsic calibration parameters by solving a nonlinear least squares problem. It also enables sensor fusion.
 
-\section{Unknowns}
+\subsection{Variables}
+
+\subsubsection{Sensor Extrinsics}
 
 \begin{itemize}
-	\item SE3 or SO3 x R3?
+	\item Sensor pose $P_{BS} \in \mathbb{SE}(3)$.
+	\item Sensor clock offset $t_{BS} \in \mathbb{R}$.
 \end{itemize}
 
-\section{Problem Description}
+\subsection{Sensor Intrinsics}
+
+Varies depending on the type of sensor. May be time-dependent (e.g. IMU bias).
+
+\subsection{Robot World Pose}
+
+Time-dependent variable $P_{WB}(t)$.
+
+\subsection{Definitions}
+
+Let $\{ x_i \}_i \in \prod_i X_i$ be a collection of variables.
+
+\begin{definition}
+	A \textbf{residual} is a function
+	\begin{equation}
+		r_k : \prod_{i \in I_k} X_i \rightarrow R^{n_k}
+	\end{equation}
+	that maps a subset of variables to a numerical value.
+\end{definition}
+
+Residuals are constructed so that they are ``small'' when the values of the variables agree with observations or known constraints.
+
+\begin{definition}
+	A \textbf{measurement model} is a function
+	\begin{equation}
+		h_k : \prod_{i \in I_k} X_i \rightarrow R^{n_k}
+	\end{equation}
+	that maps a subset of variables to a numerical value.
+\end{definition}
+
+If a noisy measurement value $\hat y_k \sim \mathcal N \left(h_k(\{ x_i \}, \Sigma_k \right)$ is obtained from the model, a residual $r_k$ can be defined from this data and the measurement model as
+\begin{equation}
+	r_k\left(\{ x_i \}; \hat y_k\right) = \Sigma_k^{-\frac{1}{2}} \left( \hat y_k - h_k \left( \{ x_i \} \right) \right).
+\end{equation}
+
+\begin{definition}
+	A \textbf{loss function} is a function $\rho : \mathbb{R}^+ \rightarrow \mathbb{R}^+$ such that
+	\begin{itemize}
+		\item $\rho(0) = 0$,
+		\item $\rho'(x) \geq 0 \; \forall x$,
+		\item If $\rho'(x) = 0$, then $\rho'(y) = \rho''(y) = 0$ for all $y \geq x$.
+	\end{itemize}
+\end{definition}
+
+\section{Batch Optimization}
+
+Given a set of residuals, we can define an optimization problem that minimizes the sum of residual losses:
+\begin{equation}
+	\{ \hat x_i \} \coloneqq \min_{\{ x_i \}} \frac{1}{2} \sum_k \rho \left( \left\| r_k \left( \{ x_i \} \right) \right\|^2_2 \right).
+\end{equation}
+
+\section{Calibration Problem}
 
 Let $W$ be a fixed world frame, $B$ the body frame of the robot, and $S_i$ the sensor frame of the $i$:th sensor.
 
@@ -57,6 +116,25 @@ and
 	\item $\Omega_i$ are the intrinsic parameters of sensor $i$.
 \end{itemize}
 Since the position is time-dependent it also defines velocity $\mathbf{v}_B(t)$ and acceleration $\mathbf{a}_B(t)$.
+
+\section{Estimation Problem}
+
+Time or time window moves forward, maintain estimates of all quantitites within the time window.
+
+\subsection{Approach 1: Filter Approach}
+
+\begin{itemize}
+  \item Only monotonic measurements.
+\end{itemize}
+
+\subsection{Approach 2: Pose Graph}
+
+Batch solving + marginalization of old time vars.
+
+\begin{itemize}
+  \item Non-monotonic histories.
+  \item Can modify history within the window.
+\end{itemize}
 
 \section{Sensor Models}
 
@@ -202,7 +280,7 @@ Approach: structure lib w/ class hierarchy.
 	      \end{itemize}
 \end{enumerate}
 
-\section{Sparse Nonlinear Least Squares}
+\section{Robust Nonlinear Least Squares}
 
 A typical least squares problem is
 \begin{equation}

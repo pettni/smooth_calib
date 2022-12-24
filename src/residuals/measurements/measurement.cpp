@@ -17,7 +17,8 @@ Measurement::Measurement(
   const VecXd & y,
   const MatXd & sqrt_inf,
   std::shared_ptr<const Var<VecXd>> extravar)
-    : Residual(), m_sensor(std::move(sensor)), m_t_S(t_S), m_y(y), m_sqrt_inf(sqrt_inf), m_extravar(std::move(extravar))
+    : KinematicResidual(), m_sensor(std::move(sensor)), m_t_S(t_S), m_y(y), m_sqrt_inf(sqrt_inf),
+      m_extravar(std::move(extravar))
 {
   if (m_y.size() != m_sqrt_inf.cols() || m_y.size() != m_sqrt_inf.rows()) {
     throw std::invalid_argument(
@@ -31,7 +32,7 @@ Eigen::Index Measurement::n_y() const { return static_cast<Eigen::Index>(m_y.siz
 
 std::pair<double, double> Measurement::t_lim() const { return std::make_pair(m_t_S, m_t_S); }
 
-std::vector<const VarBase *> Measurement::variables() const
+std::vector<const VarBase *> Measurement::variables_nonkinematic() const
 {
   std::vector<const VarBase *> ret{m_sensor->t_BS().get(), m_sensor->P_BS().get(), m_sensor->intr().get()};
   if (m_extravar != nullptr) { ret.push_back(m_extravar.get()); }
@@ -47,7 +48,7 @@ VecXd Measurement::operator()(const VariableManager & vm) const
   const auto Ad_SB = var_P_BS.inverse().Ad();
 
   Tangent<SE3d> v_B, a_B;
-  const auto [P_WB, xs_var] = vm.P_WB(var_t_BS + m_t_S, v_B, a_B);
+  const auto P_WB = m_trajectory->operator()(vm, var_t_BS + m_t_S, v_B, a_B);
 
   const EvalData data{
     .kin =
@@ -73,9 +74,10 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
   const auto Ad_SB = var_P_BS.inverse().Ad();
 
   Tangent<SE3d> v_B, a_B, j_B;
-  const auto [P_WB, xs_var] = vm.P_WB(var_t_BS + m_t_S, v_B, a_B, j_B);
-  VariableManager::SplineDer dv_B_dxs, da_B_dxs;
-  const auto [dP_WB_dxs, unused] = vm.dP_WB_dxs(var_t_BS + m_t_S, dv_B_dxs, da_B_dxs);
+  const auto P_WB   = m_trajectory->operator()(vm, var_t_BS + m_t_S, v_B, a_B, j_B);
+  const auto xs_var = m_trajectory->atomic_var_ptrs(var_t_BS + m_t_S);
+  typename SplineVar<SE3d, 3>::SplineDer dv_B_dxs, da_B_dxs;
+  const auto dP_WB_dxs = m_trajectory->dx_dxs(vm, var_t_BS + m_t_S,dv_B_dxs, da_B_dxs);
 
   const EvalData data{
     .kin =

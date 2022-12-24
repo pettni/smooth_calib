@@ -6,7 +6,7 @@
 #include <random>
 
 #include "../../sensors/sensor.hpp"
-#include "../residual.hpp"
+#include "../kinematic_residual.hpp"
 
 namespace smooth::calib {
 
@@ -26,7 +26,7 @@ namespace smooth::calib {
  *
  * where y is the measured sensor output.
  */
-class Measurement : public Residual
+class Measurement : public KinematicResidual
 {
 public:
   struct Config : public Residual::Config
@@ -66,7 +66,7 @@ public:
   //! Overrides
   Eigen::Index n_y() const override;
   std::pair<double, double> t_lim() const override;
-  std::vector<const VarBase *> variables() const override;
+  std::vector<const VarBase *> variables_nonkinematic() const override;
   VecXd operator()(const VariableManager & vm) const override;
   std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const override;
   //!@}

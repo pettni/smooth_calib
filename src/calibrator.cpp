@@ -7,26 +7,63 @@
 #include <smooth/manifolds/variant.hpp>
 #include <spdlog/spdlog.h>
 
+#include "smooth/calib/residuals/kinematic_residual.hpp"
 #include "utils.hpp"
 
 namespace smooth::calib {
 
-Calibrator::Calibrator(
-  const std::vector<std::shared_ptr<const Residual>> & residuals,
+std::shared_ptr<SplineVar<SE3d, 3>> create_and_set_trajectory_var(
+  const std::vector<std::shared_ptr<Residual>> & residuals,
+  double dt,
   const std::function<SE3d(double)> & motion_prior,
-  const Config & config)
-    : m_residuals(residuals), m_vm(config.variable_manager)
+  bool fix_initial_translation,
+  bool fix_initial_orientation)
 {
   // create spline vars
-  const auto get_tmin = [](const auto & x) { return x->t_lim().first; };
-  const auto get_tmax = [](const auto & x) { return x->t_lim().second; };
+  const auto get_tmin = [](const auto & x) {
+    auto maybe_kin_res = std::dynamic_pointer_cast<const KinematicResidual>(x);
+    if (maybe_kin_res) { return maybe_kin_res->t_lim().first; }
+    return std::numeric_limits<double>::max();
+  };
+  const auto get_tmax = [](const auto & x) {
+    auto maybe_kin_res = std::dynamic_pointer_cast<const KinematicResidual>(x);
+    if (maybe_kin_res) { return maybe_kin_res->t_lim().second; }
+    return std::numeric_limits<double>::lowest();
+  };
 
-  const auto tmin = std::ranges::min(std::views::transform(m_residuals, get_tmin));
-  const auto tmax = std::ranges::max(std::views::transform(m_residuals, get_tmax));
+  const auto tmin = std::ranges::min(std::views::transform(residuals, get_tmin));
+  const auto tmax = std::ranges::max(std::views::transform(residuals, get_tmax));
 
-  m_vm.create_spline_vars(tmin, tmax, motion_prior);
+  const double tmin_marg = tmin - dt;
+  const double tmax_marg = tmax + dt;
 
-  // manage regular vars
+  if (tmin_marg >= tmax_marg) { return nullptr; }
+
+  auto trajectory = std::make_shared<SplineVar<SE3d, 3>>(tmin_marg, tmax_marg, dt);
+  spdlog::info(
+    "Created SplineVar on [{}, {}) with {} knots to cover interval [{}, {}]",
+    trajectory->t_min(),
+    trajectory->t_max(),
+    trajectory->n_knots(),
+    tmin,
+    tmax);
+
+  trajectory->initialize(motion_prior);
+
+  if (fix_initial_translation) { trajectory->atomic_vars().front().prior_std().head(3).fill(-1); }
+  if (fix_initial_orientation) { trajectory->atomic_vars().front().prior_std().tail(3).fill(-1); }
+
+  for (auto & residual : residuals) {
+    auto maybe_kin_res = std::dynamic_pointer_cast<KinematicResidual>(residual);
+    if (maybe_kin_res) { maybe_kin_res->set_trajectory(trajectory); }
+  }
+
+  return trajectory;
+}
+
+Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & residuals, const Config &)
+    : m_residuals(residuals), m_vm{}
+{
   m_nres = 0;
   for (const auto & residual : m_residuals) {
     for (const auto & var : residual->variables()) { m_vm.insert(var); }
@@ -37,11 +74,8 @@ Calibrator::Calibrator(
   m_vm.build_index();
 }
 
-Calibrator::Calibrator(
-  const std::vector<std::shared_ptr<Residual>> & residuals,
-  const std::function<SE3d(double)> & motion_prior,
-  const Config & config)
-    : Calibrator(to_const_vector(residuals), motion_prior, config)
+Calibrator::Calibrator(const std::vector<std::shared_ptr<Residual>> & residuals, const Config & config)
+    : Calibrator(to_const_vector(residuals), config)
 {}
 
 Calibrator::~Calibrator() = default;
