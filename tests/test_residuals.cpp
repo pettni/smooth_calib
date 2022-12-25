@@ -168,11 +168,20 @@ const auto test_values = []() -> std::vector<TestValueType> {
   /// NDT RESIDUALS
 
   auto lidar = std::make_shared<Lidar>();
-  std::vector<NdtResidual::Point> pcl;
-  for (auto i = 0u; i < 50; ++i) { pcl.push_back({.t_S = 0.001 * i, .p_S = Eigen::Vector3d::Random()}); }
+  std::vector<NdtResidual::StampedPoint> pcl_dynamic;
+  std::vector<Eigen::Vector3d> pcl_static;
+  for (auto i = 0u; i < 50; ++i) { pcl_dynamic.push_back({.t_S = 0.001 * i, .p_S = Eigen::Vector3d::Random()}); }
+  for (auto i = 0u; i < 50; ++i) { pcl_static.push_back(Eigen::Vector3d::Random()); }
 
   ret.push_back({
-    std::make_shared<NdtResidual>(lidar, pcl, NdtResidual::Settings{.num_nns = 10, .pt_separation = 10}),
+    std::make_shared<NdtResidual>(
+      lidar,
+      pcl_dynamic,
+      pcl_static,
+      NdtResidual::Settings{
+        .num_nns       = 10,
+        .pt_separation = 10,
+      }),
     "ndt",
   });
 

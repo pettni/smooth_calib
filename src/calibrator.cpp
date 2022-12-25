@@ -19,7 +19,6 @@ std::shared_ptr<SplineVar<SE3d, 3>> create_and_set_trajectory_var(
   bool fix_initial_translation,
   bool fix_initial_orientation)
 {
-  // create spline vars
   const auto get_tmin = [](const auto & x) {
     auto maybe_kin_res = std::dynamic_pointer_cast<const KinematicResidual>(x);
     if (maybe_kin_res) { return maybe_kin_res->t_lim().first; }
@@ -70,7 +69,6 @@ Calibrator::Calibrator(const std::vector<std::shared_ptr<const Residual>> & resi
     m_nres += residual->n_y();
   }
 
-  // prepare variable manager
   m_vm.build_index();
 }
 
@@ -130,7 +128,7 @@ double Calibrator::loss(const std::vector<RedVarVariant> & x)
 VarVariant Calibrator::get_var_value(const VarBase * var, const std::vector<RedVarVariant> & x) const
 {
   VarVariant ret = var->prior_val_variant();
-  red_to_full(ret, x[m_vm.var_idx(var)], m_vm.var_I(var));
+  red_to_full(ret, x.at(m_vm.var_idx(var)), m_vm.var_I(var));
   return ret;
 }
 

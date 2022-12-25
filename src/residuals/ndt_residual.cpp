@@ -35,43 +35,62 @@ std::vector<std::shared_ptr<Residual>> NdtResidual::Config::create_residuals(
   auto sensor_obj          = std::dynamic_pointer_cast<const Lidar>(sensors.at(sensor));
   const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
 
-  std::vector<NdtResidual::Point> pcl;
+  std::vector<NdtResidual::StampedPoint> pcl;
 
   for (const auto & sample : dataset_obj) {
     const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
-    pcl.push_back(NdtResidual::Point{t_dbl, sample.y});
+    pcl.push_back(NdtResidual::StampedPoint{t_dbl, sample.y});
   }
 
   return {std::make_shared<NdtResidual>(sensor_obj, pcl, settings)};
 }
 
 NdtResidual::NdtResidual(
-  std::shared_ptr<const Lidar> sensor, const std::vector<Point> & pointcloud, const Settings & settings)
-    : KinematicResidual(), m_settings(settings), m_sensor(sensor), m_pcl(pointcloud)
+  std::shared_ptr<const Lidar> sensor,
+  const std::vector<StampedPoint> & pcl_dynamic,
+  const std::vector<Eigen::Vector3d> & pcl_static,
+  const Settings & settings)
+    : KinematicResidual(), m_settings(settings), m_sensor(sensor), m_pcl_dynamic(pcl_dynamic), m_pcl_static(pcl_static)
 {
-  std::ranges::sort(m_pcl, {}, &Point::t_S);
+  std::ranges::sort(m_pcl_dynamic, {}, &StampedPoint::t_S);
 
-  if (m_pcl.size() < 2) { throw std::runtime_error("Pointcloud size less than 2"); }
+  if (m_pcl_dynamic.size() < 2) { throw std::runtime_error("Pointcloud size less than 2"); }
 
-  for (const auto & pt : m_pcl) {
+  for (const auto & pt : m_pcl_dynamic) {
     if (!pt.p_S.array().isFinite().all()) {
       throw std::invalid_argument(
         fmt::format("NdtResidual points must be finite, got [{}, {}, {}]", pt.p_S.x(), pt.p_S.y(), pt.p_S.z()));
     }
   }
 
-  const auto [pmin, pmax]  = std::ranges::minmax_element(m_pcl, {}, &Point::t_S);
+  const auto [pmin, pmax]  = std::ranges::minmax_element(m_pcl_dynamic, {}, &StampedPoint::t_S);
   std::tie(m_tmin, m_tmax) = {pmin->t_S, pmax->t_S};
 
   // create geometry
-  auto pt_range = m_pcl | transform([](const Point & pt) -> Eigen::Vector3d { return pt.p_S; });
-  m_geometry    = std::make_shared<open3d::geometry::PointCloud>(
-    std::vector<Eigen::Vector3d>{std::ranges::begin(pt_range), std::ranges::end(pt_range)});
+  auto sta_range = pcl_static;
+  auto dyn_range = m_pcl_dynamic | transform([](const StampedPoint & pt) -> Eigen::Vector3d { return pt.p_S; });
 
-  spdlog::trace("Created NDT residual with {} points", m_pcl.size());
+  std::vector<Eigen::Vector3d> pcl;
+  std::copy(std::ranges::begin(dyn_range), std::ranges::end(dyn_range), std::back_inserter(pcl));
+  std::copy(std::ranges::begin(sta_range), std::ranges::end(sta_range), std::back_inserter(pcl));
+
+  auto geometry = std::make_shared<open3d::geometry::PointCloud>(pcl);
+  geometry->PaintUniformColor({0., 0., 0.});
+  for (auto i = 0u; i < m_pcl_dynamic.size(); ++i) { geometry->colors_.at(i) = {0., 1., 0.}; }
+  m_geometry = geometry;
+
+  spdlog::trace("Created NDT residual with {} points", m_pcl_dynamic.size());
 }
 
-Eigen::Index NdtResidual::n_y() const { return static_cast<Eigen::Index>(1 + m_pcl.size() / m_settings.pt_separation); }
+NdtResidual::NdtResidual(
+  std::shared_ptr<const Lidar> sensor, const std::vector<StampedPoint> & pcl_dynamic, const Settings & settings)
+    : NdtResidual(sensor, pcl_dynamic, {}, settings)
+{}
+
+Eigen::Index NdtResidual::n_y() const
+{
+  return static_cast<Eigen::Index>(1 + m_pcl_dynamic.size() / m_settings.pt_separation);
+}
 
 std::pair<double, double> NdtResidual::t_lim() const { return {m_tmin, m_tmax}; }
 
@@ -82,11 +101,18 @@ std::vector<const VarBase *> NdtResidual::variables_nonkinematic() const
 
 Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 {
+  using namespace std::ranges;
+
   const auto lam_sm_idx = m_settings.use_second_eigenvalue ? 1 : 0;
 
   Eigen::VectorXd r = Eigen::VectorXd::Zero(n_y());
 
-  const auto visitor = [&](auto row, std::ranges::range auto ps, std::ranges::range auto) {
+  const auto visitor = [&](auto row, range auto ps_dyn, range auto, range auto ps_stat) {
+    // can this be avoided?
+    std::vector<Vec3d> ps;
+    std::copy(begin(ps_dyn), end(ps_dyn), std::back_inserter(ps));
+    std::copy(begin(ps_stat), end(ps_stat), std::back_inserter(ps));
+
     const auto [n, mu, S] = covariance(ps);
     Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver(S);
     const double lam_sm = solver.eigenvalues()(lam_sm_idx);
@@ -103,16 +129,23 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 
 std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager & vm) const
 {
+  using namespace std::ranges;
+
   const auto lam_sm_idx = m_settings.use_second_eigenvalue ? 1 : 0;
 
   std::vector<JacobianBlock> blocks;
 
-  const auto visitor = [&](auto row, std::ranges::range auto ps, std::ranges::range auto dps) {
+  const auto visitor = [&](auto row, range auto ps_dyn, range auto dps_dyn, range auto ps_stat) {
+    // can this be avoided?
+    std::vector<Vec3d> ps;
+    std::copy(begin(ps_dyn), end(ps_dyn), std::back_inserter(ps));
+    std::copy(begin(ps_stat), end(ps_stat), std::back_inserter(ps));
+
     const auto [lam_sm, dlam_sm_dps] = dlambda_dps(ps, lam_sm_idx);
     const auto [lam_lg, dlam_lg_dps] = dlambda_dps(ps, 2);
 
     if (lam_sm >= 0 && lam_lg > 0) {
-      for (const auto & [dlam_sm_dp, dlam_lg_dp, dp] : utils::zip(dlam_sm_dps, dlam_lg_dps, dps)) {
+      for (const auto & [dlam_sm_dp, dlam_lg_dp, dp] : utils::zip(dlam_sm_dps, dlam_lg_dps, dps_dyn)) {
         const Eigen::Matrix<double, 1, 3> dr_dp = (dlam_sm_dp * lam_lg - dlam_lg_dp * lam_sm) / (lam_lg * lam_lg);
 
         const Eigen::Matrix<double, 1, 1> dr_dt_BS               = dr_dp * dp.dp_dt_BS;
@@ -144,19 +177,19 @@ void NdtResidual::update_geometry(const VariableManager & vm) const
   const auto P_BS = vm.get_val<SE3d>(m_sensor->P_BS().get());
   const auto t_BS = vm.get_val<double>(m_sensor->t_BS().get());
 
-  if (m_pcl.size() != pointcloud->points_.size()) {
+  if (m_pcl_static.size() + m_pcl_dynamic.size() != pointcloud->points_.size()) {
     throw std::runtime_error("NdtResidual::update_geometry: Pointcloud size disagreement");
   }
-  for (auto i = 0u; i < m_pcl.size(); ++i) {
-    const SE3d P_WB        = m_trajectory->operator()(vm, t_BS + m_pcl[i].t_S);
-    const Vec3d p_A        = P_WB * P_BS * m_pcl[i].p_S;
+  for (auto i = 0u; i < m_pcl_dynamic.size(); ++i) {
+    const SE3d P_WB        = m_trajectory->operator()(vm, t_BS + m_pcl_dynamic[i].t_S);
+    const Vec3d p_A        = P_WB * P_BS * m_pcl_dynamic[i].p_S;
     pointcloud->points_[i] = p_A;
   }
 }
 
 double NdtResidual::calculate_scaling() const
 {
-  const std::size_t num_residuals = m_pcl.size() / m_settings.pt_separation;
+  const std::size_t num_residuals = m_pcl_dynamic.size() / m_settings.pt_separation;
   return 1. / static_cast<double>(num_residuals);
 }
 
@@ -186,13 +219,13 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
   const auto P_BS = vm.get_val<SE3d>(m_sensor->P_BS().get());
   const auto t_BS = vm.get_val<double>(m_sensor->t_BS().get());
 
-  const auto pcl_transformer = [&](const NdtResidual::Point & x) -> Vec3d {
+  const auto pcl_transformer = [&](const NdtResidual::StampedPoint & x) -> Vec3d {
     const SE3d P_WB = m_trajectory->operator()(vm, t_BS + x.t_S);
     const SE3d P_WS = P_WB * P_BS;
     return P_WS * x.p_S;
   };
 
-  const auto pcl_transformer_deriv = [&](const NdtResidual::Point & x) -> DerivTuple {
+  const auto pcl_transformer_deriv = [&](const NdtResidual::StampedPoint & x) -> DerivTuple {
     Tangent<SE3d> v_B;
     const auto P_WB   = m_trajectory->operator()(vm, t_BS + x.t_S, v_B);
     const auto xs_var = m_trajectory->atomic_var_ptrs(t_BS + x.t_S);
@@ -220,9 +253,13 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
     };
   };
 
-  auto pcl_transformed_view = m_pcl | std::views::transform(pcl_transformer);
-  const std::vector<Vec3d> pcl_transformed{std::begin(pcl_transformed_view), std::end(pcl_transformed_view)};
-  PointCloudAdaptor pcl_adaptor{pcl_transformed};
+  const auto num_dyn = m_pcl_dynamic.size();
+  auto pcl_dyn_W     = m_pcl_dynamic | std::views::transform(pcl_transformer);
+
+  std::vector<Vec3d> pcl_W;
+  std::copy(std::begin(pcl_dyn_W), std::end(pcl_dyn_W), std::back_inserter(pcl_W));
+  std::copy(std::begin(m_pcl_static), std::end(m_pcl_static), std::back_inserter(pcl_W));
+  PointCloudAdaptor pcl_adaptor{pcl_W};
 
   KDTreeT kd_index{3, pcl_adaptor};
   nanoflann::SearchParams search_params{};
@@ -233,14 +270,22 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
 
   auto cntr = 0;
 
-  for (std::size_t i = 0u; i < m_pcl.size(); i += std::max<std::size_t>(1, m_settings.pt_separation)) {
+  for (std::size_t i = 0u; i < m_pcl_dynamic.size(); i += std::max<std::size_t>(1, m_settings.pt_separation)) {
     const auto & search_pt = pcl_adaptor.pts.at(i);
     knn_result.init(ret_index.data(), ret_sqdist.data());
     kd_index.findNeighbors(knn_result, search_pt.data(), search_params);
 
-    auto point_view = ret_index | transform([&](std::size_t idx) { return m_pcl.at(idx); });
+    auto dynamic_index = ret_index | std::views::filter([num_dyn](std::size_t idx) { return idx < num_dyn; });
+    auto static_index  = ret_index | std::views::filter([num_dyn](std::size_t idx) { return idx >= num_dyn; });
 
-    visitor(cntr, point_view | transform(pcl_transformer), point_view | transform(pcl_transformer_deriv));
+    auto dynamic_point_view = dynamic_index | transform([&](std::size_t idx) { return m_pcl_dynamic.at(idx); });
+    auto static_point_view  = static_index | transform([&](std::size_t idx) { return m_pcl_static.at(idx - num_dyn); });
+
+    visitor(
+      cntr,
+      dynamic_point_view | transform(pcl_transformer),
+      dynamic_point_view | transform(pcl_transformer_deriv),
+      static_point_view);
 
     ++cntr;
   }

@@ -91,8 +91,6 @@ public:
   /**
    * @brief Evaluate total loss.
    *
-   * Equal to 0.5 r'r unless non-standard losses are defined.
-   *
    * @note Non-const because internal variable information is updated.
    */
   double loss(const std::vector<RedVarVariant> & x);

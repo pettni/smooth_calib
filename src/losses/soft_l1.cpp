@@ -12,9 +12,9 @@ SoftL1Loss::SoftL1Loss(double scaling) : Loss(scaling) {}
 
 std::array<double, 3> SoftL1Loss::eval(const double x) const
 {
-  const double sq = std::sqrt(1 + x);
+  const double sq = std::sqrt(1. + x);
   return {
-    2 * (sq - 1),
+    2. * (sq - 1.),
     1. / sq,
     -0.5 / fpow<3>(sq),
   };

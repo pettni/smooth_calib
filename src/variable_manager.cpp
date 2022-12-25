@@ -71,7 +71,7 @@ std::vector<RedVarVariant> VariableManager::get_x0() const
 
 void VariableManager::update_x(const std::vector<RedVarVariant> & x)
 {
-  if (!m_updated_index) { throw std::runtime_error("get_x0() build_index() not called"); }
+  if (!m_updated_index) { throw std::runtime_error("update_x() build_index() not called"); }
 
   for (auto & [var, info] : m_varindex) { red_to_full(info.value, x[info.x_pos], info.I); }
 }

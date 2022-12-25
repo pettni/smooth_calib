@@ -9,9 +9,9 @@
 #include <smooth/calib/sensors/lidar.hpp>
 #include <smooth/calib/solver/solver.hpp>
 #include <smooth/calib/types.hpp>
-#include <smooth/calib/visualizer.hpp>
 #include <smooth/se3.hpp>
 #include <smooth/spline/bspline.hpp>
+#include <spdlog/spdlog.h>
 
 using namespace smooth;
 using namespace smooth::calib;
@@ -34,19 +34,17 @@ TEST(Ndt, Cube)
   smooth::BSpline<3, smooth::SE3d> spline_noise(0, dt_spline, pp1);
   smooth::BSpline<3, smooth::SE3d> spline_exact(0, dt_spline, pp2);
 
-  auto geoms = create_pose_trajectory_geometry(spline_exact, spline_exact.t_min(), spline_exact.t_max());
-
   // generate box
   auto box = open3d::geometry::TriangleMesh::CreateBox(2 * R, 2 * R, 2 * R);
   box->Translate(-Vec3d::Constant(R));
 
-  // sample box
-  std::vector<NdtResidual::Point> pcl;
+  // sample box along trajectory
+  std::vector<NdtResidual::StampedPoint> pcl;
   for (double t = spline_exact.t_min(); t < spline_exact.t_max(); t += dt_sample) {
     const auto seed = std::rand();
     auto box_pts    = box->SamplePointsUniformly(N_sample, false, seed);
     box_pts->Transform(spline_exact(t).inverse().matrix());
-    for (const auto & p_ik : box_pts->points_) { pcl.push_back(NdtResidual::Point{.t_S = t, .p_S = p_ik}); }
+    for (const auto & p_ik : box_pts->points_) { pcl.push_back(NdtResidual::StampedPoint{.t_S = t, .p_S = p_ik}); }
   }
 
   auto lidar = std::make_shared<Lidar>();
@@ -60,8 +58,7 @@ TEST(Ndt, Cube)
       .num_nns       = 20,
       .pt_separation = 10,
     });
-  auto residual_geom = ndt_residual->get_geometry();
-  geoms.push_back(residual_geom);
+  // auto residual_geom = ndt_residual->get_geometry();
 
   auto trajectory =
     SplineVar<SE3d, 3>::CreateWithKnots(spline_exact.t_min(), spline_exact.dt(), spline_exact.ctrl_pts().size());
@@ -74,12 +71,18 @@ TEST(Ndt, Cube)
     cal.vm().get_val<SE3d>(&(trajectory->atomic_vars().at(i))) = spline_exact.ctrl_pts().at(i);
   }
 
+  // ndt_residual->update_geometry(cal.vm());
+  // open3d::visualization::DrawGeometries({residual_geom});
+
   const double ideal_val = ndt_residual->operator()(cal.vm()).norm();
 
   // set trajectory to noisy trajectory
   for (auto i = 0u; i < trajectory->n_knots(); ++i) {
     cal.vm().get_val<SE3d>(&(trajectory->atomic_vars().at(i))) = spline_noise.ctrl_pts().at(i);
   }
+
+  // ndt_residual->update_geometry(cal.vm());
+  // open3d::visualization::DrawGeometries({residual_geom});
 
   const double pre_solve_val = ndt_residual->operator()(cal.vm()).norm();
 
@@ -88,7 +91,13 @@ TEST(Ndt, Cube)
   solve(cal, wrt(x), opts);
 
   const double post_solve_val = ndt_residual->operator()(cal.vm()).norm();
-  ndt_residual->update_geometry(cal.vm());
+
+  // ndt_residual->update_geometry(cal.vm());
+  // open3d::visualization::DrawGeometries({residual_geom});
+
+  spdlog::info("Ideal: {}", ideal_val);
+  spdlog::info("Pre-S: {}", pre_solve_val);
+  spdlog::info("Pos-S: {}", post_solve_val);
 
   ASSERT_LE(post_solve_val, ideal_val * 1.1);
   ASSERT_LE(post_solve_val, 2.5e-3);

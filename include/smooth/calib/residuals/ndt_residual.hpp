@@ -49,7 +49,7 @@ public:
   };
 
   /// @brief 3D point with time stamp.
-  struct Point
+  struct StampedPoint
   {
     /// @brief Measurement time on sensor clock.
     double t_S;
@@ -61,12 +61,26 @@ public:
    * @brief Constructor.
    *
    * @param sensor lidar (or similar) sensor that collected the data
-   * @param pcl time-stamped pointcloud data
+   * @param pcl_dynamic time-stamped pointcloud data
+   * @param pcl_static fixed world frame pointcloud
    * @param settings residual parameters
    */
   NdtResidual(
     std::shared_ptr<const Lidar> sensor,
-    const std::vector<Point> & pcl,
+    const std::vector<StampedPoint> & pcl_dynamic,
+    const std::vector<Eigen::Vector3d> & pcl_static,
+    const Settings & settings = Settings::Default());
+
+  /**
+   * @brief Constructor without static points.
+   *
+   * @param sensor lidar (or similar) sensor that collected the data
+   * @param pcl_dynamic time-stamped pointcloud data
+   * @param settings residual parameters
+   */
+  NdtResidual(
+    std::shared_ptr<const Lidar> sensor,
+    const std::vector<StampedPoint> & pcl_dynamic,
     const Settings & settings = Settings::Default());
 
   Eigen::Index n_y() const override;
@@ -89,7 +103,8 @@ private:
   Settings m_settings;
   double m_tmin, m_tmax;
   std::shared_ptr<const Lidar> m_sensor;
-  std::vector<Point> m_pcl;
+  std::vector<StampedPoint> m_pcl_dynamic;
+  std::vector<Vec3d> m_pcl_static;
 
   std::shared_ptr<open3d::geometry::Geometry3D> m_geometry{};
 };
