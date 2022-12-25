@@ -5,7 +5,7 @@
 #include <ranges>
 
 #include <fmt/format.h>
-#include <nanoflann.hpp>
+#include <open3d/geometry/KDTreeFlann.h>
 #include <open3d/geometry/PointCloud.h>
 #include <smooth/detail/utils.hpp>
 #include <spdlog/spdlog.h>
@@ -213,9 +213,6 @@ struct PointCloudAdaptor
 
 void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
 {
-  using KDTreeT =
-    nanoflann::KDTreeSingleIndexAdaptor<nanoflann::L2_Simple_Adaptor<double, PointCloudAdaptor>, PointCloudAdaptor, 3>;
-
   const auto P_BS = vm.get_val<SE3d>(m_sensor->P_BS().get());
   const auto t_BS = vm.get_val<double>(m_sensor->t_BS().get());
 
@@ -256,24 +253,20 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
   const auto num_dyn = m_pcl_dynamic.size();
   auto pcl_dyn_W     = m_pcl_dynamic | std::views::transform(pcl_transformer);
 
-  std::vector<Vec3d> pcl_W;
-  std::copy(std::begin(pcl_dyn_W), std::end(pcl_dyn_W), std::back_inserter(pcl_W));
-  std::copy(std::begin(m_pcl_static), std::end(m_pcl_static), std::back_inserter(pcl_W));
-  PointCloudAdaptor pcl_adaptor{pcl_W};
+  Eigen::MatrixXd matrix_data(3, pcl_dyn_W.size() + m_pcl_static.size());
+  for (Eigen::Index i = 0; const auto & x : pcl_dyn_W) { matrix_data.col(i++) = x; }
+  for (Eigen::Index i = Eigen::Index(num_dyn); const auto & x : m_pcl_static) { matrix_data.col(i++) = x; }
 
-  KDTreeT kd_index{3, pcl_adaptor};
-  nanoflann::SearchParams search_params{};
+  open3d::geometry::KDTreeFlann kd_tree(matrix_data);
 
-  nanoflann::KNNResultSet<double> knn_result(m_settings.num_nns);
-  std::vector<std::size_t> ret_index(m_settings.num_nns);
+  std::vector<int> ret_index(m_settings.num_nns);
   std::vector<double> ret_sqdist(m_settings.num_nns);
 
   auto cntr = 0;
 
   for (std::size_t i = 0u; i < m_pcl_dynamic.size(); i += std::max<std::size_t>(1, m_settings.pt_separation)) {
-    const auto & search_pt = pcl_adaptor.pts.at(i);
-    knn_result.init(ret_index.data(), ret_sqdist.data());
-    kd_index.findNeighbors(knn_result, search_pt.data(), search_params);
+    const Eigen::Vector3d query_pt = matrix_data.col(Eigen::Index(i));
+    kd_tree.SearchKNN(query_pt, static_cast<int>(m_settings.num_nns), ret_index, ret_sqdist);
 
     auto dynamic_index = ret_index | std::views::filter([num_dyn](std::size_t idx) { return idx < num_dyn; });
     auto static_index  = ret_index | std::views::filter([num_dyn](std::size_t idx) { return idx >= num_dyn; });

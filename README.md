@@ -86,7 +86,7 @@ FEATURES
   - [ ] Sensitivity from gradient at solution..
 
 NDT RESIDUAL
- - [ ] Use Open3d KD tree wrapper
+ - [x] Use Open3d KD tree wrapper
  - [ ] Option to just fit dynamic -> static (not inside dynamic)
  - [ ] Expose methods to maintain static pointcloud
    - [ ] Incremental KD tree
