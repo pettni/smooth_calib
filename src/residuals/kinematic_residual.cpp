@@ -2,6 +2,8 @@
 
 #include "smooth/calib/residuals/kinematic_residual.hpp"
 
+#include <spdlog/spdlog.h>
+
 namespace smooth::calib {
 
 KinematicResidual::KinematicResidual() = default;
@@ -23,10 +25,14 @@ void KinematicResidual::set_trajectory(std::shared_ptr<SplineVar<SE3d, 3>> traje
 
 std::vector<const VarBase *> KinematicResidual::variables() const
 {
-  auto ret               = this->variables_nonkinematic();
-  const auto & kin_vars  = m_trajectory->atomic_vars();
-  const auto get_pointer = [](const auto & x) { return &x; };
-  std::transform(kin_vars.begin(), kin_vars.end(), std::back_inserter(ret), get_pointer);
+  auto ret = this->variables_nonkinematic();
+  if (m_trajectory) {
+    const auto & kin_vars  = m_trajectory->atomic_vars();
+    const auto get_pointer = [](const auto & x) { return &x; };
+    std::transform(kin_vars.begin(), kin_vars.end(), std::back_inserter(ret), get_pointer);
+  } else {
+    spdlog::warn("KinematicResidual: no trajectory added");
+  }
   return ret;
 }
 

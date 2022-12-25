@@ -30,6 +30,8 @@ public:
     std::size_t pt_separation{5};
     /// @brief Use second smallest eigenvalue (for edge point clouds)
     bool use_second_eigenvalue{false};
+    /// @brief Fit dynamic points to static points (but not dynamic to dynamic)
+    bool bipartite{false};
 
     /// @brief Default-constructed config
     static Settings Default() { return Settings{}; }

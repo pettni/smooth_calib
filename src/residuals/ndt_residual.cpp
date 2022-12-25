@@ -250,12 +250,18 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
     };
   };
 
-  const auto num_dyn = m_pcl_dynamic.size();
-  auto pcl_dyn_W     = m_pcl_dynamic | std::views::transform(pcl_transformer);
+  auto pcl_dyn_W_range = m_pcl_dynamic | transform(pcl_transformer);
+  const std::vector<Vec3d> pcl_dyn_W{std::ranges::begin(pcl_dyn_W_range), std::ranges::end(pcl_dyn_W_range)};
 
-  Eigen::MatrixXd matrix_data(3, pcl_dyn_W.size() + m_pcl_static.size());
-  for (Eigen::Index i = 0; const auto & x : pcl_dyn_W) { matrix_data.col(i++) = x; }
-  for (Eigen::Index i = Eigen::Index(num_dyn); const auto & x : m_pcl_static) { matrix_data.col(i++) = x; }
+  const auto pcl_static_size = m_pcl_static.size();
+  const auto pcl_size        = m_settings.bipartite ? pcl_static_size : pcl_static_size + m_pcl_dynamic.size();
+
+  Eigen::MatrixXd matrix_data(3, pcl_size);
+  Eigen::Index insert_col = 0;
+  for (const auto & x : m_pcl_static) { matrix_data.col(insert_col++) = x; }
+  if (!m_settings.bipartite) {
+    for (const auto & x : pcl_dyn_W) { matrix_data.col(insert_col++) = x; }
+  }
 
   open3d::geometry::KDTreeFlann kd_tree(matrix_data);
 
@@ -265,14 +271,16 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
   auto cntr = 0;
 
   for (std::size_t i = 0u; i < m_pcl_dynamic.size(); i += std::max<std::size_t>(1, m_settings.pt_separation)) {
-    const Eigen::Vector3d query_pt = matrix_data.col(Eigen::Index(i));
-    kd_tree.SearchKNN(query_pt, static_cast<int>(m_settings.num_nns), ret_index, ret_sqdist);
+    kd_tree.SearchKNN(pcl_dyn_W.at(i), static_cast<int>(m_settings.num_nns), ret_index, ret_sqdist);
 
-    auto dynamic_index = ret_index | std::views::filter([num_dyn](std::size_t idx) { return idx < num_dyn; });
-    auto static_index  = ret_index | std::views::filter([num_dyn](std::size_t idx) { return idx >= num_dyn; });
+    const auto sta_idx_filter = [pcl_static_size](std::size_t idx) { return idx < pcl_static_size; };
+    const auto dyn_idx_filter = [pcl_static_size](std::size_t idx) { return idx >= pcl_static_size; };
 
-    auto dynamic_point_view = dynamic_index | transform([&](std::size_t idx) { return m_pcl_dynamic.at(idx); });
-    auto static_point_view  = static_index | transform([&](std::size_t idx) { return m_pcl_static.at(idx - num_dyn); });
+    const auto sta_get = [this](std::size_t idx) { return m_pcl_static.at(idx); };
+    const auto dyn_get = [this, pcl_static_size](std::size_t idx) { return m_pcl_dynamic.at(idx - pcl_static_size); };
+
+    auto static_point_view  = ret_index | filter(sta_idx_filter) | transform(sta_get);
+    auto dynamic_point_view = ret_index | filter(dyn_idx_filter) | transform(dyn_get);
 
     visitor(
       cntr,
