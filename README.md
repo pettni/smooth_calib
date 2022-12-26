@@ -95,11 +95,25 @@ NDT RESIDUAL
 
 FILTERING (NLE / EKF):
   - [x] Time-dependent variables using B-Splines.
-      * Need special case of singleton interval?
+  - [ ] Common base class for "kinematic" variables:
+    - Base class:
+      - [ ] x, v, a, j
+      - [ ] Derivatives of x, v, a w.r.t. atomic vars
+      - [ ] List of underlying atomic vars
+      - [ ] Communicate capabilities (lin / vlin / alin / jlin / rot / vrot / arot / jrot)
+      - [ ] Propagation / marginalization: in-place or new?
+    - Derived classes:
+      - [ ] 1. Bspline SE(3) variable over a time interval
+      - [ ] 2. Instantaneous SE_3(3) x (R3)^3   [set jerk to zero]
+      - [ ] 3. Instantaneous SE(3) x (R6)^3     [set jerk to zero]
   - [x] Extend NDT residual with fixed world pointcloud
      * Can be used to "freeze" points that fall out of time window
+     - [x] Option to only fit new points
   - [ ] Figure out marginalization of B-Splines.
      * Could be trivial: keep K + 2 knots, shift forward in time when current time moves past window where oldest knot is used.
+  - Implement filters
+    - [ ] NLE: use 1
+    - [ ] EKF: use 2 or 3
 
 PRE-INTEGRATION: QUEST fusion of attitude (needs magnetometer..). It's like a filter with step (pre-integration) and updates (QUEST)
   - [x] Basic pre-integration

@@ -52,6 +52,8 @@ NdtResidual::NdtResidual(
   const Settings & settings)
     : KinematicResidual(), m_settings(settings), m_sensor(sensor), m_pcl_dynamic(pcl_dynamic), m_pcl_static(pcl_static)
 {
+  if (m_settings.pt_separation < 1) { throw std::invalid_argument("pt_separation must be >= 1"); }
+
   std::ranges::sort(m_pcl_dynamic, {}, &StampedPoint::t_S);
 
   if (m_pcl_dynamic.size() < 2) { throw std::runtime_error("Pointcloud size less than 2"); }
@@ -107,13 +109,9 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
 
   Eigen::VectorXd r = Eigen::VectorXd::Zero(n_y());
 
-  const auto visitor = [&](auto row, range auto ps_dyn, range auto, range auto ps_stat) {
-    // can this be avoided?
-    std::vector<Vec3d> ps;
-    std::copy(begin(ps_dyn), end(ps_dyn), std::back_inserter(ps));
-    std::copy(begin(ps_stat), end(ps_stat), std::back_inserter(ps));
+  const auto f = [&](Eigen::Index row, range auto && ps_dyn, range auto &&, range auto && ps_stat) {
+    const auto [n, mu, S] = covariance(ps_dyn, ps_stat);
 
-    const auto [n, mu, S] = covariance(ps);
     Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> solver(S);
     const double lam_sm = solver.eigenvalues()(lam_sm_idx);
     const double lam_lg = solver.eigenvalues()(2);
@@ -121,7 +119,7 @@ Eigen::VectorXd NdtResidual::operator()(const VariableManager & vm) const
     if (lam_sm >= 0 && lam_lg > 0) { r(row) = lam_sm / lam_lg; }
   };
 
-  iterate(vm, visitor);
+  iterate(vm, f);
 
   const double scaling = calculate_scaling();
   return scaling * r;
@@ -135,17 +133,12 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
 
   std::vector<JacobianBlock> blocks;
 
-  const auto visitor = [&](auto row, range auto ps_dyn, range auto dps_dyn, range auto ps_stat) {
-    // can this be avoided?
-    std::vector<Vec3d> ps;
-    std::copy(begin(ps_dyn), end(ps_dyn), std::back_inserter(ps));
-    std::copy(begin(ps_stat), end(ps_stat), std::back_inserter(ps));
-
-    const auto [lam_sm, dlam_sm_dps] = dlambda_dps(ps, lam_sm_idx);
-    const auto [lam_lg, dlam_lg_dps] = dlambda_dps(ps, 2);
+  const auto f = [&](Eigen::Index row, range auto && ps_dyn, range auto && dps_dyn, range auto && ps_stat) {
+    const auto [lam_sm, dlam_sm_dps_dyn] = dlambda_dps(ps_dyn, ps_stat, lam_sm_idx);
+    const auto [lam_lg, dlam_lg_dps_dyn] = dlambda_dps(ps_dyn, ps_stat, 2);
 
     if (lam_sm >= 0 && lam_lg > 0) {
-      for (const auto & [dlam_sm_dp, dlam_lg_dp, dp] : utils::zip(dlam_sm_dps, dlam_lg_dps, dps_dyn)) {
+      for (const auto & [dlam_sm_dp, dlam_lg_dp, dp] : utils::zip(dlam_sm_dps_dyn, dlam_lg_dps_dyn, dps_dyn)) {
         const Eigen::Matrix<double, 1, 3> dr_dp = (dlam_sm_dp * lam_lg - dlam_lg_dp * lam_sm) / (lam_lg * lam_lg);
 
         const Eigen::Matrix<double, 1, 1> dr_dt_BS               = dr_dp * dp.dp_dt_BS;
@@ -161,7 +154,7 @@ std::vector<Residual::JacobianBlock> NdtResidual::Jblocks(const VariableManager 
     }
   };
 
-  iterate(vm, visitor);
+  iterate(vm, f);
 
   const double scaling = calculate_scaling();
   for (auto & block : blocks) { block.J *= scaling; }
@@ -253,10 +246,10 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
   auto pcl_dyn_W_range = m_pcl_dynamic | transform(pcl_transformer);
   const std::vector<Vec3d> pcl_dyn_W{std::ranges::begin(pcl_dyn_W_range), std::ranges::end(pcl_dyn_W_range)};
 
-  const auto pcl_static_size = m_pcl_static.size();
-  const auto pcl_size        = m_settings.bipartite ? pcl_static_size : pcl_static_size + m_pcl_dynamic.size();
+  const auto n_sta = m_pcl_static.size();
+  const auto n_tot = m_settings.bipartite ? n_sta : n_sta + m_pcl_dynamic.size();
 
-  Eigen::MatrixXd matrix_data(3, pcl_size);
+  Eigen::MatrixXd matrix_data(3, n_tot);
   Eigen::Index insert_col = 0;
   for (const auto & x : m_pcl_static) { matrix_data.col(insert_col++) = x; }
   if (!m_settings.bipartite) {
@@ -264,29 +257,25 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
   }
 
   open3d::geometry::KDTreeFlann kd_tree(matrix_data);
+  open3d::geometry::KDTreeSearchParamKNN kd_search(static_cast<int>(m_settings.num_nns));
 
   std::vector<int> ret_index(m_settings.num_nns);
   std::vector<double> ret_sqdist(m_settings.num_nns);
 
-  auto cntr = 0;
+  for (std::size_t i = 0u, cntr = 0u; i < m_pcl_dynamic.size(); i += m_settings.pt_separation) {
+    kd_tree.Search(pcl_dyn_W.at(i), kd_search, ret_index, ret_sqdist);
 
-  for (std::size_t i = 0u; i < m_pcl_dynamic.size(); i += std::max<std::size_t>(1, m_settings.pt_separation)) {
-    kd_tree.SearchKNN(pcl_dyn_W.at(i), static_cast<int>(m_settings.num_nns), ret_index, ret_sqdist);
+    auto idx_sta = ret_index | filter([n_sta](std::size_t k) { return k < n_sta; });
+    auto idx_dyn = ret_index | filter([n_sta](std::size_t k) { return k >= n_sta; });
 
-    const auto sta_idx_filter = [pcl_static_size](std::size_t idx) { return idx < pcl_static_size; };
-    const auto dyn_idx_filter = [pcl_static_size](std::size_t idx) { return idx >= pcl_static_size; };
-
-    const auto sta_get = [this](std::size_t idx) { return m_pcl_static.at(idx); };
-    const auto dyn_get = [this, pcl_static_size](std::size_t idx) { return m_pcl_dynamic.at(idx - pcl_static_size); };
-
-    auto static_point_view  = ret_index | filter(sta_idx_filter) | transform(sta_get);
-    auto dynamic_point_view = ret_index | filter(dyn_idx_filter) | transform(dyn_get);
+    auto pts_sta = std::move(idx_sta) | transform([this](std::size_t k) { return m_pcl_static.at(k); });
+    auto pts_dyn = std::move(idx_dyn) | transform([this, n_sta](std::size_t k) { return m_pcl_dynamic.at(k - n_sta); });
 
     visitor(
-      cntr,
-      dynamic_point_view | transform(pcl_transformer),
-      dynamic_point_view | transform(pcl_transformer_deriv),
-      static_point_view);
+      static_cast<Eigen::Index>(cntr),
+      pts_dyn | transform(pcl_transformer),
+      pts_dyn | transform(pcl_transformer_deriv),
+      pts_sta);
 
     ++cntr;
   }
