@@ -9,7 +9,7 @@
 #include <smooth/manifolds/vector.hpp>
 
 #include "residuals/residual.hpp"
-#include "spline_var.hpp"
+#include "variables/kinematic/spline_var.hpp"
 #include "types.hpp"
 #include "variable_manager.hpp"
 

@@ -58,15 +58,9 @@ std::size_t SplineVar<X, K>::n_knots() const
 }
 
 template<LieGroup X, std::size_t K>
-double SplineVar<X, K>::t_min() const
+std::pair<double, double> SplineVar<X, K>::tlim() const
 {
-  return m_tmin;
-}
-
-template<LieGroup X, std::size_t K>
-double SplineVar<X, K>::t_max() const
-{
-  return m_tmin + m_dt * static_cast<double>(n_knots() - K);
+  return {m_tmin, m_tmin + m_dt * static_cast<double>(n_knots() - K)};
 }
 
 template<LieGroup X, std::size_t K>
@@ -80,67 +74,79 @@ void SplineVar<X, K>::initialize(const std::function<X(double)> & prior_trajecto
 }
 
 template<LieGroup X, std::size_t K>
-X SplineVar<X, K>::operator()(
-  std::span<const X> xs, double t, MaybeTangent v_B, MaybeTangent a_B, MaybeTangent j_B) const
+X SplineVar<X, K>::eval_x(std::span<const X> xs, double t, MaybeTangent v_B, MaybeTangent a_B, MaybeTangent j_B) const
 {
-  return eval_x(xs, t, v_B, a_B, j_B);
+  return eval_x_impl(xs, t, v_B, a_B, j_B);
 }
 
 template<LieGroup X, std::size_t K>
-X SplineVar<X, K>::operator()(
-  const VariableManager & vm, double t, MaybeTangent v_B, MaybeTangent a_B, MaybeTangent j_B) const
+X SplineVar<X, K>::eval_x(const VarMap & vm, double t, MaybeTangent v_B, MaybeTangent a_B, MaybeTangent j_B) const
 {
   const auto var_to_ptr = [](const Var<X> & var) -> const VarBase * { return &var; };
-  const auto ptr_to_val = [&vm](const VarBase * ptr) -> X { return vm.get_val<X>(ptr); };
+  const auto ptr_to_val = [&vm](const VarBase * ptr) -> X { return std::get<X>(vm.at(ptr)); };
 
   const auto xs = m_atomic_vars | std::views::transform(var_to_ptr) | std::views::transform(ptr_to_val);
 
-  return eval_x(xs, t, v_B, a_B, j_B);
+  return eval_x_impl(xs, t, v_B, a_B, j_B);
 }
 
 template<LieGroup X, std::size_t K>
-typename SplineVar<X, K>::SplineDer
-SplineVar<X, K>::dx_dxs(std::span<const X> xs, double t, MaybeSplineDer dv_dxs, MaybeSplineDer da_dxs) const
+typename SplineVar<X, K>::TrajectoryDer SplineVar<X, K>::eval_dx_dxs(
+  std::span<const X> xs, double t, MaybeTrajectoryDer dv_dxs, MaybeTrajectoryDer da_dxs) const
 {
-  return eval_dx_dxs(xs, t, dv_dxs, da_dxs);
+  return eval_dx_dxs_impl(xs, t, dv_dxs, da_dxs);
 }
 
 template<LieGroup X, std::size_t K>
-typename SplineVar<X, K>::SplineDer
-SplineVar<X, K>::dx_dxs(const VariableManager & vm, double t, MaybeSplineDer dv_dxs, MaybeSplineDer da_dxs) const
+typename SplineVar<X, K>::TrajectoryDer
+SplineVar<X, K>::eval_dx_dxs(const VarMap & vm, double t, MaybeTrajectoryDer dv_dxs, MaybeTrajectoryDer da_dxs) const
 {
   const auto var_to_ptr = [](const Var<X> & var) -> const VarBase * { return &var; };
-  const auto ptr_to_val = [&vm](const VarBase * ptr) -> X { return vm.get_val<X>(ptr); };
+  const auto ptr_to_val = [&vm](const VarBase * ptr) -> X { return std::get<X>(vm.at(ptr)); };
 
   const auto xs = m_atomic_vars | std::views::transform(var_to_ptr) | std::views::transform(ptr_to_val);
 
-  return eval_dx_dxs(xs, t, dv_dxs, da_dxs);
+  return eval_dx_dxs_impl(xs, t, dv_dxs, da_dxs);
 }
 
 template<LieGroup X, std::size_t K>
-const std::vector<Var<X>> & SplineVar<X, K>::atomic_vars() const
+const std::vector<Var<X>> & SplineVar<X, K>::knots() const
 {
   return m_atomic_vars;
 }
 
 template<LieGroup X, std::size_t K>
-std::vector<Var<X>> & SplineVar<X, K>::atomic_vars()
+std::vector<Var<X>> & SplineVar<X, K>::knots()
 {
   return m_atomic_vars;
 }
 
 template<LieGroup X, std::size_t K>
-std::array<const VarBase *, K + 1> SplineVar<X, K>::atomic_var_ptrs(double t) const
+std::vector<const VarBase *> SplineVar<X, K>::underlying_vars() const
+{
+  std::vector<const VarBase *> ret(m_atomic_vars.size());
+  for (auto i = 0u; i < m_atomic_vars.size(); ++i) { ret[i] = &m_atomic_vars.at(i); }
+  return ret;
+}
+
+template<LieGroup X, std::size_t K>
+std::size_t SplineVar<X, K>::underlying_dofs(double) const
+{
+  return (K + 1) * Dof<X>;
+}
+
+template<LieGroup X, std::size_t K>
+std::vector<const VarBase *> SplineVar<X, K>::underlying_vars(double t) const
 {
   const auto [istar, u] = get_istar_u(t);
 
-  std::array<const VarBase *, K + 1> ret;
+  std::vector<const VarBase *> ret(K + 1);
   for (auto i = 0u; i < K + 1; ++i) { ret[i] = &m_atomic_vars.at(istar + i); }
   return ret;
 }
 
 template<LieGroup X, std::size_t K>
-X SplineVar<X, K>::eval_x(
+X SplineVar<X, K>::eval_x_impl(
   std::ranges::sized_range auto xs, double t, MaybeTangent v_B, MaybeTangent a_B, MaybeTangent j_B) const
 {
   const auto [istar, u] = get_istar_u(t);
@@ -157,14 +163,14 @@ X SplineVar<X, K>::eval_x(
 }
 
 template<LieGroup X, std::size_t K>
-typename SplineVar<X, K>::SplineDer SplineVar<X, K>::eval_dx_dxs(
-  std::ranges::sized_range auto xs, double t, MaybeSplineDer dv_dxs, MaybeSplineDer da_dxs) const
+typename SplineVar<X, K>::TrajectoryDer SplineVar<X, K>::eval_dx_dxs_impl(
+  std::ranges::sized_range auto xs, double t, MaybeTrajectoryDer dv_dxs, MaybeTrajectoryDer da_dxs) const
 {
   const auto [istar, u] = get_istar_u(t);
 
   auto xs_active = xs | std::views::drop(istar) | std::views::take(K + 1);
 
-  typename SplineVar<X, K>::SplineDer dx_dxs = cspline_eval_dg_dgs<K>(xs_active, Bt<K>, u, dv_dxs, da_dxs);
+  typename SplineVar<X, K>::TrajectoryDer dx_dxs = cspline_eval_dg_dgs<K>(xs_active, Bt<K>, u, dv_dxs, da_dxs);
 
   if (dv_dxs.has_value()) { *dv_dxs /= m_dt; }
   if (da_dxs.has_value()) { *da_dxs /= fpow<2>(m_dt); }
@@ -175,8 +181,8 @@ typename SplineVar<X, K>::SplineDer SplineVar<X, K>::eval_dx_dxs(
 template<LieGroup X, std::size_t K>
 std::pair<std::size_t, double> SplineVar<X, K>::get_istar_u(double t) const
 {
-  const auto tmax = t_max();
-  if (t < m_tmin) { throw std::invalid_argument(fmt::format("Time {} smaller than spline start {}", t, m_tmin)); }
+  const auto [tmin, tmax] = tlim();
+  if (t < tmin) { throw std::invalid_argument(fmt::format("Time {} smaller than spline start {}", t, m_tmin)); }
   if (t >= tmax) { throw std::invalid_argument(fmt::format("Time {} greater than spline end {}", t, tmax)); }
 
   const auto istar = static_cast<std::size_t>((t - m_tmin) / m_dt);

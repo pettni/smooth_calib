@@ -6,7 +6,7 @@
 #include <optional>
 
 #include "../types.hpp"
-#include "../variable.hpp"
+#include "../variables/variable.hpp"
 
 namespace smooth::calib {
 

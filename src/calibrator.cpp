@@ -38,19 +38,20 @@ std::shared_ptr<SplineVar<SE3d, 3>> create_and_set_trajectory_var(
 
   if (tmin_marg >= tmax_marg) { return nullptr; }
 
-  auto trajectory = std::make_shared<SplineVar<SE3d, 3>>(tmin_marg, tmax_marg, dt);
+  auto trajectory            = std::make_shared<SplineVar<SE3d, 3>>(tmin_marg, tmax_marg, dt);
+  const auto trajectory_tlim = trajectory->tlim();
   spdlog::info(
     "Created SplineVar on [{}, {}) with {} knots to cover interval [{}, {}]",
-    trajectory->t_min(),
-    trajectory->t_max(),
+    trajectory_tlim.first,
+    trajectory_tlim.second,
     trajectory->n_knots(),
     tmin,
     tmax);
 
   trajectory->initialize(motion_prior);
 
-  if (fix_initial_translation) { trajectory->atomic_vars().front().prior_std().head(3).fill(-1); }
-  if (fix_initial_orientation) { trajectory->atomic_vars().front().prior_std().tail(3).fill(-1); }
+  if (fix_initial_translation) { trajectory->knots().front().prior_std().head(3).fill(-1); }
+  if (fix_initial_orientation) { trajectory->knots().front().prior_std().tail(3).fill(-1); }
 
   for (auto & residual : residuals) {
     auto maybe_kin_res = std::dynamic_pointer_cast<KinematicResidual>(residual);

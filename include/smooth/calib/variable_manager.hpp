@@ -5,7 +5,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "variable.hpp"
+#include "variables/variable.hpp"
 
 namespace smooth::calib {
 
@@ -110,7 +110,7 @@ public:
   template<typename T>
   const T & get_val(const VarBase * var) const
   {
-    return std::get<T>(m_varindex.at(var).value);
+    return std::get<T>(m_varvalues.at(var));
   }
 
   /**
@@ -121,14 +121,17 @@ public:
   template<typename T>
   T & get_val(const VarBase * var)
   {
-    return std::get<T>(m_varindex.at(var).value);
+    return std::get<T>(m_varvalues.at(var));
   }
+
+  /**
+   * @brief Access internal variable value map.
+   */
+  const std::unordered_map<const VarBase *, VarVariant> & get_var_values() const;
 
 private:
   struct VarInfo
   {
-    /// @brief Current value
-    VarVariant value;
     /// @brief Active dof's
     Eigen::VectorXi I{};
     /// @brief Start dof index
@@ -142,6 +145,8 @@ private:
   std::size_t m_nvars{};
   Eigen::Index m_ndofs{};
   std::unordered_map<const VarBase *, VarInfo> m_varindex{};
+
+  std::unordered_map<const VarBase *, VarVariant> m_varvalues{};
 };
 
 }  // namespace smooth::calib

@@ -9,7 +9,7 @@
 #include <smooth/se3.hpp>
 
 #include "smooth/calib/types.hpp"
-#include "smooth/calib/variable.hpp"
+#include "smooth/calib/variables/variable.hpp"
 
 namespace smooth::calib {
 
@@ -48,6 +48,13 @@ inline RedVarVariant full_to_red(const VarVariant & full_val, const Eigen::Vecto
           throw std::runtime_error("Invalid param of SE3");
         }
       },
+      [&](const SE_3_3d & x) -> RedVarVariant {
+        if (dof == x.dof()) {
+          return x;
+        } else {
+          throw std::runtime_error("Can not reduce SE_3(3)");
+        }
+      },
       [&](const RnType auto & x) -> RedVarVariant {
         VecXd var_red(dof);
         for (auto i = 0u; i < dof; ++i) { var_red(i) = x(I(i)); }
@@ -79,6 +86,13 @@ inline void red_to_full(VarVariant & full_val, const RedVarVariant & redu_val, c
           x.so3() = std::get<SO3d>(redu_val);
         } else {
           throw std::runtime_error("Invalid param of SE3");
+        }
+      },
+      [&](SE_3_3d & x) {
+        if (dof == x.dof()) {
+          x = std::get<SE_3_3d>(redu_val);
+        } else {
+          throw std::runtime_error("Can not reduce SE_3(3)");
         }
       },
       [&](RnType auto & x) {

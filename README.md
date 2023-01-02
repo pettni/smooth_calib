@@ -87,9 +87,8 @@ FEATURES
 
 NDT RESIDUAL
  - [x] Use Open3d KD tree wrapper
- - [ ] Option to just fit dynamic -> static (not inside dynamic)
+ - [x] Option to just fit dynamic -> static (not inside dynamic)
  - [ ] Expose methods to maintain static pointcloud
-   - [ ] Incremental KD tree
    - [ ] Add to (from dynamic pcl)
    - [ ] Prune (based on aabb box centered somewhere)
 
@@ -97,15 +96,15 @@ FILTERING (NLE / EKF):
   - [x] Time-dependent variables using B-Splines.
   - [ ] Common base class for "kinematic" variables:
     - Base class:
-      - [ ] x, v, a, j
-      - [ ] Derivatives of x, v, a w.r.t. atomic vars
-      - [ ] List of underlying atomic vars
-      - [ ] Communicate capabilities (lin / vlin / alin / jlin / rot / vrot / arot / jrot)
+      - [x] x, v, a, j
+      - [x] Derivatives of x, v, a w.r.t. atomic vars
+      - [x] List of underlying atomic vars
       - [ ] Propagation / marginalization: in-place or new?
     - Derived classes:
-      - [ ] 1. Bspline SE(3) variable over a time interval
-      - [ ] 2. Instantaneous SE_3(3) x (R3)^3   [set jerk to zero]
-      - [ ] 3. Instantaneous SE(3) x (R6)^3     [set jerk to zero]
+      - [x] 1. Bspline X variable over a time interval
+      - [x] 2. Stationary X
+      - [x] 3. Instantaneous SE_3(3) x (R3)^2   [set jerk to zero]
+      - [ ] 4. Instantaneous SE(3) x (R6)^2     [set jerk to zero]
   - [x] Extend NDT residual with fixed world pointcloud
      * Can be used to "freeze" points that fall out of time window
      - [x] Option to only fit new points

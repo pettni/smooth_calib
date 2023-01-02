@@ -6,26 +6,29 @@
 
 #include <smooth/concepts/lie_group.hpp>
 
-#include "variable.hpp"
-#include "variable_manager.hpp"
+#include "kinematic_var.hpp"
 
 namespace smooth::calib {
 
 inline constexpr auto identity_motion = [](double) -> SE3d { return SE3d::Identity(); };
 
 /**
- * @brief Time-dependent variable x(t) defined as an order K B-spline.
+ * @brief Time-dependent variable x(t) defined as an order K B-spline
+ * over a bounded time interval..
  *
  * @tparam X variable type.
  * @tparam K B-spline degree.
  */
 template<LieGroup X, std::size_t K = 3>
-class SplineVar
+class SplineVar : public KinematicVar<X>
 {
 public:
-  using MaybeTangent   = std::optional<Eigen::Ref<Tangent<X>>>;
-  using SplineDer      = Eigen::Matrix<double, Dof<X>, Dof<X> *(K + 1)>;
-  using MaybeSplineDer = std::optional<Eigen::Ref<SplineDer>>;
+  using Base = KinematicVar<X>;
+
+  using MaybeTangent       = typename Base::MaybeTangent;
+  using TrajectoryDer      = typename Base::TrajectoryDer;
+  using MaybeTrajectoryDer = typename Base::MaybeTrajectoryDer;
+  using VarMap             = typename Base::VarMap;
 
   /**
    * @brief Create a TimedependentVariable
@@ -42,20 +45,18 @@ public:
    */
   static std::shared_ptr<SplineVar> CreateWithKnots(double t_min, double dt, std::size_t n_knots);
 
+  std::pair<double, double> tlim() const override;
+  X eval_x(const VarMap & vm, double t, MaybeTangent v = {}, MaybeTangent a = {}, MaybeTangent j = {}) const override;
+  TrajectoryDer eval_dx_dxs(
+    const VarMap & vm, double t, MaybeTrajectoryDer dv_dxs = {}, MaybeTrajectoryDer da_dxs = {}) const override;
+  std::vector<const VarBase *> underlying_vars() const override;
+  std::size_t underlying_dofs(double t) const override;
+  std::vector<const VarBase *> underlying_vars(double t) const override;
+
   /**
    * @brief Number of knots.
    */
   std::size_t n_knots() const;
-
-  /**
-   * @brief Minimal time.
-   */
-  double t_min() const;
-
-  /**
-   * @brief Maximal time.
-   */
-  double t_max() const;
 
   /**
    * @brief Initialize values of variable.
@@ -69,20 +70,13 @@ public:
    *
    * @param[in] xs values of atomic variables
    * @param[in] t evaluation time
-   * @param[out] v_B return dx/dt (velocity)
-   * @param[out] a_B return d^2x/dt^2 (acceleration)
-   * @param[out] j_B return d^3x/dt^3 (jerk)
+   * @param[out] v return dx/dt (velocity)
+   * @param[out] a return d^2x/dt^2 (acceleration)
+   * @param[out] j return d^3x/dt^3 (jerk)
    *
    * @return x(t)
    */
-  X operator()(
-    std::span<const X> xs, double t, MaybeTangent v_B = {}, MaybeTangent a_B = {}, MaybeTangent j_B = {}) const;
-
-  /**
-   * @brief As above, but takes in values in VariableManager.
-   */
-  X operator()(
-    const VariableManager & vm, double t, MaybeTangent v_B = {}, MaybeTangent a_B = {}, MaybeTangent j_B = {}) const;
+  X eval_x(std::span<const X> xs, double t, MaybeTangent v = {}, MaybeTangent a = {}, MaybeTangent j = {}) const;
 
   /**
    * @brief Evaluate (right) Jacobian of x w.r.t. atomic variables
@@ -94,36 +88,28 @@ public:
    *
    * @return d^r x_{xs}(t)
    */
-  SplineDer dx_dxs(std::span<const X> xs, double t, MaybeSplineDer dv_dxs = {}, MaybeSplineDer da_dxs = {}) const;
+  TrajectoryDer
+  eval_dx_dxs(std::span<const X> xs, double t, MaybeTrajectoryDer dv_dxs = {}, MaybeTrajectoryDer da_dxs = {}) const;
 
   /**
-   * @brief As above, but takes in values in VariableManager.
+   * @brief Access knots.
    */
-  SplineDer dx_dxs(const VariableManager & vm, double t, MaybeSplineDer dv_dxs = {}, MaybeSplineDer da_dxs = {}) const;
+  const std::vector<Var<X>> & knots() const;
 
   /**
-   * @brief Access all atomic variables.
+   * @brief Access knots (mutable).
    */
-  const std::vector<Var<X>> & atomic_vars() const;
-
-  /**
-   * @brief Access all atomic variables (mutable).
-   */
-  std::vector<Var<X>> & atomic_vars();
-
-  /**
-   * @brief Get atomic variables that are active at time.
-   */
-  std::array<const VarBase *, K + 1> atomic_var_ptrs(double t) const;
+  std::vector<Var<X>> & knots();
 
 private:
   SplineVar();
 
   /// @brief Helper function for value evaluation
-  X eval_x(std::ranges::sized_range auto xs, double t, MaybeTangent v_B, MaybeTangent a_B, MaybeTangent j_B) const;
+  X eval_x_impl(std::ranges::sized_range auto xs, double t, MaybeTangent v, MaybeTangent a, MaybeTangent j) const;
 
   /// @brief Helper function for derivative evaluation
-  SplineDer eval_dx_dxs(std::ranges::sized_range auto xs, double t, MaybeSplineDer dv_dxs, MaybeSplineDer da_dxs) const;
+  TrajectoryDer eval_dx_dxs_impl(
+    std::ranges::sized_range auto xs, double t, MaybeTrajectoryDer dv_dxs, MaybeTrajectoryDer da_dxs) const;
 
   /// @brief Normalized spline evaluation time
   std::pair<std::size_t, double> get_istar_u(double t) const;

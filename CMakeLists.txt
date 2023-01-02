@@ -72,8 +72,10 @@ add_library(calib SHARED
   src/sensors/three_axis_sensor.cpp
   src/solver/trust_region_solver.cpp
   src/solver/trust_region_strategy.cpp
-  src/spline_var.cpp
   src/variable_manager.cpp
+  src/variables/kinematic/constant_var.cpp
+  src/variables/kinematic/instantaneous_se3_var.cpp
+  src/variables/kinematic/spline_var.cpp
   src/visualizer.cpp
   src/yaml.cpp
 )

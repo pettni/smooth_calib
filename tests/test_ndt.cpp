@@ -68,7 +68,7 @@ TEST(Ndt, Cube)
 
   // set trajectory to exact trajectory
   for (auto i = 0u; i < trajectory->n_knots(); ++i) {
-    cal.vm().get_val<SE3d>(&(trajectory->atomic_vars().at(i))) = spline_exact.ctrl_pts().at(i);
+    cal.vm().get_val<SE3d>(&(trajectory->knots().at(i))) = spline_exact.ctrl_pts().at(i);
   }
 
   // ndt_residual->update_geometry(cal.vm());
@@ -78,7 +78,7 @@ TEST(Ndt, Cube)
 
   // set trajectory to noisy trajectory
   for (auto i = 0u; i < trajectory->n_knots(); ++i) {
-    cal.vm().get_val<SE3d>(&(trajectory->atomic_vars().at(i))) = spline_noise.ctrl_pts().at(i);
+    cal.vm().get_val<SE3d>(&(trajectory->knots().at(i))) = spline_noise.ctrl_pts().at(i);
   }
 
   // ndt_residual->update_geometry(cal.vm());

@@ -84,8 +84,7 @@ TEST_F(CalibrateTest, MotionOnly)
     Tangent<SE3d> vel_spl, acc_spl;
     m_spline(t, vel_spl, acc_spl);
 
-    Tangent<SE3d> vel_sol, acc_sol;
-    trajectory->operator()(cal.vm(), t, vel_sol, acc_sol);
+    const auto [unused, vel_sol, acc_sol] = trajectory->operator()<2>(cal.vm().get_var_values(), t);
 
     ASSERT_LE((acc_spl - acc_sol).norm(), 1e-2);
   }
@@ -136,8 +135,7 @@ TEST_F(CalibrateTest, Landmark)
     Tangent<SE3d> vel_spl, acc_spl;
     m_spline(t, vel_spl, acc_spl);
 
-    Tangent<SE3d> vel_sol, acc_sol;
-    trajectory->operator()(cal.vm(), t, vel_sol, acc_sol);
+    const auto [unused, vel_sol, acc_sol] = trajectory->operator()<2>(cal.vm().get_var_values(), t);
 
     ASSERT_LE((acc_spl - acc_sol).norm(), 1e-2);
   }

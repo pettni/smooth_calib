@@ -4,7 +4,7 @@
 
 #include <memory>
 
-#include "../spline_var.hpp"
+#include "../variables/kinematic/kinematic_var.hpp"
 #include "residual.hpp"
 
 namespace smooth::calib {
@@ -37,7 +37,7 @@ public:
   /**
    * @brief Create KinematicResidual with existing trajectory..
    */
-  KinematicResidual(std::shared_ptr<SplineVar<SE3d, 3>> trajectory);
+  KinematicResidual(std::shared_ptr<KinematicVar<SE3d>> trajectory);
 
   /**
    * @brief Smallest and largest time that Residual uses kinematics information.
@@ -47,12 +47,12 @@ public:
   /**
    * @brief Access trajectory.
    */
-  std::shared_ptr<SplineVar<SE3d, 3>> trajectory() const;
+  std::shared_ptr<KinematicVar<SE3d>> trajectory() const;
 
   /**
    * @brief Set trajectory.
    */
-  void set_trajectory(std::shared_ptr<SplineVar<SE3d, 3>>);
+  void set_trajectory(std::shared_ptr<KinematicVar<SE3d>>);
 
   /**
    * @brief Report all non-kinematidcs variables that are required to calculate Residual.
@@ -62,7 +62,7 @@ public:
   std::vector<const VarBase *> variables() const override;
 
 protected:
-  std::shared_ptr<SplineVar<SE3d, 3>> m_trajectory{};
+  std::shared_ptr<KinematicVar<SE3d>> m_trajectory{};
 };
 
 }  // namespace smooth::calib

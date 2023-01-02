@@ -85,3 +85,7 @@ gtest_discover_tests(test_loss)
 add_executable(test_spline_var test_spline_var.cpp)
 target_link_libraries(test_spline_var PRIVATE TestConfig)
 gtest_discover_tests(test_spline_var)
+
+add_executable(test_kinematic_variable test_kinematic_variable.cpp)
+target_link_libraries(test_kinematic_variable PRIVATE TestConfig)
+gtest_discover_tests(test_kinematic_variable)

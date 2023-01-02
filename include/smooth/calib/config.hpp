@@ -20,7 +20,7 @@
 #include "data/transforms/transform.hpp"
 #include "residuals/ndt_residual.hpp"
 #include "sensors/sensor.hpp"
-#include "variable.hpp"
+#include "variables/variable.hpp"
 
 namespace YAML {
 class Node;

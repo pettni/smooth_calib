@@ -18,9 +18,6 @@ using namespace std::views;
 
 namespace smooth::calib {
 
-using Vec3d = Eigen::Vector3d;
-using Vec3i = Eigen::Vector3<Eigen::Index>;
-
 struct DerivTuple
 {
   Eigen::Matrix<double, 3, 1> dp_dt_BS;
@@ -174,7 +171,7 @@ void NdtResidual::update_geometry(const VariableManager & vm) const
     throw std::runtime_error("NdtResidual::update_geometry: Pointcloud size disagreement");
   }
   for (auto i = 0u; i < m_pcl_dynamic.size(); ++i) {
-    const SE3d P_WB        = m_trajectory->operator()(vm, t_BS + m_pcl_dynamic[i].t_S);
+    const SE3d P_WB        = m_trajectory->eval_x(vm.get_var_values(), t_BS + m_pcl_dynamic[i].t_S);
     const Vec3d p_A        = P_WB * P_BS * m_pcl_dynamic[i].p_S;
     pointcloud->points_[i] = p_A;
   }
@@ -210,15 +207,14 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
   const auto t_BS = vm.get_val<double>(m_sensor->t_BS().get());
 
   const auto pcl_transformer = [&](const NdtResidual::StampedPoint & x) -> Vec3d {
-    const SE3d P_WB = m_trajectory->operator()(vm, t_BS + x.t_S);
+    const SE3d P_WB = m_trajectory->operator()(vm.get_var_values(), t_BS + x.t_S);
     const SE3d P_WS = P_WB * P_BS;
     return P_WS * x.p_S;
   };
 
   const auto pcl_transformer_deriv = [&](const NdtResidual::StampedPoint & x) -> DerivTuple {
-    Tangent<SE3d> v_B;
-    const auto P_WB   = m_trajectory->operator()(vm, t_BS + x.t_S, v_B);
-    const auto xs_var = m_trajectory->atomic_var_ptrs(t_BS + x.t_S);
+    const auto [P_WB, v_B] = m_trajectory->operator()<1>(vm.get_var_values(), t_BS + x.t_S);
+    const auto xs_var      = m_trajectory->underlying_vars(t_BS + x.t_S);
 
     const SE3d P_WS                            = P_WB * P_BS;
     const Eigen::Matrix<double, 3, 6> dp_dP_WS = P_WS.dr_action(x.p_S);
@@ -232,7 +228,7 @@ void NdtResidual::iterate(const VariableManager & vm, auto && visitor) const
     const Eigen::Matrix<double, 3, 6> dp_dP_BS = dp_dP_WS;
 
     // w.r.t. xs
-    const auto dP_WB_dxs                                     = m_trajectory->dx_dxs(vm, t_BS + x.t_S);
+    const auto dP_WB_dxs                                     = m_trajectory->dx_dxs(vm.get_var_values(), t_BS + x.t_S);
     const Eigen::Matrix<double, 3, 6 * (kSplDeg + 1)> dp_dxs = dp_dP_WB * dP_WB_dxs;
 
     return DerivTuple{

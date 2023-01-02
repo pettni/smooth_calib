@@ -1,8 +1,8 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include "smooth/calib/spline_var.hpp"
+#include "smooth/calib/variables/kinematic/spline_var.hpp"
 
-#include "smooth/calib/detail/spline_var_impl.hpp"
+#include "smooth/calib/variables/kinematic/detail/spline_var_impl.hpp"
 #include "smooth/calib/types.hpp"
 
 namespace smooth::calib {

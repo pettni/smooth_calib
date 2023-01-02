@@ -47,8 +47,7 @@ VecXd Measurement::operator()(const VariableManager & vm) const
 
   const auto Ad_SB = var_P_BS.inverse().Ad();
 
-  Tangent<SE3d> v_B, a_B;
-  const auto P_WB = m_trajectory->operator()(vm, var_t_BS + m_t_S, v_B, a_B);
+  const auto [P_WB, v_B, a_B] = m_trajectory->operator()<2>(vm.get_var_values(), var_t_BS + m_t_S);
 
   const EvalData data{
     .kin =
@@ -73,11 +72,11 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
 
   const auto Ad_SB = var_P_BS.inverse().Ad();
 
-  Tangent<SE3d> v_B, a_B, j_B;
-  const auto P_WB   = m_trajectory->operator()(vm, var_t_BS + m_t_S, v_B, a_B, j_B);
-  const auto xs_var = m_trajectory->atomic_var_ptrs(var_t_BS + m_t_S);
-  typename SplineVar<SE3d, 3>::SplineDer dv_B_dxs, da_B_dxs;
-  const auto dP_WB_dxs = m_trajectory->dx_dxs(vm, var_t_BS + m_t_S,dv_B_dxs, da_B_dxs);
+  const auto [P_WB, v_B, a_B, j_B] = m_trajectory->operator()<3>(vm.get_var_values(), var_t_BS + m_t_S);
+
+  const auto xs_var = m_trajectory->underlying_vars(var_t_BS + m_t_S);
+  const auto xs_dof = static_cast<Eigen::Index>(m_trajectory->underlying_dofs(var_t_BS + m_t_S));
+  const auto [dP_WB_dxs, dv_B_dxs, da_B_dxs] = m_trajectory->dx_dxs<2>(vm.get_var_values(), var_t_BS + m_t_S);
 
   const EvalData data{
     .kin =
@@ -133,28 +132,32 @@ std::vector<Residual::JacobianBlock> Measurement::Jblocks(const VariableManager 
   std::optional<MatXd> dh_dt_BS{};
 
   if (dh_dP_WB.has_value()) {
-    dh_dxs   = dh_dxs.value_or(MatXd::Zero(ny, 6 * (kSplDeg + 1))) + *dh_dP_WB * dP_WB_dxs;
+    dh_dxs   = dh_dxs.value_or(MatXd::Zero(ny, xs_dof)) + *dh_dP_WB * dP_WB_dxs;
     dh_dt_BS = dh_dt_BS.value_or(MatXd::Zero(ny, 1)) + *dh_dP_WB * v_B;
   }
 
   if (dh_dv_B.has_value()) {
-    dh_dxs   = dh_dxs.value_or(MatXd::Zero(ny, 6 * (kSplDeg + 1))) + *dh_dv_B * dv_B_dxs;
+    dh_dxs   = dh_dxs.value_or(MatXd::Zero(ny, xs_dof)) + *dh_dv_B * dv_B_dxs;
     dh_dt_BS = dh_dt_BS.value_or(MatXd::Zero(ny, 1)) + *dh_dv_B * a_B;
   }
 
   if (dh_da_B.has_value()) {
-    dh_dxs   = dh_dxs.value_or(MatXd::Zero(ny, 6 * (kSplDeg + 1))) + *dh_da_B * da_B_dxs;
+    dh_dxs   = dh_dxs.value_or(MatXd::Zero(ny, xs_dof)) + *dh_da_B * da_B_dxs;
     dh_dt_BS = dh_dt_BS.value_or(MatXd::Zero(ny, 1)) + *dh_da_B * j_B;
   }
 
   std::vector<Residual::JacobianBlock> res;
 
   if (dh_dxs.has_value()) {
-    for (auto i = 0u; i < kSplDeg + 1; ++i) {
+    // TODO: should be in TrajectoryVar base class
+    Eigen::Index dof = 0u;
+    for (auto i = 0u; i < xs_var.size(); ++i) {
+      const auto dof_i = xs_var.at(i)->dof();
       res.push_back(JacobianBlock{
-        .var = xs_var[i],
-        .J   = m_sqrt_inf * dh_dxs->middleCols<6>(6 * i),
+        .var = xs_var.at(i),
+        .J   = m_sqrt_inf * dh_dxs->middleCols(dof, dof_i),
       });
+      dof += dof_i;
     }
   }
 
