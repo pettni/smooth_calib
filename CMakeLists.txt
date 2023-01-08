@@ -75,6 +75,7 @@ add_library(calib SHARED
   src/variable_manager.cpp
   src/variables/kinematic/constant_var.cpp
   src/variables/kinematic/instantaneous_se3_var.cpp
+  src/variables/kinematic/product_var.cpp
   src/variables/kinematic/spline_var.cpp
   src/visualizer.cpp
   src/yaml.cpp

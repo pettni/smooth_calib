@@ -4,6 +4,7 @@
 #include <smooth/bundle.hpp>
 #include <smooth/calib/variables/kinematic/constant_var.hpp>
 #include <smooth/calib/variables/kinematic/instantaneous_se3_var.hpp>
+#include <smooth/calib/variables/kinematic/product_var.hpp>
 #include <smooth/calib/variables/kinematic/spline_var.hpp>
 #include <smooth/diff.hpp>
 
@@ -110,6 +111,8 @@ void run_dxs_test(const std::shared_ptr<KinematicVar<SE3d>> & kvar)
 
 TEST(KinematicVar, Constant)
 {
+  std::srand(5);
+
   auto kvar = std::make_shared<ConstantVar<SE3d>>();
   run_dt_test<SE3d>(kvar);
   run_dxs_test<SE3d>(kvar);
@@ -117,13 +120,46 @@ TEST(KinematicVar, Constant)
 
 TEST(KinematicVar, InstantaneousSE3)
 {
+  std::srand(5);
+
   auto kvar = std::make_shared<InstantaneousSE3Var>(5.);
   run_dxs_test<SE_3_3d, Vec3d, Vec3d>(kvar);
 }
 
 TEST(KinematicVar, Spline)
 {
+  std::srand(5);
+
   auto kvar = SplineVar<SE3d, 5>::CreateWithKnots(2, 0.5, 8);
   run_dt_test<SE3d, SE3d, SE3d, SE3d, SE3d, SE3d>(kvar);
   run_dxs_test<SE3d, SE3d, SE3d, SE3d, SE3d, SE3d>(kvar);
+}
+
+TEST(KinematicVar, ProductSplineSpline)
+{
+  std::srand(5);
+
+  auto kvar1 = SplineVar<SE3d, 3>::CreateWithKnots(2, 0.5, 8);
+  auto kvar2 = SplineVar<SE3d, 3>::CreateWithKnots(2, 0.5, 8);
+
+  auto prodvar = std::make_shared<ProductVar>(kvar1, kvar2);
+
+  run_dt_test<SE3d, SE3d, SE3d, SE3d, SE3d, SE3d, SE3d, SE3d>(prodvar);
+  run_dxs_test<SE3d, SE3d, SE3d, SE3d, SE3d, SE3d, SE3d, SE3d>(prodvar);
+}
+
+TEST(KinematicVar, ProductSplineConstant)
+{
+  std::srand(5);
+
+  auto kvar1 = SplineVar<SE3d, 3>::CreateWithKnots(2, 0.5, 8);
+  auto kvar2 = std::make_shared<ConstantVar<SE3d>>();
+
+  auto prodvar1 = std::make_shared<ProductVar>(kvar1, kvar2);
+  run_dt_test<SE3d, SE3d, SE3d, SE3d, SE3d>(prodvar1);
+  run_dxs_test<SE3d, SE3d, SE3d, SE3d, SE3d>(prodvar1);
+
+  auto prodvar2 = std::make_shared<ProductVar>(kvar1, kvar2);
+  run_dt_test<SE3d, SE3d, SE3d, SE3d, SE3d>(prodvar2);
+  run_dxs_test<SE3d, SE3d, SE3d, SE3d, SE3d>(prodvar2);
 }
