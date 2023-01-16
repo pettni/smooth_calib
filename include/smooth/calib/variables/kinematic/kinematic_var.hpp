@@ -44,8 +44,6 @@ public:
    * @param[out] j jerk
    *
    * @return x(t)
-   *
-   * @see eval_order() returns maximal time derivative order.
    */
   virtual X
   eval_x(const VarMap & vm, double t, MaybeTangent v = {}, MaybeTangent a = {}, MaybeTangent j = {}) const = 0;
@@ -62,8 +60,6 @@ public:
    * @param[out] da_dxs derivative of acceleration w.r.t. underlying vars (must be resized to correct number of columns)
    *
    * @return dx_dxs derivative of value w.r.t. underlying vars
-   *
-   * @see eval_order() returns maximal time derivative order.
    *
    * @see underlying_vars(t) returns dependent variables. Use this to get the number of columns in output arguments.
    */

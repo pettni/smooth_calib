@@ -105,6 +105,7 @@ FILTERING (NLE / EKF):
       - [x] 2. Stationary X
       - [x] 3. Instantaneous SE_3(3) x (R3)^2   [set jerk to zero]
       - [ ] 4. Instantaneous SE(3) x (R6)^2     [set jerk to zero]
+      - [x] 5. Product X * X
   - [x] Extend NDT residual with fixed world pointcloud
      * Can be used to "freeze" points that fall out of time window
      - [x] Option to only fit new points
@@ -137,6 +138,12 @@ INTERFACE:
  - [x] Rosbag + YAML config -> calibrate
     - [x] Figure how to separate IMU messages
     - [x] Allow for custom decoders: topic type -> decoder function map
+
+KINEMATIC VARIABLES:
+ - [ ] Make product var generic for any LieGroup
+ - [ ] Sensors should own kinematic variables that model sensor movement
+ - [ ] Add function to plot graph of a problem (residuals, sensors, kinvars, vars)
+    - Appendix D in https://www.graphviz.org/pdf/libguide.pdf
 
 DATA ANALYSIS:
  - [x] Plot datasets [lava/matplotlib-cpp]
