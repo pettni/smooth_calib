@@ -218,3 +218,29 @@ NDT SCALE INVARIANCE
 If data is scaled: kp_i  ->  k^2 lambda
 
 If cells is sub-divided: does not affect smallest lambda for flat surface
+
+TWO EXPRESSION ARCHITECTURES
+============================
+
+Combined, recursive
+---------
+
+Expressions compute their own derivatives.
+
+Expressions can evaluate themselves and their derivatives w.r.t. xs, by evaluating subexpressions recursively.
+
+Problem: no caching; same expression may be evaluated multiple times
+
+Separated
+---------
+
+The derivative of an expression is a separate expression.
+
+Var:                                      ==> Expr<X>
+
+Spline:  Expr<double> + K * Expr<X>       ==> Expr<X> [x] + Expr<Tan<X>> [v] + Expr<Tan<X>> [a]
+
+Product: 2 * Expr<X> + 4 * Expr<Tan<X>>   ==> Expr<X> + 2 Expr<Tan<X>>
+
+Problem: trajectories (x, v, a, j) are not held together..
+    ->> Can perhaps have other abstraction for that.
