@@ -49,25 +49,23 @@ public:
     if (val.derivatives()) {
       // lhs
       for (const auto & [zptr, block] : *val1.der) {
-        (*val.der)[zptr].dx_dz = Ad_x2_inv * block.dx_dz;
-
-        (*val.der)[zptr].dv_dz = Ad_x2_inv * block.dv_dz;
-
-        (*val.der)[zptr].da_dz = Ad_x2_inv * (block.da_dz - ad<X>(Ad(val2.x) * *val2.v) * block.dv_dz);
+        (*val.der)[zptr].add_dx_dz ( Ad_x2_inv * block.dx_dz);
+        (*val.der)[zptr].add_dv_dz ( Ad_x2_inv * block.dv_dz);
+        (*val.der)[zptr].add_da_dz ( Ad_x2_inv * (block.da_dz - ad<X>(Ad(val2.x) * *val2.v) * block.dv_dz));
       }
 
       // TODO: must must fix case when both lhs and rhs share underlying coeffs
 
       // rhs
       for (const auto & [zptr, block] : *val2.der) {
-        (*val.der)[zptr].dx_dz = block.dx_dz;
+        val.der->add_dx_dz(zptr, *block.dx_dz);
 
-        (*val.der)[zptr].dv_dz = block.dv_dz + ad<X>(Ad_x2_inv * *val1.v) + block.dv_dz;
-
-        (*val.der)[zptr].da_dz = block.da_dz;
-        (*val.der)[zptr].da_dz += ad<X>(Ad_x2_inv * *val1.v) * block.dv_dz;
-        (*val.der)[zptr].da_dz +=
-          (ad<X>(Ad_x2_inv * *val1.a) - ad<X>(*val2.v) * ad<X>(Ad_x2_inv * *val1.v)) * block.dx_dz;
+        // (*val.der)[zptr].dv_dz = block.dv_dz + ad<X>(Ad_x2_inv * *val1.v) + block.dv_dz;
+        //
+        // (*val.der)[zptr].da_dz = block.da_dz;
+        // (*val.der)[zptr].da_dz += ad<X>(Ad_x2_inv * *val1.v) * block.dv_dz;
+        // (*val.der)[zptr].da_dz +=
+        //   (ad<X>(Ad_x2_inv * *val1.a) - ad<X>(*val2.v) * ad<X>(Ad_x2_inv * *val1.v)) * block.dx_dz;
       }
     }
   }

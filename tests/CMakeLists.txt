@@ -9,6 +9,7 @@ configure_file(
 add_library(TestConfig INTERFACE)
 target_compile_options(TestConfig
 INTERFACE
+  -fdiagnostics-color=always
   -Wall
   -Wcast-align
   -Wconversion
@@ -31,7 +32,6 @@ target_link_libraries(
   calib
   GTest::Main
   third_party_libs
-  -fsanitize=undefined,address
 )
 
 # add_executable(test_math test_math.cpp)
@@ -89,8 +89,13 @@ target_link_libraries(
 # add_executable(test_kinematic_variable test_kinematic_variable.cpp)
 # target_link_libraries(test_kinematic_variable PRIVATE TestConfig)
 # gtest_discover_tests(test_kinematic_variable)
+#
+# add_executable(test_VAR test_VAR.cpp)
+# target_include_directories(test_VAR PRIVATE ${CMAKE_SOURCE_DIR}/include)
+# target_link_libraries(test_VAR PRIVATE smooth::smooth GTest::Main)
+# gtest_discover_tests(test_VAR)
 
-add_executable(test_VAR test_VAR.cpp)
-target_include_directories(test_VAR PRIVATE ${CMAKE_SOURCE_DIR}/include)
-target_link_libraries(test_VAR PRIVATE smooth::smooth GTest::Main)
-gtest_discover_tests(test_VAR)
+add_executable(test_VAR2 test_VAR2.cpp)
+target_include_directories(test_VAR2 PRIVATE ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(test_VAR2 PRIVATE smooth::smooth GTest::Main fmt::fmt)
+gtest_discover_tests(test_VAR2)

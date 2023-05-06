@@ -8,31 +8,38 @@ namespace smooth::calib {
 
 class ExprBase;
 
+struct MaybeMatrixXd
+{
+  Eigen::MatrixXd operator+=(Eigen::Ref<const Eigen::MatrixXd> m)
+  {
+    val = val.value_or(Eigen::MatrixXd::Zero(m.rows(), m.cols())) + m;
+    return *val;
+  }
+
+  std::optional<Eigen::MatrixXd> val;
+};
+
+struct Block
+{
+  MaybeMatrixXd dx_dz;
+  MaybeMatrixXd dv_dz;
+  MaybeMatrixXd da_dz;
+};
+
 template<LieGroup X>
 struct Value
 {
-  X x{};
-  std::optional<Tangent<X>> v{};
-  std::optional<Tangent<X>> a{};
-  std::optional<Tangent<X>> j{};
-
-  /**
-   * TODO: need new type here
-   *
-   * Specify differentiation order?
-   *
-   * By default holds zero matrix of given size.
-   *
-   * Plus operation. If it's not there it will be inserted, otherwise added to.
-   */
-  struct Block
-  {
-    Eigen::Matrix<double, -1, -1> dx_dz;
-    Eigen::Matrix<double, -1, -1> dv_dz;
-    Eigen::Matrix<double, -1, -1> da_dz;
-  };
   using Blocks = std::unordered_map<const ExprBase *, Block>;
 
+  /// @brief Value
+  X x{};
+  /// @brief First time derivative
+  std::optional<Tangent<X>> v{};
+  /// @brief Second time derivative
+  std::optional<Tangent<X>> a{};
+  /// @brief Third time derivative
+  std::optional<Tangent<X>> j{};
+  /// @brief Derivatives of x, v, a w.r.t. other expressions
   std::optional<Blocks> der;
 
   /**

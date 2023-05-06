@@ -7,6 +7,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(BUILD_EXAMPLES "Build the examples." OFF)
 option(BUILD_TESTS "Build the tests." OFF)
+option(ENABLE_COVERAGE "Enable code coverage for debug build" OFF)
+option(ENABLE_SANITIZER "Enable santitzer for debug build" OFF)
 
 find_package(Eigen3 3.4 CONFIG REQUIRED)
 find_package(Open3D CONFIG REQUIRED)
@@ -106,6 +108,7 @@ PRIVATE
 )
 target_compile_options(calib
 PRIVATE
+  -fdiagnostics-color=always
   -Wall
   -Wcast-align
   -Wconversion
@@ -122,6 +125,16 @@ PRIVATE
   -Wsign-conversion
   -Wunused
 )
+
+if (ENABLE_COVERAGE)
+  target_compile_options(calib PUBLIC $<$<CONFIG:Debug>:--coverage>)
+  target_link_libraries(calib PUBLIC $<$<CONFIG:Debug>:--coverage>)
+endif()
+
+if (ENABLE_SANITIZER)
+  target_compile_options(calib PUBLIC $<$<CONFIG:Debug>:-fsanitize=undefined,address>)
+  target_link_options(calib PUBLIC $<$<CONFIG:Debug>:-fsanitize=undefined,address>)
+endif()
 
 # ---------------------------------------------------------------------------------------
 # INSTALLATION
