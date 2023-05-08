@@ -4,6 +4,7 @@
 #include <memory>
 #include <optional>
 #include <ranges>
+#include <span>
 
 #include <fmt/format.h>
 #include <smooth/concepts/lie_group.hpp>
@@ -11,15 +12,7 @@
 
 namespace smooth::calib {
 
-/// @brief Expression abstract base class
-class ExprBase
-{
-public:
-  virtual ~ExprBase() = default;
-
-protected:
-  ExprBase() = default;
-};
+class ExprBase;
 
 using ValueMap      = std::unordered_map<const ExprBase *, std::any>;
 using Der           = std::unordered_map<const ExprBase *, Eigen::MatrixXd>;
@@ -27,6 +20,67 @@ using DerivativeMap = std::unordered_map<const ExprBase *, Der>;
 
 template<typename T>
 using MaybeRef = std::optional<std::reference_wrapper<T>>;
+
+/// @brief Expression abstract base class
+class ExprBase
+{
+public:
+  virtual ~ExprBase() = default;
+
+  /**
+   * @brief Degrees of freedom of expression.
+   */
+  virtual Eigen::Index dof() const = 0;
+
+  /**
+   * @brief List static dependencies.
+   */
+  std::span<const ExprBase * const> static_deps() const { return m_static_deps; }
+
+  /**
+   * @brief List of dynamic dependencies (dependencies that are determined from the value of static dependencies).
+   *
+   * When this function is called the values of all static dependencies are in 'ys'.
+   *
+   * The default implementation has no dynamic dependencies.
+   */
+  virtual std::span<const ExprBase * const> dynamic_deps(const ValueMap & ys) const { return {}; }
+
+  /**
+   * @brief Update values and derivatives.
+   *
+   * When this function is called ys and dys_das must contain values for all dependencies (static and dynamic).
+   */
+  virtual void update(ValueMap & ys, MaybeRef<DerivativeMap> dys_das = {}) const = 0;
+
+  void set_name(std::string_view name) { m_name = name; }
+
+  std::string name() const
+  {
+    if (m_name.has_value()) {
+      return *m_name;
+    } else {
+      return std::to_string(reinterpret_cast<uintptr_t>(this));
+    }
+  }
+
+protected:
+  /**
+   * @brief Protected constructor.
+   */
+  ExprBase() = default;
+
+  /**
+   * @brief Register static dependency.
+   */
+  void register_static_dep(const ExprBase * ptr) { m_static_deps.push_back(ptr); }
+  void register_static_dep(const std::shared_ptr<const ExprBase> & ptr) { m_static_deps.push_back(ptr.get()); }
+
+private:
+  std::vector<const ExprBase *> m_static_deps;
+
+  std::optional<std::string> m_name{};
+};
 
 /**
  * @brief Compute derivative from product rule.
@@ -110,6 +164,19 @@ public:
     eval_impl(x, dx_das, ys, dys_das);
   }
 
+  void update(ValueMap & ys, MaybeRef<DerivativeMap> dys_das = {}) const override final
+  {
+    const ExprBase * ptr = this;
+    if (!ys.contains(ptr)) { ys.insert({ptr, Identity<X>()}); }
+    if (dys_das.has_value() && !dys_das->get().contains(ptr)) { dys_das->get().insert({ptr, Der{}}); }
+
+    if (!dys_das.has_value()) {
+      eval_impl(std::any_cast<X &>(ys.at(ptr)), std::nullopt, ys, std::nullopt);
+    } else {
+      eval_impl(std::any_cast<X &>(ys.at(ptr)), dys_das->get().at(ptr), ys, dys_das);
+    }
+  }
+
 protected:
   /**
    * @brief Evaluate expression and its derivatives.
@@ -121,16 +188,6 @@ protected:
    */
   virtual void
   eval_impl(X & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const = 0;
-
-  /**
-   * @brief Called by derived classes to register a dependent expr y
-   */
-  void register_dep(std::shared_ptr<const ExprBase> y) { m_deps.push_back(std::move(y)); }
-
-  const std::vector<std::shared_ptr<const ExprBase>> & deps() const { return m_deps; }
-
-private:
-  std::vector<std::shared_ptr<const ExprBase>> m_deps;
 };
 
 /**
@@ -155,6 +212,9 @@ public:
     return std::make_shared<ConstantExpr<X>>(::smooth::Identity<X>(dof < 0 ? Dof<X> : dof));
   }
 
+  /// Overrides
+  Eigen::Index dof() const override { return ::smooth::dof(m_x); }
+
 protected:
   void eval_impl(X & x, MaybeRef<Der> dx_das, const ValueMap &, MaybeRef<const DerivativeMap>) const override
   {
@@ -167,7 +227,7 @@ private:
 };
 
 /**
- * @brief Create expression from a function f: ys... -> (x, dx/dys...) and a list of dependent expressions.
+ * @brief Create expression from a function f: ys... -> (x, dx/dys...) and a list of static dependencies.
  */
 template<LieGroup X, typename ArgTuple>
 class FunctionalExpr : public Expr<X>
@@ -176,91 +236,38 @@ class FunctionalExpr : public Expr<X>
 
 public:
   template<typename F, typename... Deps>
-    requires(std::is_same_v<Deps, std::shared_ptr<const ExprBase>> && ...)
-  FunctionalExpr(F && f, Deps... deps) : m_f(std::forward<F>(f))
+    requires(std::convertible_to<std::decay_t<Deps>, std::shared_ptr<const ExprBase>> && ...)
+  FunctionalExpr(F && f, Deps &&... deps) : m_f(std::forward<F>(f)), m_deps{std::forward<Deps>(deps)...}
   {
-    (this->register_dep(deps), ...);
+    if (m_deps.size() != NArgs) {
+      throw std::runtime_error(fmt::format("FunctionalExpr(): expected {} expr, got {}", NArgs, m_deps.size()));
+    }
+    for (const auto & dep : m_deps) { this->register_static_dep(dep); }
   }
+
+  Eigen::Index dof() const override { return ::smooth::Dof<X>; }
 
 protected:
   void eval_impl(X & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const override
   {
     auto ys_vals = [&]<std::size_t... Is>(std::index_sequence<Is...>) {
       return std::forward_as_tuple(
-        std::any_cast<const std::tuple_element_t<Is, ArgTuple> &>(ys.at(this->deps().at(Is).get()))...);
+        std::any_cast<const std::tuple_element_t<Is, ArgTuple> &>(ys.at(this->static_deps()[Is]))...);
     }(std::make_index_sequence<NArgs>());
 
     if (!dx_das.has_value() || !dys_das.has_value()) {
       std::invoke(m_f, x, ys_vals, std::nullopt);
     } else {
       std::invoke(m_f, x, ys_vals, m_dx_dys);
-      auto ptr_view    = this->deps() | std::views::transform([](const auto & x) { return x.get(); });
-      auto dx_dys_view = m_dx_dys | std::views::transform(std::identity{});  // why needed?
-      product_rule(dx_das.value().get(), utils::zip(ptr_view, dx_dys_view), dys_das.value().get());
+      auto dx_dys_view = m_dx_dys | std::views::transform(std::identity{});  // why?
+      product_rule(dx_das.value().get(), utils::zip(this->static_deps(), dx_dys_view), dys_das.value().get());
     }
   }
 
 private:
   mutable std::array<Eigen::MatrixXd, NArgs> m_dx_dys;  // working memory
   std::function<void(X &, const ArgTuple &, MaybeRef<std::array<Eigen::MatrixXd, NArgs>>)> m_f;
-};
-
-/**
- * @brief Trajectory
- *
- * A trajectory is a function z = f(t, xs...) where xs... are other trajectories or expressions.
- */
-template<LieGroup X>
-class Traj
-{
-public:
-  /// @brief Time interval [t0, t1) where trajectory is defined.
-  virtual std::pair<double, double> tlim() const = 0;
-
-  /// @brief Evaluate trajectory at time point.
-  virtual std::shared_ptr<const Expr<X>> x(double t) const = 0;
-
-  /// @brief Evaluate trajectory at time point.
-  virtual std::shared_ptr<const Expr<Tangent<X>>> v(double t) const = 0;
-
-  /// @brief Evaluate trajectory at time point.
-  virtual std::shared_ptr<const Expr<Tangent<X>>> a(double t) const = 0;
-
-  /// @brief Evaluate trajectory at time point.
-  virtual std::shared_ptr<const Expr<Tangent<X>>> j(double t) const = 0;
-
-protected:
-  Traj() = default;
-};
-
-/**
- * @brief An Expr wrapped as a trajectory.
- */
-template<LieGroup X>
-class ConstantTraj : public Traj<X>
-{
-public:
-  /**
-   * @brief Construct from expression.
-   */
-  ConstantTraj(std::shared_ptr<const Expr<X>> expr)
-      : m_expr(std::move(expr)), m_zeroexpr(ConstantExpr<Tangent<X>>::Identity())
-  {}
-
-  /// Overrides
-  std::pair<double, double> tlim() const override
-  {
-    static constexpr auto inf = std::numeric_limits<double>::infinity();
-    return {-inf, inf};
-  };
-  std::shared_ptr<const Expr<X>> x(double) const override { return m_expr; };
-  std::shared_ptr<const Expr<Tangent<X>>> v(double) const override { return m_zeroexpr; };
-  std::shared_ptr<const Expr<Tangent<X>>> a(double) const override { return m_zeroexpr; };
-  std::shared_ptr<const Expr<Tangent<X>>> j(double) const override { return m_zeroexpr; };
-
-private:
-  std::shared_ptr<const Expr<X>> m_expr;
-  std::shared_ptr<const Expr<Tangent<X>>> m_zeroexpr;
+  std::vector<std::shared_ptr<const ExprBase>> m_deps;
 };
 
 }  // namespace smooth::calib
