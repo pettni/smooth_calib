@@ -1,6 +1,8 @@
+// Copyright (C) 2023 Petter Nilsson. MIT License.
+
 #pragma once
 
-#include "traj.hpp"
+#include "../traj.hpp"
 
 namespace smooth::calib {
 

@@ -1,10 +1,14 @@
+// Copyright (C) 2023 Petter Nilsson. MIT License.
+
 #pragma once
 
+#include <set>
 #include <stack>
 
 #include <fmt/format.h>
 
 #include "expr.hpp"
+#include "var.hpp"
 
 namespace smooth::calib {
 
@@ -15,16 +19,44 @@ enum class DFSVisit {
 };
 
 /**
- * @brief Recursively evaluate an expression.
+ * @brief Extract all Variables in expression graph.
  *
- * TODO: Remember visited nodes to prevent re-visits.
+ * TODO: should have multiple roots
+ */
+std::set<const VarBase *> collect_variables(const ExprBase * root)
+{
+  std::stack<const ExprBase *> q{{root}};
+
+  std::set<const VarBase *> vars;
+
+  while (!q.empty()) {
+    auto node = q.top();
+    q.pop();
+
+    if (node->type() == ExprType::VARIABLE) {
+      vars.insert(static_cast<const VarBase *>(node));
+    } else if (node->type() == ExprType::DERIVED) {
+      for (const auto * ptr : node->static_deps()) { q.push(ptr); }
+      for (const auto * ptr : node->dynamic_deps_all()) { q.push(ptr); }
+    }
+  }
+
+  return vars;
+}
+
+/**
+ * @brief Recursively evaluate expressions.
+ *
+ * TODO: should have multiple roots
+ * TODO: ys should contain variable values and get passed in.
+ * TODO: also pass in optional DerivativeMap that is updated in place.
+ *
+ * TODO (efficiency): Remember visited nodes to prevent re-visits.
  */
 ValueMap recursive_evaluate(const ExprBase * root)
 {
-  std::stack<std::pair<const ExprBase *, DFSVisit>> q;
+  std::stack<std::pair<const ExprBase *, DFSVisit>> q{{{root, DFSVisit::FIRST}}};
   ValueMap ys;
-
-  q.push({root, DFSVisit::FIRST});
 
   // traverse all
   while (!q.empty()) {

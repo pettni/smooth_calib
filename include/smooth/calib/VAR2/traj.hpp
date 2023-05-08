@@ -1,3 +1,5 @@
+// Copyright (C) 2023 Petter Nilsson. MIT License.
+
 #pragma once
 
 #include <memory>
@@ -10,7 +12,7 @@ namespace smooth::calib {
 
 template<LieGroup X>
 static inline auto ZeroExpr = []() -> std::shared_ptr<const Expr<X>> {
-  auto ret = ConstantExpr<Tangent<X>>::Identity();
+  auto ret = ConstantExpr<Tangent<X>>::CreateIdentity();
   ret->set_name("zero");
   return ret;
 }();
@@ -42,10 +44,10 @@ public:
   virtual std::shared_ptr<const Expr<Tangent<X>>> j(std::shared_ptr<const Expr<double>> t) const = 0;
 
   /// @brief Evaluate trajectory at constant point.
-  std::shared_ptr<const Expr<X>> x_const(double t) const { return this->x(std::make_shared<ConstantExpr<double>>(t)); }
-  std::shared_ptr<const Expr<X>> v_const(double t) const { return this->v(std::make_shared<ConstantExpr<double>>(t)); }
-  std::shared_ptr<const Expr<X>> a_const(double t) const { return this->a(std::make_shared<ConstantExpr<double>>(t)); }
-  std::shared_ptr<const Expr<X>> j_const(double t) const { return this->j(std::make_shared<ConstantExpr<double>>(t)); }
+  std::shared_ptr<const Expr<X>> x_const(double t) const { return this->x(ConstantExpr<double>::Create(t)); }
+  std::shared_ptr<const Expr<X>> v_const(double t) const { return this->v(ConstantExpr<double>::Create(t)); }
+  std::shared_ptr<const Expr<X>> a_const(double t) const { return this->a(ConstantExpr<double>::Create(t)); }
+  std::shared_ptr<const Expr<X>> j_const(double t) const { return this->j(ConstantExpr<double>::Create(t)); }
 
   void set_name(std::string_view name) { m_name = name; }
 
@@ -75,9 +77,9 @@ public:
   /**
    * @brief Construct from expression.
    */
-  ConstantTraj(std::shared_ptr<const Expr<X>> expr) : m_expr(std::move(expr))
+  static std::shared_ptr<ConstantTraj<X>> CreateFromExpr(std::shared_ptr<const Expr<X>> expr)
   {
-    this->set_name(fmt::format("{}_t", m_expr->name()));
+    return std::shared_ptr<ConstantTraj<X>>(new ConstantTraj<X>(std::move(expr)));
   }
 
   /// Overrides
@@ -101,6 +103,11 @@ public:
   };
 
 private:
+  ConstantTraj(std::shared_ptr<const Expr<X>> expr) : m_expr(std::move(expr))
+  {
+    this->set_name(fmt::format("{}_t", m_expr->name()));
+  }
+
   std::shared_ptr<const Expr<X>> m_expr;
 };
 

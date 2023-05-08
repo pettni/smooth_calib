@@ -1,8 +1,10 @@
+// Copyright (C) 2023 Petter Nilsson. MIT License.
+
 #pragma once
 
 #include <smooth/spline/cumulative_spline.hpp>
 
-#include "traj.hpp"
+#include "../traj.hpp"
 
 namespace smooth::calib {
 
@@ -12,35 +14,6 @@ static constexpr auto Bt_pre = polynomial_cumulative_basis<PolynomialBasis::Bspl
 template<std::size_t K>
 inline static const Eigen::Map<const Eigen::Matrix<double, K + 1, K + 1, Eigen::RowMajor>> Bt =
   Eigen::Map<const Eigen::Matrix<double, K + 1, K + 1, Eigen::RowMajor>>(Bt_pre<K>[0].data());
-
-namespace detail {
-
-template<typename T, typename Seq>
-struct repeated_tuple;
-
-template<typename T, std::size_t... Is>
-struct repeated_tuple<T, std::index_sequence<Is...>>
-{
-  template<typename _T, std::size_t K>
-  using elem = _T;
-
-  using type = std::tuple<elem<T, Is>...>;
-};
-
-template<typename T, std::size_t K>
-using repeated_tuple_t = repeated_tuple<T, std::make_index_sequence<K>>::type;
-
-template<typename T, std::size_t K>
-auto tpl_view(const repeated_tuple_t<const T &, K> & tpl)
-{
-  auto ys_arr =
-    [&tpl]<std::size_t... Is>(std::index_sequence<Is...>) -> std::array<std::reference_wrapper<const T>, K> {
-    return {std::get<Is>(tpl)...};
-  }(std::make_index_sequence<K>());
-  return ys_arr | std::views::transform([](const auto & x) { return x.get(); });
-}
-
-}  // namespace detail
 
 template<LieGroup X, std::size_t K>
 class SplineTraj;
@@ -67,6 +40,8 @@ public:
     for (auto i = 0u; i < K + 1; ++i) { m_deps[i + 1] = m_spline->m_knots[istar + i].get(); }
     return std::span{m_deps}.subspan(1);  // the last ones are dynamic
   }
+
+  std::span<const ExprBase * const> dynamic_deps_all() const override { return m_spline->m_knots_ptrs; }
 
 protected:
   void eval_impl(
@@ -164,15 +139,6 @@ public:
 
   /**
    * @brief Create spline trajectory with specified number of knots.
-   */
-  static std::shared_ptr<SplineTraj> CreateFromInterval(double t0, double t_max, double dt)
-  {
-    const auto n_knots = static_cast<std::size_t>(K) + static_cast<std::size_t>((t_max + dt - t0) / dt);
-    return CreateFromKnots(t0, dt, n_knots);
-  }
-
-  /**
-   * @brief Create spline trajectory with specified number of knots.
    *
    * TODO: should create variables here.
    */
@@ -181,8 +147,17 @@ public:
     const X prior          = Identity<X>(Dof<X>);
     const Tangent<X> stdev = Eigen::VectorXd::Ones(Dof<X>);
     std::vector<std::shared_ptr<const Expr<X>>> vars(n_knots);
-    for (auto i = 0u; i < n_knots; ++i) { vars[i] = ConstantExpr<X>::Identity(); }
+    for (auto i = 0u; i < n_knots; ++i) { vars[i] = ConstantExpr<X>::CreateIdentity(); }
     return CreateFromExpr(t0, dt, std::move(vars));
+  }
+
+  /**
+   * @brief Create spline trajectory with specified number of knots.
+   */
+  static std::shared_ptr<SplineTraj> CreateFromInterval(double t0, double t_max, double dt)
+  {
+    const auto n_knots = static_cast<std::size_t>(K) + static_cast<std::size_t>((t_max + dt - t0) / dt);
+    return CreateFromKnots(t0, dt, n_knots);
   }
 
   /**
@@ -232,7 +207,10 @@ private:
   // Hidden constructor so that it can only be constructed via factories.
   SplineTraj(double t0, double dt, std::vector<std::shared_ptr<const Expr<X>>> && vars)
       : m_tmin(t0), m_dt(dt), m_knots(std::move(vars))
-  {}
+  {
+    m_knots_ptrs.resize(m_knots.size());
+    for (auto i = 0u; const auto & ptr : m_knots) { m_knots_ptrs[i++] = ptr.get(); }
+  }
 
   /// @brief Normalized spline evaluation time
   std::pair<std::size_t, double> get_istar_u(double t) const
@@ -248,6 +226,7 @@ private:
 
   double m_tmin{}, m_dt{};
   std::vector<std::shared_ptr<const Expr<X>>> m_knots;
+  std::vector<const ExprBase *> m_knots_ptrs;
 
   friend class SplineExpr<X, K, 0>;
   friend class SplineExpr<X, K, 1>;

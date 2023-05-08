@@ -59,7 +59,6 @@ SolveResult solve(auto && f, auto && x, auto && cb, const SolveOptions & opts = 
       fmt::print("Optimizing {} residuals in {} degrees of freedom\n", J.rows(), J.cols());
     }
 
-
     // diagonal scaling parameters
     static constexpr auto clamper = [](double el) { return std::clamp(el, 1e-6, 1e32); };
     const Eigen::VectorXd d       = colwise_norm(J).unaryExpr(clamper);

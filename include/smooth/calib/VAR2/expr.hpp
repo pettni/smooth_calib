@@ -1,3 +1,5 @@
+// Copyright (C) 2023 Petter Nilsson. MIT License.
+
 #pragma once
 
 #include <any>
@@ -12,14 +14,25 @@
 
 namespace smooth::calib {
 
+// forward declarations
 class ExprBase;
+class VarBase;
 
-using ValueMap      = std::unordered_map<const ExprBase *, std::any>;
-using Der           = std::unordered_map<const ExprBase *, Eigen::MatrixXd>;
+/// @brief Values of multiple expressions.
+using ValueMap = std::unordered_map<const ExprBase *, std::any>;
+/// @brief Derivatives of a single expression w.r.t. variables.
+using Der = std::unordered_map<const VarBase *, Eigen::MatrixXd>;
+/// @brief Derivatives of multiple expressions w.r.t. variables.
 using DerivativeMap = std::unordered_map<const ExprBase *, Der>;
 
 template<typename T>
 using MaybeRef = std::optional<std::reference_wrapper<T>>;
+
+enum class ExprType {
+  FIXED,     // expr only depends on other fixed expressions
+  DERIVED,   // expr depends on variables
+  VARIABLE,  // expr IS a variable (must inherit from VarBase)
+};
 
 /// @brief Expression abstract base class
 class ExprBase
@@ -33,7 +46,20 @@ public:
   virtual Eigen::Index dof() const = 0;
 
   /**
-   * @brief List static dependencies.
+   * @brief Expression type.
+   *
+   * An expression that has no dependencies but is not fixed is a VARIABLE.
+   */
+  virtual ExprType type() const
+  {
+    constexpr auto pred    = [](const auto * ptr) { return ptr->type() == ExprType::FIXED; };
+    bool all_static_fixed  = std::ranges::all_of(static_deps(), pred);
+    bool all_dynamic_fixed = std::ranges::all_of(dynamic_deps_all(), pred);
+    return (all_static_fixed && all_dynamic_fixed) ? ExprType::FIXED : ExprType::DERIVED;
+  }
+
+  /**
+   * @brief List of static dependencies.
    */
   std::span<const ExprBase * const> static_deps() const { return m_static_deps; }
 
@@ -45,6 +71,15 @@ public:
    * The default implementation has no dynamic dependencies.
    */
   virtual std::span<const ExprBase * const> dynamic_deps(const ValueMap & ys) const { return {}; }
+
+  /**
+   * @brief List of all possible dynamic dependencies.
+   *
+   * Needed to construct the full dependency tree.
+   *
+   * The default implementation has no dynamic dependencies.
+   */
+  virtual std::span<const ExprBase * const> dynamic_deps_all() const { return {}; }
 
   /**
    * @brief Update values and derivatives.
@@ -164,6 +199,8 @@ public:
     eval_impl(x, dx_das, ys, dys_das);
   }
 
+  /// Overrides
+  Eigen::Index dof() const override { return ::smooth::Dof<X>; }
   void update(ValueMap & ys, MaybeRef<DerivativeMap> dys_das = {}) const override final
   {
     const ExprBase * ptr = this;
@@ -197,19 +234,16 @@ template<LieGroup X>
 class ConstantExpr : public Expr<X>
 {
 public:
-  /**
-   * @brief Construct constant expression.
-   * @param x expression value.
-   */
-  ConstantExpr(const X & x) : m_x(x) {}
-
-  /// @brief As above but with rvalue.
-  ConstantExpr(X && x) : m_x(std::move(x)) {}
+  /// @brief Construct Identity expression.
+  static std::shared_ptr<ConstantExpr<X>> Create(const X & x)
+  {
+    return std::shared_ptr<ConstantExpr<X>>(new ConstantExpr<X>(x));
+  }
 
   /// @brief Construct Identity expression.
-  static std::shared_ptr<ConstantExpr<X>> Identity(Eigen::Index dof = -1)
+  static std::shared_ptr<ConstantExpr<X>> CreateIdentity(Eigen::Index dof = -1)
   {
-    return std::make_shared<ConstantExpr<X>>(::smooth::Identity<X>(dof < 0 ? Dof<X> : dof));
+    return Create(::smooth::Identity<X>(dof < 0 ? Dof<X> : dof));
   }
 
   /// Overrides
@@ -223,6 +257,15 @@ protected:
   }
 
 private:
+  /**
+   * @brief Construct constant expression.
+   * @param x expression value.
+   */
+  ConstantExpr(const X & x) : m_x(x) {}
+
+  /// @brief As above but with rvalue.
+  ConstantExpr(X && x) : m_x(std::move(x)) {}
+
   X m_x;
 };
 
@@ -230,6 +273,7 @@ private:
  * @brief Create expression from a function f: ys... -> (x, dx/dys...) and a list of static dependencies.
  */
 template<LieGroup X, typename ArgTuple>
+  requires(Dof<X> > 0)
 class FunctionalExpr : public Expr<X>
 {
   static constexpr auto NArgs = std::tuple_size_v<ArgTuple>;
@@ -244,8 +288,6 @@ public:
     }
     for (const auto & dep : m_deps) { this->register_static_dep(dep); }
   }
-
-  Eigen::Index dof() const override { return ::smooth::Dof<X>; }
 
 protected:
   void eval_impl(X & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const override
