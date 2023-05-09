@@ -1,7 +1,8 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
 #include <gtest/gtest.h>
-#include <smooth/calib/VAR2/expr.hpp>
+#include <smooth/calib/VAR2/exprs/constant.hpp>
+#include <smooth/calib/VAR2/exprs/functional.hpp>
 #include <smooth/lie_groups.hpp>
 #include <smooth/so3.hpp>
 

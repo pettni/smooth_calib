@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 #include <smooth/calib/VAR2/trajs/product.hpp>
 #include <smooth/calib/VAR2/trajs/spline.hpp>
+#include <smooth/calib/VAR2/trajs/constant.hpp>
 #include <smooth/lie_groups.hpp>
 #include <smooth/so3.hpp>
 

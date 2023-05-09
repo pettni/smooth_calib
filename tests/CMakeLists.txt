@@ -97,20 +97,20 @@ target_link_libraries(
 
 add_executable(test_var_var test_var_var.cpp)
 target_include_directories(test_var_var PRIVATE ${CMAKE_SOURCE_DIR}/include)
-target_link_libraries(test_var_var PRIVATE smooth::smooth GTest::Main fmt::fmt)
+target_link_libraries(test_var_var PRIVATE TestConfig)
 gtest_discover_tests(test_var_var)
 
 add_executable(test_var_expr test_var_expr.cpp)
 target_include_directories(test_var_expr PRIVATE ${CMAKE_SOURCE_DIR}/include)
-target_link_libraries(test_var_expr PRIVATE smooth::smooth GTest::Main fmt::fmt)
+target_link_libraries(test_var_expr PRIVATE TestConfig)
 gtest_discover_tests(test_var_expr)
 
 add_executable(test_var_traj test_var_traj.cpp)
 target_include_directories(test_var_traj PRIVATE ${CMAKE_SOURCE_DIR}/include)
-target_link_libraries(test_var_traj PRIVATE smooth::smooth GTest::Main fmt::fmt)
+target_link_libraries(test_var_traj PRIVATE TestConfig)
 gtest_discover_tests(test_var_traj)
 
 add_executable(test_var_traversal test_var_traversal.cpp)
 target_include_directories(test_var_traversal PRIVATE ${CMAKE_SOURCE_DIR}/include)
-target_link_libraries(test_var_traversal PRIVATE smooth::smooth GTest::Main fmt::fmt)
+target_link_libraries(test_var_traversal PRIVATE TestConfig)
 gtest_discover_tests(test_var_traversal)
