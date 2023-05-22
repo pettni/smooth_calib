@@ -26,7 +26,7 @@ std::span<const ExprBase * const> ExprBase::dynamic_deps(const ValueMap &) const
 
 std::span<const ExprBase * const> ExprBase::dynamic_deps_all() const { return {}; }
 
-void ExprBase::set_name(std::string_view name) { m_name = name; }
+void ExprBase::set_name(std::string_view name) const { m_name = name; }
 
 std::string ExprBase::name() const
 {

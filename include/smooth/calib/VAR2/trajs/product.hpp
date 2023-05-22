@@ -17,6 +17,8 @@ class ProductTraj : public Traj<X>
 public:
   /**
    * @brief Construct from expression.
+   *
+   * TODO: Factory
    */
   ProductTraj(std::shared_ptr<const Traj<X>> lhs, std::shared_ptr<const Traj<X>> rhs);
 

@@ -4,8 +4,8 @@
 
 #include <any>
 #include <memory>
-#include <span>
 #include <optional>
+#include <span>
 
 #include <smooth/concepts/lie_group.hpp>
 #include <smooth/detail/utils.hpp>
@@ -80,7 +80,10 @@ public:
    */
   virtual void update(ValueMap & ys, MaybeRef<DerivativeMap> dys_das = {}) const = 0;
 
-  void set_name(std::string_view name);
+  /**
+   * @brief Set name of the expression (mutable).
+   */
+  void set_name(std::string_view name) const;
 
   std::string name() const;
 
@@ -99,6 +102,6 @@ protected:
 private:
   std::vector<const ExprBase *> m_static_deps;
 
-  std::optional<std::string> m_name{};
+  mutable std::optional<std::string> m_name{};
 };
 }  // namespace smooth::calib

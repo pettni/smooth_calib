@@ -5,6 +5,7 @@
 #include <fmt/format.h>
 #include <smooth/spline/cumulative_spline.hpp>
 
+#include "../../utils.hpp"
 #include "../../var.hpp"
 #include "../spline.hpp"
 
@@ -36,7 +37,15 @@ public:
 
   std::span<const ExprBase * const> dynamic_deps(const ValueMap & ys) const override
   {
-    const auto t          = std::any_cast<double>(ys.at(m_deps[0]));
+    if (!ys.contains(m_texpr.get())) {
+      throw std::runtime_error(fmt::format(
+        "{}@dynamic_deps: 'ys' does not contain value of '{}' [{}]",
+        m_spline->name(),
+        m_texpr->name(),
+        reinterpret_cast<std::intptr_t>(m_texpr.get())));
+    }
+
+    const auto t          = std::any_cast<double>(ys.at(m_texpr.get()));
     const auto [istar, u] = m_spline->get_istar_u(t);
     m_deps[0]             = m_texpr.get();
     for (auto i = 0u; i < K + 1; ++i) { m_deps[i + 1] = m_spline->m_knots[istar + i].get(); }
@@ -49,13 +58,17 @@ protected:
   void eval_impl(
     ValT & val, MaybeRef<Der> dval_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const override
   {
-    const auto t          = std::any_cast<double>(ys.at(m_deps[0]));
-    const auto [istar, u] = m_spline->get_istar_u(t);
+    if (!ys.contains(m_texpr.get())) {
+      throw std::runtime_error(fmt::format(
+        "{}@eval_impl: 'ys' does not contain value of '{}' [{}]",
+        m_spline->name(),
+        m_texpr->name(),
+        reinterpret_cast<std::intptr_t>(m_texpr.get())));
+    }
 
-    // check that static vars make sense
-    // if (!m_deps[1] != m_spline->m_knots[istar].get()) {
-    //   throw std::runtime_error("Failure in spline evaluation, must call dynamic_deps() before eval_impl().");
-    // }
+    const auto t          = std::any_cast<double>(ys.at(m_texpr.get()));
+    const auto dt         = m_spline->m_dt;
+    const auto [istar, u] = m_spline->get_istar_u(t);
 
     Tangent<X> v, a, j;
     OptTangent<X> vopt{std::nullopt}, aopt{std::nullopt}, jopt{std::nullopt};
@@ -76,6 +89,10 @@ protected:
 
     const auto x = cspline_eval_gs<K>(ys_range, Bt<K>, u, vopt, aopt, jopt);
 
+    if (vopt.has_value()) { *vopt /= dt; }
+    if (aopt.has_value()) { *aopt /= dt * dt; }
+    if (jopt.has_value()) { *jopt /= dt * dt * dt; }
+
     // copy in correct value
     if constexpr (Order == 0) { val = x; }
     if constexpr (Order == 1) { val = v; }
@@ -92,6 +109,9 @@ protected:
       if (Order >= 2) { daopt = da; }
 
       auto dx = cspline_eval_dg_dgs<K>(ys_range, Bt<K>, u, dvopt, daopt);
+
+      if (dvopt.has_value()) { *dvopt /= dt; }
+      if (daopt.has_value()) { *daopt /= dt * dt; }
 
       // copy time derivative into temporary memory
       if constexpr (Order == 0) { m_dx_dys[0] = v; }
@@ -122,6 +142,13 @@ private:
   mutable std::array<const ExprBase *, K + 2> m_deps;   // variables: t, xs...
   mutable std::array<Eigen::MatrixXd, K + 2> m_dx_dys;  // temporary memory for derivatives
 };
+
+template<LieGroup X, std::size_t K>
+std::shared_ptr<SplineTraj<X, K>>
+SplineTraj<X, K>::CreateFromExpr(double t0, double dt, const std::vector<std::shared_ptr<const Expr<X>>> & vars)
+{
+  return CreateFromExpr(t0, dt, std::vector<std::shared_ptr<const Expr<X>>>{vars});
+}
 
 template<LieGroup X, std::size_t K>
 std::shared_ptr<SplineTraj<X, K>>

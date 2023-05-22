@@ -52,7 +52,8 @@ TEST_F(TreeAddTest, CollectVars)
 
 TEST_F(TreeAddTest, RecursiveEval)
 {
-  auto ys = recursive_evaluate(expr.get());
+  ValueMap ys;
+  recursive_evaluate(ys, {}, expr.get());
 
   ASSERT_TRUE(ys.contains(expr.get()));
   ASSERT_DOUBLE_EQ(std::any_cast<double>(ys[expr.get()]), 4.);

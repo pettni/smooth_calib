@@ -21,6 +21,12 @@ public:
    * @brief Create spline trajectory with specified number of knots.
    */
   static std::shared_ptr<SplineTraj>
+  CreateFromExpr(double t0, double dt, const std::vector<std::shared_ptr<const Expr<X>>> & vars);
+
+  /**
+   * @brief Create spline trajectory with specified number of knots (rvalue version).
+   */
+  static std::shared_ptr<SplineTraj>
   CreateFromExpr(double t0, double dt, std::vector<std::shared_ptr<const Expr<X>>> && vars);
 
   /**

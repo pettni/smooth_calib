@@ -110,6 +110,11 @@ target_include_directories(test_var_traj PRIVATE ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(test_var_traj PRIVATE TestConfig)
 gtest_discover_tests(test_var_traj)
 
+add_executable(test_var_traj_spline test_var_traj_spline.cpp)
+target_include_directories(test_var_traj_spline PRIVATE ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(test_var_traj_spline PRIVATE TestConfig)
+gtest_discover_tests(test_var_traj_spline)
+
 add_executable(test_var_traversal test_var_traversal.cpp)
 target_include_directories(test_var_traversal PRIVATE ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(test_var_traversal PRIVATE TestConfig)

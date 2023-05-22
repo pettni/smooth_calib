@@ -1,9 +1,9 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
 #include <gtest/gtest.h>
+#include <smooth/calib/VAR2/trajs/constant.hpp>
 #include <smooth/calib/VAR2/trajs/product.hpp>
 #include <smooth/calib/VAR2/trajs/spline.hpp>
-#include <smooth/calib/VAR2/trajs/constant.hpp>
 #include <smooth/lie_groups.hpp>
 #include <smooth/so3.hpp>
 
@@ -47,8 +47,9 @@ TEST(VarTraj, ProdTraj)
   auto x_at_1 = ptraj->x(texpr);
   auto v_at_1 = ptraj->v(texpr);
 
-  auto xres = recursive_evaluate(x_at_1);
-  auto vres = recursive_evaluate(v_at_1);
+  ValueMap ys;
+  auto xres = recursive_evaluate(ys, {}, x_at_1);
+  auto vres = recursive_evaluate(ys, {}, v_at_1);
 
   ASSERT_TRUE(xres.isApprox(X{5, 5}));
   ASSERT_TRUE(vres.isApprox(X{0, 0}));

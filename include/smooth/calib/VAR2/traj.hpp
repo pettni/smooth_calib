@@ -41,9 +41,9 @@ public:
 
   /// @brief Evaluate trajectory at constant point.
   std::shared_ptr<const Expr<X>> x_const(double t) const;
-  std::shared_ptr<const Expr<X>> v_const(double t) const;
-  std::shared_ptr<const Expr<X>> a_const(double t) const;
-  std::shared_ptr<const Expr<X>> j_const(double t) const;
+  std::shared_ptr<const Expr<Tangent<X>>> v_const(double t) const;
+  std::shared_ptr<const Expr<Tangent<X>>> a_const(double t) const;
+  std::shared_ptr<const Expr<Tangent<X>>> j_const(double t) const;
 
   void set_name(std::string_view name);
 
