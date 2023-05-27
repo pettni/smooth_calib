@@ -42,7 +42,7 @@ TEST(VarExpr, FuncExpr)
   std::shared_ptr<const ExprBase> y1_expr = ConstantExpr<Y1>::Create(Y1{1, 2});
   std::shared_ptr<const ExprBase> y2_expr = ConstantExpr<Y2>::Create(Y2{3, 4, 5});
 
-  auto x_expr = std::make_shared<FunctionalExpr<X, std::tuple<Y1, Y2>>>(f, y1_expr, y2_expr);
+  auto x_expr = FunctionalExpr<X, std::tuple<Y1, Y2>>::Create(f, y1_expr, y2_expr);
 
   ValueMap vals;
   DerivativeMap ders;

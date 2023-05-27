@@ -51,7 +51,7 @@ std::shared_ptr<const Expr<Tangent<X>>> Traj<X>::j_const(double t) const
 }
 
 template<LieGroup X>
-void Traj<X>::set_name(std::string_view name)
+void Traj<X>::set_name(std::string_view name) const
 {
   m_name = name;
 }

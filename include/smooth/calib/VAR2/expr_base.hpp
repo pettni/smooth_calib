@@ -27,9 +27,9 @@ template<typename T>
 using MaybeRef = std::optional<std::reference_wrapper<T>>;
 
 enum class ExprType {
-  FIXED,     // expr only depends on other fixed expressions
-  DERIVED,   // expr depends on variables
+  DERIVED,   // expr value depends on values of variables
   VARIABLE,  // expr IS a variable (must inherit from VarBase)
+  FIXED,     // expr value does not depend on values of variables
 };
 
 /// @brief Expression abstract base class
@@ -45,20 +45,28 @@ public:
 
   /**
    * @brief Expression type.
-   *
-   * An expression that has no dependencies but is not fixed is a VARIABLE.
    */
   virtual ExprType type() const;
 
   /**
-   * @brief List of static dependencies.
+   * @brief All static dependencies of the expression.
+   *
+   * Those are other expressions that must ALWAYS be evaluated before this expression can be evaluated.
+   *
+   * The default implementation has no static dependencies.
    */
-  std::span<const ExprBase * const> static_deps() const;
+  virtual std::span<const ExprBase * const> static_deps() const;
 
   /**
-   * @brief List of dynamic dependencies (dependencies that are determined from the value of static dependencies).
+   * @brief Dynamic dependencies of the expression.
    *
-   * When this function is called the values of all static dependencies are in 'ys'.
+   * @param ys value map that contains expression values.
+   *
+   * @note When this function is called 'ys' contains values of all static dependencies.
+   *
+   * Dynamic dependencies depend on the values of static dependencies. For example, for a spline expression
+   * the time variable determines which spatial variables that are needed for
+   * evaluation. In this case time is a static dependency, and spatial variables are dynamic dependencies.
    *
    * The default implementation has no dynamic dependencies.
    */
@@ -67,7 +75,7 @@ public:
   /**
    * @brief List of all possible dynamic dependencies.
    *
-   * Needed to construct the full dependency tree.
+   * This is needed to construct the full expression tree.
    *
    * The default implementation has no dynamic dependencies.
    */
@@ -76,26 +84,29 @@ public:
   /**
    * @brief Update values and derivatives.
    *
-   * When this function is called ys and dys_das must contain values for all dependencies (static and dynamic).
+   * @note When this function is called ys and dys_das (if provided) contain values of
+   * all dependencies (static and dynamic).
    */
   virtual void update(ValueMap & ys, MaybeRef<DerivativeMap> dys_das = {}) const = 0;
 
   /**
-   * @brief Set name of the expression (mutable).
+   * @brief Set name of the expression.
+   *
+   * @note This is a const function.
    */
   void set_name(std::string_view name) const;
 
+  /**
+   * @brief Access name of expression.
+   */
   std::string name() const;
 
 protected:
-  /**
-   * @brief Protected constructor.
-   */
+  /// @brief Constructor
   ExprBase();
 
-  /**
-   * @brief Register static dependency.
-   */
+  /// @brief Can be used by derived classes to register static dependencies. If these are not used static_deps() must be
+  /// overrideen.
   void register_static_dep(const ExprBase * ptr);
   void register_static_dep(const std::shared_ptr<const ExprBase> & ptr);
 
@@ -104,4 +115,5 @@ private:
 
   mutable std::optional<std::string> m_name{};
 };
+
 }  // namespace smooth::calib

@@ -24,15 +24,13 @@ protected:
   void eval_impl(X & x, MaybeRef<Der> dx_das, const ValueMap &, MaybeRef<const DerivativeMap>) const override;
 
 private:
-  /**
-   * @brief Construct constant expression.
-   * @param x expression value.
-   */
+  /// @brief Constructor.
   ConstantExpr(const X & x);
 
-  /// @brief As above but with rvalue.
+  /// @brief Constructor with rvalue.
   ConstantExpr(X && x);
 
+  /// Constant value
   X m_x;
 };
 

@@ -17,6 +17,13 @@ ProductTraj<X>::ProductTraj(std::shared_ptr<const Traj<X>> lhs, std::shared_ptr<
 }
 
 template<LieGroup X>
+std::shared_ptr<ProductTraj<X>>
+ProductTraj<X>::Create(std::shared_ptr<const Traj<X>> lhs, std::shared_ptr<const Traj<X>> rhs)
+{
+  return std::shared_ptr<ProductTraj<X>>(new ProductTraj<X>(std::move(lhs), std::move(rhs)));
+}
+
+template<LieGroup X>
 std::pair<double, double> ProductTraj<X>::tlim() const
 {
   const auto [t0min, t0max] = m_lhs->tlim();
@@ -50,7 +57,7 @@ std::shared_ptr<const Expr<X>> ProductTraj<X>::x(std::shared_ptr<const Expr<doub
 
   const std::string name = fmt::format("{}:x@{}", this->name(), texpr->name());
 
-  auto ret = std::make_shared<FunctionalExpr<X, std::tuple<X, X>>>(std::move(f), std::move(x1expr), std::move(x2expr));
+  auto ret = FunctionalExpr<X, std::tuple<X, X>>::Create(std::move(f), std::move(x1expr), std::move(x2expr));
   ret->set_name(name);
   return ret;
 }
@@ -90,7 +97,7 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::v(std::shared_ptr<const 
 
   const std::string name = fmt::format("{}:v@{}", this->name(), texpr->name());
 
-  auto ret = std::make_shared<FunctionalExpr<Tangent<X>, std::tuple<Tangent<X>, X, Tangent<X>>>>(
+  auto ret = FunctionalExpr<Tangent<X>, std::tuple<Tangent<X>, X, Tangent<X>>>::Create(
     std::move(f), std::move(v1expr), std::move(x2expr), std::move(v2expr));
   ret->set_name(name);
   return ret;
@@ -140,9 +147,8 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::a(std::shared_ptr<const 
 
   const std::string name = fmt::format("{}:a@{}", this->name(), texpr->name());
 
-  auto ret =
-    std::make_shared<FunctionalExpr<Tangent<X>, std::tuple<Tangent<X>, Tangent<X>, X, Tangent<X>, Tangent<X>>>>(
-      std::move(f), std::move(v1expr), std::move(a1expr), std::move(x2expr), std::move(v2expr), std::move(a2expr));
+  auto ret = FunctionalExpr<Tangent<X>, std::tuple<Tangent<X>, Tangent<X>, X, Tangent<X>, Tangent<X>>>::Create(
+    std::move(f), std::move(v1expr), std::move(a1expr), std::move(x2expr), std::move(v2expr), std::move(a2expr));
   ret->set_name(name);
   return ret;
 }
@@ -192,16 +198,17 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::j(std::shared_ptr<const 
 
   const std::string name = fmt::format("{}:j@{}", this->name(), texpr->name());
 
-  auto ret = std::make_shared<
-    FunctionalExpr<Tangent<X>, std::tuple<Tangent<X>, Tangent<X>, Tangent<X>, X, Tangent<X>, Tangent<X>, Tangent<X>>>>(
-    std::move(f),
-    std::move(v1expr),
-    std::move(a1expr),
-    std::move(j1expr),
-    std::move(x2expr),
-    std::move(v2expr),
-    std::move(a2expr),
-    std::move(j2expr));
+  auto ret =
+    FunctionalExpr<Tangent<X>, std::tuple<Tangent<X>, Tangent<X>, Tangent<X>, X, Tangent<X>, Tangent<X>, Tangent<X>>>::
+      Create(
+        std::move(f),
+        std::move(v1expr),
+        std::move(a1expr),
+        std::move(j1expr),
+        std::move(x2expr),
+        std::move(v2expr),
+        std::move(a2expr),
+        std::move(j2expr));
   ret->set_name(name);
   return ret;
 }

@@ -170,9 +170,9 @@ std::shared_ptr<SplineTraj<X, K>> SplineTraj<X, K>::CreateFromKnots(double t0, d
 }
 
 template<LieGroup X, std::size_t K>
-std::shared_ptr<SplineTraj<X, K>> SplineTraj<X, K>::CreateFromInterval(double t0, double t_max, double dt)
+std::shared_ptr<SplineTraj<X, K>> SplineTraj<X, K>::CreateFromInterval(double t0, double t1, double dt)
 {
-  const auto n_knots = static_cast<std::size_t>(K) + static_cast<std::size_t>((t_max + dt - t0) / dt);
+  const auto n_knots = static_cast<std::size_t>(K) + static_cast<std::size_t>((t1 + dt - t0) / dt);
   return CreateFromKnots(t0, dt, n_knots);
 }
 

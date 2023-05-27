@@ -39,7 +39,7 @@ TEST(VarTraj, ProdTraj)
   auto traj1 = ConstantTraj<X>::CreateFromExpr(expr1);
   auto traj2 = ConstantTraj<X>::CreateFromExpr(expr2);
 
-  auto ptraj = std::make_shared<ProductTraj<X>>(traj1, traj2);
+  auto ptraj = ProductTraj<X>::Create(traj1, traj2);
 
   auto texpr = ConstantExpr<double>::Create(1.);
   texpr->set_name("t=1");

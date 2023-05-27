@@ -7,9 +7,6 @@
 
 namespace smooth::calib {
 
-/**
- * @brief Create expression from a function f: ys... -> (x, dx/dys...) and a list of static dependencies.
- */
 template<LieGroup X, typename ArgTuple>
   requires(Dof<X> > 0)
 FunctionalExpr<X, ArgTuple>::FunctionalExpr(auto && f, auto &&... deps)
@@ -20,6 +17,14 @@ FunctionalExpr<X, ArgTuple>::FunctionalExpr(auto && f, auto &&... deps)
     throw std::runtime_error(fmt::format("FunctionalExpr(): expected {} expr, got {}", NArgs, m_deps.size()));
   }
   for (const auto & dep : m_deps) { this->register_static_dep(dep); }
+}
+
+template<LieGroup X, typename ArgTuple>
+  requires(Dof<X> > 0)
+std::shared_ptr<FunctionalExpr<X, ArgTuple>> FunctionalExpr<X, ArgTuple>::Create(auto && f, auto &&... deps)
+{
+  return std::shared_ptr<FunctionalExpr<X, ArgTuple>>(
+    new FunctionalExpr<X, ArgTuple>(std::forward<decltype(f)>(f), std::forward<decltype(deps)>(deps)...));
 }
 
 template<LieGroup X, typename ArgTuple>

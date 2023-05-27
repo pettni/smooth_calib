@@ -32,11 +32,11 @@ protected:
     auto a4 = ConstantExpr<X>::Create(1.);
 
     // second layer
-    auto b1 = std::make_shared<FunctionalExpr<X, std::tuple<X, X>>>(f_add, a1, a2);
-    auto b2 = std::make_shared<FunctionalExpr<X, std::tuple<X, X>>>(f_add, a3, a4);
+    auto b1 = FunctionalExpr<X, std::tuple<X, X>>::Create(f_add, a1, a2);
+    auto b2 = FunctionalExpr<X, std::tuple<X, X>>::Create(f_add, a3, a4);
 
     // final layer
-    expr = std::make_shared<FunctionalExpr<X, std::tuple<X, X>>>(f_add, b1, b2);
+    expr = FunctionalExpr<X, std::tuple<X, X>>::Create(f_add, b1, b2);
   }
 
   std::shared_ptr<const ExprBase> expr;

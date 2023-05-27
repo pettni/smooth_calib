@@ -19,28 +19,48 @@ class SplineTraj : public Traj<X>, public std::enable_shared_from_this<SplineTra
 public:
   /**
    * @brief Create spline trajectory with specified number of knots.
+   *
+   * @param t0 spline start time
+   * @param dt distance between spline knots
+   * @param vars spline knots
    */
   static std::shared_ptr<SplineTraj>
   CreateFromExpr(double t0, double dt, const std::vector<std::shared_ptr<const Expr<X>>> & vars);
 
   /**
    * @brief Create spline trajectory with specified number of knots (rvalue version).
+   *
+   * @param t0 spline start time
+   * @param dt distance between spline knots
+   * @param vars spline knots
    */
   static std::shared_ptr<SplineTraj>
   CreateFromExpr(double t0, double dt, std::vector<std::shared_ptr<const Expr<X>>> && vars);
 
   /**
    * @brief Create spline trajectory with specified number of knots.
+   *
+   * Creates variables with prior value Identity and stdev [1, ..., 1]
+   *
+   * @param t0 spline start time
+   * @param dt distance between spline knots
+   * @param n_knots number of knots to create
    */
   static std::shared_ptr<SplineTraj> CreateFromKnots(double t0, double dt, std::size_t n_knots);
 
   /**
-   * @brief Create spline trajectory with specified number of knots.
+   * @brief Create spline trajectory with specified time interval.
+   *
+   * Creates variables with prior value Identity and stdev [1, ..., 1]
+   *
+   * @param t0 spline start time
+   * @param t1 spline end time
+   * @param dt distance between spline knots
    */
-  static std::shared_ptr<SplineTraj> CreateFromInterval(double t0, double t_max, double dt);
+  static std::shared_ptr<SplineTraj> CreateFromInterval(double t0, double t1, double dt);
 
   /**
-   * @brief Number of knots.
+   * @brief Number of knots in spline.
    */
   std::size_t n_knots() const;
 

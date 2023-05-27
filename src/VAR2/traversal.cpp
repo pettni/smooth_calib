@@ -8,11 +8,6 @@
 
 namespace smooth::calib {
 
-std::set<const VarBase *> collect_variables(const ExprBase * expr)
-{
-  return collect_variables(std::ranges::single_view{expr});
-}
-
 std::set<const VarBase *> collect_variables(std::span<const ExprBase * const> exprs)
 {
   std::stack<const ExprBase *> q{};
@@ -37,6 +32,11 @@ std::set<const VarBase *> collect_variables(std::span<const ExprBase * const> ex
   return vars;
 }
 
+std::set<const VarBase *> collect_variables(const ExprBase * expr)
+{
+  return collect_variables(std::ranges::single_view{expr});
+}
+
 std::pair<ValueMap, DerivativeMap> initialize_variables(std::set<const VarBase *> vars)
 {
   ValueMap ys;
@@ -54,11 +54,6 @@ enum class DFSVisit {
   SECOND,  // on second visit, determine dynamic and add them
   THIRD,   // on third visit, take care of self
 };
-
-void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, const ExprBase * expr)
-{
-  return recursive_evaluate(ys, dys_das, std::ranges::single_view{expr});
-}
 
 void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, std::span<const ExprBase * const> exprs)
 {
@@ -98,6 +93,11 @@ void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, std::spa
     }
     }
   }
+}
+
+void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, const ExprBase * expr)
+{
+  return recursive_evaluate(ys, dys_das, std::ranges::single_view{expr});
 }
 
 }  // namespace smooth::calib

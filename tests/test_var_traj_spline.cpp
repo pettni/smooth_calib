@@ -87,10 +87,11 @@ protected:
 
 TEST_F(VarTrajSplineKnot, DerVal)
 {
-  double t_eval = 0.75;
+  const double t_eval = 0.75;
+  auto t_expr         = Var<double>::Create(t_eval);
 
   // expression for 'x'
-  auto spline_x = spline_expr->x_const(t_eval);
+  auto spline_x = spline_expr->x(t_expr);
 
   // evaluate expression and its derivatives
   auto vars          = collect_variables(spline_x.get());
@@ -105,6 +106,13 @@ TEST_F(VarTrajSplineKnot, DerVal)
     return smooth::BSpline<3, smooth::SO3d>(0, dt, xs)(t_eval);
   };
   auto [x_n, dx_das_n] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(f_eval, smooth::wrt(knots));
+
+  // check that time derivative is equal to velocity
+  smooth::BSpline<3, smooth::SO3d> spl(0, dt, knots);
+  Eigen::Vector3d vel, acc, jer;
+  spl(t_eval, vel, acc);
+  auto dx_dt = dx_das[t_expr.get()];
+  ASSERT_TRUE(dx_dt.isApprox(vel));
 
   // check that value and derivatives agree
   ASSERT_TRUE(x_eval.isApprox(x_n));

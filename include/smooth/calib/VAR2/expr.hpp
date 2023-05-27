@@ -23,7 +23,7 @@ public:
   X operator()(const ValueMap & ys) const;
 
   /**
-   * @brief Evaluate expression and its derivatives.
+   * @brief Evaluate expression and its derivatives w.r.t. variables.
    */
   std::pair<X, Der> operator()(const ValueMap & ys, const DerivativeMap & dys_das) const;
 
@@ -36,9 +36,9 @@ public:
    * @brief Evaluate expression and its derivatives in place.
    *
    * @param[out] x value
-   * @param[out] dx_das derivative wrt atomics
-   * @param[in] ys map containing dependent values
-   * @param[in] dys_das map containing dependent derivativs
+   * @param[out] dx_das derivative wrt variables
+   * @param[in] ys value map containing values of dependent expressions
+   * @param[in] dys_das derivative map containing derivatives of dependent expressions w.r.t. variables
    */
   void eval(X & x, Der & dx_das, const ValueMap & ys, const DerivativeMap & dys_das) const;
 
@@ -50,10 +50,10 @@ protected:
   /**
    * @brief Evaluate expression and its derivatives.
    *
-   * @param[out] x value z to update
-   * @param[out] dx_das derivative dz/das... to update
-   * @param[in] ys map with values xs
-   * @param[in] dys_das map with derivatives dxs.../das...
+   * @param[out] x value to update
+   * @param[out] dx_das derivatives dx/das... to update
+   * @param[in] ys map with values ys...
+   * @param[in] dys_das map with derivatives dys.../das...
    */
   virtual void
   eval_impl(X & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const = 0;
