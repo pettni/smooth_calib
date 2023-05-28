@@ -6,7 +6,7 @@
 
 using namespace smooth::calib;
 
-TEST(VarVar, Create)
+TEST(ExprVar, Create)
 {
   using X = Eigen::Vector2d;
   X prior_val{1, 2};

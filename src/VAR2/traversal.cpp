@@ -100,4 +100,17 @@ void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, const Ex
   return recursive_evaluate(ys, dys_das, std::ranges::single_view{expr});
 }
 
+std::pair<ValueMap, DerivativeMap> recursive_evaluate(std::span<const ExprBase * const> exprs)
+{
+  auto vars          = collect_variables(exprs);
+  auto [ys, dys_das] = initialize_variables(vars);
+  recursive_evaluate(ys, dys_das, exprs);
+  return {ys, dys_das};
+}
+
+std::pair<ValueMap, DerivativeMap> recursive_evaluate(const ExprBase * expr)
+{
+  return recursive_evaluate(std::ranges::single_view{expr});
+}
+
 }  // namespace smooth::calib

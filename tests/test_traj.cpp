@@ -11,7 +11,7 @@
 
 using namespace smooth::calib;
 
-TEST(VarTraj, ZeroTraj)
+TEST(Traj, ZeroTraj)
 {
   using X = Eigen::Vector2d;
   X x{1, 2};
@@ -26,7 +26,7 @@ TEST(VarTraj, ZeroTraj)
   ASSERT_TRUE(val.isApprox(x));
 }
 
-TEST(VarTraj, ProdTraj)
+TEST(Traj, ProdTraj)
 {
   using X = Eigen::Vector2d;
   X x{1, 2};
@@ -55,7 +55,7 @@ TEST(VarTraj, ProdTraj)
   ASSERT_TRUE(vres.isApprox(X{0, 0}));
 }
 
-TEST(VarTraj, SplineTraj)
+TEST(Traj, SplineTraj)
 {
   auto traj = SplineTraj<smooth::SO3d, 3>::CreateFromInterval(0, 5, 0.5);
 

@@ -14,7 +14,9 @@ namespace smooth::calib {
 /**
  * @brief Trajectory
  *
- * A trajectory is a function z = f(t, xs...) where xs... are other trajectories or expressions.
+ * A trajectory is a function z = f(t) that supports differentiatio w.r.t. t.
+ *
+ * Evaluating a Trajectory for a given t yields an expression.
  *
  * TODO: Remember emitted expressions so that we can return the same copies when the same time is requested.
  */

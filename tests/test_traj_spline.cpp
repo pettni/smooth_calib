@@ -11,7 +11,7 @@
 
 using namespace smooth::calib;
 
-TEST(VarTrajSpline, Val)
+TEST(TrajSpline, Val)
 {
   // create spline and evaluate at t=1
   auto my_spline   = SplineTraj<smooth::SO3d, 5>::CreateFromInterval(0, 5, 0.5);
@@ -36,7 +36,7 @@ TEST(VarTrajSpline, Val)
   ASSERT_TRUE(x_eval.isApprox(smooth::SO3d::Identity()));
 }
 
-TEST(VarTrajSpline, Vel)
+TEST(TrajSpline, Vel)
 {
   // create spline and evaluate at t=1
   auto my_spline   = SplineTraj<smooth::SO3d, 5>::CreateFromInterval(0, 5, 0.5);
@@ -61,7 +61,7 @@ TEST(VarTrajSpline, Vel)
   ASSERT_TRUE(v_eval.isApprox(Eigen::VectorXd::Zero(3)));
 }
 
-class VarTrajSplineKnot : public ::testing::Test
+class TrajSplineKnot : public ::testing::Test
 {
 protected:
   void SetUp() override
@@ -74,7 +74,7 @@ protected:
     std::transform(knots.begin(), knots.end(), std::back_inserter(knot_vars), [](const auto & x) {
       return Var<smooth::SO3d>::Create(x);
     });
-    spline_expr = SplineTraj<smooth::SO3d, 3>::CreateFromExpr(0, dt, knot_vars);
+    expr = SplineTraj<smooth::SO3d, 3>::CreateFromExpr(0, dt, knot_vars);
   }
 
   double dt = 0.5;
@@ -82,24 +82,17 @@ protected:
   std::vector<smooth::SO3d> knots;
   std::vector<std::shared_ptr<const Expr<smooth::SO3d>>> knot_vars;
 
-  std::shared_ptr<SplineTraj<smooth::SO3d, 3>> spline_expr;
+  std::shared_ptr<Traj<smooth::SO3d>> expr;
 };
 
-TEST_F(VarTrajSplineKnot, DerVal)
+TEST_F(TrajSplineKnot, DerVal)
 {
   const double t_eval = 0.75;
   auto t_expr         = Var<double>::Create(t_eval);
 
   // expression for 'x'
-  auto spline_x = spline_expr->x(t_expr);
-
-  // evaluate expression and its derivatives
-  auto vars          = collect_variables(spline_x.get());
-  auto [ys, dys_das] = initialize_variables(vars);
-  recursive_evaluate(ys, dys_das, spline_x);
-
-  auto x_eval = std::any_cast<smooth::SO3d>(ys.at(spline_x.get()));
-  auto dx_das = dys_das.at(spline_x.get());
+  auto spline_x          = expr->x(t_expr);
+  const auto [x, dx_das] = recursive_evaluate(spline_x);
 
   // evaluate a regular spline at the same control points
   auto f_eval = [dt = dt, t_eval = t_eval](const auto & xs) -> smooth::SO3d {
@@ -111,36 +104,29 @@ TEST_F(VarTrajSplineKnot, DerVal)
   smooth::BSpline<3, smooth::SO3d> spl(0, dt, knots);
   Eigen::Vector3d vel, acc, jer;
   spl(t_eval, vel, acc);
-  auto dx_dt = dx_das[t_expr.get()];
+  auto dx_dt = dx_das.at(t_expr.get());
   ASSERT_TRUE(dx_dt.isApprox(vel));
 
   // check that value and derivatives agree
-  ASSERT_TRUE(x_eval.isApprox(x_n));
+  ASSERT_TRUE(x.isApprox(x_n));
   for (auto i = 0u; i < 6; ++i) {
     auto * varptr           = dynamic_cast<const VarBase *>(knot_vars[i].get());
     Eigen::MatrixXd dx_da_n = dx_das_n.middleCols<3>(3 * i);
     if (dx_das.contains(varptr)) {
-      ASSERT_TRUE(dx_das[varptr].isApprox(dx_da_n, 1e-5));
+      ASSERT_TRUE(dx_das.at(varptr).isApprox(dx_da_n, 1e-5));
     } else {
       ASSERT_LE(dx_da_n.cwiseAbs().maxCoeff(), 1e-5);
     }
   }
 }
 
-TEST_F(VarTrajSplineKnot, DerAcc)
+TEST_F(TrajSplineKnot, DerAcc)
 {
   double t_eval = 0.75;
 
   // expression for 'acc'
-  auto spline_acc = spline_expr->a_const(t_eval);
-
-  // evaluate expression and its derivatives
-  auto vars          = collect_variables(spline_acc.get());
-  auto [ys, dys_das] = initialize_variables(vars);
-  recursive_evaluate(ys, dys_das, spline_acc);
-
-  auto acc    = std::any_cast<smooth::Tangent<smooth::SO3d>>(ys.at(spline_acc.get()));
-  auto da_das = dys_das.at(spline_acc.get());
+  auto spline_acc          = expr->a_const(t_eval);
+  const auto [acc, da_das] = recursive_evaluate(spline_acc);
 
   // evaluate a regular spline at the same control points
   auto f_eval = [dt = dt, t_eval = t_eval](const auto & xs) -> smooth::Tangent<smooth::SO3d> {
@@ -156,7 +142,7 @@ TEST_F(VarTrajSplineKnot, DerAcc)
     auto * varptr             = dynamic_cast<const VarBase *>(knot_vars[i].get());
     Eigen::MatrixXd dacc_da_n = dacc_das_n.middleCols<3>(3 * i);
     if (da_das.contains(varptr)) {
-      ASSERT_TRUE(da_das[varptr].isApprox(dacc_da_n, 1e-5));
+      ASSERT_TRUE(da_das.at(varptr).isApprox(dacc_da_n, 1e-5));
     } else {
       ASSERT_LE(dacc_da_n.cwiseAbs().maxCoeff(), 1e-5);
     }

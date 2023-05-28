@@ -10,7 +10,7 @@
 
 using namespace smooth::calib;
 
-TEST(VarExpr, ZeroExpr)
+TEST(Expr, ZeroExpr)
 {
   using X = Eigen::Vector2d;
   X x{1, 2};
@@ -24,7 +24,7 @@ TEST(VarExpr, ZeroExpr)
   ASSERT_TRUE(val.isApprox(x));
 }
 
-TEST(VarExpr, FuncExpr)
+TEST(Expr, FuncExpr)
 {
   using Y1 = Eigen::Vector2d;
   using Y2 = Eigen::Vector3d;
@@ -63,4 +63,54 @@ TEST(VarExpr, FuncExpr)
   const auto [x1, dx1] = (*x_expr)(vals, ders);
   ASSERT_DOUBLE_EQ(x1, 35);
   ASSERT_TRUE(dx1.empty());
+}
+
+class ExprTreeTest : public ::testing::Test
+{
+protected:
+  void SetUp() override
+  {
+    using X = double;
+
+    auto f_add = [](X & x, std::tuple<const X &, const X &> ys, MaybeRef<std::array<Eigen::MatrixXd, 2>> dx_dys) {
+      x = std::get<0>(ys) + std::get<1>(ys);
+
+      if (dx_dys.has_value()) {
+        dx_dys->get()[0].setOnes(1, 1);
+        dx_dys->get()[1].setOnes(1, 1);
+      }
+    };
+
+    // build a tree
+    auto a1 = ConstantExpr<X>::Create(1.);
+    auto a2 = ConstantExpr<X>::Create(1.);
+    auto a3 = ConstantExpr<X>::Create(1.);
+    auto a4 = ConstantExpr<X>::Create(1.);
+
+    // second layer
+    auto b1 = FunctionalExpr<X, std::tuple<X, X>>::Create(f_add, a1, a2);
+    auto b2 = FunctionalExpr<X, std::tuple<X, X>>::Create(f_add, a3, a4);
+
+    // final layer
+    expr = FunctionalExpr<X, std::tuple<X, X>>::Create(f_add, b1, b2);
+  }
+
+  std::shared_ptr<const ExprBase> expr;
+};
+
+TEST_F(ExprTreeTest, Type) { ASSERT_EQ(expr->type(), ExprType::FIXED); }
+
+TEST_F(ExprTreeTest, CollectVars)
+{
+  auto vars = collect_variables(expr.get());
+  ASSERT_TRUE(vars.empty());
+}
+
+TEST_F(ExprTreeTest, RecursiveEval)
+{
+  ValueMap ys;
+  recursive_evaluate(ys, {}, expr.get());
+
+  ASSERT_TRUE(ys.contains(expr.get()));
+  ASSERT_DOUBLE_EQ(std::any_cast<double>(ys[expr.get()]), 4.);
 }

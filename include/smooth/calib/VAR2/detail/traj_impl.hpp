@@ -10,13 +10,6 @@
 namespace smooth::calib {
 
 template<LieGroup X>
-static inline auto ZeroExpr = []() -> std::shared_ptr<const Expr<X>> {
-  auto ret = ConstantExpr<Tangent<X>>::CreateIdentity();
-  ret->set_name("zero");
-  return ret;
-}();
-
-template<LieGroup X>
 Traj<X>::Traj() = default;
 
 template<LieGroup X>
@@ -34,16 +27,19 @@ std::shared_ptr<const Expr<X>> Traj<X>::x_const(double t) const
 {
   return this->x(make_t_expr(t));
 }
+
 template<LieGroup X>
 std::shared_ptr<const Expr<Tangent<X>>> Traj<X>::v_const(double t) const
 {
   return this->v(make_t_expr(t));
 }
+
 template<LieGroup X>
 std::shared_ptr<const Expr<Tangent<X>>> Traj<X>::a_const(double t) const
 {
   return this->a(make_t_expr(t));
 }
+
 template<LieGroup X>
 std::shared_ptr<const Expr<Tangent<X>>> Traj<X>::j_const(double t) const
 {

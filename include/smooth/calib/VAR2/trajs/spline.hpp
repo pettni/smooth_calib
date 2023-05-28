@@ -79,8 +79,8 @@ private:
   std::pair<std::size_t, double> get_istar_u(double t) const;
 
   double m_tmin{}, m_dt{};
-  std::vector<std::shared_ptr<const Expr<X>>> m_knots;
-  std::vector<const ExprBase *> m_knots_ptrs;
+  std::vector<std::shared_ptr<const Expr<X>>> m_knots;  // must own the knots
+  std::vector<const ExprBase *> m_knots_ptrs;           // ptr for faster evaluation
 
   friend class SplineExpr<X, K, 0>;
   friend class SplineExpr<X, K, 1>;
