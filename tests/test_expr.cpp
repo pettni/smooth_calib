@@ -18,9 +18,7 @@ TEST(Expr, ZeroExpr)
   ValueMap vals;
 
   auto expr = ConstantExpr<X>::Create(x);
-  ASSERT_EQ(expr->type(), ExprType::FIXED);
-
-  auto val = (*expr)(vals);
+  auto val  = (*expr)(vals);
   ASSERT_TRUE(val.isApprox(x));
 }
 
@@ -97,8 +95,6 @@ protected:
 
   std::shared_ptr<const ExprBase> expr;
 };
-
-TEST_F(ExprTreeTest, Type) { ASSERT_EQ(expr->type(), ExprType::FIXED); }
 
 TEST_F(ExprTreeTest, CollectVars)
 {

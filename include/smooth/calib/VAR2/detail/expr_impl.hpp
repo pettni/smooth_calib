@@ -46,8 +46,6 @@ Eigen::Index Expr<X>::dof() const
 template<LieGroup X>
 void Expr<X>::update(ValueMap & ys, MaybeRef<DerivativeMap> dys_das) const
 {
-  if (this->type() == ExprType::VARIABLE) { throw std::runtime_error("Can't update variable!"); }
-
   const ExprBase * ptr = this;
   if (!ys.contains(ptr)) { ys.insert({ptr, Identity<X>()}); }
   if (dys_das.has_value() && !dys_das->get().contains(ptr)) { dys_das->get().insert({ptr, Der{}}); }

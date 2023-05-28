@@ -12,14 +12,6 @@ ExprBase::ExprBase() = default;
 
 ExprBase::~ExprBase() = default;
 
-ExprType ExprBase::type() const
-{
-  constexpr auto pred    = [](const auto * ptr) { return ptr->type() == ExprType::FIXED; };
-  bool all_static_fixed  = std::ranges::all_of(static_deps(), pred);
-  bool all_dynamic_fixed = std::ranges::all_of(dynamic_deps_all(), pred);
-  return (all_static_fixed && all_dynamic_fixed) ? ExprType::FIXED : ExprType::DERIVED;
-}
-
 std::span<const ExprBase * const> ExprBase::static_deps() const { return m_static_deps; }
 
 std::span<const ExprBase * const> ExprBase::dynamic_deps(const ValueMap &) const { return {}; }

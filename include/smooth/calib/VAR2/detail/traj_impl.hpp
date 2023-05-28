@@ -4,8 +4,8 @@
 
 #include <fmt/format.h>
 
+#include "../exprs/constant.hpp"
 #include "../traj.hpp"
-#include "smooth/calib/VAR2/exprs/constant.hpp"
 
 namespace smooth::calib {
 

@@ -26,12 +26,6 @@ using DerivativeMap = std::unordered_map<const ExprBase *, Der>;
 template<typename T>
 using MaybeRef = std::optional<std::reference_wrapper<T>>;
 
-enum class ExprType {
-  DERIVED,   // expr value depends on values of variables
-  VARIABLE,  // expr IS a variable (must inherit from VarBase)
-  FIXED,     // expr value does not depend on values of variables
-};
-
 /// @brief Expression abstract base class
 class ExprBase
 {
@@ -42,11 +36,6 @@ public:
    * @brief Degrees of freedom of expression.
    */
   virtual Eigen::Index dof() const = 0;
-
-  /**
-   * @brief Expression type.
-   */
-  virtual ExprType type() const;
 
   /**
    * @brief All static dependencies of the expression.

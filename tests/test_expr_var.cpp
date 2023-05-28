@@ -13,8 +13,6 @@ TEST(ExprVar, Create)
 
   auto var = Var<X>::Create(prior_val, Eigen::VectorXd{{1, 1}});
 
-  ASSERT_EQ(var->type(), ExprType::VARIABLE);
-
   VarBase * baseptr        = var.get();
   const VarBase * cbaseptr = var.get();
 

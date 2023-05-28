@@ -43,12 +43,6 @@ Eigen::Index Var<X>::dof() const
 }
 
 template<LieGroup X>
-ExprType Var<X>::type() const
-{
-  return ExprType::VARIABLE;
-}
-
-template<LieGroup X>
 void Var<X>::eval_impl(X &, MaybeRef<Der>, const ValueMap &, MaybeRef<const DerivativeMap>) const
 {
   throw std::runtime_error("Can not evaluate Var");

@@ -10,22 +10,26 @@ namespace smooth::calib {
 
 std::set<const VarBase *> collect_variables(std::span<const ExprBase * const> exprs)
 {
-  std::stack<const ExprBase *> q{};
-  for (const auto * expr : exprs) { q.push(expr); }
+  std::stack<const ExprBase *> stack{};
+  std::set<const ExprBase *> visited;  // track nodes that are visited
+
+  for (const auto * expr : exprs) { stack.push(expr); }
 
   std::set<const VarBase *> vars;
 
-  while (!q.empty()) {
-    auto node = q.top();
-    q.pop();
+  while (!stack.empty()) {
+    auto node = stack.top();
+    stack.pop();
 
-    if (node->type() == ExprType::VARIABLE) {
-      auto * varptr = dynamic_cast<const VarBase *>(node);
-      assert(varptr != nullptr);
+    if (visited.contains(node)) { continue; }
+    visited.insert(node);
+
+    auto varptr = dynamic_cast<const VarBase *>(node);
+    if (varptr != nullptr) {
       vars.insert(varptr);
-    } else if (node->type() == ExprType::DERIVED) {
-      for (const auto * ptr : node->static_deps()) { q.push(ptr); }
-      for (const auto * ptr : node->dynamic_deps_all()) { q.push(ptr); }
+    } else {
+      for (const auto * ptr : node->static_deps()) { stack.push(ptr); }
+      for (const auto * ptr : node->dynamic_deps_all()) { stack.push(ptr); }
     }
   }
 
@@ -44,7 +48,7 @@ std::pair<ValueMap, DerivativeMap> initialize_variables(std::set<const VarBase *
   for (const auto * varptr : vars) {
     auto exprptr     = dynamic_cast<const ExprBase *>(varptr);
     ys[exprptr]      = varptr->prior_val_any();
-    dys_das[exprptr] = {{varptr, Eigen::MatrixXd::Identity(exprptr->dof(), exprptr->dof())}};
+    dys_das[exprptr] = {{varptr, Eigen::MatrixXd::Identity(varptr->dof(), varptr->dof())}};
   }
   return {std::move(ys), std::move(dys_das)};
 }
@@ -57,33 +61,35 @@ enum class DFSVisit {
 
 void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, std::span<const ExprBase * const> exprs)
 {
-  std::stack<std::pair<const ExprBase *, DFSVisit>> q;
-  for (const auto * ptr : exprs) { q.push({ptr, DFSVisit::FIRST}); }
+  std::stack<std::pair<const ExprBase *, DFSVisit>> stack;  // DFS stack
+  std::set<const ExprBase *> visited;                       // track nodes that are visited
 
-  // traverse all
-  while (!q.empty()) {
-    auto [node, visit] = q.top();
-    q.pop();
+  for (const auto * ptr : exprs) { stack.push({ptr, DFSVisit::FIRST}); }
 
-    fmt::print("Visit #{} @ {}\n", static_cast<int>(visit) + 1, node->name());
+  while (!stack.empty()) {
+    auto [node, visit] = stack.top();
+    stack.pop();
 
     switch (visit) {
     case DFSVisit::FIRST: {
+      if (visited.contains(node)) { continue; }
+
+      visited.insert(node);
+
+      // skip if it's a variable
+      if (dynamic_cast<const VarBase *>(node) != nullptr) { continue; }
+
       // schedule second self visit
-      q.push({node, DFSVisit::SECOND});
+      stack.push({node, DFSVisit::SECOND});
       // visit static
-      for (const auto & x : node->static_deps()) {
-        if (x->type() != ExprType::VARIABLE) { q.push({x, DFSVisit::FIRST}); }
-      }
+      for (const auto & x : node->static_deps()) { stack.push({x, DFSVisit::FIRST}); }
       break;
     }
     case DFSVisit::SECOND: {
       // schedule third self visit
-      q.push({node, DFSVisit::THIRD});
+      stack.push({node, DFSVisit::THIRD});
       // visit dynamic
-      for (const auto & x : node->dynamic_deps(ys)) {
-        if (x->type() != ExprType::VARIABLE) { q.push({x, DFSVisit::FIRST}); }
-      }
+      for (const auto & x : node->dynamic_deps(ys)) { stack.push({x, DFSVisit::FIRST}); }
       break;
     }
     case DFSVisit::THIRD: {

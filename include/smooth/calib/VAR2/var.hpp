@@ -47,8 +47,7 @@ public:
   X & prior_val();
 
   /// Expr overrides
-  Eigen::Index dof() const override;
-  ExprType type() const override;
+  Eigen::Index dof() const override;  // also VarBase override
   void eval_impl(X &, MaybeRef<Der>, const ValueMap &, MaybeRef<const DerivativeMap>) const override;
 
   /// VarBase overrides

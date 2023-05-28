@@ -32,7 +32,7 @@ template<LieGroup X, typename ArgTuple>
 void FunctionalExpr<X, ArgTuple>::eval_impl(
   X & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const
 {
-  auto ys_vals = [&]<std::size_t... Is>(std::index_sequence<Is...>) {
+  const auto ys_vals = [&]<std::size_t... Is>(std::index_sequence<Is...>) {
     return std::forward_as_tuple(
       std::any_cast<const std::tuple_element_t<Is, ArgTuple> &>(ys.at(this->static_deps()[Is]))...);
   }(std::make_index_sequence<NArgs>());

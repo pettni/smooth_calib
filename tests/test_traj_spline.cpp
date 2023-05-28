@@ -17,9 +17,6 @@ TEST(TrajSpline, Val)
   auto my_spline   = SplineTraj<smooth::SO3d, 5>::CreateFromInterval(0, 5, 0.5);
   auto my_spline_x = my_spline->x_const(1.);
 
-  // check type
-  ASSERT_EQ(my_spline_x->type(), ExprType::DERIVED);
-
   // check number of deps
   ASSERT_EQ(my_spline_x->dynamic_deps_all().size(), 5 * 2 + 6);
   ASSERT_EQ(my_spline_x->static_deps().size(), 1);
@@ -41,9 +38,6 @@ TEST(TrajSpline, Vel)
   // create spline and evaluate at t=1
   auto my_spline   = SplineTraj<smooth::SO3d, 5>::CreateFromInterval(0, 5, 0.5);
   auto my_spline_v = my_spline->v_const(1.);
-
-  // check type
-  ASSERT_EQ(my_spline_v->type(), ExprType::DERIVED);
 
   // check number of deps
   ASSERT_EQ(my_spline_v->dynamic_deps_all().size(), 5 * 2 + 6);

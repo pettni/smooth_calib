@@ -17,6 +17,11 @@ public:
   virtual ~VarBase() = default;
 
   /**
+   * @brief Degrees of freedom of variable.
+   */
+  virtual Eigen::Index dof() const = 0;
+
+  /**
    * @brief Variable prior value.
    */
   template<LieGroup X>
