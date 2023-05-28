@@ -1,13 +1,13 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
 #include <gtest/gtest.h>
-#include <smooth/calib/VAR2/trajs/constant.hpp>
-#include <smooth/calib/VAR2/trajs/product.hpp>
-#include <smooth/calib/VAR2/trajs/spline.hpp>
 #include <smooth/lie_groups.hpp>
 #include <smooth/so3.hpp>
 
-#include "smooth/calib/VAR2/traversal.hpp"
+#include "smooth/calib/expr/trajs/constant.hpp"
+#include "smooth/calib/expr/trajs/product.hpp"
+#include "smooth/calib/expr/trajs/spline.hpp"
+#include "smooth/calib/expr/traversal.hpp"
 
 using namespace smooth::calib;
 

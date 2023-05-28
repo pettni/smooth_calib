@@ -1,6 +1,6 @@
 // Copyright (C) 2023 Petter Nilsson. MIT License.
 
-#include "smooth/calib/VAR2/expr_base.hpp"
+#include "smooth/calib/expr/expr_base.hpp"
 
 #include <ranges>
 

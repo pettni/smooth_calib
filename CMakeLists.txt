@@ -32,8 +32,6 @@ add_library(third_party_libs INTERFACE)
 target_include_directories(third_party_libs SYSTEM INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 
 add_library(calib SHARED
-  src/VAR2/expr_base.cpp
-  src/VAR2/traversal.cpp
   src/calibrator.cpp
   src/config.cpp
   src/data/data_source.cpp
@@ -44,6 +42,8 @@ add_library(calib SHARED
   src/data/transforms/smoothen.cpp
   src/data/transforms/subsample.cpp
   src/data/transforms/transform.cpp
+  src/expr/expr_base.cpp
+  src/expr/traversal.cpp
   src/imu/integration.cpp
   src/industrial_park.cpp
   src/losses/cauchy.cpp

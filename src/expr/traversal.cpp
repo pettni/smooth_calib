@@ -1,6 +1,6 @@
 // Copyright (C) 2023 Petter Nilsson. MIT License.
 
-#include "smooth/calib/VAR2/traversal.hpp"
+#include "smooth/calib/expr/traversal.hpp"
 
 #include <stack>
 
