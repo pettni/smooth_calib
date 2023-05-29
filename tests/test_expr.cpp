@@ -81,16 +81,23 @@ protected:
 
     // build a tree
     auto a1 = ConstantExpr<X>::Create(1.);
+    a1->set_name("a1");
     auto a2 = ConstantExpr<X>::Create(1.);
+    a2->set_name("a2");
     auto a3 = ConstantExpr<X>::Create(1.);
+    a3->set_name("a3");
     auto a4 = ConstantExpr<X>::Create(1.);
+    a4->set_name("a4");
 
     // second layer
     auto b1 = FunctionalExpr<X, std::tuple<X, X>>::Create(f_add, a1, a2);
+    b1->set_name("b1");
     auto b2 = FunctionalExpr<X, std::tuple<X, X>>::Create(f_add, a3, a4);
+    b2->set_name("b2");
 
     // final layer
     expr = FunctionalExpr<X, std::tuple<X, X>>::Create(f_add, b1, b2);
+    expr->set_name("expr");
   }
 
   std::shared_ptr<const ExprBase> expr;
@@ -109,4 +116,11 @@ TEST_F(ExprTreeTest, RecursiveEval)
 
   ASSERT_TRUE(ys.contains(expr.get()));
   ASSERT_DOUBLE_EQ(std::any_cast<double>(ys[expr.get()]), 4.);
+}
+
+TEST_F(ExprTreeTest, Graph)
+{
+  const auto graph = render_graph(std::ranges::single_view{expr.get()});
+  std::cout << graph << std::endl;
+  ASSERT_GE(graph.size(), 0);
 }

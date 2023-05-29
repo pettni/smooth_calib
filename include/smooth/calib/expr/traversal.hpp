@@ -92,6 +92,18 @@ X recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, std::shared
 template<typename X>
 std::pair<X, Der> recursive_evaluate(std::shared_ptr<const Expr<X>> expr);
 
+/**
+ * @brief Render expression graph in dot language.
+ *
+ * If 'ys' is provided, only active dynamic dependencies are drawn. If it is not provided, all dynamic dependencies are
+ * drawn.
+ *
+ * @param ys expression values
+ *
+ * @return string containing the graph in dot format
+ */
+std::string render_graph(std::span<const ExprBase * const> exprs, MaybeRef<const ValueMap> ys = {});
+
 }  // namespace smooth::calib
 
 #include "detail/traversal_impl.hpp"

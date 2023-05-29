@@ -101,6 +101,7 @@ PRIVATE
   Open3D::Open3D
   Python::Python
   autodiff::autodiff
+  cgraph
   geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
   nav_msgs::nav_msgs__rosidl_typesupport_cpp
   rosbag2_cpp::rosbag2_cpp

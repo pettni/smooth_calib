@@ -5,6 +5,7 @@
 #include <stack>
 
 #include <fmt/format.h>
+#include <graphviz/cgraph.h>
 
 namespace smooth::calib {
 
@@ -117,6 +118,98 @@ std::pair<ValueMap, DerivativeMap> recursive_evaluate(std::span<const ExprBase *
 std::pair<ValueMap, DerivativeMap> recursive_evaluate(const ExprBase * expr)
 {
   return recursive_evaluate(std::ranges::single_view{expr});
+}
+
+std::string render_graph(std::span<const ExprBase * const> exprs, MaybeRef<const ValueMap> ys)
+{
+  char graph_name[] = "g";
+
+  char sta_edge_name[] = "sta";
+  char dyn_edge_name[] = "dyn";
+
+  Agraph_t * g = agopen(graph_name, Agdirected, NULL);
+
+  std::stack<std::pair<const ExprBase *, DFSVisit>> stack;  // DFS stack
+  std::unordered_map<const ExprBase *, Agnode_t *> nodes;   // track nodes that are visited
+
+  for (const auto * ptr : exprs) { stack.push({ptr, DFSVisit::FIRST}); }
+
+  while (!stack.empty()) {
+    auto [node, visit] = stack.top();
+    stack.pop();
+
+    switch (visit) {
+    case DFSVisit::FIRST: {
+      // first visit: add nodes
+      if (nodes.contains(node)) { continue; }
+
+      auto name   = node->name();
+      nodes[node] = agnode(g, name.data(), 1);
+
+      // schedule second self visit
+      stack.push({node, DFSVisit::SECOND});
+
+      // visit dependents
+      for (const auto & x : node->static_deps()) { stack.push({x, DFSVisit::FIRST}); }
+      if (ys.has_value()) {
+        for (const auto & x : node->dynamic_deps(*ys)) { stack.push({x, DFSVisit::FIRST}); }
+      } else {
+        for (const auto & x : node->dynamic_deps_all()) { stack.push({x, DFSVisit::FIRST}); }
+      }
+      break;
+    }
+    case DFSVisit::SECOND: {
+      // second visit: add edges to children
+      for (const auto & x : node->static_deps()) { agedge(g, nodes[node], nodes[x], sta_edge_name, 1); }
+      if (ys.has_value()) {
+        for (const auto & x : node->dynamic_deps(*ys)) { agedge(g, nodes[node], nodes[x], dyn_edge_name, 1); }
+      } else {
+        for (const auto & x : node->dynamic_deps_all()) { agedge(g, nodes[node], nodes[x], dyn_edge_name, 1); }
+      }
+      break;
+    }
+    case DFSVisit::THIRD: {
+      break;
+    }
+    }
+  }
+
+  // set node attributes
+  std::string empty_literal = "";
+
+  std::string shape_literal   = "shape";
+  std::string expr_node_shape = "box";
+  std::string var_node_shape  = "triangle";
+
+  std::string color_literal    = "color";
+  std::string expr_node_color  = "blue";
+  std::string var_node_color   = "red";
+  std::string other_node_color = "black";
+
+  for (const auto [ptr, node] : nodes) {
+    auto * varptr = dynamic_cast<const VarBase *>(ptr);
+    if (varptr != nullptr) {
+      agsafeset(node, color_literal.data(), var_node_color.data(), empty_literal.data());
+      agsafeset(nodes[ptr], shape_literal.data(), var_node_shape.data(), empty_literal.data());
+    } else {
+      agsafeset(node, color_literal.data(), other_node_color.data(), empty_literal.data());
+    }
+  }
+  for (const auto * ptr : exprs) {
+    agsafeset(nodes[ptr], color_literal.data(), expr_node_color.data(), empty_literal.data());
+    agsafeset(nodes[ptr], shape_literal.data(), expr_node_shape.data(), empty_literal.data());
+  }
+
+  char * result;
+  size_t len;
+  FILE * file = open_memstream(&result, &len);
+  agwrite(g, file);
+  std::string ret(result, len);
+  delete[] result;
+
+  agclose(g);
+
+  return ret;
 }
 
 }  // namespace smooth::calib
