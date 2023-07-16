@@ -2,17 +2,21 @@
 
 #include "smooth/calib/sensors/magnetometer.hpp"
 
+#include "ezconfig/include/ezconfig/yaml.hpp"
+#include "ezconfig/include/ezconfig/yaml_types/hana.hpp"
+
 namespace smooth::calib {
 
-Magnetometer::Magnetometer(std::string name) : Sensor(std::move(name), 1) {}
-
-std::shared_ptr<Sensor> Magnetometer::Config::create_sensor(const VariableMap & vars) const
+Magnetometer::Magnetometer(const Magnetometer::Config & config, const FactoryArg & args) : Sensor(config.base, args)
 {
-  std::shared_ptr<Sensor> sensor = std::make_shared<Magnetometer>();
-  set_frame_var(sensor, frame, vars);
-  set_clock_var(sensor, clock, vars);
-  set_intr_var(sensor, inclination, vars);
-  return sensor;
+  inclination_ = std::dynamic_pointer_cast<Expr<double>>(args.exprs.at(config.inclination));
+
+  if (inclination_ == nullptr) {
+    throw std::runtime_error(fmt::format(
+      "Magnetometer '{}': 'inclination' wrong type, expected scalar", config.base.name, config.inclination));
+  }
 }
 
 }  // namespace smooth::calib
+
+CALIB_SENSOR_REGISTER("!magnetometer", smooth::calib::Magnetometer, smooth::calib::Magnetometer::Config);

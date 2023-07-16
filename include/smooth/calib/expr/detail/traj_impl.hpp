@@ -12,9 +12,6 @@ namespace smooth::calib {
 template<LieGroup X>
 Traj<X>::Traj() = default;
 
-template<LieGroup X>
-Traj<X>::~Traj() = default;
-
 inline std::shared_ptr<Expr<double>> make_t_expr(double t)
 {
   auto ret = ConstantExpr<double>::Create(t);

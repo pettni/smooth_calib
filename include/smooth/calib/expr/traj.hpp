@@ -11,6 +11,15 @@
 
 namespace smooth::calib {
 
+class TrajBase
+{
+public:
+  virtual ~TrajBase() = default;
+
+protected:
+  TrajBase() = default;
+};
+
 /**
  * @brief Trajectory
  *
@@ -21,11 +30,9 @@ namespace smooth::calib {
  * TODO: Remember emitted expressions so that we can return the same copies when the same time is requested.
  */
 template<LieGroup X>
-class Traj
+class Traj : public TrajBase
 {
 public:
-  virtual ~Traj();
-
   /**
    * @brief Time interval [t0, t1) where trajectory is defined.
    */

@@ -23,6 +23,10 @@ using MatXd = Eigen::MatrixXd;
 using Vec2d = Eigen::Vector2d;
 /// @brief 3-Vector
 using Vec3d = Eigen::Vector3d;
+/// @brief 4-Vector
+using Vec4d = Eigen::Vector4d;
+/// @brief 6-Vector
+using Vec5d = Eigen::Vector<double, 5>;
 /// @brief 6-Vector
 using Vec6d = Eigen::Vector<double, 6>;
 /// @brief 2x2-matrix

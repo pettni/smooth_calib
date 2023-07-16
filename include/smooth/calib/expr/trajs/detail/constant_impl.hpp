@@ -18,6 +18,13 @@ std::shared_ptr<ConstantTraj<X>> ConstantTraj<X>::CreateFromExpr(std::shared_ptr
 }
 
 template<LieGroup X>
+std::shared_ptr<ConstantTraj<X>> ConstantTraj<X>::CreateFromVal(const X & x)
+{
+  if (x == smooth::Identity<X>()) { return CreateFromExpr(IdentityExpr<X>); }
+  return CreateFromExpr(ConstantExpr<X>::Create(x));
+}
+
+template<LieGroup X>
 std::pair<double, double> ConstantTraj<X>::tlim() const
 {
   constexpr auto inf = std::numeric_limits<double>::infinity();
@@ -33,19 +40,19 @@ std::shared_ptr<const Expr<X>> ConstantTraj<X>::x(std::shared_ptr<const Expr<dou
 template<LieGroup X>
 std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::v(std::shared_ptr<const Expr<double>>) const
 {
-  return ZeroExpr<Tangent<X>>;
+  return IdentityExpr<Tangent<X>>;
 };
 
 template<LieGroup X>
 std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::a(std::shared_ptr<const Expr<double>>) const
 {
-  return ZeroExpr<Tangent<X>>;
+  return IdentityExpr<Tangent<X>>;
 };
 
 template<LieGroup X>
 std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::j(std::shared_ptr<const Expr<double>>) const
 {
-  return ZeroExpr<Tangent<X>>;
+  return IdentityExpr<Tangent<X>>;
 };
 
 }  // namespace smooth::calib

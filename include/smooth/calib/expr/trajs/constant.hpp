@@ -16,6 +16,11 @@ public:
    */
   static std::shared_ptr<ConstantTraj<X>> CreateFromExpr(std::shared_ptr<const Expr<X>> expr);
 
+  /**
+   * @brief Construct from a value.
+   */
+  static std::shared_ptr<ConstantTraj<X>> CreateFromVal(const X & x);
+
   /// Overrides
   std::pair<double, double> tlim() const override;
   std::shared_ptr<const Expr<X>> x(std::shared_ptr<const Expr<double>>) const override;

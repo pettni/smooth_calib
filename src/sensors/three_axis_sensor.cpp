@@ -2,30 +2,33 @@
 
 #include "smooth/calib/sensors/three_axis_sensor.hpp"
 
+#include "ezconfig/include/ezconfig/yaml_types/hana.hpp"
+#include "ezconfig/include/ezconfig/yaml_types/stl.hpp"
+#include "smooth/calib/expr/trajs/constant.hpp"
+
 namespace smooth::calib {
 
-ThreeAxisSensor::ThreeAxisSensor(std::string name) : Sensor(std::move(name), 12)
+ThreeAxisSensor::ThreeAxisSensor(const ThreeAxisSensor::Config & config, const FactoryArg & args)
+    : Sensor(config.base, args)
 {
-  // set scaling prior to identity
-  scaling_prior_val().setOnes();
-}
-
-Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::bias_prior_val() { return Bias(intr()->prior_val()); }
-
-Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::scaling_prior_val() { return Scaling(intr()->prior_val()); }
-
-Eigen::Ref<Eigen::Vector<double, 6>> ThreeAxisSensor::cross_sensitivity_prior_val()
-{
-  return CrossSensitivity(intr()->prior_val());
-}
-
-Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::bias_prior_std() { return Bias(intr()->prior_std()); }
-
-Eigen::Ref<Eigen::Vector3d> ThreeAxisSensor::scaling_prior_std() { return Scaling(intr()->prior_std()); }
-
-Eigen::Ref<Eigen::Vector<double, 6>> ThreeAxisSensor::cross_sensitivity_prior_std()
-{
-  return CrossSensitivity(intr()->prior_std());
+  if (config.bias.has_value()) {
+    bias_ = std::dynamic_pointer_cast<Traj<Vec3d>>(args.trajs.at(*config.bias));
+  } else {
+    bias_ = ConstantTraj<Vec3d>::CreateFromVal(Vec3d::Zero());
+  }
+  if (config.scaling.has_value()) {
+    scaling_ = std::dynamic_pointer_cast<Traj<Vec3d>>(args.trajs.at(*config.scaling));
+  } else {
+    scaling_ = ConstantTraj<Vec3d>::CreateFromVal(Vec3d::Zero());
+  }
+  if (config.cross_sensitivity.has_value()) {
+    cross_sensitivity_ = std::dynamic_pointer_cast<Traj<Vec6d>>(args.trajs.at(*config.cross_sensitivity));
+  } else {
+    cross_sensitivity_ = ConstantTraj<Vec6d>::CreateFromVal(Vec6d::Zero());
+  }
 }
 
 }  // namespace smooth::calib
+
+/// @brief Instantiate ThreeAxisSensor::Config yaml conversion
+template struct YAML::convert<smooth::calib::ThreeAxisSensor::Config>;

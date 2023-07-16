@@ -1,12 +1,16 @@
-// Copyright (C) 2022 Petter Nilsson. MIT License.
+// Copyright (C) 2023 Petter Nilsson. MIT License.
 
 #pragma once
 
 #include <memory>
-#include <optional>
 
+#include <boost/hana/define_struct.hpp>
+
+#include "../expr/traj.hpp"
 #include "../types.hpp"
-#include "../variables/variable.hpp"
+#include "ezconfig/include/ezconfig/yaml_fwd.hpp"
+#include "ezconfig/include/ezconfig/yaml_types/hana_fwd.hpp"
+#include "ezconfig/include/ezconfig/yaml_types/stl_fwd.hpp"
 
 namespace smooth::calib {
 
@@ -18,65 +22,66 @@ namespace smooth::calib {
 class Sensor
 {
 public:
-  class Config
+  struct Config
   {
-  public:
-    using VariableMap = std::unordered_map<std::string, std::shared_ptr<VarBase>>;
-
-    virtual ~Config();
-
-    virtual std::shared_ptr<Sensor>
-    create_sensor(const std::unordered_map<std::string, std::shared_ptr<VarBase>> & vars) const = 0;
-
-  protected:
-    static void set_frame_var(std::shared_ptr<Sensor> & sensor, const std::string & var_name, const VariableMap & vars);
-
-    static void set_clock_var(
-      std::shared_ptr<Sensor> & sensor, const std::optional<std::string> & var_name, const VariableMap & vars);
-
-    static void set_intr_var(std::shared_ptr<Sensor> & sensor, const std::string & var_name, const VariableMap & vars);
+    BOOST_HANA_DEFINE_STRUCT(
+      Config,
+      /// @brief Sensor name
+      (std::string, name),
+      /// @brief Name of an double Trajectory modeling the sensor clock offset.
+      /// If not provided a zero offset is used.
+      (std::optional<std::string>, t_WS),
+      /// @brief Name of a SE3 Trajectory.
+      (std::string, P_WS));
   };
+
+  struct FactoryArg
+  {
+    std::map<std::string, std::shared_ptr<ExprBase>> exprs;
+    std::map<std::string, std::shared_ptr<TrajBase>> trajs;
+  };
+
+  /// @brief Create a sensor using the global registry.
+  static std::shared_ptr<Sensor> Create(const YAML::Node & yaml, const FactoryArg & args);
+
+  /// @brief Constructor.
+  Sensor();
+
+  /// @brief Constructor.
+  Sensor(std::string name, std::shared_ptr<Traj<double>> t_WS = nullptr, std::shared_ptr<Traj<SE3d>> P_WS = nullptr);
+
+  /// @brief Constructor from config and trajectory map.
+  Sensor(const Config & config, const FactoryArg & args);
 
   /// @brief Destructor.
   virtual ~Sensor();
 
-  /// @brief Get sensor name.
-  const std::string & name() const;
-
-  //!@{
-  //! Getters.
-  const std::shared_ptr<Var<double>> & t_BS() const;
-  const std::shared_ptr<Var<SE3d>> & P_BS() const;
-  const std::shared_ptr<Var<VecXd>> & intr() const;
-  //!@}
-
-  //!@{
-  //! Setters.
-  void set_t_BS(std::shared_ptr<Var<double>> var);
-  void set_P_BS(std::shared_ptr<Var<SE3d>> var);
-  void set_intr(std::shared_ptr<Var<VecXd>> var);
-  //!@}
-
+  /// @brief Sensor description.
   std::string description() const;
 
-protected:
-  /**
-   * @brief Constructor.
-   *
-   * @param name sensor identifier
-   * @param n_intr Number of intrinsic calibration parameters.
-   *
-   * On construction new variables are created. They can be replaced by calling the mutable
-   * accessors to share variables between sensors. An IMU can for example be represented as a
-   * collocated accelerometer and gyro that share the same optimization variables.
-   */
-  Sensor(std::string name, int n_intr);
+public:
+  /// @brief Sensor name.
+  std::string name_{};
 
-private:
-  std::string m_name{};
-  std::shared_ptr<Var<double>> m_t_BS{};
-  std::shared_ptr<Var<SE3d>> m_P_BS{};
-  std::shared_ptr<Var<VecXd>> m_intr{};
+  /// @brief Sensor time offset w.r.t. wall (refernce) clock.
+  std::shared_ptr<Traj<double>> t_WS_{};
+
+  /// @brief Sensor pose in world (reference) frame.
+  std::shared_ptr<Traj<SE3d>> P_WS_{};
+
+protected:
 };
 
 }  // namespace smooth::calib
+
+/// @brief Declare a global factory for Sensor.
+EZ_FACTORY_DECLARE(smooth::calib::Sensor, const YAML::Node &, const smooth::calib::Sensor::FactoryArg &);
+
+/// @brief Macro to register a Sensor derived class with the global factory.
+#define CALIB_SENSOR_REGISTER(tag, Derived, Config)                                                           \
+  EZ_STATIC_INVOKE([]() {                                                                                     \
+    EZ_FACTORY_INSTANCE(smooth::calib::Sensor, const YAML::Node &, const smooth::calib::Sensor::FactoryArg &) \
+      .add(tag, [](const YAML::Node & y, const smooth::calib::Sensor::FactoryArg & args) {                    \
+        return std::make_unique<Derived>(y.as<Config>(), args);                                               \
+      });                                                                                                     \
+  })

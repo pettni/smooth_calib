@@ -14,29 +14,22 @@ namespace smooth::calib {
 class Magnetometer : public Sensor
 {
 public:
-  struct Config : public Sensor::Config
+  struct Config
   {
-    /// @brief Name of an SE3VariableConfig
-    std::string frame{};
-    /// @brief Name of a RnVariableConfig<1>
-    std::optional<std::string> clock{};
-    /// @brief Name of a RnVariableConfig<-1>
-    std::string inclination{};
-
-    std::shared_ptr<Sensor> create_sensor(const VariableMap & vars) const override;
+    BOOST_HANA_DEFINE_STRUCT(
+      Config,
+      (Sensor::Config, base),
+      /// @brief Name of a scalar expression representing magnetic inclination in the world frame
+      (std::string, inclination));
   };
 
-  /// @brief Constructor.
-  Magnetometer(std::string name = "magnetometer");
+  using Sensor::Sensor;
 
-  /**
-   * @brief Magnetic inclination angle.
-   */
-  static auto InclinationAngle(MaybeConstRn auto & intr)
-  {
-    if (intr.size() != 1) { throw std::out_of_range("Magnetometer intrinsices must be exactly 1 long"); }
-    return intr.x();
-  }
+  /// @brief Constructor.
+  Magnetometer(const Config & config, const FactoryArg & args);
+
+public:
+  std::shared_ptr<Expr<double>> inclination_;
 };
 
 }  // namespace smooth::calib

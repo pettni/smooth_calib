@@ -119,3 +119,13 @@ add_executable(test_traj_product test_traj_product.cpp)
 target_include_directories(test_traj_product PRIVATE ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(test_traj_product PRIVATE TestConfig)
 gtest_discover_tests(test_traj_product)
+
+add_executable(test_residuals2 test_residuals2.cpp)
+target_include_directories(test_residuals2 PRIVATE ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(test_residuals2 PRIVATE TestConfig)
+gtest_discover_tests(test_residuals2)
+
+add_executable(test_sensor test_sensor.cpp)
+target_include_directories(test_sensor PRIVATE ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(test_sensor PRIVATE TestConfig ${YAML_CPP_LIBRARIES})
+gtest_discover_tests(test_sensor)

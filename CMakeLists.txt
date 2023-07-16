@@ -32,8 +32,8 @@ add_library(third_party_libs INTERFACE)
 target_include_directories(third_party_libs SYSTEM INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 
 add_library(calib SHARED
-  src/calibrator.cpp
-  src/config.cpp
+  # src/calibrator.cpp
+  # src/config.cpp
   src/data/data_source.cpp
   src/data/plot.cpp
   src/data/rosbag_source.cpp
@@ -56,33 +56,33 @@ add_library(calib SHARED
   src/losses/tukey.cpp
   src/math/savitzky_golay.cpp
   src/math/utils.cpp
-  src/residuals/kinematic_residual.cpp
-  src/residuals/measurements/acceleration.cpp
-  src/residuals/measurements/dynamics_measurement.cpp
-  src/residuals/measurements/landmark_pixel.cpp
-  src/residuals/measurements/magnetic_field.cpp
-  src/residuals/measurements/measurement.cpp
-  src/residuals/measurements/rate.cpp
-  src/residuals/ndt_residual.cpp
+  # src/residuals/kinematic_residual.cpp
+  # src/residuals/measurements/acceleration.cpp
+  # src/residuals/measurements/dynamics_measurement.cpp
+  # src/residuals/measurements/landmark_pixel.cpp
+  # src/residuals/measurements/magnetic_field.cpp
+  # src/residuals/measurements/measurement.cpp
+  # src/residuals/measurements/rate.cpp
+  # src/residuals/ndt_residual.cpp
   src/residuals/prior_residual.cpp
   src/residuals/residual.cpp
   src/sensors/accelerometer.cpp
   src/sensors/camera.cpp
-  src/sensors/dynamics.cpp
+  # src/sensors/dynamics.cpp
   src/sensors/gyro.cpp
   src/sensors/lidar.cpp
   src/sensors/magnetometer.cpp
   src/sensors/sensor.cpp
   src/sensors/three_axis_sensor.cpp
-  src/solver/trust_region_solver.cpp
-  src/solver/trust_region_strategy.cpp
-  src/variable_manager.cpp
-  src/variables/kinematic/constant_var.cpp
-  src/variables/kinematic/instantaneous_se3_var.cpp
-  src/variables/kinematic/product_var.cpp
-  src/variables/kinematic/spline_var.cpp
-  src/visualizer.cpp
-  src/yaml.cpp
+  # src/solver/trust_region_solver.cpp
+  # src/solver/trust_region_strategy.cpp
+  # src/variable_manager.cpp
+  # src/variables/kinematic/constant_var.cpp
+  # src/variables/kinematic/instantaneous_se3_var.cpp
+  # src/variables/kinematic/product_var.cpp
+  # src/variables/kinematic/spline_var.cpp
+  # src/visualizer.cpp
+  # src/yaml.cpp
 )
 target_include_directories(calib
 PUBLIC
@@ -200,7 +200,7 @@ install(
 # ---------------------------------------------------------------------------------------
 
 if(BUILD_EXAMPLES)
-  add_subdirectory(examples)
+  # add_subdirectory(examples)
 endif()
 
 if(BUILD_TESTS)

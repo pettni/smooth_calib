@@ -41,9 +41,9 @@ private:
  */
 template<LieGroup X>
   requires(Dof<X> > 0)
-static inline auto ZeroExpr = []() -> std::shared_ptr<const Expr<X>> {
-  auto ret = ConstantExpr<Tangent<X>>::CreateIdentity();
-  ret->set_name("global_zero");
+static inline auto IdentityExpr = []() -> std::shared_ptr<const Expr<X>> {
+  auto ret = ConstantExpr<X>::CreateIdentity();
+  ret->set_name("global_identity");
   return ret;
 }();
 
