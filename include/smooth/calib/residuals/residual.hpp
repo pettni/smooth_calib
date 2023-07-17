@@ -7,6 +7,7 @@
 #include "../data/data_source.hpp"
 #include "../expr/expr.hpp"
 #include "../losses/loss.hpp"
+#include "smooth/calib/sensors/sensor.hpp"
 
 namespace open3d::geometry {
 class Geometry3D;  // forward-declaration
@@ -22,6 +23,13 @@ namespace smooth::calib {
 class Residual : public Expr<Eigen::VectorXd>
 {
 public:
+  Residual();
+
+  struct FactoryArg
+  {
+    std::unordered_map<std::string, Dataset> data;
+    std::unordered_map<std::string, std::shared_ptr<Sensor>> sensors;
+  };
   // struct Config
   // {
   //   using DataMap   = std::unordered_map<std::string, Dataset>;
@@ -42,8 +50,6 @@ public:
   //   virtual std::vector<std::shared_ptr<Residual>>
   //   create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const = 0;
   // };
-
-  virtual ~Residual();
 
   /**
    * @brief Set loss function.
@@ -98,8 +104,7 @@ public:
    */
   virtual void update_geometry(const ValueMap & ys) const;
 
-protected:
-  Residual();
+  Eigen::Index dof() const = 0;
 
 private:
   std::shared_ptr<Loss> m_loss{nullptr};

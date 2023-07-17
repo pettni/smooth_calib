@@ -9,8 +9,6 @@ namespace smooth::calib {
 
 Residual::Residual() = default;
 
-Residual::~Residual() = default;
-
 void Residual::set_loss_function(std::shared_ptr<Loss> && rho, bool is_coefwise)
 {
   m_loss          = std::move(rho);

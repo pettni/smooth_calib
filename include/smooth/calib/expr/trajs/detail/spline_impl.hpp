@@ -183,6 +183,12 @@ std::size_t SplineTraj<X, K>::n_knots() const
 }
 
 template<LieGroup X, std::size_t K>
+const std::vector<std::shared_ptr<const Expr<X>>> & SplineTraj<X, K>::knots() const
+{
+  return m_knots;
+}
+
+template<LieGroup X, std::size_t K>
 std::pair<double, double> SplineTraj<X, K>::tlim() const
 {
   return {m_tmin, m_tmin + m_dt * static_cast<double>(n_knots() - K)};

@@ -64,6 +64,11 @@ public:
    */
   std::size_t n_knots() const;
 
+  /**
+   * @brief Access knots.
+   */
+  const std::vector<std::shared_ptr<const Expr<X>>> & knots() const;
+
   /// Overrides
   std::pair<double, double> tlim() const override;
   std::shared_ptr<const Expr<X>> x(std::shared_ptr<const Expr<double>> t) const override;

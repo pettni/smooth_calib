@@ -37,11 +37,6 @@ std::set<const VarBase *> collect_variables(std::span<const ExprBase * const> ex
   return vars;
 }
 
-std::set<const VarBase *> collect_variables(const ExprBase * expr)
-{
-  return collect_variables(std::ranges::single_view{expr});
-}
-
 std::pair<ValueMap, DerivativeMap> initialize_variables(std::set<const VarBase *> vars)
 {
   ValueMap ys;
@@ -102,22 +97,35 @@ void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, std::spa
   }
 }
 
-void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, const ExprBase * expr)
+std::any evaluate(const ExprBase & expr, MaybeRef<ValueMap> ys)
 {
-  return recursive_evaluate(ys, dys_das, std::ranges::single_view{expr});
+  if (ys.has_value()) {
+    recursive_evaluate(ys.value().get(), std::nullopt, std::views::single(&expr));
+    return ys.value().get().at(&expr);
+  } else {
+    auto vars            = collect_variables(std::views::single(&expr));
+    auto [ys_n, dys_das] = initialize_variables(vars);
+    recursive_evaluate(ys_n, std::nullopt, std::views::single(&expr));
+    return ys_n.at(&expr);
+  }
 }
 
-std::pair<ValueMap, DerivativeMap> recursive_evaluate(std::span<const ExprBase * const> exprs)
+std::pair<std::any, Der> evaluate_der(const ExprBase & expr, MaybeRef<ValueMap> ys)
 {
-  auto vars          = collect_variables(exprs);
-  auto [ys, dys_das] = initialize_variables(vars);
-  recursive_evaluate(ys, dys_das, exprs);
-  return {ys, dys_das};
-}
-
-std::pair<ValueMap, DerivativeMap> recursive_evaluate(const ExprBase * expr)
-{
-  return recursive_evaluate(std::ranges::single_view{expr});
+  auto vars = collect_variables(std::views::single(&expr));
+  if (ys.has_value()) {
+    DerivativeMap dys_das;
+    for (const auto * varptr : vars) {
+      auto exprptr     = dynamic_cast<const ExprBase *>(varptr);
+      dys_das[exprptr] = {{varptr, Eigen::MatrixXd::Identity(varptr->dof(), varptr->dof())}};
+    }
+    recursive_evaluate(ys.value().get(), dys_das, std::views::single(&expr));
+    return {ys.value().get().at(&expr), dys_das.at(&expr)};
+  } else {
+    auto [ys_n, dys_das] = initialize_variables(vars);
+    recursive_evaluate(ys_n, dys_das, std::views::single(&expr));
+    return {ys_n.at(&expr), dys_das.at(&expr)};
+  }
 }
 
 std::string render_graph(std::span<const ExprBase * const> exprs, MaybeRef<const ValueMap> ys)

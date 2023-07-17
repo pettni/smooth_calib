@@ -14,6 +14,7 @@ PriorResidual<X>::PriorResidual(std::shared_ptr<const Expr<X>> expr, const X & p
     : m_expr(std::move(expr)), m_prior(prior), m_sqrt_inf(sqrt_inf)
 {
   if (m_expr == nullptr) { throw std::runtime_error("PriorResidual constructed with nullptr!"); }
+  register_static_dep(m_expr);
 }
 
 template<LieGroup X>
@@ -21,12 +22,6 @@ PriorResidual<X>::PriorResidual(std::shared_ptr<const Var<X>> var)
     : PriorResidual(
       std::dynamic_pointer_cast<const Expr<X>>(var), var->prior_val(), var->prior_std().cwiseInverse().asDiagonal())
 {}
-
-template<LieGroup X>
-std::span<const ExprBase * const> PriorResidual<X>::static_deps() const
-{
-  return std::ranges::single_view{m_expr.get()};
-}
 
 template<LieGroup X>
 Eigen::Index PriorResidual<X>::dof() const
@@ -38,18 +33,17 @@ template<LieGroup X>
 void PriorResidual<X>::eval_impl(
   Eigen::VectorXd & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const
 {
-  const auto val_ptr = m_expr.get();
-  const auto val     = std::any_cast<X>(ys.at(val_ptr));
+  const auto val = std::any_cast<X>(ys.at(m_expr.get()));
 
   const Tangent<X> e = smooth::rminus<X>(val, m_prior);
 
   // value
   x = m_sqrt_inf * e;
 
-  if (dx_das.has_value() && dys_das.has_value()) {
-    // derivative
+  if (dx_das.has_value()) {
+    assert(dys_das.has_value());
     const TangentMap<X> dx_dval = m_sqrt_inf * dr_expinv<X>(e);
-    product_rule(dx_das.value().get(), std::ranges::single_view{std::pair{val_ptr, dx_dval}}, dys_das.value().get());
+    product_rule(dx_das.value().get(), std::views::single(std::pair{m_expr.get(), dx_dval}), dys_das.value().get());
   }
 }
 

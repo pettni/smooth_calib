@@ -5,17 +5,16 @@
 namespace smooth::calib {
 
 template<typename X>
-X recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, std::shared_ptr<const Expr<X>> expr)
+X evaluate(const Expr<X> & expr, MaybeRef<ValueMap> ys)
 {
-  recursive_evaluate(ys, dys_das, expr.get());
-  return std::any_cast<const X &>(ys.at(expr.get()));
+  return std::any_cast<X>(evaluate(static_cast<const ExprBase &>(expr), ys));
 }
 
 template<typename X>
-std::pair<X, Der> recursive_evaluate(std::shared_ptr<const Expr<X>> expr)
+std::pair<X, Der> evaluate_der(const Expr<X> & expr, MaybeRef<ValueMap> ys)
 {
-  const auto [ys, dys_das] = recursive_evaluate(expr.get());
-  return {std::any_cast<X>(ys.at(expr.get())), dys_das.at(expr.get())};
+  auto [any, der] = evaluate_der(static_cast<const ExprBase &>(expr), ys);
+  return {std::any_cast<X>(std::move(any)), std::move(der)};
 }
 
 }  // namespace smooth::calib

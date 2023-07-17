@@ -63,7 +63,12 @@ public:
   /// @brief Sensor name.
   std::string name_{};
 
-  /// @brief Sensor time offset w.r.t. wall (refernce) clock.
+  /**
+   * @brief Sensor time offset w.r.t. wall (refernce) clock.
+   *
+   * @note For technical reasons the dependent variable for this trajectory is t_S (rather than t_W).
+   * That is, reference time is t_W = t_WS(t_S) + t_S.
+   */
   std::shared_ptr<Traj<double>> t_WS_{};
 
   /// @brief Sensor pose in world (reference) frame.

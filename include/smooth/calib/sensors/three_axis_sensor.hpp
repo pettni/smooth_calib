@@ -52,6 +52,9 @@ public:
   /// @brief Bias trajectory name. If empty it is set to zero.
   std::shared_ptr<Traj<Vec3d>> bias_;
   /// @brief Scaling trajectory name. If empty it is set to zero.
+  ///
+  /// @note Scaling is additative to [1; 1; 1]. That is, for unit scaling
+  /// the trajectory scaling_ should be equal to zero.
   std::shared_ptr<Traj<Vec3d>> scaling_;
   /// @brief Cross sensitivity trajectory name. If empty it is set to zero.
   std::shared_ptr<Traj<Vec6d>> cross_sensitivity_;

@@ -34,7 +34,7 @@ public:
    */
   PriorResidual(std::shared_ptr<const Var<X>> var);
 
-  std::span<const ExprBase * const> static_deps() const override;
+  // Overrides
   Eigen::Index dof() const override;
 
 protected:

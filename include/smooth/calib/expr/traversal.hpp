@@ -15,11 +15,6 @@ namespace smooth::calib {
 std::set<const VarBase *> collect_variables(std::span<const ExprBase * const> exprs);
 
 /**
- * @brief Collect all Variables in expression graph.
- */
-std::set<const VarBase *> collect_variables(const ExprBase * expr);
-
-/**
  * @brief Create initial ValueMap containing prior variable values,
  * and DerivativeMap containing identity matrices.
  */
@@ -41,56 +36,40 @@ std::pair<ValueMap, DerivativeMap> initialize_variables(std::set<const VarBase *
 void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, std::span<const ExprBase * const> exprs);
 
 /**
- * @brief Recursively evaluate expression for given variable values.
+ * @brief Evaluate expression.
  *
- * @note When calling this function ys and dys_das must be initialized with the values of all variables.
- *
- * @note Values of all dependent expressions are re-computed from variable values.
- *
- * @param[in, out] ys values
- * @param[in, out] dys_das derivatives of values w.r.t. atomics
- */
-void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, const ExprBase * expr);
-
-/**
- * @brief Recursively evaluate expressions using prior variable values.
- *
- * @param exprs list of expressions to evaluate
- *
- * @return {ys, dys_das} values of all expressions in expression tree, and their derivatives w.r.t. variables.
- */
-std::pair<ValueMap, DerivativeMap> recursive_evaluate(std::span<const ExprBase * const> exprs);
-
-/**
- * @brief Recursively evaluate expressions using prior variable values.
+ * If variable values are not given the prior variable values are used.
  *
  * @param expr expression to evaluate
- *
- * @return {ys, dys_das} values of all expressions in expression tree, and their derivatives w.r.t. variables.
- */
-std::pair<ValueMap, DerivativeMap> recursive_evaluate(const ExprBase * expr);
-
-/**
- * @brief Evaluate typed expression.
- *
- * @param[in, out] ys values
- * @param[in, out] dys_das derivatives
- * @param[in] expr expression to evaluate
+ * @param ys variable values
  *
  * @return expression value
  */
-template<typename X>
-X recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, std::shared_ptr<const Expr<X>> expr);
+std::any evaluate(const ExprBase & expr, MaybeRef<ValueMap> ys = std::nullopt);
 
 /**
- * @brief Evaluate typed expression using variable priors.
+ * @brief Evaluate expression (typed).
+ */
+template<typename X>
+X evaluate(const Expr<X> & expr, MaybeRef<ValueMap> ys = std::nullopt);
+
+/**
+ * @brief Evaluate expression and derivatives.
+ *
+ * If variable values are not given the prior variable values are used.
  *
  * @param expr expression to evaluate
+ * @param ys variable values
  *
  * @return {x, dx_das} expression value and derivatives of expression w.r.t. variables
  */
+std::pair<std::any, Der> evaluate_der(const ExprBase & expr, MaybeRef<ValueMap> ys = std::nullopt);
+
+/**
+ * @brief Evaluate expression and its derivatives (types).
+ */
 template<typename X>
-std::pair<X, Der> recursive_evaluate(std::shared_ptr<const Expr<X>> expr);
+std::pair<X, Der> evaluate_der(const Expr<X> & expr, MaybeRef<ValueMap> ys = std::nullopt);
 
 /**
  * @brief Render expression graph in dot language.
