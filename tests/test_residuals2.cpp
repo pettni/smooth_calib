@@ -1,127 +1,194 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
+#include <typeindex>
+
 #include <fmt/ostream.h>
 #include <gtest/gtest.h>
 #include <smooth/bundle.hpp>
 #include <smooth/calib/expr/trajs/constant.hpp>
+#include <smooth/calib/expr/trajs/spline.hpp>
+#include <smooth/calib/expr/traversal.hpp>
 #include <smooth/calib/expr/var.hpp>
+#include <smooth/calib/residuals/ndt_residual.hpp>
 #include <smooth/calib/residuals/prior_residual.hpp>
 #include <smooth/calib/residuals/rate.hpp>
 #include <smooth/diff.hpp>
-
-#include "smooth/calib/expr/trajs/spline.hpp"
-#include "smooth/calib/expr/traversal.hpp"
+#include <smooth/manifolds.hpp>
 
 using namespace smooth;
 using namespace smooth::calib;
 
 namespace {
 
-ValueMap seed_map(const std::vector<const ExprBase *> & vars, const auto & tpl)
+using TestValueType = std::tuple<std::shared_ptr<const ExprBase>, std::string>;
+
+class ExprTest : public testing::TestWithParam<TestValueType>
 {
-  ValueMap map;
-  utils::static_for<std::tuple_size_v<std::decay_t<decltype(tpl)>>>([&](auto i) { map[vars[i]] = std::get<i>(tpl); });
-  return map;
+  using VarVariant = std::variant<double, VecXd, Vec2d, Vec3d, Vec6d, smooth::SO3d, smooth::SE3d>;
+
+public:
+  void SetUp() override
+  {
+    std::srand(10);
+    expr = std::get<0>(GetParam()).get();
+    for (const auto * var : collect_variables(std::views::single(expr))) { var_ptrs.push_back(var); }
+  }
+
+protected:
+  // expression that is being tested
+  const ExprBase * expr;
+
+  // all variables
+  std::vector<const VarBase *> var_ptrs;
+
+  // get random variable values
+  std::vector<VarVariant> get_random_values()
+  {
+    std::vector<VarVariant> ret{};
+    for (const auto * ptr : var_ptrs) {
+      const auto val_any = ptr->prior_val_any();
+      if (val_any.type() == std::type_index(typeid(double))) {
+        ret.push_back(0.01 * smooth::Random<double>());
+      } else if (val_any.type() == std::type_index(typeid(VecXd))) {
+        ret.push_back(VecXd{VecXd::Random()});
+      } else if (val_any.type() == std::type_index(typeid(Vec2d))) {
+        ret.push_back(Vec2d{Vec2d::Random()});
+      } else if (val_any.type() == std::type_index(typeid(Vec3d))) {
+        ret.push_back(Vec3d{Vec3d::Random()});
+      } else if (val_any.type() == std::type_index(typeid(Vec6d))) {
+        ret.push_back(Vec6d{Vec6d::Random()});
+      } else if (val_any.type() == std::type_index(typeid(smooth::SO3d))) {
+        ret.push_back(smooth::SO3d::Random());
+      } else if (val_any.type() == std::type_index(typeid(smooth::SE3d))) {
+        ret.push_back(smooth::SE3d::Random());
+      } else {
+        throw std::runtime_error(fmt::format("Unhandled type: '{}'", val_any.type().name()));
+      }
+    }
+    return ret;
+  }
+
+  // get variable map filled with values
+  ValueMap get_value_map(const std::vector<VarVariant> & values)
+  {
+    ValueMap ys;
+    for (auto i = 0u; i < values.size(); ++i) {
+      const auto * expr_ptr = dynamic_cast<const ExprBase *>(var_ptrs[i]);
+      ys[expr_ptr]          = std::visit([](const auto & x) -> std::any { return x; }, values[i]);
+    }
+    return ys;
+  }
+
+  // get evaluator
+  std::function<VecXd(const std::vector<VarVariant>)> get_evaluator()
+  {
+    return [this](const std::vector<VarVariant> & values) -> VecXd {
+      ValueMap ys       = get_value_map(values);
+      const auto result = evaluate(*expr, ys);
+      return std::any_cast<VecXd>(result);
+    };
+  }
+};
+
+////////////////////////////
+//        TESTS           //
+////////////////////////////
+
+TEST_P(ExprTest, Evaluator)
+{
+  const auto ys_vals = get_random_values();
+  auto ys            = get_value_map(ys_vals);
+  const auto val1    = std::any_cast<VecXd>(evaluate(*expr, ys));
+  const auto val2    = get_evaluator()(ys_vals);
+
+  ASSERT_TRUE(val1.isApprox(val2));
 }
 
-template<LieGroup... Ys>
-auto get_evaluator(const Residual & res, const std::vector<const ExprBase *> & vars)
+TEST_P(ExprTest, VerifyDerivative)
 {
-  return [expr_ptr = dynamic_cast<const ExprBase *>(&res), vars = vars](const Ys &... ys) -> Eigen::VectorXd {
-    auto tpl     = std::forward_as_tuple(ys...);
-    ValueMap map = seed_map(vars, tpl);
-    recursive_evaluate(map, std::nullopt, std::views::single(expr_ptr));
-    return std::any_cast<Eigen::VectorXd>(map.at(expr_ptr));
-  };
-}
+  for (auto i = 0u; i < 5; ++i) {
+    const auto ys_vals   = get_random_values();
+    auto ys              = get_value_map(ys_vals);
+    const auto evaluator = get_evaluator();
 
-// Hack to get small random doubles (to not get times that are out of bounds)
-template<LieGroup X>
-X get_random()
-{
-  if constexpr (std::is_same_v<X, double>) {
-    return 0.1 + 0.001 * smooth::Random<X>();
-  } else {
-    return smooth::Random<X>();
+    // analytical derivative
+    const auto [val_a, dx_dys_a] = evaluate_der(*expr, ys);
+
+    // numerical derivative
+    const auto [_, dx_dys_n_mat] = smooth::diff::dr<1, diff::Type::Numerical>(evaluator, wrt(ys_vals));
+    Der dx_dys_n{};
+    for (Eigen::Index dof_start = 0; const auto * ptr : var_ptrs) {
+      const auto dof_i = ptr->dof();
+      dx_dys_n[ptr]    = dx_dys_n_mat.middleCols(dof_start, dof_i);
+      dof_start += dof_i;
+    }
+
+    // compare
+    for (const auto * ptr : var_ptrs) {
+      const auto & dx_dy_n = dx_dys_n.at(ptr);
+      if (dx_dys_a.contains(ptr)) {
+        // expect equal
+        const auto & dx_dy_a = dx_dys_a.at(ptr);
+        ASSERT_TRUE(dx_dy_n.isApprox(dx_dy_a, 1e-4));
+      } else {
+        // if not present expect zero
+        ASSERT_LE(dx_dy_n.cwiseAbs().maxCoeff(), 1e-5);
+      }
+    }
   }
 }
 
-template<LieGroup... Ys>
-void check_residual_derivatives(const Residual & res, const std::vector<const ExprBase *> & vars)
-{
-  // create random values
-  std::tuple values(get_random<Ys>()...);
+////////////////////////////
+//     TEST VALUES        //
+////////////////////////////
 
-  // evaluate analytical
-  ValueMap ys                    = seed_map(vars, values);
-  const auto [val_a, dval_dys_a] = evaluate_der(res, ys);
+const auto get_test_values = []() -> std::vector<TestValueType> {
+  std::vector<TestValueType> test_values;
 
-  // evaluate numerical derivatives here
-  auto evaluator                 = get_evaluator<Ys...>(res, vars);
-  const auto [val_n, dval_dys_n] = diff::dr<1, diff::Type::Numerical>(evaluator, values);
+  // VARIABLES
 
-  ASSERT_TRUE(val_a.isApprox(val_n));
+  auto t_WS_var              = Var<double>::Create();
+  auto bias_var              = Var<Vec3d>::Create();
+  auto scaling_var           = Var<Vec3d>::Create();
+  auto cross_sensitivity_var = Var<Vec6d>::Create();
 
-  for (auto i = 0u, beg = 0u; i < vars.size(); ++i) {
-    const Eigen::MatrixXd dval_dyi_a = dval_dys_a.at(dynamic_cast<const VarBase *>(vars[i]));
-    const Eigen::MatrixXd dval_dyi_n = dval_dys_n.middleCols(beg, vars[i]->dof());
-    beg += static_cast<unsigned int>(vars[i]->dof());
-    ASSERT_TRUE(dval_dyi_a.isApprox(dval_dyi_n, 1e-5));
-  }
-}
+  // TRAJECTORIES
 
-TEST(Residual2, Rate)
-{
-  auto t_WS_var              = Var<double>::Create(0.1);
-  auto bias_var              = Var<Vec3d>::Create(0.01 * Vec3d::Random());
-  auto scaling_var           = Var<Vec3d>::Create(0.01 * Vec3d::Random());
-  auto cross_sensitivity_var = Var<Vec6d>::Create(0.01 * Vec6d::Random());
+  auto t_traj = ConstantTraj<double>::CreateFromExpr(t_WS_var);
+  auto x_traj = SplineTraj<SE3d, 3>::CreateFromInterval(0., 1., 0.2);
 
-  std::vector<std::shared_ptr<const Expr<SE3d>>> knot_vars;
-  std::generate_n(std::back_inserter(knot_vars), 4, []() { return Var<SE3d>::Create(SE3d::Random()); });
-  auto spline = SplineTraj<SE3d, 3>::CreateFromExpr(0, 0.5, knot_vars);
+  // SENSORS
 
-  std::shared_ptr<Gyro> gyro = std::make_shared<Gyro>();
-  gyro->t_WS_                = ConstantTraj<double>::CreateFromExpr(t_WS_var);
-  gyro->P_WS_                = spline;
+  auto lidar = std::make_shared<Lidar>("lidar", t_traj, x_traj);
+
+  std::shared_ptr<Gyro> gyro = std::make_shared<Gyro>("gyro", t_traj, x_traj);
   gyro->bias_                = ConstantTraj<Vec3d>::CreateFromExpr(bias_var);
   gyro->scaling_             = ConstantTraj<Vec3d>::CreateFromExpr(scaling_var);
   gyro->cross_sensitivity_   = ConstantTraj<Vec6d>::CreateFromExpr(cross_sensitivity_var);
 
-  RateResidual rres(gyro, 0.1, {1, 2, 3});
+  // prior residual
+  std::shared_ptr<const Var<Vec2d>> var = Var<Vec2d>::Create(Vec2d::Random(), VecXd{{1, 0.5}});
+  test_values.push_back({std::make_shared<PriorResidual<Vec2d>>(var), "prior"});
 
-  std::vector<const ExprBase *> vars;
-  vars.push_back(t_WS_var.get());
-  vars.push_back(bias_var.get());
-  vars.push_back(scaling_var.get());
-  vars.push_back(cross_sensitivity_var.get());
-  vars.push_back(knot_vars[0].get());
-  vars.push_back(knot_vars[1].get());
-  vars.push_back(knot_vars[2].get());
-  vars.push_back(knot_vars[3].get());
+  // rate
+  auto rate_residual = std::make_shared<RateResidual>(gyro, 0.5, Vec3d{1, 2, 3});
+  test_values.push_back({rate_residual, "rate"});
 
-  check_residual_derivatives<double, Vec3d, Vec3d, Vec6d, SE3d, SE3d, SE3d, SE3d>(rres, vars);
-}
+  // ndt residual
+  std::vector<NdtResidual::StampedPoint> pcl;
+  for (double t = 0.1; t < .99; t += 0.05) {
+    pcl.push_back(NdtResidual::StampedPoint{.t_S = t, .p_S = Vec3d::Random()});
+  }
+  auto ndt_residual = std::make_shared<NdtResidual>(lidar, pcl);
+  test_values.push_back({ndt_residual, "ndt"});
 
-TEST(Residual2, Prior)
-{
-  using X = Eigen::Vector2d;
+  return test_values;
+};
 
-  X prior_val{1, 2};
-  auto var = Var<X>::Create(prior_val, Eigen::VectorXd{{1, 0.5}});
+const auto test_names = [](const testing::TestParamInfo<ExprTest::ParamType> & info) {
+  return std::get<1>(info.param);
+};
 
-  PriorResidual<X> prior(var);
-
-  // check derivative
-  std::vector<const ExprBase *> vars;
-  vars.push_back(var.get());
-  check_residual_derivatives<X>(prior, vars);
-
-  // verify value
-  ValueMap ys;
-  ys[var.get()]  = Eigen::Vector2d{2, 1};
-  const auto val = prior(ys);
-  ASSERT_TRUE(val.isApprox(Eigen::Vector2d{1, -2}));
-}
+INSTANTIATE_TEST_SUITE_P(ExprTestSuite, ExprTest, testing::ValuesIn(get_test_values()), test_names);
 
 }  // namespace

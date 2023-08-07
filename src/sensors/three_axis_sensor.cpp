@@ -28,6 +28,15 @@ ThreeAxisSensor::ThreeAxisSensor(const ThreeAxisSensor::Config & config, const F
   }
 }
 
+std::shared_ptr<const Expr<Vec3d>> ThreeAxisSensor::bias(double t_S) const { return bias_->x(t_W(t_S)); }
+
+std::shared_ptr<const Expr<Vec3d>> ThreeAxisSensor::scaling(double t_S) const { return scaling_->x(t_W(t_S)); }
+
+std::shared_ptr<const Expr<Vec6d>> ThreeAxisSensor::cross_sensitivity(double t_S) const
+{
+  return cross_sensitivity_->x(t_W(t_S));
+}
+
 }  // namespace smooth::calib
 
 /// @brief Instantiate ThreeAxisSensor::Config yaml conversion

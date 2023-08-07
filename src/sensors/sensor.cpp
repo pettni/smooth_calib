@@ -10,6 +10,7 @@
 #include "ezconfig/include/ezconfig/yaml_types/hana.hpp"
 #include "ezconfig/include/ezconfig/yaml_types/stl.hpp"
 #include "smooth/calib/expr/trajs/constant.hpp"
+#include "smooth/calib/expr/trajs/product.hpp"
 
 namespace smooth::calib {
 
@@ -54,6 +55,20 @@ std::string Sensor::description() const
   ss << fmt::format("  t_BS [{}]:\n", reinterpret_cast<void *>(t_WS_.get()));
   return ss.str();
 }
+
+std::shared_ptr<const Expr<double>> Sensor::t_W(double t_S) const
+{
+  // TODO: create product expression so we don't have to go via traj
+  auto t_S_traj = ConstantTraj<double>::CreateFromVal(t_S);
+  auto t_W_traj = ProductTraj<double>::Create(t_WS_, t_S_traj);  // addition
+  return t_W_traj->x_const(t_S);
+}
+
+std::shared_ptr<const Expr<SE3d>> Sensor::P_WS(double t_S) const { return P_WS_->x(t_W(t_S)); }
+
+std::shared_ptr<const Expr<Vec6d>> Sensor::v_S(double t_S) const { return P_WS_->v(t_W(t_S)); }
+
+std::shared_ptr<const Expr<Vec6d>> Sensor::a_S(double t_S) const { return P_WS_->a(t_W(t_S)); }
 
 }  // namespace smooth::calib
 

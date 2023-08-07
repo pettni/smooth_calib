@@ -5,14 +5,12 @@
 #include <boost/hana/define_struct.hpp>
 
 #include "residual.hpp"
-#include "smooth/calib/sensors/gyro.hpp"
+#include "../sensors/gyro.hpp"
 
 namespace smooth::calib {
 
 /**
- * @brief A residual is a function
- *  h : X -> R^{n_y},
- * where X is the set of all optimization variables.
+ * @brief Residual for a rate measurement from a gyro.
  */
 class RateResidual : public Residual
 {
@@ -45,13 +43,11 @@ private:
   Eigen::Vector3d m_y{Eigen::Vector3d::Zero()};
   /// @brief Measurement square root information.
   Eigen::Matrix3d m_sqrt_inf{Eigen::Matrix3d::Identity()};
-  /// @brief Sensor velocity in body frame.
+  /// @brief Gyro velocity in body frame.
   std::shared_ptr<const Expr<Tangent<SE3d>>> m_v_S;
-  /// @brief Sensor velocity in body frame.
+  /// @brief Gyro calibration expressions.
   std::shared_ptr<const Expr<Tangent<Vec3d>>> m_bias;
-  /// @brief Sensor velocity in body frame.
   std::shared_ptr<const Expr<Tangent<Vec3d>>> m_scaling;
-  /// @brief Sensor velocity in body frame.
   std::shared_ptr<const Expr<Tangent<Vec6d>>> m_cross_sensitivity;
 };
 

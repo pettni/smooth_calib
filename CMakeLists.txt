@@ -63,7 +63,7 @@ add_library(calib SHARED
   # src/residuals/measurements/magnetic_field.cpp
   # src/residuals/measurements/measurement.cpp
   # src/residuals/measurements/rate.cpp
-  # src/residuals/ndt_residual.cpp
+  src/residuals/ndt_residual.cpp
   src/residuals/rate.cpp
   src/residuals/prior_residual.cpp
   src/residuals/residual.cpp

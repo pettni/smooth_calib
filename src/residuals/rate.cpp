@@ -27,18 +27,13 @@ RateResidual::RateResidual(
   const std::shared_ptr<const Gyro> & gyro, double t_S, const Eigen::Vector3d & y, const Eigen::Matrix3d & sqrt_inf)
     : m_y(y), m_sqrt_inf(sqrt_inf)
 {
-  // create expression for time
-  // TODO: create product expression so we don't have to go via traj
-  auto t_S_traj = ConstantTraj<double>::CreateFromVal(t_S);
-  auto t_W_traj = ProductTraj<double>::Create(gyro->t_WS_, t_S_traj);  // addition
-  auto t_W_expr = t_W_traj->x_const(t_S);
+  // grab dependent expressions from sensor
+  m_v_S               = gyro->v_S(t_S);
+  m_bias              = gyro->bias(t_S);
+  m_scaling           = gyro->scaling(t_S);
+  m_cross_sensitivity = gyro->cross_sensitivity(t_S);
 
-  // create expressions for evaluation
-  m_v_S               = gyro->P_WS_->v(t_W_expr);
-  m_bias              = gyro->bias_->x_const(t_S);
-  m_scaling           = gyro->scaling_->x_const(t_S);
-  m_cross_sensitivity = gyro->cross_sensitivity_->x_const(t_S);
-
+  // register expressions as dependencies
   register_static_dep(m_v_S);
   register_static_dep(m_bias);
   register_static_dep(m_scaling);

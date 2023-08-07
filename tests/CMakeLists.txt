@@ -74,9 +74,10 @@ target_link_libraries(
 # target_link_libraries(test_savitzky_golay PRIVATE TestConfig)
 # gtest_discover_tests(test_savitzky_golay)
 #
-# add_executable(test_ndt test_ndt.cpp)
-# target_link_libraries(test_ndt PRIVATE TestConfig Open3D::Open3D)
-# gtest_discover_tests(test_ndt)
+add_executable(test_ndt test_ndt.cpp)
+target_link_libraries(test_ndt PRIVATE TestConfig Open3D::Open3D)
+gtest_discover_tests(test_ndt)
+
 #
 # add_executable(test_loss test_loss.cpp)
 # target_link_libraries(test_loss PRIVATE TestConfig)

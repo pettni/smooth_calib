@@ -48,15 +48,24 @@ public:
     };
   }
 
+  /// @brief Get expression for bias at measurement time.
+  std::shared_ptr<const Expr<Vec3d>> bias(double t_S) const;
+
+  /// @brief Get expression for scaling at measurement time.
+  std::shared_ptr<const Expr<Vec3d>> scaling(double t_S) const;
+
+  /// @brief Get expression for cross sensitivity at measurement time.
+  std::shared_ptr<const Expr<Vec6d>> cross_sensitivity(double t_S) const;
+
 public:
-  /// @brief Bias trajectory name. If empty it is set to zero.
+  /// @brief Bias trajectory.
   std::shared_ptr<Traj<Vec3d>> bias_;
-  /// @brief Scaling trajectory name. If empty it is set to zero.
+  /// @brief Scaling trajectory.
   ///
   /// @note Scaling is additative to [1; 1; 1]. That is, for unit scaling
-  /// the trajectory scaling_ should be equal to zero.
+  /// scaling_ should be equal to zero.
   std::shared_ptr<Traj<Vec3d>> scaling_;
-  /// @brief Cross sensitivity trajectory name. If empty it is set to zero.
+  /// @brief Cross sensitivity trajectory.
   std::shared_ptr<Traj<Vec6d>> cross_sensitivity_;
 };
 

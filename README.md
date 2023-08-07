@@ -12,6 +12,13 @@ Currently supported sensors/residuals include:
  * Pinhole camera (projected landmarks)
  * Pointclouds
 
+VAR FIXES
+=========
+
+- [ ] NDT: break up into multiple residuals, or define sparse derivatives
+- [ ] Abstract base class for value and derivative maps
+   - Product rule should be inside that?
+
 ROADMAP
 =======
 
@@ -140,9 +147,9 @@ INTERFACE:
     - [x] Allow for custom decoders: topic type -> decoder function map
 
 KINEMATIC VARIABLES:
- - [ ] Make product var generic for any LieGroup
- - [ ] Sensors should own kinematic variables that model sensor movement
- - [ ] Add function to plot graph of a problem (residuals, sensors, kinvars, vars)
+ - [x] Make product var generic for any LieGroup
+ - [x] Sensors should own kinematic variables that model sensor movement
+ - [x] Add function to plot graph of a problem (residuals, sensors, kinvars, vars)
     - Appendix D in https://www.graphviz.org/pdf/libguide.pdf
 
 DATA ANALYSIS:

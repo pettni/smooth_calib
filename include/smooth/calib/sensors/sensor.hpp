@@ -59,15 +59,28 @@ public:
   /// @brief Sensor description.
   std::string description() const;
 
+  /// @brief Get expression for world time at sensor time.
+  std::shared_ptr<const Expr<double>> t_W(double t_S) const;
+
+  /// @brief Get expression for sensor pose at measurement time.
+  std::shared_ptr<const Expr<SE3d>> P_WS(double t_S) const;
+
+  /// @brief Get expression for sensor velocity at measurement time.
+  std::shared_ptr<const Expr<Vec6d>> v_S(double t_S) const;
+
+  /// @brief Get expression for sensor acceleration at measurement time.
+  std::shared_ptr<const Expr<Vec6d>> a_S(double t_S) const;
+
 public:
   /// @brief Sensor name.
   std::string name_{};
 
   /**
-   * @brief Sensor time offset w.r.t. wall (refernce) clock.
+   * @brief Sensor time offset w.r.t. wall (reference) clock.
    *
    * @note For technical reasons the dependent variable for this trajectory is t_S (rather than t_W).
-   * That is, reference time is t_W = t_WS(t_S) + t_S.
+   * That is, reference time is t_W = t_WS(t_S) + t_S. Typically this is a variable (not a trajectory)
+   * in which case it does not matter.
    */
   std::shared_ptr<Traj<double>> t_WS_{};
 
