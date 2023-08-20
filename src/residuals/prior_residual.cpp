@@ -2,10 +2,6 @@
 
 #include "smooth/calib/residuals/prior_residual.hpp"
 
-#include <ranges>
-#include <variant>
-
-#include "smooth/calib/expr/utils.hpp"
 #include "smooth/calib/residuals/detail/prior_residual_impl.hpp"
 
 namespace smooth::calib {

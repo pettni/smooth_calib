@@ -5,7 +5,6 @@
 #include <fmt/format.h>
 #include <smooth/spline/cumulative_spline.hpp>
 
-#include "../../utils.hpp"
 #include "../../var.hpp"
 #include "../spline.hpp"
 
@@ -128,7 +127,10 @@ protected:
       // product rule to assign derivatives w.r.t. knots
       auto deps_view   = m_deps | std::views::transform(std::identity{});
       auto dx_dys_view = m_dx_dys | std::views::transform(std::identity{});
-      product_rule(dval_das->get(), utils::zip(deps_view, dx_dys_view), dys_das->get());
+      dval_das->get().set_zero();
+      for (const auto & [y_ptr, dx_dy] : utils::zip(deps_view, dx_dys_view)) {
+        dys_das->get().add_with_chain_rule(dval_das->get(), y_ptr, dx_dy);
+      }
     }
   }
 

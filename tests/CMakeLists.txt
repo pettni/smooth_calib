@@ -101,6 +101,11 @@ target_include_directories(test_expr PRIVATE ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(test_expr PRIVATE TestConfig)
 gtest_discover_tests(test_expr)
 
+add_executable(test_expr_derivative test_expr_derivative.cpp)
+target_include_directories(test_expr_derivative PRIVATE ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(test_expr_derivative PRIVATE TestConfig)
+gtest_discover_tests(test_expr_derivative)
+
 add_executable(test_expr_var test_expr_var.cpp)
 target_include_directories(test_expr_var PRIVATE ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(test_expr_var PRIVATE TestConfig)

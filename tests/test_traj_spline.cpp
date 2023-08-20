@@ -26,9 +26,7 @@ TEST(TrajSpline, Val)
   for (auto x : my_spline_x->static_deps()) { ASSERT_NE(x, nullptr); }
 
   // set values of variables and evaluate
-  auto vars          = collect_variables(my_spline_x.get());
-  auto [ys, dys_das] = initialize_variables(vars);
-  auto x_eval        = recursive_evaluate(ys, {}, my_spline_x);
+  auto x_eval = evaluate(*my_spline_x);
 
   ASSERT_TRUE(x_eval.isApprox(smooth::SO3d::Identity()));
 }
@@ -48,9 +46,7 @@ TEST(TrajSpline, Vel)
   for (auto x : my_spline_v->static_deps()) { ASSERT_NE(x, nullptr); }
 
   // set values of variables and evaluate
-  auto vars          = collect_variables(my_spline_v.get());
-  auto [ys, dys_das] = initialize_variables(vars);
-  auto v_eval        = recursive_evaluate(ys, {}, my_spline_v);
+  auto v_eval = evaluate(*my_spline_v);
 
   ASSERT_TRUE(v_eval.isApprox(Eigen::VectorXd::Zero(3)));
 }
@@ -86,7 +82,7 @@ TEST_F(TrajSplineKnot, DerVal)
 
   // expression for 'x'
   auto spline_x          = expr->x(t_expr);
-  const auto [x, dx_das] = recursive_evaluate(spline_x);
+  const auto [x, dx_das] = evaluate_der(*spline_x);
 
   // evaluate a regular spline at the same control points
   auto f_eval = [dt = dt, t_eval = t_eval](const auto & xs) -> smooth::SO3d {
@@ -99,7 +95,7 @@ TEST_F(TrajSplineKnot, DerVal)
   Eigen::Vector3d vel, acc, jer;
   spl(t_eval, vel, acc);
   auto dx_dt = dx_das.at(t_expr.get());
-  ASSERT_TRUE(dx_dt.isApprox(vel));
+  ASSERT_TRUE(dx_dt.mat().isApprox(vel));
 
   // check that value and derivatives agree
   ASSERT_TRUE(x.isApprox(x_n));
@@ -107,7 +103,7 @@ TEST_F(TrajSplineKnot, DerVal)
     auto * varptr           = dynamic_cast<const VarBase *>(knot_vars[i].get());
     Eigen::MatrixXd dx_da_n = dx_das_n.middleCols<3>(3 * i);
     if (dx_das.contains(varptr)) {
-      ASSERT_TRUE(dx_das.at(varptr).isApprox(dx_da_n, 1e-5));
+      ASSERT_TRUE(Eigen::MatrixXd(dx_das.at(varptr)).isApprox(dx_da_n, 1e-5));
     } else {
       ASSERT_LE(dx_da_n.cwiseAbs().maxCoeff(), 1e-5);
     }
@@ -120,7 +116,7 @@ TEST_F(TrajSplineKnot, DerAcc)
 
   // expression for 'acc'
   auto spline_acc          = expr->a_const(t_eval);
-  const auto [acc, da_das] = recursive_evaluate(spline_acc);
+  const auto [acc, da_das] = evaluate_der(*spline_acc);
 
   // evaluate a regular spline at the same control points
   auto f_eval = [dt = dt, t_eval = t_eval](const auto & xs) -> smooth::Tangent<smooth::SO3d> {
@@ -136,7 +132,7 @@ TEST_F(TrajSplineKnot, DerAcc)
     auto * varptr             = dynamic_cast<const VarBase *>(knot_vars[i].get());
     Eigen::MatrixXd dacc_da_n = dacc_das_n.middleCols<3>(3 * i);
     if (da_das.contains(varptr)) {
-      ASSERT_TRUE(da_das.at(varptr).isApprox(dacc_da_n, 1e-5));
+      ASSERT_TRUE(da_das.at(varptr).mat().isApprox(dacc_da_n, 1e-5));
     } else {
       ASSERT_LE(dacc_da_n.cwiseAbs().maxCoeff(), 1e-5);
     }

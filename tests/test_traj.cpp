@@ -47,9 +47,8 @@ TEST(Traj, ProdTraj)
   auto x_at_1 = ptraj->x(texpr);
   auto v_at_1 = ptraj->v(texpr);
 
-  ValueMap ys;
-  auto xres = recursive_evaluate(ys, {}, x_at_1);
-  auto vres = recursive_evaluate(ys, {}, v_at_1);
+  auto xres = evaluate(*x_at_1);
+  auto vres = evaluate(*v_at_1);
 
   ASSERT_TRUE(xres.isApprox(X{5, 5}));
   ASSERT_TRUE(vres.isApprox(X{0, 0}));

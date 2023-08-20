@@ -42,9 +42,9 @@ std::pair<ValueMap, DerivativeMap> initialize_variables(std::set<const VarBase *
   ValueMap ys;
   DerivativeMap dys_das;
   for (const auto * varptr : vars) {
-    auto exprptr     = dynamic_cast<const ExprBase *>(varptr);
-    ys[exprptr]      = varptr->prior_val_any();
-    dys_das[exprptr] = {{varptr, Eigen::MatrixXd::Identity(varptr->dof(), varptr->dof())}};
+    auto exprptr = dynamic_cast<const ExprBase *>(varptr);
+    ys[exprptr]  = varptr->prior_val_any();
+    dys_das.of(exprptr).wrt(varptr).set_identity();
   }
   return {std::move(ys), std::move(dys_das)};
 }
@@ -116,8 +116,8 @@ std::pair<std::any, Der> evaluate_der(const ExprBase & expr, MaybeRef<ValueMap> 
   if (ys.has_value()) {
     DerivativeMap dys_das;
     for (const auto * varptr : vars) {
-      auto exprptr     = dynamic_cast<const ExprBase *>(varptr);
-      dys_das[exprptr] = {{varptr, Eigen::MatrixXd::Identity(varptr->dof(), varptr->dof())}};
+      auto exprptr = dynamic_cast<const ExprBase *>(varptr);
+      dys_das.of(exprptr).wrt(varptr).set_identity();
     }
     recursive_evaluate(ys.value().get(), dys_das, std::views::single(&expr));
     return {ys.value().get().at(&expr), dys_das.at(&expr)};

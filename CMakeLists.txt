@@ -43,6 +43,7 @@ add_library(calib SHARED
   src/data/transforms/subsample.cpp
   src/data/transforms/transform.cpp
   src/expr/expr_base.cpp
+  src/expr/expr_derivative.cpp
   src/expr/traversal.cpp
   src/imu/integration.cpp
   src/industrial_park.cpp
@@ -78,10 +79,6 @@ add_library(calib SHARED
   # src/solver/trust_region_solver.cpp
   # src/solver/trust_region_strategy.cpp
   # src/variable_manager.cpp
-  # src/variables/kinematic/constant_var.cpp
-  # src/variables/kinematic/instantaneous_se3_var.cpp
-  # src/variables/kinematic/product_var.cpp
-  # src/variables/kinematic/spline_var.cpp
   # src/visualizer.cpp
   # src/yaml.cpp
 )

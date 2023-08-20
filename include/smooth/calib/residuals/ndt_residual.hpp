@@ -96,13 +96,6 @@ protected:
     const override;
 
 private:
-  /// @brief Scaling factor
-  double calculate_scaling() const;
-
-  /// @brief Internal helper function to iterate over point clusters.
-  void iterate(const ValueMap & ys, auto && visitor) const;
-
-private:
   // settings
   Settings m_settings;
   // pointcloud data

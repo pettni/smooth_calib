@@ -44,8 +44,8 @@ TEST(Expr, FuncExpr)
 
   ValueMap vals;
   DerivativeMap ders;
-  ders[y1_expr.get()] = Der{};
-  ders[y2_expr.get()] = Der{};
+  ders.of(y1_expr.get()).set_zero();
+  ders.of(y2_expr.get()).set_zero();
 
   static_assert(std::is_same_v<decltype((*x_expr)(vals)), double>);
 
@@ -105,15 +105,14 @@ protected:
 
 TEST_F(ExprTreeTest, CollectVars)
 {
-  auto vars = collect_variables(expr.get());
+  auto vars = collect_variables(std::ranges::single_view{expr.get()});
   ASSERT_TRUE(vars.empty());
 }
 
 TEST_F(ExprTreeTest, RecursiveEval)
 {
   ValueMap ys;
-  recursive_evaluate(ys, {}, expr.get());
-
+  evaluate(*expr, ys);
   ASSERT_TRUE(ys.contains(expr.get()));
   ASSERT_DOUBLE_EQ(std::any_cast<double>(ys[expr.get()]), 4.);
 }

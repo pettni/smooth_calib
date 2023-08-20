@@ -10,7 +10,6 @@
 
 #include "smooth/calib/expr/trajs/constant.hpp"
 #include "smooth/calib/expr/trajs/product.hpp"
-#include "smooth/calib/expr/utils.hpp"
 
 namespace smooth::calib {
 
@@ -55,20 +54,20 @@ void RateResidual::eval_impl(
   if (!dx_das.has_value()) {
     x = m_sqrt_inf * (gyro_h(v_S, b, s, cs) - m_y);
   } else {
+    assert(dys_das.has_value());
+
     auto [x_loc, dx_dys_loc] = diff::dr<1, diff::Type::Autodiff>(gyro_h, wrt(v_S, b, s, cs));
 
     x = m_sqrt_inf * (x_loc - m_y);
 
     dx_dys_loc.applyOnTheLeft(m_sqrt_inf);
-    const std::array<std::pair<const ExprBase *, Eigen::Ref<Eigen::MatrixXd>>, 4> dx_dys{
-      std::pair{m_v_S.get(), dx_dys_loc.middleCols<6>(0)},
-      std::pair{m_bias.get(), dx_dys_loc.middleCols<3>(6)},
-      std::pair{m_scaling.get(), dx_dys_loc.middleCols<3>(9)},
-      std::pair{m_cross_sensitivity.get(), dx_dys_loc.middleCols<6>(12)},
-    };
 
-    assert(dys_das.has_value());
-    product_rule(dx_das.value().get(), dx_dys, dys_das.value().get());
+    dx_das.value().get().set_zero();
+    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_v_S.get(), dx_dys_loc.middleCols<6>(0));
+    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_bias.get(), dx_dys_loc.middleCols<3>(6));
+    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_scaling.get(), dx_dys_loc.middleCols<3>(9));
+    dys_das.value().get().add_with_chain_rule(
+      dx_das.value().get(), m_cross_sensitivity.get(), dx_dys_loc.middleCols<6>(12));
   }
 }
 

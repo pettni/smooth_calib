@@ -2,7 +2,6 @@
 
 #include <fmt/format.h>
 
-#include "../../utils.hpp"
 #include "../functional.hpp"
 
 namespace smooth::calib {
@@ -41,8 +40,10 @@ void FunctionalExpr<X, ArgTuple>::eval_impl(
     std::invoke(m_f, x, ys_vals, std::nullopt);
   } else {
     std::invoke(m_f, x, ys_vals, m_dx_dys);
-    auto dx_dys_view = m_dx_dys | std::views::transform(std::identity{});  // why?
-    product_rule(dx_das.value().get(), utils::zip(this->static_deps(), dx_dys_view), dys_das.value().get());
+    dx_das.value().get().set_zero();
+    for (auto i = 0u; i < m_dx_dys.size(); ++i) {
+      dys_das.value().get().add_with_chain_rule(dx_das.value().get(), this->static_deps()[i], m_dx_dys[i]);
+    }
   }
 }
 

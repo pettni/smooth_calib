@@ -78,7 +78,7 @@ TEST(Ndt, Cube)
   // visualize
   auto residual_geom = ndt_residual->get_geometry();
   ndt_residual->update_geometry(ys);
-  open3d::visualization::DrawGeometries({residual_geom});
+  // open3d::visualization::DrawGeometries({residual_geom});
 
   // set trajectory to noisy trajectory
   for (auto i = 0u; i < spline_noise.ctrl_pts().size(); ++i) { ys[spline_expr[i].get()] = spline_noise.ctrl_pts()[i]; }

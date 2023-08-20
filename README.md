@@ -12,13 +12,6 @@ Currently supported sensors/residuals include:
  * Pinhole camera (projected landmarks)
  * Pointclouds
 
-VAR FIXES
-=========
-
-- [ ] NDT: break up into multiple residuals, or define sparse derivatives
-- [ ] Abstract base class for value and derivative maps
-   - Product rule should be inside that?
-
 ROADMAP
 =======
 

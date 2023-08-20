@@ -10,6 +10,8 @@
 #include <smooth/concepts/lie_group.hpp>
 #include <smooth/detail/utils.hpp>
 
+#include "expr_derivative.hpp"
+
 namespace smooth::calib {
 
 // forward declarations
@@ -19,9 +21,9 @@ class VarBase;
 /// @brief Values of multiple expressions.
 using ValueMap = std::unordered_map<const ExprBase *, std::any>;
 /// @brief Derivatives of a single expression w.r.t. variables.
-using Der = std::unordered_map<const VarBase *, Eigen::MatrixXd>;
+using Der = ExprDerivative;
 /// @brief Derivatives of multiple expressions w.r.t. variables.
-using DerivativeMap = std::unordered_map<const ExprBase *, Der>;
+using DerivativeMap = ExprDerivativeMap;
 
 template<typename T>
 using MaybeRef = std::optional<std::reference_wrapper<T>>;

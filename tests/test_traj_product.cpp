@@ -66,8 +66,7 @@ protected:
       ValueMap ys;
       ys[t_expr.get()] = t_var;
       for (auto i = 0u; i < 8; ++i) { ys[knot_vars[i].get()] = xs_var[i]; }
-      recursive_evaluate(ys, {}, expr.get());
-      return std::any_cast<X>(ys.at(expr.get()));
+      return evaluate(*expr, ys);
     };
   }
 
@@ -90,9 +89,9 @@ protected:
 
 TEST_F(SplineProductTest, X)
 {
-  const auto [x0, dx0_das] = recursive_evaluate(lhs->x(t_expr));
-  const auto [x1, dx1_das] = recursive_evaluate(rhs->x(t_expr));
-  const auto [y, dy_das]   = recursive_evaluate(traj->x(t_expr));
+  const auto [x0, dx0_das] = evaluate_der(*lhs->x(t_expr));
+  const auto [x1, dx1_das] = evaluate_der(*rhs->x(t_expr));
+  const auto [y, dy_das]   = evaluate_der(*traj->x(t_expr));
 
   ASSERT_TRUE(y.isApprox(x0 * x1));
 }
@@ -109,21 +108,21 @@ TEST_F(SplineProductTest, XDer)
   const auto [x_n, dx_das_n] = diff::dr<1, diff::Type::Numerical>(f_x, wrt(t, knots));
 
   // analytic derivative
-  const auto [x, dx_das] = recursive_evaluate(x_expr);
+  const auto [x, dx_das] = evaluate_der(*x_expr);
 
   // check value
   ASSERT_TRUE(x.isApprox(x_n));
 
   // check derivative w.r.t. t
   const auto dx_dt = dx_das.at(dynamic_cast<const VarBase *>(t_expr.get()));
-  ASSERT_TRUE(dx_dt.isApprox(dx_das_n.block(0, 0, 3, 1), 1e-5));  // equal to numerical derivative
-  ASSERT_TRUE(dx_dt.isApprox(f_vel(t, knots)));                   // equal to velocity
+  ASSERT_TRUE(dx_dt.mat().isApprox(dx_das_n.block(0, 0, 3, 1), 1e-5));  // equal to numerical derivative
+  ASSERT_TRUE(dx_dt.mat().isApprox(f_vel(t, knots)));                   // equal to velocity
 
   // check derivative w.r.t. knots
   for (auto i = 0u; i < 8; ++i) {
     const auto dx_dai   = dx_das.at(dynamic_cast<const VarBase *>(knot_vars[i].get()));
     const auto dx_dai_n = dx_das_n.block(0, 1 + 3 * i, 3, 3);
-    ASSERT_TRUE(dx_dai.isApprox(dx_dai_n, 1e-5));
+    ASSERT_TRUE(dx_dai.mat().isApprox(dx_dai_n, 1e-5));
   }
 }
 
@@ -139,21 +138,21 @@ TEST_F(SplineProductTest, VDer)
   const auto [vel_n, dvel_das_n] = diff::dr<1, diff::Type::Numerical>(f_vel, wrt(t, knots));
 
   // analytic derivative
-  const auto [vel, dvel_das] = recursive_evaluate(vel_expr);
+  const auto [vel, dvel_das] = evaluate_der(*vel_expr);
 
   // check value
   ASSERT_TRUE(vel.isApprox(vel_n));
 
   // check derivative w.r.t. t
   const auto dvel_dt = dvel_das.at(dynamic_cast<const VarBase *>(t_expr.get()));
-  ASSERT_TRUE(dvel_dt.isApprox(dvel_das_n.block(0, 0, 3, 1), 1e-5));  // equal to numerical derivative
-  ASSERT_TRUE(dvel_dt.isApprox(f_acc(t, knots)));                     // equal to acceleration
+  ASSERT_TRUE(dvel_dt.mat().isApprox(dvel_das_n.block(0, 0, 3, 1), 1e-5));  // equal to numerical derivative
+  ASSERT_TRUE(dvel_dt.mat().isApprox(f_acc(t, knots)));                     // equal to acceleration
 
   // check derivative w.r.t. knots
   for (auto i = 0u; i < 8; ++i) {
     const auto dvel_dai   = dvel_das.at(dynamic_cast<const VarBase *>(knot_vars[i].get()));
     const auto dvel_dai_n = dvel_das_n.block(0, 1 + 3 * i, 3, 3);
-    ASSERT_TRUE(dvel_dai.isApprox(dvel_dai_n, 1e-5));
+    ASSERT_TRUE(dvel_dai.mat().isApprox(dvel_dai_n, 1e-5));
   }
 }
 
@@ -169,20 +168,20 @@ TEST_F(SplineProductTest, ADer)
   const auto [acc_n, dacc_das_n] = diff::dr<1, diff::Type::Numerical>(f_acc, wrt(t, knots));
 
   // analytic derivative
-  const auto [acc, dacc_das] = recursive_evaluate(acc_expr);
+  const auto [acc, dacc_das] = evaluate_der(*acc_expr);
 
   // check value
   ASSERT_TRUE(acc.isApprox(acc_n));
 
   // check derivative w.r.t. t
   const auto dacc_dt = dacc_das.at(dynamic_cast<const VarBase *>(t_expr.get()));
-  ASSERT_TRUE(dacc_dt.isApprox(dacc_das_n.block(0, 0, 3, 1), 1e-5));  // equal to numerical derivative
-  ASSERT_TRUE(dacc_dt.isApprox(f_jer(t, knots)));                     // equal to jerk
+  ASSERT_TRUE(dacc_dt.mat().isApprox(dacc_das_n.block(0, 0, 3, 1), 1e-5));  // equal to numerical derivative
+  ASSERT_TRUE(dacc_dt.mat().isApprox(f_jer(t, knots)));                     // equal to jerk
 
   // check derivative w.r.t. knots
   for (auto i = 0u; i < 8; ++i) {
     const auto dacc_dai   = dacc_das.at(dynamic_cast<const VarBase *>(knot_vars[i].get()));
     const auto dacc_dai_n = dacc_das_n.block(0, 1 + 3 * i, 3, 3);
-    ASSERT_TRUE(dacc_dai.isApprox(dacc_dai_n, 1e-5));
+    ASSERT_TRUE(dacc_dai.mat().isApprox(dacc_dai_n, 1e-5));
   }
 }

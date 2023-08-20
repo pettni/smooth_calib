@@ -3,7 +3,6 @@
 #include <ranges>
 #include <variant>
 
-#include "../../expr/utils.hpp"
 #include "../../expr/var.hpp"
 #include "../prior_residual.hpp"
 
@@ -33,9 +32,9 @@ template<LieGroup X>
 void PriorResidual<X>::eval_impl(
   Eigen::VectorXd & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const
 {
-  const auto val = std::any_cast<X>(ys.at(m_expr.get()));
-
-  const Tangent<X> e = smooth::rminus<X>(val, m_prior);
+  const auto * val_ptr = m_expr.get();
+  const auto val       = std::any_cast<X>(ys.at(val_ptr));
+  const Tangent<X> e   = smooth::rminus<X>(val, m_prior);
 
   // value
   x = m_sqrt_inf * e;
@@ -43,7 +42,8 @@ void PriorResidual<X>::eval_impl(
   if (dx_das.has_value()) {
     assert(dys_das.has_value());
     const TangentMap<X> dx_dval = m_sqrt_inf * dr_expinv<X>(e);
-    product_rule(dx_das.value().get(), std::views::single(std::pair{m_expr.get(), dx_dval}), dys_das.value().get());
+    dx_das.value().get().set_zero();
+    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), val_ptr, dx_dval);
   }
 }
 

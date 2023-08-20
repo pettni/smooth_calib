@@ -116,10 +116,10 @@ TEST_P(ExprTest, VerifyDerivative)
 
     // numerical derivative
     const auto [_, dx_dys_n_mat] = smooth::diff::dr<1, diff::Type::Numerical>(evaluator, wrt(ys_vals));
-    Der dx_dys_n{};
+    Der dx_dys_n{expr->dof()};
     for (Eigen::Index dof_start = 0; const auto * ptr : var_ptrs) {
-      const auto dof_i = ptr->dof();
-      dx_dys_n[ptr]    = dx_dys_n_mat.middleCols(dof_start, dof_i);
+      const auto dof_i  = ptr->dof();
+      dx_dys_n.wrt(ptr) = dx_dys_n_mat.middleCols(dof_start, dof_i);
       dof_start += dof_i;
     }
 
@@ -129,10 +129,10 @@ TEST_P(ExprTest, VerifyDerivative)
       if (dx_dys_a.contains(ptr)) {
         // expect equal
         const auto & dx_dy_a = dx_dys_a.at(ptr);
-        ASSERT_TRUE(dx_dy_n.isApprox(dx_dy_a, 1e-4));
+        ASSERT_TRUE(dx_dy_n.mat().isApprox(dx_dy_a.mat(), 1e-4));
       } else {
         // if not present expect zero
-        ASSERT_LE(dx_dy_n.cwiseAbs().maxCoeff(), 1e-5);
+        ASSERT_LE(dx_dy_n.mat().cwiseAbs().maxCoeff(), 1e-5);
       }
     }
   }

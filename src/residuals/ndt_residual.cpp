@@ -12,7 +12,6 @@
 
 #include "../common.hpp"
 #include "smooth/calib/expr/trajs/constant.hpp"
-#include "smooth/calib/expr/utils.hpp"
 #include "smooth/calib/math/statistics.hpp"
 #include "smooth/calib/math/utils.hpp"
 
@@ -56,7 +55,7 @@ NdtResidual::NdtResidual(
     }
   }
 
-  const auto [pmin, pmax] = std::ranges::minmax_element(m_pcl_dynamic, {}, &StampedPoint::t_S);
+  // const auto [pmin, pmax] = std::ranges::minmax_element(m_pcl_dynamic, {}, &StampedPoint::t_S);
   // std::tie(m_tmin, m_tmax) = {pmin->t_S, pmax->t_S};
 
   // extract variables for all dynamic points and register them
@@ -115,7 +114,9 @@ void NdtResidual::eval_impl(
 {
   const auto lam_sm_idx = m_settings.use_second_eigenvalue ? 1 : 0;
 
+  // set residual and derivatives to zero
   x.setZero(dof());
+  if (dx_das.has_value()) { dx_das->get().set_zero(); }
 
   // number of points in kdtree
   const auto n_sta = m_pcl_static.size();
@@ -149,16 +150,12 @@ void NdtResidual::eval_impl(
   idx_sta.reserve(m_settings.num_nns);
   idx_dyn.reserve(m_settings.num_nns);
 
-  // set all derivatives to zero if present
-  if (dx_das.has_value()) {
-    for (auto & [_, dx_da] : dx_das->get()) { dx_da.setZero(); }
-  }
-
   Eigen::Index x_idx = 0;
   for (std::size_t i = 0u; i < m_pcl_dynamic.size(); i += m_settings.pt_separation) {
+    // NN neighbor around i:th dynamic point
     kd_tree.Search(pcl_W_dyn[i], kd_search, ret_index, ret_sqdist);
 
-    // separate static and dynamic return points
+    // separate static and dynamic NN points
     idx_sta.clear();
     idx_dyn.clear();
     for (auto k_int : ret_index) {
@@ -205,15 +202,7 @@ void NdtResidual::eval_impl(
           const Eigen::Matrix<double, 3, 6> dp_dP_WS = P_WS.dr_action(p_S);
           const Eigen::Matrix<double, 1, 6> dr_dP_WS = dr_dp * dp_dP_WS;
 
-          // calcualte dr_das = dr_dP_WS * dP_WS_das
-          for (const auto & [aptr, dP_WS_da] : dys_das->get().at(expr.get())) {
-            if (!dx_das->get().contains(aptr)) {
-              // TODO: how to add support for non-full matrices?
-              // or can we have a separate entry in dx_das for every row?
-              dx_das->get()[aptr] = Eigen::MatrixXd::Zero(dof(), dP_WS_da.cols());
-            }
-            dx_das->get()[aptr].row(x_idx) += dr_dP_WS * dP_WS_da;
-          }
+          dys_das->get().add_with_chain_rule_row(dx_das->get(), expr.get(), x_idx, dr_dP_WS);
         }
       }
     }
