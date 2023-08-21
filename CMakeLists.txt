@@ -8,7 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(BUILD_EXAMPLES "Build the examples." OFF)
 option(BUILD_TESTS "Build the tests." OFF)
 option(ENABLE_COVERAGE "Enable code coverage for debug build" OFF)
-option(ENABLE_SANITIZER "Enable santitzer for debug build" OFF)
+option(ENABLE_SANTITIZERS "Enable santitzer for debug build" OFF)
 
 find_package(Eigen3 3.4 CONFIG REQUIRED)
 find_package(Open3D CONFIG REQUIRED)
@@ -57,27 +57,24 @@ add_library(calib SHARED
   src/losses/tukey.cpp
   src/math/savitzky_golay.cpp
   src/math/utils.cpp
-  # src/residuals/kinematic_residual.cpp
-  # src/residuals/measurements/acceleration.cpp
-  # src/residuals/measurements/dynamics_measurement.cpp
-  # src/residuals/measurements/landmark_pixel.cpp
-  # src/residuals/measurements/magnetic_field.cpp
-  # src/residuals/measurements/measurement.cpp
-  # src/residuals/measurements/rate.cpp
+  src/residuals/acceleration.cpp
+  src/residuals/dynamics.cpp
+  src/residuals/landmark_pixel.cpp
+  src/residuals/magnetic_field.cpp
   src/residuals/ndt_residual.cpp
-  src/residuals/rate.cpp
   src/residuals/prior_residual.cpp
+  src/residuals/rate.cpp
   src/residuals/residual.cpp
   src/sensors/accelerometer.cpp
   src/sensors/camera.cpp
-  # src/sensors/dynamics.cpp
+  src/sensors/dynamics.cpp
   src/sensors/gyro.cpp
   src/sensors/lidar.cpp
   src/sensors/magnetometer.cpp
   src/sensors/sensor.cpp
   src/sensors/three_axis_sensor.cpp
-  # src/solver/trust_region_solver.cpp
-  # src/solver/trust_region_strategy.cpp
+  src/solver/trust_region_solver.cpp
+  src/solver/trust_region_strategy.cpp
   # src/variable_manager.cpp
   # src/visualizer.cpp
   # src/yaml.cpp
@@ -132,7 +129,7 @@ if (ENABLE_COVERAGE)
   target_link_libraries(calib PUBLIC $<$<CONFIG:Debug>:--coverage>)
 endif()
 
-if (ENABLE_SANITIZER)
+if (ENABLE_SANTITIZERS)
   target_compile_options(calib PUBLIC $<$<CONFIG:Debug>:-fsanitize=undefined,address>)
   target_link_options(calib PUBLIC $<$<CONFIG:Debug>:-fsanitize=undefined,address>)
 endif()

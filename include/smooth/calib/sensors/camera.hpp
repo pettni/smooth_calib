@@ -26,7 +26,9 @@ public:
   Camera(const Config & config, const FactoryArg & args);
 
 public:
+  // fx, fy, cx, cy
   std::shared_ptr<Expr<Vec4d>> camera_matrix_;
+  // plump bob model
   std::shared_ptr<Expr<Vec5d>> distortion_;
 };
 

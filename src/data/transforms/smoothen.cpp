@@ -2,8 +2,14 @@
 
 #include "smooth/calib/data/transforms/smoothen.hpp"
 
-#include "../../utils.hpp"
 #include "smooth/calib/math/savitzky_golay.hpp"
+
+/// @brief Helper type for std::visit
+template<class... Ts>
+struct overloaded : Ts...
+{
+  using Ts::operator()...;
+};
 
 namespace smooth::calib {
 

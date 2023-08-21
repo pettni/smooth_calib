@@ -213,8 +213,9 @@ std::string render_graph(std::span<const ExprBase * const> exprs, MaybeRef<const
   FILE * file = open_memstream(&result, &len);
   agwrite(g, file);
   std::string ret(result, len);
-  delete[] result;
 
+  fclose(file);
+  free(result);
   agclose(g);
 
   return ret;

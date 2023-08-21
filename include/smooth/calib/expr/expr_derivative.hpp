@@ -107,6 +107,8 @@ struct PartialExprDerivative
    * @brief Set value of PartialExprDerivative to matrix.
    *
    * @param m matrix value.
+   *
+   * @note Changes storage format to dense.
    */
   template<typename Derived>
   PartialExprDerivative & operator=(const Eigen::MatrixBase<Derived> & m)
@@ -119,6 +121,8 @@ struct PartialExprDerivative
    * @brief Set value of PartialExprDerivative to matrix.
    *
    * @param m matrix value.
+   *
+   * @note Changes storage format to dense.
    */
   template<typename Derived>
   PartialExprDerivative & operator+=(const Eigen::MatrixBase<Derived> & m)
@@ -139,7 +143,6 @@ struct PartialExprDerivative
   {
     /// @brief Rows of the derivative. nullopt indicates a zero-valued row.
     std::vector<std::optional<Eigen::VectorXd>> rows{};
-
     /// @brief Number of columns in matrix.
     Eigen::Index n_cols{};
   };
@@ -202,6 +205,8 @@ struct ExprDerivativeMap : public std::unordered_map<const ExprBase *, ExprDeriv
    *
    * The derivative dx/das is updated by calculating dx/das = dx/dy * dy/das for all dy/das
    * in the ExprDerivativeMap. The result is _added_ to dx/das.
+   *
+   * @note Call set_zero() on dx_das before calling this function if computing a fresh derivative.
    */
   void add_with_chain_rule(ExprDerivative & dx_das, const ExprBase * y_ptr, const Eigen::MatrixXd & dx_dy) const;
 
@@ -215,6 +220,8 @@ struct ExprDerivativeMap : public std::unordered_map<const ExprBase *, ExprDeriv
    *
    * The derivative dx/das is updated by calculating dx/das = dx/dy * dy/das for all dy/das
    * in the ExprDerivativeMap. The result is _added_ to row 'row' of dx/das.
+   *
+   * @note Call set_zero() on dx_das before calling this function if computing a fresh derivative.
    */
   void add_with_chain_rule_row(
     ExprDerivative & dx_das, const ExprBase * y_ptr, Eigen::Index row, const Eigen::VectorXd & dx_dy_row) const;

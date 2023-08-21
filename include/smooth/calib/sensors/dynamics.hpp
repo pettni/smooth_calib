@@ -3,6 +3,7 @@
 #pragma once
 
 #include "sensor.hpp"
+#include "smooth/calib/expr/var.hpp"
 
 namespace smooth::calib {
 
@@ -50,6 +51,9 @@ protected:
    * constructor.
    */
   Dynamics(std::string name, int n_phi);
+
+public:
+  std::shared_ptr<Var<VecXd>> phi_;
 };
 
 }  // namespace smooth::calib

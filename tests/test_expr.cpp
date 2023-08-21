@@ -120,6 +120,5 @@ TEST_F(ExprTreeTest, RecursiveEval)
 TEST_F(ExprTreeTest, Graph)
 {
   const auto graph = render_graph(std::ranges::single_view{expr.get()});
-  std::cout << graph << std::endl;
   ASSERT_GE(graph.size(), 0);
 }

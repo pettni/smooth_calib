@@ -1,243 +1,261 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
+#include <fstream>
+#include <typeindex>
+
+#include <fmt/ostream.h>
 #include <gtest/gtest.h>
-#include <smooth/calib/calibrator.hpp>
-#include <smooth/calib/losses/huber.hpp>
-#include <smooth/calib/losses/square.hpp>
-#include <smooth/calib/residuals/measurements/acceleration.hpp>
-#include <smooth/calib/residuals/measurements/dynamics_measurement.hpp>
-#include <smooth/calib/residuals/measurements/landmark_pixel.hpp>
-#include <smooth/calib/residuals/measurements/magnetic_field.hpp>
-#include <smooth/calib/residuals/measurements/rate.hpp>
+#include <smooth/bundle.hpp>
+#include <smooth/calib/expr/trajs/constant.hpp>
+#include <smooth/calib/expr/trajs/spline.hpp>
+#include <smooth/calib/expr/traversal.hpp>
+#include <smooth/calib/expr/var.hpp>
+#include <smooth/calib/residuals/acceleration.hpp>
+#include <smooth/calib/residuals/dynamics.hpp>
+#include <smooth/calib/residuals/landmark_pixel.hpp>
+#include <smooth/calib/residuals/magnetic_field.hpp>
 #include <smooth/calib/residuals/ndt_residual.hpp>
 #include <smooth/calib/residuals/prior_residual.hpp>
+#include <smooth/calib/residuals/rate.hpp>
 #include <smooth/calib/sensors/autodiff_dynamics.hpp>
 #include <smooth/diff.hpp>
+#include <smooth/manifolds.hpp>
 
 using namespace smooth;
 using namespace smooth::calib;
 
 namespace {
 
-template<class... Ts>
-struct overloaded : Ts...
-{
-  using Ts::operator()...;
-};
+using TestValueType = std::tuple<std::shared_ptr<const ExprBase>, std::string>;
 
-using TestValueType = std::tuple<std::shared_ptr<Residual>, std::string>;
-
-class ResidualTest : public ::testing::TestWithParam<TestValueType>
+class ExprTest : public testing::TestWithParam<TestValueType>
 {
+  using VarVariant = std::variant<double, VecXd, Vec2d, Vec3d, Vec4d, Vec5d, Vec6d, smooth::SO3d, smooth::SE3d>;
+
 public:
   void SetUp() override
   {
     std::srand(10);
-    auto r    = std::get<0>(GetParam());
-    auto traj = create_and_set_trajectory_var({r}, 0.5);
-
-    cal = std::make_shared<Calibrator>(std::vector{r});
-
-    xs = cal->get_x0();
+    expr = std::get<0>(GetParam()).get();
+    for (const auto * var : collect_variables(std::views::single(expr))) { var_ptrs.push_back(var); }
   }
 
 protected:
-  void randomize()
+  // expression that is being tested
+  const ExprBase * expr;
+
+  // all variables
+  std::vector<const VarBase *> var_ptrs;
+
+  // get random variable values
+  std::vector<VarVariant> get_random_values()
   {
-    for (auto & x : xs) {
-      std::visit(
-        overloaded{
-          [](Eigen::VectorXd & var) {
-            var.setRandom();
-            var = var + Eigen::VectorXd::Constant(var.size(), 1.001);  // avoid zero
-            var *= 0.1;
-          },
-          [](auto & var) { var.setRandom(); },
-        },
-        x);
+    std::vector<VarVariant> ret{};
+    for (const auto * ptr : var_ptrs) {
+      const auto val_any = ptr->prior_val_any();
+      if (val_any.type() == std::type_index(typeid(double))) {
+        ret.push_back(0.01 * smooth::Random<double>());  // time
+      } else if (val_any.type() == std::type_index(typeid(VecXd))) {
+        ret.push_back(VecXd{VecXd::Random(ptr->dof())});
+      } else if (val_any.type() == std::type_index(typeid(Vec2d))) {
+        ret.push_back(Vec2d{Vec2d::Random()});
+      } else if (val_any.type() == std::type_index(typeid(Vec3d))) {
+        ret.push_back(Vec3d{Vec3d::Random()});
+      } else if (val_any.type() == std::type_index(typeid(Vec4d))) {
+        ret.push_back(Vec4d{Vec4d::Random()});
+      } else if (val_any.type() == std::type_index(typeid(Vec5d))) {
+        ret.push_back(Vec5d{Vec5d::Random()});
+      } else if (val_any.type() == std::type_index(typeid(Vec6d))) {
+        ret.push_back(Vec6d{Vec6d::Random()});
+      } else if (val_any.type() == std::type_index(typeid(smooth::SO3d))) {
+        ret.push_back(smooth::SO3d::Random());
+      } else if (val_any.type() == std::type_index(typeid(smooth::SE3d))) {
+        ret.push_back(smooth::SE3d::Random());
+      } else {
+        throw std::runtime_error(fmt::format("Unhandled type: '{}'", val_any.type().name()));
+      }
     }
+    return ret;
   }
 
-  std::shared_ptr<Calibrator> cal;
-  std::vector<RedVarVariant> xs;
+  // get variable map filled with values
+  ValueMap get_value_map(const std::vector<VarVariant> & values)
+  {
+    ValueMap ys;
+    for (auto i = 0u; i < values.size(); ++i) {
+      const auto * expr_ptr = dynamic_cast<const ExprBase *>(var_ptrs[i]);
+      ys[expr_ptr]          = std::visit([](const auto & x) -> std::any { return x; }, values[i]);
+    }
+    return ys;
+  }
+
+  // get evaluator
+  std::function<VecXd(const std::vector<VarVariant>)> get_evaluator()
+  {
+    return [this](const std::vector<VarVariant> & values) -> VecXd {
+      ValueMap ys       = get_value_map(values);
+      const auto result = evaluate(*expr, ys);
+      return std::any_cast<VecXd>(result);
+    };
+  }
 };
 
-/// @brief Check that value of residual does not have nans
-TEST_P(ResidualTest, Value)
+////////////////////////////
+//        TESTS           //
+////////////////////////////
+
+TEST_P(ExprTest, Evaluator)
+{
+  const auto ys_vals = get_random_values();
+  auto ys            = get_value_map(ys_vals);
+  const auto val1    = std::any_cast<VecXd>(evaluate(*expr, ys));
+  const auto val2    = get_evaluator()(ys_vals);
+
+  ASSERT_TRUE(val1.isApprox(val2));
+}
+
+TEST_P(ExprTest, VerifyDerivative)
 {
   for (auto i = 0u; i < 5; ++i) {
-    randomize();
-    const auto rval = (*cal)(xs);
-    ASSERT_TRUE(!rval.hasNaN());
+    const auto ys_vals   = get_random_values();
+    auto ys              = get_value_map(ys_vals);
+    const auto evaluator = get_evaluator();
+
+    // analytical derivative
+    const auto [val_a, dx_dys_a] = evaluate_der(*expr, ys);
+
+    // numerical derivative
+    const auto [_, dx_dys_n_mat] = smooth::diff::dr<1, diff::Type::Numerical>(evaluator, wrt(ys_vals));
+    Der dx_dys_n{expr->dof()};
+    for (Eigen::Index dof_start = 0; const auto * ptr : var_ptrs) {
+      const auto dof_i  = ptr->dof();
+      dx_dys_n.wrt(ptr) = dx_dys_n_mat.middleCols(dof_start, dof_i);
+      dof_start += dof_i;
+    }
+
+    // compare
+    for (const auto * ptr : var_ptrs) {
+      const auto & dx_dy_n = dx_dys_n.at(ptr);
+      if (dx_dys_a.contains(ptr)) {
+        // expect equal
+        const auto & dx_dy_a = dx_dys_a.at(ptr);
+        ASSERT_TRUE(dx_dy_n.mat().isApprox(dx_dy_a.mat(), 1e-4));
+      } else {
+        // if not present expect zero
+        ASSERT_LE(dx_dy_n.mat().cwiseAbs().maxCoeff(), 1e-3);
+      }
+    }
   }
 }
 
-/// @brief Check that coefficient-wise loss is the same for no loss function
-TEST_P(ResidualTest, CoefWise)
+TEST_P(ExprTest, Graph)
 {
-  auto residual = std::get<0>(GetParam());
+  const auto graph = render_graph(std::ranges::single_view{expr});
+  ASSERT_GE(graph.size(), 0);
 
-  for (auto i = 0u; i < 5; ++i) {
-    randomize();
-    const auto lval1 = (*cal).loss(xs);
-    residual->set_loss_function(std::make_shared<SquareLoss>(1.), true);
-    const auto lval2 = (*cal).loss(xs);
-    residual->set_loss_function(nullptr);
-    ASSERT_DOUBLE_EQ(lval1, lval2);
-  }
+  // std::filesystem::path path{std::get<1>(GetParam()) + ".dot"};
+  // std::ofstream file(path);
+  // file << graph;
+  // file.close();
 }
 
-/// @brief Check derivative of residual by comparing with numerical derivative
-TEST_P(ResidualTest, Derivative)
-{
-  using namespace smooth;
+////////////////////////////
+//     TEST VALUES        //
+////////////////////////////
 
-  for (auto i = 0u; i < 5; ++i) {
-    randomize();
-    const auto J_ana       = cal->jacobian(xs);
-    const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(*cal, wrt(xs));
-    ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-4));
-  }
-}
+const auto get_test_values = []() -> std::vector<TestValueType> {
+  std::vector<TestValueType> test_values;
 
-TEST_P(ResidualTest, HuberLoss)
-{
-  using namespace smooth;
-  static constexpr double scaling = 1.5;
+  // VARIABLES
 
-  auto residual = std::get<0>(GetParam());
-  residual->set_loss_function(std::make_unique<HuberLoss>(scaling));
+  auto t_WS_var = Var<double>::Create();
+  t_WS_var->set_name("t_WS");
+  auto bias_var              = Var<Vec3d>::Create();
+  auto scaling_var           = Var<Vec3d>::Create();
+  auto cross_sensitivity_var = Var<Vec6d>::Create();
+  auto lm_W                  = Var<Vec3d>::Create();
+  lm_W->set_name("lm_W");
 
-  for (auto i = 0u; i < 5; ++i) {
-    randomize();
+  // TRAJECTORIES
 
-    const auto f_diff      = [&](const auto & var) { return cal->loss(var); };
-    const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(f_diff, wrt(xs));
+  auto t_traj = ConstantTraj<double>::CreateFromExpr(t_WS_var);
+  t_traj->set_name("t_traj");
+  auto x_traj = SplineTraj<SE3d, 3>::CreateFromInterval(0., 1., 0.2);
+  x_traj->set_name("x_traj");
+  for (auto i = 0u; const auto & knot : x_traj->knots()) { knot->set_name("x_traj_" + std::to_string(i++)); }
 
-    const Eigen::VectorXd rtilde(cal->operator()(xs));
-    const Eigen::MatrixXd Jtilde(cal->jacobian(xs));
+  auto bias_traj    = ConstantTraj<Vec3d>::CreateFromExpr(bias_var);
+  auto scaling_traj = ConstantTraj<Vec3d>::CreateFromExpr(scaling_var);
+  auto cs_traj      = ConstantTraj<Vec6d>::CreateFromExpr(cross_sensitivity_var);
 
-    // expect derivative of 0.5 rho(r'r)  to be rtilde' Jtilde
-    ASSERT_TRUE((rtilde.transpose() * Jtilde).isApprox(J_num, 1e-4));
-  }
+  // SENSORS
 
-  residual->set_loss_function(nullptr);
-}
+  auto lidar = std::make_shared<Lidar>("lidar", t_traj, x_traj);
 
-TEST_P(ResidualTest, HuberLossCoefWise)
-{
-  using namespace smooth;
-  static constexpr double scaling = 1.5;
+  auto accelerometer                = std::make_shared<Accelerometer>("accelerometer", t_traj, x_traj);
+  accelerometer->bias_              = bias_traj;
+  accelerometer->scaling_           = scaling_traj;
+  accelerometer->cross_sensitivity_ = cs_traj;
 
-  auto residual = std::get<0>(GetParam());
-  residual->set_loss_function(std::make_shared<HuberLoss>(scaling), true);
+  std::shared_ptr<Gyro> gyro = std::make_shared<Gyro>("gyro", t_traj, x_traj);
+  gyro->bias_                = bias_traj;
+  gyro->scaling_             = scaling_traj;
+  gyro->cross_sensitivity_   = cs_traj;
 
-  for (auto i = 0u; i < 5; ++i) {
-    randomize();
+  auto magnetometer          = std::make_shared<Magnetometer>("magnetormeter", t_traj, x_traj);
+  magnetometer->inclination_ = Var<double>::Create();
 
-    const auto f_diff      = [&](const auto & var) { return cal->loss(var); };
-    const auto [u_, J_num] = diff::dr<1, diff::Type::Numerical>(f_diff, wrt(xs));
-
-    const Eigen::VectorXd rtilde(cal->operator()(xs));
-    const Eigen::MatrixXd Jtilde(cal->jacobian(xs));
-
-    // expect derivative of 0.5 rho(r'r)  to be rtilde' Jtilde
-    ASSERT_TRUE((rtilde.transpose() * Jtilde).isApprox(J_num, 1e-4));
-  }
-
-  residual->set_loss_function(nullptr);
-}
-
-/// @brief Generate residuals for testing
-const auto test_values = []() -> std::vector<TestValueType> {
-  using namespace smooth;
-
-  std::srand(5);
-  std::default_random_engine rng(5);
-
-  std::vector<TestValueType> ret;
-
-  /// PRIOR RESIDUALS
-
-  auto var_rn  = std::make_shared<Var<VecXd>>(VecXd::Ones(7), VecXd{{1, 2, 3, 4, 5, 6, 7}});
-  auto var_se3 = std::make_shared<Var<SE3d>>(SE3d::Random(), VecXd{{1, 2, 3, 4, 5, 6}});
-
-  ret.push_back({std::make_shared<PriorResidual>(var_rn), "prior_rn"});
-  ret.push_back({std::make_shared<PriorResidual>(var_se3), "prior_se3"});
-
-  /// NDT RESIDUALS
-
-  auto lidar = std::make_shared<Lidar>();
-  std::vector<NdtResidual::StampedPoint> pcl_dynamic;
-  std::vector<Eigen::Vector3d> pcl_static;
-  for (auto i = 0u; i < 50; ++i) { pcl_dynamic.push_back({.t_S = 0.001 * i, .p_S = Eigen::Vector3d::Random()}); }
-  for (auto i = 0u; i < 50; ++i) { pcl_static.push_back(Eigen::Vector3d::Random()); }
-
-  ret.push_back({
-    std::make_shared<NdtResidual>(
-      lidar,
-      pcl_dynamic,
-      pcl_static,
-      NdtResidual::Settings{
-        .num_nns       = 10,
-        .pt_separation = 10,
-      }),
-    "ndt",
-  });
-
-  /// MEASUREMENT RESIDUALS
-
-  const Measurement::EvalData::Kinematics kin{
-    .t_S  = 0,
-    .P_WS = SE3d::Random(),
-    .v_S  = Tangent<SE3d>::Random(),
-    .a_S  = Tangent<SE3d>::Random(),
-  };
-
-  // sensors
-  auto acc = std::make_shared<Accelerometer>();
-  auto gyr = std::make_shared<Gyro>();
-  auto cam = std::make_shared<Camera>();
-  auto mag = std::make_shared<Magnetometer>();
-  gyr->set_P_BS(acc->P_BS());
-  gyr->set_t_BS(acc->t_BS());
-  gyr->set_intr(acc->intr());
-
-  // extra vars
-  auto lm = std::make_shared<Var<VecXd>>(VecXd{{1, 2, 3}}, VecXd::Ones(3));
-
-  // create and sample measurements
-  auto rate_res = std::make_shared<Rate>(gyr);
-  rate_res->sample_inplace(kin, VecXd::Ones(rate_res->n_y()), rng);
-  auto acc_res = std::make_shared<Acceleration>(acc);
-  acc_res->sample_inplace(kin, VecXd::Ones(acc_res->n_y()), rng);
-  auto mag_res = std::make_shared<MagneticField>(mag);
-  mag_res->sample_inplace(kin, VecXd::Ones(mag_res->n_y()), rng);
-  auto landmark_res = std::make_shared<LandMarkPixel>(cam, lm);
-  landmark_res->sample_inplace(kin, VecXd::Ones(landmark_res->n_y()), rng);
-
-  ret.push_back({rate_res, "rate"});
-  ret.push_back({acc_res, "acc"});
-  ret.push_back({mag_res, "mag"});
-  ret.push_back({landmark_res, "landmark"});
-
-  /// DYNAMICS RESIDUAL
+  auto camera            = std::make_shared<Camera>("camera", t_traj, x_traj);
+  camera->camera_matrix_ = ConstantExpr<Vec4d>::Create({500, 500, 320, 240});
+  camera->distortion_    = ConstantExpr<Vec5d>::Create({0., 0., 0., 0., 0.});
 
   const auto f = []<typename T>(const T, const SE3<T> & x, const Eigen::Vector<T, 6> & v, const Eigen::VectorX<T> & phi)
     -> Eigen::Vector<T, 6> { return x.log() + v.cwiseProduct(phi); };
-
   auto dyn = std::make_shared<smooth::calib::AutodiffDynamics<decltype(f)>>("ad_dyn", 6, f);
+  dyn->phi_->set_name("phi");
+  dyn->P_WS_ = x_traj;
 
-  ret.push_back({std::make_shared<DynamicsMeasurement>(dyn, 0), "dyn0"});
-  ret.push_back({std::make_shared<DynamicsMeasurement>(dyn, 1), "dyn1"});
+  // RESIDUALS
 
-  return ret;
+  // prior residual
+  std::shared_ptr<const Var<Vec2d>> var = Var<Vec2d>::Create(Vec2d::Random(), VecXd{{1, 0.5}});
+  test_values.push_back({std::make_shared<PriorResidual<Vec2d>>(var), "prior"});
+
+  // rate
+  auto rate_residual = std::make_shared<RateResidual>(gyro, 0.5, Vec3d{1, 2, 3});
+  test_values.push_back({rate_residual, "rate"});
+
+  // magnetic field
+  auto mag_residual = std::make_shared<MagneticFieldResidual>(magnetometer, 0.5, Vec3d{1., 2., 3.});
+  test_values.push_back({mag_residual, "magnetic_field"});
+
+  // accleration
+  auto acc_residual = std::make_shared<AccelerationResidual>(accelerometer, 0.5, Vec3d{1., 2., 3.});
+  test_values.push_back({acc_residual, "acceleration"});
+
+  // pixel landmark
+  auto px_residual = std::make_shared<LandmarkPixelResidual>(camera, lm_W, 0.5, Vec2d{100, 200});
+  test_values.push_back({px_residual, "landmark"});
+
+  // ndt residual
+  std::vector<NdtResidual::StampedPoint> pcl;
+  for (double t = 0.1; t < .99; t += 0.05) {
+    pcl.push_back(NdtResidual::StampedPoint{.t_S = t, .p_S = Vec3d::Random()});
+  }
+  auto ndt_residual = std::make_shared<NdtResidual>(lidar, pcl);
+  test_values.push_back({ndt_residual, "ndt"});
+
+  // dynamics
+  auto dynres = std::make_shared<DynamicsResidual>(dyn, 0.5);
+  test_values.push_back({dynres, "dynres"});
+
+  return test_values;
 };
 
-const auto test_names = [](const testing::TestParamInfo<ResidualTest::ParamType> & info) {
+const auto test_names = [](const testing::TestParamInfo<ExprTest::ParamType> & info) {
   return std::get<1>(info.param);
 };
 
-INSTANTIATE_TEST_SUITE_P(ResidualTestSuite, ResidualTest, testing::ValuesIn(test_values()), test_names);
+INSTANTIATE_TEST_SUITE_P(ExprTestSuite, ExprTest, testing::ValuesIn(get_test_values()), test_names);
 
 }  // namespace

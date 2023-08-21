@@ -2,11 +2,14 @@
 
 #include "smooth/calib/sensors/dynamics.hpp"
 
+#include "smooth/calib/expr/trajs/constant.hpp"
+
 namespace smooth::calib {
 
-Dynamics::Dynamics(std::string name, int n_intr) : Sensor(std::move(name), n_intr)
+Dynamics::Dynamics(std::string name, int n_phi) : Sensor(std::move(name), nullptr, nullptr)
 {
-  t_BS()->prior_std().setConstant(1, -1);
+  t_WS_ = ConstantTraj<double>::CreateFromVal(0.);
+  phi_  = Var<VecXd>::Create(VecXd::Zero(n_phi));
 }
 
 }  // namespace smooth::calib

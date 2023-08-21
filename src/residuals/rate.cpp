@@ -46,10 +46,10 @@ Eigen::Index RateResidual::dof() const { return 3; }
 void RateResidual::eval_impl(
   Eigen::VectorXd & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const
 {
-  const auto v_S = std::any_cast<Vec6d>(ys.at(m_v_S.get()));
-  const auto b   = std::any_cast<Vec3d>(ys.at(m_bias.get()));
-  const auto s   = std::any_cast<Vec3d>(ys.at(m_scaling.get()));
-  const auto cs  = std::any_cast<Vec6d>(ys.at(m_cross_sensitivity.get()));
+  const auto & v_S = std::any_cast<Vec6d>(ys.at(m_v_S.get()));
+  const auto & b   = std::any_cast<Vec3d>(ys.at(m_bias.get()));
+  const auto & s   = std::any_cast<Vec3d>(ys.at(m_scaling.get()));
+  const auto & cs  = std::any_cast<Vec6d>(ys.at(m_cross_sensitivity.get()));
 
   if (!dx_das.has_value()) {
     x = m_sqrt_inf * (gyro_h(v_S, b, s, cs) - m_y);

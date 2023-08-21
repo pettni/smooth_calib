@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "../../sensors/magnetometer.hpp"
-#include "measurement.hpp"
+#include "../sensors/magnetometer.hpp"
+#include "residual.hpp"
 
 namespace smooth::calib {
 
@@ -20,17 +20,17 @@ namespace smooth::calib {
  *  - -pi/2 at the magnetic north pole (pointing down)
  *  - pi/2 at the magnetic south pole (pointing up)
  */
-class MagneticField : public Measurement
+class MagneticFieldResidual : public Residual
 {
 public:
-  struct Config : public Measurement::Config
+  struct Config
   {
-    /// @brief Residual standard deviation
-    Eigen::Vector3d stdev{};
-
-    virtual std::vector<std::shared_ptr<Residual>>
-    create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const override;
+    BOOST_HANA_DEFINE_STRUCT(
+      Config,
+      /// @brief Name of sensor
+      (std::string, magnetometer));
   };
+
   /**
    * @brief Constructor.
    *
@@ -39,15 +39,27 @@ public:
    * @param y measurement result (pixel location of landmark).
    * @param sqrt_inf square root information of measurement.
    */
-  MagneticField(
-    std::shared_ptr<const Magnetometer> sensor,
+  MagneticFieldResidual(
+    const std::shared_ptr<const Magnetometer> & sensor,
     double t_S             = 0,
     const Vec3d & y        = Vec3d::Zero(),
     const Mat3d & sqrt_inf = Mat3d::Identity());
 
-  Eigen::VectorXd h(const EvalData & data) const override;
-  std::optional<Eigen::MatrixXd> dh_dPS(const EvalData & data) const override;
-  std::optional<Eigen::MatrixXd> dh_dintr(const EvalData & data) const override;
+  Eigen::Index dof() const override;
+
+protected:
+  void eval_impl(Eigen::VectorXd & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das)
+    const override;
+
+private:
+  /// @brief Measurement result
+  Eigen::Vector3d m_y{};
+  /// @brief Measurement square root information.
+  Eigen::Matrix3d m_sqrt_inf{Eigen::Matrix3d::Identity()};
+  /// @brief Sensor pose in body frame.
+  std::shared_ptr<const Expr<SE3d>> m_P_WS;
+  /// @brief Sensor
+  std::shared_ptr<const Magnetometer> m_sensor;
 };
 
 }  // namespace smooth::calib
