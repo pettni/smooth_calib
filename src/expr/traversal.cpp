@@ -43,7 +43,7 @@ std::pair<ValueMap, DerivativeMap> initialize_variables(std::set<const VarBase *
   DerivativeMap dys_das;
   for (const auto * varptr : vars) {
     auto exprptr = dynamic_cast<const ExprBase *>(varptr);
-    ys[exprptr]  = varptr->prior_val_any();
+    ys.insert({exprptr, varptr->prior_val_any_manifold()});
     dys_das.of(exprptr).wrt(varptr).set_identity();
   }
   return {std::move(ys), std::move(dys_das)};
@@ -97,7 +97,7 @@ void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, std::spa
   }
 }
 
-std::any evaluate(const ExprBase & expr, MaybeRef<ValueMap> ys)
+AnyManifold evaluate(const ExprBase & expr, MaybeRef<ValueMap> ys)
 {
   if (ys.has_value()) {
     recursive_evaluate(ys.value().get(), std::nullopt, std::views::single(&expr));
@@ -110,7 +110,7 @@ std::any evaluate(const ExprBase & expr, MaybeRef<ValueMap> ys)
   }
 }
 
-std::pair<std::any, Der> evaluate_der(const ExprBase & expr, MaybeRef<ValueMap> ys)
+std::pair<AnyManifold, Der> evaluate_der(const ExprBase & expr, MaybeRef<ValueMap> ys)
 {
   auto vars = collect_variables(std::views::single(&expr));
   if (ys.has_value()) {

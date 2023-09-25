@@ -51,9 +51,9 @@ void Expr<X>::update(ValueMap & ys, MaybeRef<DerivativeMap> dys_das) const
   if (dys_das.has_value() && !dys_das->get().contains(ptr)) { dys_das->get().insert({ptr, Der{dof()}}); }
 
   if (!dys_das.has_value()) {
-    eval_impl(std::any_cast<X &>(ys.at(ptr)), std::nullopt, ys, std::nullopt);
+    eval_impl(ys.at(ptr).get<X>(), std::nullopt, ys, std::nullopt);
   } else {
-    eval_impl(std::any_cast<X &>(ys.at(ptr)), dys_das->get().at(ptr), ys, dys_das);
+    eval_impl(ys.at(ptr).get<X>(), dys_das->get().at(ptr), ys, dys_das);
   }
 }
 

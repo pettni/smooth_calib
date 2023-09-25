@@ -44,7 +44,7 @@ public:
         reinterpret_cast<std::intptr_t>(m_texpr.get())));
     }
 
-    const auto t          = std::any_cast<double>(ys.at(m_texpr.get()));
+    const auto t          = ys.at(m_texpr.get()).get<double>();
     const auto [istar, u] = m_spline->get_istar_u(t);
     m_deps[0]             = m_texpr.get();
     for (auto i = 0u; i < K + 1; ++i) { m_deps[i + 1] = m_spline->m_knots[istar + i].get(); }
@@ -65,7 +65,7 @@ protected:
         reinterpret_cast<std::intptr_t>(m_texpr.get())));
     }
 
-    const auto t          = std::any_cast<double>(ys.at(m_texpr.get()));
+    const auto t          = ys.at(m_texpr.get()).get<double>();
     const auto dt         = m_spline->m_dt;
     const auto [istar, u] = m_spline->get_istar_u(t);
 
@@ -83,7 +83,7 @@ protected:
     }
 
     auto ys_range = m_deps | std::views::drop(1) | std::views::transform([&ys](const ExprBase * ptr) -> const X & {
-                      return std::any_cast<const X &>(ys.at(ptr));
+                      return ys.at(ptr).get<X>();
                     });
 
     const auto x = cspline_eval_gs<K>(ys_range, Bt<K>, u, vopt, aopt, jopt);

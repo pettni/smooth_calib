@@ -32,8 +32,7 @@ void FunctionalExpr<X, ArgTuple>::eval_impl(
   X & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const
 {
   const auto ys_vals = [&]<std::size_t... Is>(std::index_sequence<Is...>) {
-    return std::forward_as_tuple(
-      std::any_cast<const std::tuple_element_t<Is, ArgTuple> &>(ys.at(this->static_deps()[Is]))...);
+    return std::forward_as_tuple(ys.at(this->static_deps()[Is]).template get<std::tuple_element_t<Is, ArgTuple>>()...);
   }(std::make_index_sequence<NArgs>());
 
   if (!dx_das.has_value() || !dys_das.has_value()) {

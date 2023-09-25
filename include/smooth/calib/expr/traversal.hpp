@@ -45,7 +45,7 @@ void recursive_evaluate(ValueMap & ys, MaybeRef<DerivativeMap> dys_das, std::spa
  *
  * @return expression value
  */
-std::any evaluate(const ExprBase & expr, MaybeRef<ValueMap> ys = std::nullopt);
+AnyManifold evaluate(const ExprBase & expr, MaybeRef<ValueMap> ys = std::nullopt);
 
 /**
  * @brief Evaluate expression (typed).
@@ -63,7 +63,7 @@ X evaluate(const Expr<X> & expr, MaybeRef<ValueMap> ys = std::nullopt);
  *
  * @return {x, dx_das} expression value and derivatives of expression w.r.t. variables
  */
-std::pair<std::any, Der> evaluate_der(const ExprBase & expr, MaybeRef<ValueMap> ys = std::nullopt);
+std::pair<AnyManifold, Der> evaluate_der(const ExprBase & expr, MaybeRef<ValueMap> ys = std::nullopt);
 
 /**
  * @brief Evaluate expression and its derivatives (types).

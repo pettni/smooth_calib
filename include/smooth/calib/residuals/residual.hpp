@@ -88,7 +88,7 @@ public:
    * The loss-compensated jacobian blocks are
    * J_comp(x) = sqrt(drho) ( I - alpha * rr' / ||r||^2 ) J.
    */
-  // void update_with_loss(ValueMap & ys, MaybeRef<DerivativeMap> dys_das = {}) const;
+  void update_with_loss(ValueMap & ys, MaybeRef<DerivativeMap> dys_das = {}) const;
 
   /**
    * @brief Return geometry.

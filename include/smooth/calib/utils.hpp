@@ -15,4 +15,9 @@ std::vector<Value> map_values(const std::unordered_map<Key, Value> & map)
   return std::vector<Value>{std::ranges::begin(r), std::ranges::end(r)};
 }
 
+auto to_vector(std::ranges::range auto && r) -> std::vector<std::ranges::range_value_t<std::decay_t<decltype(r)>>>
+{
+  return std::vector(std::ranges::begin(r), std::ranges::end(r));
+}
+
 }  // namespace smooth::calib

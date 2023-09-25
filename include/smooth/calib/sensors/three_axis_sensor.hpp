@@ -59,14 +59,14 @@ public:
 
 public:
   /// @brief Bias trajectory.
-  std::shared_ptr<Traj<Vec3d>> bias_;
+  std::shared_ptr<Traj<Vec3d>> bias_{};
   /// @brief Scaling trajectory.
   ///
   /// @note Scaling is additative to [1; 1; 1]. That is, for unit scaling
   /// scaling_ should be equal to zero.
-  std::shared_ptr<Traj<Vec3d>> scaling_;
+  std::shared_ptr<Traj<Vec3d>> scaling_{};
   /// @brief Cross sensitivity trajectory.
-  std::shared_ptr<Traj<Vec6d>> cross_sensitivity_;
+  std::shared_ptr<Traj<Vec6d>> cross_sensitivity_{};
 };
 
 }  // namespace smooth::calib

@@ -37,8 +37,8 @@ void MagneticFieldResidual::eval_impl(
   const auto * P_WS_ptr = m_P_WS.get();
   const auto * incl_ptr = m_sensor->inclination_.get();
 
-  const auto & P_WS = std::any_cast<SE3d>(ys.at(P_WS_ptr));
-  const auto & incl = std::any_cast<double>(ys.at(incl_ptr));
+  const auto & P_WS = ys.at(P_WS_ptr).get<SE3d>();
+  const auto & incl = ys.at(incl_ptr).get<double>();
 
   if (!dx_das.has_value()) {
     x = m_sqrt_inf * (magnetometer_h(P_WS, incl) - m_y);

@@ -52,11 +52,11 @@ Eigen::Index AccelerationResidual::dof() const { return 3; }
 void AccelerationResidual::eval_impl(
   Eigen::VectorXd & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const
 {
-  const auto & P_WS = std::any_cast<SE3d>(ys.at(m_P_WS.get()));
-  const auto & a_S  = std::any_cast<Vec6d>(ys.at(m_a_S.get()));
-  const auto & b    = std::any_cast<Vec3d>(ys.at(m_bias.get()));
-  const auto & s    = std::any_cast<Vec3d>(ys.at(m_scaling.get()));
-  const auto & cs   = std::any_cast<Vec6d>(ys.at(m_cross_sensitivity.get()));
+  const auto & P_WS = ys.at(m_P_WS.get()).get<SE3d>();
+  const auto & a_S  = ys.at(m_a_S.get()).get<Vec6d>();
+  const auto & b    = ys.at(m_bias.get()).get<Vec3d>();
+  const auto & s    = ys.at(m_scaling.get()).get<Vec3d>();
+  const auto & cs   = ys.at(m_cross_sensitivity.get()).get<Vec6d>();
 
   if (!dx_das.has_value()) {
     x = m_sqrt_inf * (accel_h(P_WS, a_S, b, s, cs, m_g) - m_y);

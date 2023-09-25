@@ -64,8 +64,8 @@ protected:
   {
     return [this, expr = expr](double t_var, const std::vector<SO3d> & xs_var) -> X {
       ValueMap ys;
-      ys[t_expr.get()] = t_var;
-      for (auto i = 0u; i < 8; ++i) { ys[knot_vars[i].get()] = xs_var[i]; }
+      ys.insert({t_expr.get(), t_var});
+      for (auto i = 0u; i < 8; ++i) { ys.insert({knot_vars[i].get(), xs_var[i]}); }
       return evaluate(*expr, ys);
     };
   }

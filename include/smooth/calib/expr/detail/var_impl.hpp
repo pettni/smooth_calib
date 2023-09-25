@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "../../manifolds/submanifold.hpp"
 #include "../var.hpp"
 
 namespace smooth::calib {
@@ -59,10 +60,17 @@ const Eigen::VectorXd & Var<X>::prior_std() const
 {
   return m_prior_std;
 }
+
 template<LieGroup X>
 Eigen::VectorXd & Var<X>::prior_std()
 {
   return m_prior_std;
+}
+
+template<LieGroup X>
+AnyManifold Var<X>::prior_val_any_manifold() const
+{
+  return AnyManifold(m_prior_val);
 }
 
 template<LieGroup X>

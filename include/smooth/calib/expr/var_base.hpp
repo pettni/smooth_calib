@@ -6,6 +6,8 @@
 
 #include <smooth/concepts/lie_group.hpp>
 
+#include "../manifolds/any.hpp"
+
 namespace smooth::calib {
 
 class VarBase
@@ -37,6 +39,11 @@ public:
    * @brief Get variable prior value as std::any.
    */
   virtual std::any prior_val_any() const = 0;
+
+  /**
+   * @brief Get variable prior as AnyManifold.
+   */
+  virtual AnyManifold prior_val_any_manifold() const = 0;
 
   /**
    * @brief Get variable prior standard deviation.

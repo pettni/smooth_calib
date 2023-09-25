@@ -49,8 +49,8 @@ TEST(Expr, FuncExpr)
 
   static_assert(std::is_same_v<decltype((*x_expr)(vals)), double>);
 
-  vals[y1_expr.get()] = Y1{1, 2};
-  vals[y2_expr.get()] = Y2{3, 4, 5};
+  vals.insert({y1_expr.get(), Y1{1, 2}});
+  vals.insert({y2_expr.get(), Y2{3, 4, 5}});
 
   const auto [x0, dx0] = (*x_expr)(vals, ders);
   ASSERT_DOUBLE_EQ(x0, 15);
@@ -114,7 +114,7 @@ TEST_F(ExprTreeTest, RecursiveEval)
   ValueMap ys;
   evaluate(*expr, ys);
   ASSERT_TRUE(ys.contains(expr.get()));
-  ASSERT_DOUBLE_EQ(std::any_cast<double>(ys[expr.get()]), 4.);
+  ASSERT_DOUBLE_EQ(ys[expr.get()].get<double>(), 4.);
 }
 
 TEST_F(ExprTreeTest, Graph)

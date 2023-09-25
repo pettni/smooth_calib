@@ -12,6 +12,15 @@ Currently supported sensors/residuals include:
  * Pinhole camera (projected landmarks)
  * Pointclouds
 
+VAR CHANGE REMAINING TASKS
+==========
+
+ - [ ] Re-write calibrator (need interface for solver, e.g. op() and jac())
+   - What to do about constant/partially constant variables?
+      - [x] Implement a subspace manifold
+ - [ ] Loss functions in residual
+ - [ ] Add back all config stuff
+
 ROADMAP
 =======
 
@@ -66,6 +75,11 @@ ROADMAP
   - [x] Differentiate 'at' member like autodiff...
   - [ ] Move new simpler optimization algo (with concept strategies) to smooth
   - [ ] Move filter to smooth
+  - [ ] Break up manifold concept into multiple:
+    - Basic (just irplus)
+    - Default-constructible
+    - Castable
+ - [ ] Manifold concept should have irplus (in-place rplus)
   - Things that don't make sense to have as header only:
     - Dubins
     - Parts of spline fitting

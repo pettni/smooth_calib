@@ -33,7 +33,7 @@ void PriorResidual<X>::eval_impl(
   Eigen::VectorXd & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const
 {
   const auto * val_ptr = m_expr.get();
-  const auto val       = std::any_cast<X>(ys.at(val_ptr));
+  const auto val       = ys.at(val_ptr).get<X>();
   const Tangent<X> e   = smooth::rminus<X>(val, m_prior);
 
   // value

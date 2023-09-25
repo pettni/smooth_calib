@@ -22,10 +22,10 @@ Eigen::Index DynamicsResidual::dof() const { return 6; }
 void DynamicsResidual::eval_impl(
   Eigen::VectorXd & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const
 {
-  const auto & P_WS = std::any_cast<SE3d>(ys.at(m_P_WS.get()));
-  const auto & v_S  = std::any_cast<Vec6d>(ys.at(m_v_S.get()));
-  const auto & a_S  = std::any_cast<Vec6d>(ys.at(m_a_S.get()));
-  const auto & phi  = std::any_cast<VecXd>(ys.at(m_sensor->phi_.get()));
+  const auto & P_WS = ys.at(m_P_WS.get()).get<SE3d>();
+  const auto & v_S  = ys.at(m_v_S.get()).get<Vec6d>();
+  const auto & a_S  = ys.at(m_a_S.get()).get<Vec6d>();
+  const auto & phi  = ys.at(m_sensor->phi_.get()).get<VecXd>();
 
   x = m_sqrt_inf * (a_S - m_sensor->f(m_t_S, P_WS, v_S, phi));
   if (dx_das.has_value()) {

@@ -40,11 +40,6 @@ using Mat6xd = Eigen::Matrix<double, 6, -1>;
 /// @brief SE_3(3)
 using SE_3_3d = SE_K_3<double, 3>;
 
-/// @brief Allowed variables
-using VarVariant = std::variant<double, VecXd, Vec2d, Vec3d, SE3d, SE_3_3d>;
-/// @brief Allowed reduced variables
-using RedVarVariant = std::variant<VecXd, SO3d, SE3d, SE_3_3d>;
-
 template<typename T>
 struct is_rn
 {

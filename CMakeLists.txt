@@ -57,6 +57,7 @@ add_library(calib SHARED
   src/losses/tukey.cpp
   src/math/savitzky_golay.cpp
   src/math/utils.cpp
+  src/problem.cpp
   src/residuals/acceleration.cpp
   src/residuals/dynamics.cpp
   src/residuals/landmark_pixel.cpp

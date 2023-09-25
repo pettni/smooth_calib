@@ -10,6 +10,7 @@
 #include <smooth/concepts/lie_group.hpp>
 #include <smooth/detail/utils.hpp>
 
+#include "../manifolds/any.hpp"
 #include "expr_derivative.hpp"
 
 namespace smooth::calib {
@@ -19,7 +20,7 @@ class ExprBase;
 class VarBase;
 
 /// @brief Values of multiple expressions.
-using ValueMap = std::unordered_map<const ExprBase *, std::any>;
+using ValueMap = std::unordered_map<const ExprBase *, AnyManifold>;
 /// @brief Derivatives of a single expression w.r.t. variables.
 using Der = ExprDerivative;
 /// @brief Derivatives of multiple expressions w.r.t. variables.

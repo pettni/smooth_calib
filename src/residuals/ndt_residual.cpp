@@ -104,7 +104,7 @@ void NdtResidual::update_geometry(const ValueMap & ys) const
   }
   for (auto i = 0u; i < m_pcl_dynamic.size(); ++i) {
     const auto & expr      = m_P_WSs.at(m_pcl_dynamic[i].t_S);
-    const SE3d & P_WS      = std::any_cast<SE3d>(ys.at(expr.get()));
+    const SE3d & P_WS      = ys.at(expr.get()).get<SE3d>();
     pointcloud->points_[i] = P_WS * m_pcl_dynamic[i].p_S;
   }
 }
@@ -126,7 +126,7 @@ void NdtResidual::eval_impl(
   std::vector<Eigen::Vector3d> pcl_W_dyn(m_pcl_dynamic.size());
   for (auto i = 0u; i < m_pcl_dynamic.size(); ++i) {
     const double t_S  = m_pcl_dynamic[i].t_S;
-    const auto & P_WS = std::any_cast<SE3d>(ys.at(m_P_WSs.at(t_S).get()));
+    const auto & P_WS = ys.at(m_P_WSs.at(t_S).get()).get<SE3d>();
     pcl_W_dyn[i]      = P_WS * m_pcl_dynamic[i].p_S;
   }
 
@@ -193,7 +193,7 @@ void NdtResidual::eval_impl(
           const auto & t_S  = m_pcl_dynamic[idx_dyn[j]].t_S;
           const auto & p_S  = m_pcl_dynamic[idx_dyn[j]].p_S;
           const auto & expr = m_P_WSs.at(t_S);
-          const auto & P_WS = std::any_cast<SE3d>(ys.at(expr.get()));
+          const auto & P_WS = ys.at(expr.get()).get<SE3d>();
 
           const auto & dlam_sm_dp                 = dlam_sm_dps_dyn[j];
           const auto & dlam_lg_dp                 = dlam_lg_dps_dyn[j];

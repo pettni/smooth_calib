@@ -53,6 +53,7 @@ public:
   /// VarBase overrides
   std::any prior_val_any() const override;
   const Eigen::VectorXd & prior_std() const override;
+  AnyManifold prior_val_any_manifold() const override;
   Eigen::VectorXd & prior_std() override;
 
 private:

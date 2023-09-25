@@ -84,7 +84,7 @@ protected:
     ValueMap ys;
     for (auto i = 0u; i < values.size(); ++i) {
       const auto * expr_ptr = dynamic_cast<const ExprBase *>(var_ptrs[i]);
-      ys[expr_ptr]          = std::visit([](const auto & x) -> std::any { return x; }, values[i]);
+      ys.insert({expr_ptr, std::visit([](const auto & x) -> AnyManifold { return x; }, values[i])});
     }
     return ys;
   }
@@ -95,7 +95,7 @@ protected:
     return [this](const std::vector<VarVariant> & values) -> VecXd {
       ValueMap ys       = get_value_map(values);
       const auto result = evaluate(*expr, ys);
-      return std::any_cast<VecXd>(result);
+      return result.get<VecXd>();
     };
   }
 };
@@ -108,7 +108,7 @@ TEST_P(ExprTest, Evaluator)
 {
   const auto ys_vals = get_random_values();
   auto ys            = get_value_map(ys_vals);
-  const auto val1    = std::any_cast<VecXd>(evaluate(*expr, ys));
+  const auto val1    = evaluate(*expr, ys).get<VecXd>();
   const auto val2    = get_evaluator()(ys_vals);
 
   ASSERT_TRUE(val1.isApprox(val2));
@@ -197,10 +197,10 @@ const auto get_test_values = []() -> std::vector<TestValueType> {
   accelerometer->scaling_           = scaling_traj;
   accelerometer->cross_sensitivity_ = cs_traj;
 
-  std::shared_ptr<Gyro> gyro = std::make_shared<Gyro>("gyro", t_traj, x_traj);
-  gyro->bias_                = bias_traj;
-  gyro->scaling_             = scaling_traj;
-  gyro->cross_sensitivity_   = cs_traj;
+  auto gyro                = std::make_shared<Gyro>("gyro", t_traj, x_traj);
+  gyro->bias_              = bias_traj;
+  gyro->scaling_           = scaling_traj;
+  gyro->cross_sensitivity_ = cs_traj;
 
   auto magnetometer          = std::make_shared<Magnetometer>("magnetormeter", t_traj, x_traj);
   magnetometer->inclination_ = Var<double>::Create();
@@ -229,7 +229,7 @@ const auto get_test_values = []() -> std::vector<TestValueType> {
   auto mag_residual = std::make_shared<MagneticFieldResidual>(magnetometer, 0.5, Vec3d{1., 2., 3.});
   test_values.push_back({mag_residual, "magnetic_field"});
 
-  // accleration
+  // acceleration
   auto acc_residual = std::make_shared<AccelerationResidual>(accelerometer, 0.5, Vec3d{1., 2., 3.});
   test_values.push_back({acc_residual, "acceleration"});
 

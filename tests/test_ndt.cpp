@@ -72,7 +72,9 @@ TEST(Ndt, Cube)
 
   ValueMap ys;
   // set trajectory to exact trajectory
-  for (auto i = 0u; i < spline_exact.ctrl_pts().size(); ++i) { ys[spline_expr[i].get()] = spline_exact.ctrl_pts()[i]; }
+  for (auto i = 0u; i < spline_exact.ctrl_pts().size(); ++i) {
+    ys.insert({spline_expr[i].get(), spline_exact.ctrl_pts()[i]});
+  }
   const auto ideal_val = evaluate(*ndt_residual, ys);
 
   // visualize

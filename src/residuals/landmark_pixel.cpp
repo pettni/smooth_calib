@@ -60,10 +60,10 @@ void LandmarkPixelResidual::eval_impl(
   const auto * cm_ptr   = m_sensor->camera_matrix_.get();
   const auto * dist_ptr = m_sensor->distortion_.get();
 
-  const auto & P_WS = std::any_cast<SE3d>(ys.at(P_WS_ptr));
-  const auto & lm_W = std::any_cast<Vec3d>(ys.at(lm_W_ptr));
-  const auto & cm   = std::any_cast<Vec4d>(ys.at(cm_ptr));
-  const auto & dist = std::any_cast<Vec5d>(ys.at(dist_ptr));
+  const auto & P_WS = ys.at(P_WS_ptr).get<SE3d>();
+  const auto & lm_W = ys.at(lm_W_ptr).get<Vec3d>();
+  const auto & cm   = ys.at(cm_ptr).get<Vec4d>();
+  const auto & dist = ys.at(dist_ptr).get<Vec5d>();
 
   if (!dx_das.has_value()) {
     x = m_sqrt_inf * (camera_h(P_WS, lm_W, cm, dist) - m_y);
