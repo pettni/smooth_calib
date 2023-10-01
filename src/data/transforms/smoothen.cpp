@@ -2,6 +2,12 @@
 
 #include "smooth/calib/data/transforms/smoothen.hpp"
 
+#include <boost/hana/adapt_struct.hpp>
+#include <ezconfig/yaml.hpp>
+#include <ezconfig/yaml_types/enum.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
+#include <ezconfig/yaml_types/stl.hpp>
+
 #include "smooth/calib/math/savitzky_golay.hpp"
 
 /// @brief Helper type for std::visit
@@ -65,3 +71,7 @@ Dataset Smoothen::apply(const Dataset & dataset) const
 }
 
 }  // namespace smooth::calib
+
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::Smoothen::Config, k, n);
+
+EZ_YAML_REGISTER(smooth::calib::Transform, "!smoothen", smooth::calib::Smoothen, smooth::calib::Smoothen::Config);

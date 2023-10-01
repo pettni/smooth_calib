@@ -14,6 +14,22 @@ class Var final : public Expr<X>, public VarBase
 {
 public:
   /**
+   * @brief Configuration type.
+   */
+  struct Config
+  {
+    /// @brief prior value
+    X prior_val;
+    /// @brief std value
+    Tangent<X> prior_std;
+  };
+
+  /**
+   * @brief Create a variable from config.
+   */
+  Var(const Config & cfg);
+
+  /**
    * @brief Create a variable.
    *
    * @param prior_val variable prior value.

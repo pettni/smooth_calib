@@ -1,4 +1,4 @@
-// Copyright (C) 2022 Petter Nilsson. MIT License.
+// Copyright (C) 2023 Petter Nilsson. MIT License.
 
 #pragma once
 
@@ -16,6 +16,17 @@ template<LieGroup X>
 class PriorResidual : public Residual
 {
 public:
+  struct Config
+  {
+    BOOST_HANA_DEFINE_STRUCT(
+      Config,
+      /// @brief Name of expression or variable.
+      (std::string, expr),
+      /// @brief Prior value.
+      (std::optional<X>, prior),
+      /// @biref Prior standard deviation.
+      (std::optional<Tangent<X>>, std));
+  };
   /**
    * @brief Create a prior residual \f$ r(e) = sqrt_inf * (e - prior) \f$ for an expression.
    *
@@ -26,6 +37,13 @@ public:
    * @param sqrt_inf square root information.
    */
   PriorResidual(std::shared_ptr<const Expr<X>> expr, const X & prior, const Eigen::MatrixXd & sqrt_inf);
+
+  /**
+   * @brief Create residuals from config.
+   *
+   * @note Only works for variables.
+   */
+  static std::vector<std::unique_ptr<Residual>> Create(const Config & config, const Residual::FactoryArg & args);
 
   /**
    * @brief Create a prior residual \f r(e) = sqrt_inf * (e - prior) \f for a variable.

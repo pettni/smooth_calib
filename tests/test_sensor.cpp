@@ -26,13 +26,19 @@ base:
 
   auto yaml = YAML::Load(yaml_data);
 
-  Sensor::FactoryArg args{};
-  args.trajs["lidar_pose"] = ConstantTraj<SE3d>::CreateFromExpr(ConstantExpr<SE3d>::Create(smooth::SE3d::Identity()));
+  std::unordered_map<std::string, std::shared_ptr<ExprBase>> exprs;
+  std::unordered_map<std::string, std::shared_ptr<TrajBase>> trajs;
+  Sensor::FactoryArg args{
+    .exprs = exprs,
+    .trajs = trajs,
+  };
+
+  trajs["lidar_pose"] = ConstantTraj<SE3d>::CreateFromExpr(ConstantExpr<SE3d>::Create(smooth::SE3d::Identity()));
 
   auto sensor = Sensor::Create(yaml, args);
   ASSERT_NE(sensor.get(), nullptr);
   ASSERT_EQ(sensor->name_, "MyLidar");
-  ASSERT_EQ(sensor->P_WS_.get(), args.trajs["lidar_pose"].get());
+  ASSERT_EQ(sensor->P_WS_.get(), trajs["lidar_pose"].get());
 
   const auto desc = sensor->description();
   ASSERT_GE(desc.size(), 10);
@@ -53,13 +59,19 @@ cross_sensitivity:
 
   auto yaml = YAML::Load(yaml_data);
 
-  Sensor::FactoryArg args{};
-  args.trajs["pose"] = ConstantTraj<SE3d>::CreateFromExpr(ConstantExpr<SE3d>::Create(smooth::SE3d::Identity()));
+  std::unordered_map<std::string, std::shared_ptr<ExprBase>> exprs;
+  std::unordered_map<std::string, std::shared_ptr<TrajBase>> trajs;
+  Sensor::FactoryArg args{
+    .exprs = exprs,
+    .trajs = trajs,
+  };
+
+  trajs["pose"] = ConstantTraj<SE3d>::CreateFromExpr(ConstantExpr<SE3d>::Create(smooth::SE3d::Identity()));
 
   auto sensor = Sensor::Create(yaml, args);
   ASSERT_NE(sensor.get(), nullptr);
   ASSERT_EQ(sensor->name_, "MyGyro");
-  ASSERT_EQ(sensor->P_WS_.get(), args.trajs["pose"].get());
+  ASSERT_EQ(sensor->P_WS_.get(), trajs["pose"].get());
   ASSERT_EQ(sensor->t_WS_->name(), "global_identity_t");
 
   auto gyro = std::dynamic_pointer_cast<Gyro>(sensor);

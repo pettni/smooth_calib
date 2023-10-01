@@ -4,13 +4,14 @@
 
 #include <ranges>
 
+#include <boost/hana/adapt_struct.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
 #include <fmt/format.h>
 #include <open3d/geometry/KDTreeFlann.h>
 #include <open3d/geometry/PointCloud.h>
 #include <smooth/detail/utils.hpp>
 #include <spdlog/spdlog.h>
 
-#include "../common.hpp"
 #include "smooth/calib/expr/trajs/constant.hpp"
 #include "smooth/calib/math/statistics.hpp"
 #include "smooth/calib/math/utils.hpp"
@@ -87,6 +88,29 @@ NdtResidual::NdtResidual(
   std::shared_ptr<const Lidar> sensor, const std::vector<StampedPoint> & pcl_dynamic, const Settings & settings)
     : NdtResidual(sensor, pcl_dynamic, {}, settings)
 {}
+
+std::vector<std::unique_ptr<Residual>>
+NdtResidual::Create(const NdtResidual::Config & config, const Residual::FactoryArg & args)
+{
+  const auto & dataset_var = args.data.at(config.dataset);
+  const auto & sensor_ptr  = args.sensors.at(config.lidar);
+
+  const auto typed_dataset    = std::get<TypedTimeSeries<Vec3d>>(dataset_var);
+  const auto typed_sensor_ptr = std::dynamic_pointer_cast<const Lidar>(sensor_ptr);
+
+  std::vector<StampedPoint> pcl;
+  for (const auto & sample : typed_dataset) {
+    const auto t_rel = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - args.t_ref).count();
+    pcl.push_back(StampedPoint{
+      .t_S = t_rel,
+      .p_S = sample.y,
+    });
+  }
+
+  std::vector<std::unique_ptr<Residual>> ret(1);
+  ret[0] = std::make_unique<NdtResidual>(typed_sensor_ptr, pcl, config.settings);
+  return ret;
+}
 
 Eigen::Index NdtResidual::dof() const
 {
@@ -212,3 +236,7 @@ void NdtResidual::eval_impl(
 }
 
 }  // namespace smooth::calib
+
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::NdtResidual::Settings, num_nns, pt_separation, use_second_eigenvalue, bipartite);
+
+CALIB_RESIDUAL_REGISTER("!ndt", smooth::calib::NdtResidual);

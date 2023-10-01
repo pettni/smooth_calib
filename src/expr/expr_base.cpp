@@ -4,6 +4,7 @@
 
 #include <ranges>
 
+#include <ezconfig/yaml.hpp>
 #include <fmt/format.h>
 
 namespace smooth::calib {
@@ -36,3 +37,5 @@ void ExprBase::register_static_dep(const ExprBase * ptr) { m_static_deps.push_ba
 void ExprBase::register_static_dep(const std::shared_ptr<const ExprBase> & ptr) { m_static_deps.push_back(ptr.get()); }
 
 }  // namespace smooth::calib
+
+EZ_YAML_DEFINE(smooth::calib::ExprBase);

@@ -7,7 +7,6 @@
 
 #include "residuals/residual.hpp"
 #include "sensors/sensor.hpp"
-#include "variable_manager.hpp"
 
 namespace open3d::geometry {
 class Geometry;  // forward-declaration
@@ -70,12 +69,12 @@ public:
   /**
    * @brief Update visualization.
    *
-   * @param vm variable manager.
+   * @param ys expression values.
    * @return true if visualization window is closed.
    *
    * @note blocks until keypress if Config::wait_for_keypress = true.
    */
-  bool update(const VariableManager & vm);
+  bool update(const ValueMap & ys);
 
 private:
   /**

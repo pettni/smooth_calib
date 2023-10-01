@@ -50,6 +50,26 @@ LandmarkPixelResidual::LandmarkPixelResidual(
   register_static_dep(m_sensor->distortion_.get());
 }
 
+std::vector<std::unique_ptr<Residual>>
+LandmarkPixelResidual::Create(const Config & config, const Residual::FactoryArg & args)
+{
+  const auto & dataset_var = args.data.at(config.dataset);
+  const auto & sensor_ptr  = args.sensors.at(config.camera);
+
+  const auto typed_dataset    = std::get<std::vector<TypedSampleWithId<Vec2d>>>(dataset_var);
+  const auto typed_sensor_ptr = std::dynamic_pointer_cast<const Camera>(sensor_ptr);
+
+  std::vector<std::unique_ptr<Residual>> ret;
+  std::unordered_map<int64_t, std::shared_ptr<const Expr<Vec3d>>> landmarks;
+  for (const auto & sample : typed_dataset) {
+    if (!landmarks.contains(sample.id)) { landmarks.insert({sample.id, Var<Vec3d>::Create()}); }
+    const auto t_rel = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - args.t_ref).count();
+    ret.push_back(std::make_unique<LandmarkPixelResidual>(
+      typed_sensor_ptr, landmarks.at(sample.id), t_rel, sample.y, config.sqrt_inf.asDiagonal()));
+  }
+  return ret;
+}
+
 Eigen::Index LandmarkPixelResidual::dof() const { return 2; }
 
 void LandmarkPixelResidual::eval_impl(

@@ -15,11 +15,11 @@ Currently supported sensors/residuals include:
 VAR CHANGE REMAINING TASKS
 ==========
 
- - [ ] Re-write calibrator (need interface for solver, e.g. op() and jac())
+ - [x] Re-write calibrator (need interface for solver, e.g. op() and jac())
    - What to do about constant/partially constant variables?
       - [x] Implement a subspace manifold
  - [ ] Loss functions in residual
- - [ ] Add back all config stuff
+ - [x] Add back all config stuff
 
 ROADMAP
 =======

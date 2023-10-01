@@ -86,6 +86,11 @@ public:
     const std::vector<StampedPoint> & pcl_dynamic,
     const Settings & settings = Settings::Default());
 
+  /**
+   * @brief Create residuals from config.
+   */
+  static std::vector<std::unique_ptr<Residual>> Create(const Config & config, const Residual::FactoryArg & args);
+
   Eigen::Index dof() const override;
 
   std::shared_ptr<open3d::geometry::Geometry3D> get_geometry() const override;

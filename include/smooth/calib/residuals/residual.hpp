@@ -4,6 +4,8 @@
 
 #include <memory>
 
+#include <ezconfig/factory.hpp>
+
 #include "../data/data_source.hpp"
 #include "../expr/expr.hpp"
 #include "../losses/loss.hpp"
@@ -27,29 +29,14 @@ public:
 
   struct FactoryArg
   {
-    std::unordered_map<std::string, Dataset> data;
-    std::unordered_map<std::string, std::shared_ptr<Sensor>> sensors;
+    std::chrono::nanoseconds t_ref{0};
+    const std::unordered_map<std::string, std::shared_ptr<ExprBase>> & exprs;
+    const std::unordered_map<std::string, std::shared_ptr<Sensor>> & sensors;
+    const std::unordered_map<std::string, Dataset> & data;
   };
-  // struct Config
-  // {
-  //   using DataMap   = std::unordered_map<std::string, Dataset>;
-  //   using SensorMap = std::unordered_map<std::string, std::shared_ptr<Sensor>>;
-  //
-  //   virtual ~Config() = default;
-  //
-  //   /**
-  //    * @brief Create residuals from data and sensors.
-  //    *
-  //    * @param t0 base time. Residuals for a data sample with time t are created with relative time stamp tau = t -
-  //    t0.
-  //    * @param data available datasets.
-  //    * @param sensors available sensors.
-  //    *
-  //    * @note Implementations of this function may create additional variables pertaining to the residuals themselves.
-  //    */
-  //   virtual std::vector<std::shared_ptr<Residual>>
-  //   create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const = 0;
-  // };
+
+  /// @brief Create residuals using the global registry.
+  static std::vector<std::unique_ptr<Residual>> Create(const YAML::Node & yaml, const FactoryArg & args);
 
   /**
    * @brief Set loss function.
@@ -104,6 +91,9 @@ public:
    */
   virtual void update_geometry(const ValueMap & ys) const;
 
+  /**
+   * @brief Residual degrees of freedom.
+   */
   Eigen::Index dof() const = 0;
 
 private:
@@ -112,3 +102,23 @@ private:
 };
 
 }  // namespace smooth::calib
+
+EZ_GENERAL_FACTORY_DECLARE(
+  true, smooth::calib::Residual, const YAML::Node &, const smooth::calib::Residual::FactoryArg &);
+
+/**
+ * @brief Register a residual factory.
+ *
+ * Note: Derived must have a member Derived::Config and a static method Create with signature
+ *   (Config, FactoryArg) -> std::vector<std::unique_ptr<Residual>>
+ */
+#define CALIB_RESIDUAL_REGISTER(tag, Derived)                                       \
+  EZ_GENERAL_FACTORY_REGISTER(                                                      \
+    true,                                                                           \
+    tag,                                                                            \
+    [](const YAML::Node & yaml, const smooth::calib::Residual::FactoryArg & args) { \
+      return Derived::Create(yaml.as<Derived::Config>(), args);                     \
+    },                                                                              \
+    smooth::calib::Residual,                                                        \
+    const YAML::Node &,                                                             \
+    const smooth::calib::Residual::FactoryArg &)

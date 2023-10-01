@@ -1,9 +1,10 @@
-// Copyright (C) 2022 Petter Nilsson. MIT License.
+// Copyright (C) 2023 Petter Nilsson. MIT License.
 
 #include <ranges>
 #include <variant>
 
 #include "../../expr/var.hpp"
+#include "../../utils.hpp"
 #include "../prior_residual.hpp"
 
 namespace smooth::calib {
@@ -21,6 +22,25 @@ PriorResidual<X>::PriorResidual(std::shared_ptr<const Var<X>> var)
     : PriorResidual(
       std::dynamic_pointer_cast<const Expr<X>>(var), var->prior_val(), var->prior_std().cwiseInverse().asDiagonal())
 {}
+
+template<LieGroup X>
+std::vector<std::unique_ptr<Residual>>
+PriorResidual<X>::Create(const PriorResidual<X>::Config & config, const Residual::FactoryArg & args)
+{
+  const auto & expr_ptr = args.exprs.at(config.expr);
+
+  std::vector<std::unique_ptr<Residual>> ret(1);
+  if (config.prior.has_value()) {
+    if (!config.std.has_value()) { throw std::runtime_error("PriorResidual: Need both prior and std values"); }
+    const auto typed_expr_ptr = dynamic_cast_throw<const Expr<X>>(expr_ptr);
+    ret[0] = std::make_unique<PriorResidual>(typed_expr_ptr, config.prior.value(), config.std.value());
+  } else {
+    const auto typed_var_ptr = dynamic_cast_throw<const Var<X>>(expr_ptr);
+    ret[0]                   = std::make_unique<PriorResidual>(typed_var_ptr);
+  }
+
+  return ret;
+}
 
 template<LieGroup X>
 Eigen::Index PriorResidual<X>::dof() const

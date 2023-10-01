@@ -4,8 +4,8 @@
 
 #include <boost/hana/define_struct.hpp>
 
-#include "residual.hpp"
 #include "../sensors/gyro.hpp"
+#include "residual.hpp"
 
 namespace smooth::calib {
 
@@ -20,16 +20,31 @@ public:
     BOOST_HANA_DEFINE_STRUCT(
       Config,
       /// @brief Name of sensor
-      (std::string, gyro));
+      (std::string, gyro),
+      /// @brief Name of dataset.
+      (std::string, dataset),
+      /// @brief Square root information diagonal.
+      (Vec3d, sqrt_inf));
   };
 
+  /**
+   * @brief Constructor.
+   *
+   * @param gyro Sensor that performed the measurement.
+   * @param t_S time of measurement.
+   * @param y measurement result.
+   * @param sqrt_inf square root information of measurement.
+   */
   RateResidual(
     const std::shared_ptr<const Gyro> & gyro,
     double t_S,
     const Eigen::Vector3d & y        = Eigen::Vector3d::Zero(),
     const Eigen::Matrix3d & sqrt_inf = Eigen::Matrix3d::Identity());
 
-  RateResidual(const Config & config, const FactoryArg & arg);
+  /**
+   * @brief Create residuals from config.
+   */
+  static std::vector<std::unique_ptr<Residual>> Create(const Config & config, const Residual::FactoryArg & args);
 
   // Overrides
   Eigen::Index dof() const override;

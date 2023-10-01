@@ -5,10 +5,24 @@
 #include "../constant.hpp"
 
 namespace smooth::calib {
+
 template<LieGroup X>
-ConstantTraj<X>::ConstantTraj(std::shared_ptr<const Expr<X>> expr) : m_expr(std::move(expr))
+ConstantTraj<X>::ConstantTraj(const ConstantTrajConfig & cfg, const TrajBase::FactoryArg & args)
 {
-  this->set_name(fmt::format("{}_t", m_expr->name()));
+  auto expr_ptr       = args.exprs.at(cfg.expr);
+  auto typed_expr_ptr = std::dynamic_pointer_cast<const Expr<X>>(expr_ptr);
+  if (typed_expr_ptr == nullptr) {
+    throw std::runtime_error(fmt::format("Wrong type of expression '{}', expected Expr<X>", cfg.expr));
+  }
+
+  expr_ = typed_expr_ptr;
+  if (cfg.name.has_value()) { this->set_name(cfg.name.value()); }
+}
+
+template<LieGroup X>
+ConstantTraj<X>::ConstantTraj(std::shared_ptr<const Expr<X>> expr) : expr_(std::move(expr))
+{
+  this->set_name(fmt::format("{}_t", expr_->name()));
 }
 
 template<LieGroup X>
@@ -20,8 +34,16 @@ std::shared_ptr<ConstantTraj<X>> ConstantTraj<X>::CreateFromExpr(std::shared_ptr
 template<LieGroup X>
 std::shared_ptr<ConstantTraj<X>> ConstantTraj<X>::CreateFromVal(const X & x)
 {
-  if (x == smooth::Identity<X>()) { return CreateFromExpr(IdentityExpr<X>); }
+  const auto dof = ::smooth::dof(x);
+  if (::smooth::isApprox(x, smooth::Identity<X>(dof))) { return CreateFromExpr(gIdentityExpr<X>(dof)); }
   return CreateFromExpr(ConstantExpr<X>::Create(x));
+}
+
+template<LieGroup X>
+
+Eigen::Index ConstantTraj<X>::dof() const
+{
+  return expr_->dof();
 }
 
 template<LieGroup X>
@@ -34,25 +56,25 @@ std::pair<double, double> ConstantTraj<X>::tlim() const
 template<LieGroup X>
 std::shared_ptr<const Expr<X>> ConstantTraj<X>::x(std::shared_ptr<const Expr<double>>) const
 {
-  return m_expr;
+  return expr_;
 };
 
 template<LieGroup X>
 std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::v(std::shared_ptr<const Expr<double>>) const
 {
-  return IdentityExpr<Tangent<X>>;
+  return gIdentityExpr<Tangent<X>>(expr_->dof());
 };
 
 template<LieGroup X>
 std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::a(std::shared_ptr<const Expr<double>>) const
 {
-  return IdentityExpr<Tangent<X>>;
+  return gIdentityExpr<Tangent<X>>(expr_->dof());
 };
 
 template<LieGroup X>
 std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::j(std::shared_ptr<const Expr<double>>) const
 {
-  return IdentityExpr<Tangent<X>>;
+  return gIdentityExpr<Tangent<X>>(expr_->dof());
 };
 
 }  // namespace smooth::calib

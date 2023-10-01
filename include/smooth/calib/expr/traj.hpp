@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 
+#include <ezconfig/factory.hpp>
 #include <smooth/lie_groups/scalar.hpp>
 
 #include "expr.hpp"
@@ -14,12 +15,53 @@ namespace smooth::calib {
 class TrajBase
 {
 public:
-  virtual ~TrajBase() = default;
+  struct FactoryArg
+  {
+    const std::unordered_map<std::string, std::shared_ptr<ExprBase>> & exprs;
+    const std::unordered_map<std::string, std::shared_ptr<TrajBase>> & trajs;
+  };
+
+  virtual ~TrajBase();
+  virtual Eigen::Index dof() const = 0;
+
+  static std::shared_ptr<TrajBase> Create(const YAML::Node & yaml, const FactoryArg & args);
+
+  /**
+   * @brief Set name of trajectory.
+   */
+  void set_name(std::string_view name) const;
+
+  /**
+   * @brief Access name of trajectory.
+   */
+  std::string name() const;
 
 protected:
-  TrajBase() = default;
+  TrajBase();
+
+private:
+  mutable std::optional<std::string> m_name;
 };
 
+}  // namespace smooth::calib
+
+/// @brief Declare a global factory for TrajBase.
+EZ_FACTORY_DECLARE(smooth::calib::TrajBase, const YAML::Node &, const smooth::calib::TrajBase::FactoryArg &);
+
+#define CALIB_TRAJ_CREATE(yaml, expr_map)
+
+/// @brief Macro to register a trajectory class with the global factory.
+#define CALIB_TRAJ_REGISTER(tag, Derived, Config)                                \
+  EZ_FACTORY_REGISTER(                                                           \
+    tag,                                                                         \
+    [](const YAML::Node & y, const smooth::calib::TrajBase::FactoryArg & args) { \
+      return std::make_unique<Derived>(y.as<Config>(), args);                    \
+    },                                                                           \
+    smooth::calib::TrajBase,                                                     \
+    const YAML::Node &,                                                          \
+    const smooth::calib::TrajBase::FactoryArg &);
+
+namespace smooth::calib {
 /**
  * @brief Trajectory
  *
@@ -33,6 +75,8 @@ template<LieGroup X>
 class Traj : public TrajBase
 {
 public:
+  using TrajBase::FactoryArg;
+
   /**
    * @brief Time interval [t0, t1) where trajectory is defined.
    */
@@ -78,21 +122,8 @@ public:
    */
   std::shared_ptr<const Expr<Tangent<X>>> j_const(double t) const;
 
-  /**
-   * @brief Set name of trajectory.
-   */
-  void set_name(std::string_view name) const;
-
-  /**
-   * @brief Access name of trajectory.
-   */
-  std::string name() const;
-
 protected:
   Traj();
-
-private:
-  mutable std::optional<std::string> m_name;
 };
 
 }  // namespace smooth::calib

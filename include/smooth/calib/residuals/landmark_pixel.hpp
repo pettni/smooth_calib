@@ -18,8 +18,14 @@ public:
   {
     BOOST_HANA_DEFINE_STRUCT(
       Config,
-      /// @brief Name of sensor
-      (std::string, camera));
+      /// @brief Name of sensor.
+      (std::string, camera),
+      /// @brief Name of dataset.
+      (std::string, dataset),
+      /// @brief Square root information diagonal.
+      (Vec2d, sqrt_inf)
+      /// @todo add initialization.
+    );
   };
 
   /**
@@ -37,6 +43,11 @@ public:
     double t_S             = 0,
     const Vec2d & y        = Vec2d::Zero(),
     const Mat2d & sqrt_inf = Mat2d::Identity());
+
+  /**
+   * @brief Create residuals from config.
+   */
+  static std::vector<std::unique_ptr<Residual>> Create(const Config & config, const Residual::FactoryArg & args);
 
   Eigen::Index dof() const override;
 

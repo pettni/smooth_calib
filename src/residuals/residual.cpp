@@ -2,12 +2,21 @@
 
 #include "smooth/calib/residuals/residual.hpp"
 
+#include <ezconfig/factory.hpp>
+#include <yaml-cpp/yaml.h>
+
 #include "smooth/calib/math/statistics.hpp"
 #include "smooth/calib/math/utils.hpp"
 
 namespace smooth::calib {
 
 Residual::Residual() = default;
+
+std::vector<std::unique_ptr<Residual>> Residual::Create(const YAML::Node & yaml, const FactoryArg & args)
+{
+  return EZ_GENERAL_FACTORY_INSTANCE(true, Residual, const YAML::Node &, const FactoryArg &)
+    .create(yaml.Tag(), yaml, args);
+}
 
 void Residual::set_loss_function(std::shared_ptr<Loss> && rho, bool is_coefwise)
 {
@@ -106,3 +115,6 @@ std::shared_ptr<open3d::geometry::Geometry3D> Residual::get_geometry() const { r
 void Residual::update_geometry(const ValueMap & /* ys */) const {}
 
 }  // namespace smooth::calib
+
+EZ_GENERAL_FACTORY_DEFINE(
+  true, smooth::calib::Residual, const YAML::Node &, const smooth::calib::Residual::FactoryArg &);

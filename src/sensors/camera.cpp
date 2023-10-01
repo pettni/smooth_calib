@@ -2,8 +2,8 @@
 
 #include "smooth/calib/sensors/camera.hpp"
 
-#include "ezconfig/include/ezconfig/yaml.hpp"
-#include "ezconfig/include/ezconfig/yaml_types/hana.hpp"
+#include <ezconfig/yaml.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
 
 namespace smooth::calib {
 
@@ -34,4 +34,4 @@ Camera::Camera(const Camera::Config & config, const FactoryArg & args) : Sensor(
 
 }  // namespace smooth::calib
 
-CALIB_SENSOR_REGISTER("!camera", smooth::calib::Camera, smooth::calib::Camera::Config);
+CALIB_SENSOR_REGISTER("!camera", smooth::calib::Camera);

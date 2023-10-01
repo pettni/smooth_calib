@@ -19,8 +19,14 @@ public:
   {
     BOOST_HANA_DEFINE_STRUCT(
       Config,
-      /// @brief Name of sensor
-      (std::string, accelerometer));
+      /// @brief Name of sensor.
+      (std::string, accelerometer),
+      /// @brief Name of dataset.
+      (std::string, dataset),
+      /// @brief Square root information diagonal.
+      (Vec3d, sqrt_inf),
+      /// @brief Gravitation constant.
+      (double, g));
   };
 
   /**
@@ -38,6 +44,11 @@ public:
     const Vec3d & y        = Vec3d::Zero(3),
     const Mat3d & sqrt_inf = Mat3d::Identity(3, 3),
     double g               = 9.81);
+
+  /**
+   * @brief Create from config.
+   */
+  static std::vector<std::unique_ptr<Residual>> Create(const Config & config, const Residual::FactoryArg & args);
 
   /**
    * @brief Access acceleration.

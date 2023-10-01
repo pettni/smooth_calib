@@ -29,11 +29,14 @@ find_package(Python REQUIRED COMPONENTS Development)
 # ---------------------------------------------------------------------------------------
 
 add_library(third_party_libs INTERFACE)
-target_include_directories(third_party_libs SYSTEM INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
+target_include_directories(third_party_libs SYSTEM INTERFACE
+  ${CMAKE_CURRENT_SOURCE_DIR}/third_party/ezconfig/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/third_party/magic_enum
+  ${CMAKE_CURRENT_SOURCE_DIR}/third_party/matplotlib
+)
 
 add_library(calib SHARED
-  # src/calibrator.cpp
-  # src/config.cpp
+  src/config.cpp
   src/data/data_source.cpp
   src/data/plot.cpp
   src/data/rosbag_source.cpp
@@ -44,9 +47,13 @@ add_library(calib SHARED
   src/data/transforms/transform.cpp
   src/expr/expr_base.cpp
   src/expr/expr_derivative.cpp
+  src/expr/exprs/constant.cpp
+  src/expr/traj_base.cpp
+  src/expr/trajs/constant.cpp
+  src/expr/trajs/product.cpp
   src/expr/traversal.cpp
+  src/expr/var.cpp
   src/imu/integration.cpp
-  src/industrial_park.cpp
   src/losses/cauchy.cpp
   src/losses/german_mcclure.cpp
   src/losses/huber.cpp
@@ -76,9 +83,7 @@ add_library(calib SHARED
   src/sensors/three_axis_sensor.cpp
   src/solver/trust_region_solver.cpp
   src/solver/trust_region_strategy.cpp
-  # src/variable_manager.cpp
-  # src/visualizer.cpp
-  # src/yaml.cpp
+  src/visualizer.cpp
 )
 target_include_directories(calib
 PUBLIC

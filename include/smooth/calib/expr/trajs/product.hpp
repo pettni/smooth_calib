@@ -8,6 +8,16 @@
 
 namespace smooth::calib {
 
+struct ProductTrajConfig
+{
+  /// @brief Product name
+  std::optional<std::string> name{};
+  /// @brief Left-hand side expression.
+  std::string lhs{};
+  /// @brief Right-hand side expression.
+  std::string rhs{};
+};
+
 /**
  * @brief A Lie group Product between Trajectories.
  */
@@ -15,6 +25,11 @@ template<LieGroup X>
 class ProductTraj : public Traj<X>
 {
 public:
+  /**
+   * @brief Create from config.
+   */
+  ProductTraj(const ProductTrajConfig & cfg, const TrajBase::FactoryArg & args);
+
   /**
    * @brief Create a new expression z of type z = x o y, where o is Lie group composition.
    *
@@ -24,6 +39,7 @@ public:
   static std::shared_ptr<ProductTraj<X>> Create(std::shared_ptr<const Traj<X>> lhs, std::shared_ptr<const Traj<X>> rhs);
 
   /// Overrides
+  Eigen::Index dof() const override;
   std::pair<double, double> tlim() const override;
   std::shared_ptr<const Expr<X>> x(std::shared_ptr<const Expr<double>> texpr) const override;
   std::shared_ptr<const Expr<Tangent<X>>> v(std::shared_ptr<const Expr<double>> texpr) const override;
@@ -33,7 +49,8 @@ public:
 private:
   ProductTraj(std::shared_ptr<const Traj<X>> lhs, std::shared_ptr<const Traj<X>> rhs);
 
-  std::shared_ptr<const Traj<X>> m_lhs, m_rhs;
+public:
+  std::shared_ptr<const Traj<X>> lhs_, rhs_;
 };
 
 }  // namespace smooth::calib

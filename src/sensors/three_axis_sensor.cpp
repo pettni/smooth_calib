@@ -2,8 +2,9 @@
 
 #include "smooth/calib/sensors/three_axis_sensor.hpp"
 
-#include "ezconfig/include/ezconfig/yaml_types/hana.hpp"
-#include "ezconfig/include/ezconfig/yaml_types/stl.hpp"
+#include <ezconfig/yaml_types/hana.hpp>
+#include <ezconfig/yaml_types/stl.hpp>
+
 #include "smooth/calib/expr/trajs/constant.hpp"
 
 namespace smooth::calib {

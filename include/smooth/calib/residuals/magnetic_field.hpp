@@ -28,22 +28,31 @@ public:
     BOOST_HANA_DEFINE_STRUCT(
       Config,
       /// @brief Name of sensor
-      (std::string, magnetometer));
+      (std::string, magnetometer),
+      /// @brief Name of dataset.
+      (std::string, dataset),
+      /// @brief Square root information diagonal.
+      (Vec3d, sqrt_inf));
   };
 
   /**
    * @brief Constructor.
    *
-   * @param sensor Sensor that performed the measurement. Must have exactly 9 intrinsic parameters.
+   * @param magnetometer Sensor that performed the measurement.
    * @param t_S time of measurement.
-   * @param y measurement result (pixel location of landmark).
+   * @param y measurement result.
    * @param sqrt_inf square root information of measurement.
    */
   MagneticFieldResidual(
-    const std::shared_ptr<const Magnetometer> & sensor,
+    const std::shared_ptr<const Magnetometer> & magnetometer,
     double t_S             = 0,
     const Vec3d & y        = Vec3d::Zero(),
     const Mat3d & sqrt_inf = Mat3d::Identity());
+
+  /**
+   * @brief Create from config.
+   */
+  static std::vector<std::unique_ptr<Residual>> Create(const Config & config, const Residual::FactoryArg & args);
 
   Eigen::Index dof() const override;
 

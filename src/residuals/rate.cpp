@@ -6,7 +6,10 @@
 
 #include "smooth/calib/residuals/rate.hpp"
 
+#include <ezconfig/yaml_types/eigen.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
 #include <smooth/diff.hpp>
+#include <yaml-cpp/yaml.h>
 
 #include "smooth/calib/expr/trajs/constant.hpp"
 #include "smooth/calib/expr/trajs/product.hpp"
@@ -39,7 +42,21 @@ RateResidual::RateResidual(
   register_static_dep(m_cross_sensitivity);
 }
 
-RateResidual::RateResidual(const RateResidual::Config & config, const Residual::FactoryArg & args) {}
+std::vector<std::unique_ptr<Residual>> RateResidual::Create(const Config & config, const Residual::FactoryArg & args)
+{
+  const auto & dataset_var = args.data.at(config.dataset);
+  const auto & sensor_ptr  = args.sensors.at(config.gyro);
+
+  const auto typed_dataset    = std::get<TypedTimeSeries<Vec3d>>(dataset_var);
+  const auto typed_sensor_ptr = std::dynamic_pointer_cast<const Gyro>(sensor_ptr);
+
+  std::vector<std::unique_ptr<Residual>> ret;
+  for (const auto & sample : typed_dataset) {
+    const auto t_rel = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - args.t_ref).count();
+    ret.push_back(std::make_unique<RateResidual>(typed_sensor_ptr, t_rel, sample.y, config.sqrt_inf.asDiagonal()));
+  }
+  return ret;
+}
 
 Eigen::Index RateResidual::dof() const { return 3; }
 
@@ -72,3 +89,5 @@ void RateResidual::eval_impl(
 }
 
 }  // namespace smooth::calib
+
+CALIB_RESIDUAL_REGISTER("!rate", smooth::calib::RateResidual);

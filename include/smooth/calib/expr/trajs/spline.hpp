@@ -70,6 +70,7 @@ public:
   const std::vector<std::shared_ptr<const Expr<X>>> & knots() const;
 
   /// Overrides
+  Eigen::Index dof() const override;
   std::pair<double, double> tlim() const override;
   std::shared_ptr<const Expr<X>> x(std::shared_ptr<const Expr<double>> t) const override;
   std::shared_ptr<const Expr<Tangent<X>>> v(std::shared_ptr<const Expr<double>> t) const override;

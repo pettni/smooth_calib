@@ -8,7 +8,6 @@ namespace smooth::calib {
  * @brief Create expression from a function f: ys... -> (x, dx/dys...) and a list of static dependencies.
  */
 template<LieGroup X, typename ArgTuple>
-  requires(Dof<X> > 0)
 class FunctionalExpr : public Expr<X>
 {
 public:

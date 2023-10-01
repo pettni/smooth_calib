@@ -7,7 +7,6 @@
 namespace smooth::calib {
 
 template<LieGroup X, typename ArgTuple>
-  requires(Dof<X> > 0)
 FunctionalExpr<X, ArgTuple>::FunctionalExpr(auto && f, auto &&... deps)
   requires(std::convertible_to<std::decay_t<decltype(deps)>, std::shared_ptr<const ExprBase>> && ...)
     : m_f(std::forward<decltype(f)>(f)), m_deps{std::forward<decltype(deps)>(deps)...}
@@ -19,7 +18,6 @@ FunctionalExpr<X, ArgTuple>::FunctionalExpr(auto && f, auto &&... deps)
 }
 
 template<LieGroup X, typename ArgTuple>
-  requires(Dof<X> > 0)
 std::shared_ptr<FunctionalExpr<X, ArgTuple>> FunctionalExpr<X, ArgTuple>::Create(auto && f, auto &&... deps)
 {
   return std::shared_ptr<FunctionalExpr<X, ArgTuple>>(
@@ -27,7 +25,6 @@ std::shared_ptr<FunctionalExpr<X, ArgTuple>> FunctionalExpr<X, ArgTuple>::Create
 }
 
 template<LieGroup X, typename ArgTuple>
-  requires(Dof<X> > 0)
 void FunctionalExpr<X, ArgTuple>::eval_impl(
   X & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const
 {

@@ -9,6 +9,7 @@ namespace smooth::calib {
 class Accelerometer : public ThreeAxisSensor
 {
 public:
+  using ThreeAxisSensor::Config;
   using ThreeAxisSensor::ThreeAxisSensor;
 };
 

@@ -10,10 +10,31 @@
 namespace smooth::calib {
 
 template<LieGroup X>
-ProductTraj<X>::ProductTraj(std::shared_ptr<const Traj<X>> lhs, std::shared_ptr<const Traj<X>> rhs)
-    : m_lhs(std::move(lhs)), m_rhs(std::move(rhs))
+ProductTraj<X>::ProductTraj(const ProductTrajConfig & cfg, const TrajBase::FactoryArg & args)
 {
-  this->set_name(fmt::format("({} x {})", m_lhs->name(), m_rhs->name()));
+  auto lhs_ptr = args.trajs.at(cfg.lhs);
+  auto rhs_ptr = args.trajs.at(cfg.rhs);
+
+  auto typed_lhs_ptr = std::dynamic_pointer_cast<const Traj<X>>(lhs_ptr);
+  auto typed_rhs_ptr = std::dynamic_pointer_cast<const Traj<X>>(rhs_ptr);
+
+  if (typed_lhs_ptr == nullptr) {
+    throw std::runtime_error(fmt::format("Wrong type of trajectory '{}', expected Traj<X>", cfg.lhs));
+  }
+  if (typed_rhs_ptr == nullptr) {
+    throw std::runtime_error(fmt::format("Wrong type of trajectory '{}', expected Traj<X>", cfg.rhs));
+  }
+
+  lhs_ = typed_lhs_ptr;
+  rhs_ = typed_rhs_ptr;
+  if (cfg.name.has_value()) { this->set_name(cfg.name.value()); }
+}
+
+template<LieGroup X>
+ProductTraj<X>::ProductTraj(std::shared_ptr<const Traj<X>> lhs, std::shared_ptr<const Traj<X>> rhs)
+    : lhs_(std::move(lhs)), rhs_(std::move(rhs))
+{
+  this->set_name(fmt::format("({} x {})", lhs_->name(), rhs_->name()));
 }
 
 template<LieGroup X>
@@ -24,10 +45,19 @@ ProductTraj<X>::Create(std::shared_ptr<const Traj<X>> lhs, std::shared_ptr<const
 }
 
 template<LieGroup X>
+Eigen::Index ProductTraj<X>::dof() const
+{
+  if (lhs_->dof() != rhs_->dof()) {
+    throw std::runtime_error(fmt::format("ProductTraj: lhs.dof() [{}] != rhs.dof() [{}]", lhs_->dof(), rhs_->dof()));
+  }
+  return lhs_->dof();
+}
+
+template<LieGroup X>
 std::pair<double, double> ProductTraj<X>::tlim() const
 {
-  const auto [t0min, t0max] = m_lhs->tlim();
-  const auto [t1min, t1max] = m_rhs->tlim();
+  const auto [t0min, t0max] = lhs_->tlim();
+  const auto [t1min, t1max] = rhs_->tlim();
   return {std::max(t0min, t1min), std::min(t0max, t1max)};
 }
 
@@ -47,13 +77,13 @@ std::shared_ptr<const Expr<X>> ProductTraj<X>::x(std::shared_ptr<const Expr<doub
     x = composition(x1, x2);
 
     if (dx_dys.has_value()) {
-      dx_dys->get()[0].noalias() = Ad(inverse(x2));   // dx/dx1
-      dx_dys->get()[1].setIdentity(dof(x), dof(x2));  // dx/dx2
+      dx_dys->get()[0].noalias() = Ad(inverse(x2));                       // dx/dx1
+      dx_dys->get()[1].setIdentity(::smooth::dof(x), ::smooth::dof(x2));  // dx/dx2
     }
   };
 
-  std::shared_ptr<const ExprBase> x1expr = m_lhs->x(texpr);
-  std::shared_ptr<const ExprBase> x2expr = m_rhs->x(texpr);
+  std::shared_ptr<const ExprBase> x1expr = lhs_->x(texpr);
+  std::shared_ptr<const ExprBase> x2expr = rhs_->x(texpr);
 
   const std::string name = fmt::format("{}:x@{}", this->name(), texpr->name());
 
@@ -84,16 +114,16 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::v(std::shared_ptr<const 
     v.noalias() += Ad_x2_inv * v1;
 
     if (dv_dys.has_value()) {
-      dv_dys->get()[0].noalias() = Ad_x2_inv;         // dv/dv1
-      dv_dys->get()[1].noalias() = ad_Ad_x2_inv_v1;   // dv/dx2
-      dv_dys->get()[2].setIdentity(dof(v), dof(v2));  // dv/dv2
+      dv_dys->get()[0].noalias() = Ad_x2_inv;                             // dv/dv1
+      dv_dys->get()[1].noalias() = ad_Ad_x2_inv_v1;                       // dv/dx2
+      dv_dys->get()[2].setIdentity(::smooth::dof(v), ::smooth::dof(v2));  // dv/dv2
     }
   };
 
-  std::shared_ptr<const ExprBase> v1expr = m_lhs->v(texpr);
+  std::shared_ptr<const ExprBase> v1expr = lhs_->v(texpr);
 
-  std::shared_ptr<const ExprBase> x2expr = m_rhs->x(texpr);
-  std::shared_ptr<const ExprBase> v2expr = m_rhs->v(texpr);
+  std::shared_ptr<const ExprBase> x2expr = rhs_->x(texpr);
+  std::shared_ptr<const ExprBase> v2expr = rhs_->v(texpr);
 
   const std::string name = fmt::format("{}:v@{}", this->name(), texpr->name());
 
@@ -134,16 +164,16 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::a(std::shared_ptr<const 
       da_dys->get()[1].noalias() = Ad_x2_inv;                                            // da/da1
       da_dys->get()[2].noalias() = ad<X>(Ad_x2_inv * a1) - ad<X>(v2) * ad_Ad_x2_inv_v1;  // da/dx2
       da_dys->get()[3].noalias() = ad_Ad_x2_inv_v1;                                      // da/dv2
-      da_dys->get()[4].setIdentity(dof(a), dof(a2));                                     // da/da2
+      da_dys->get()[4].setIdentity(::smooth::dof(a), ::smooth::dof(a2));                 // da/da2
     }
   };
 
-  std::shared_ptr<const ExprBase> v1expr = m_lhs->v(texpr);
-  std::shared_ptr<const ExprBase> a1expr = m_lhs->a(texpr);
+  std::shared_ptr<const ExprBase> v1expr = lhs_->v(texpr);
+  std::shared_ptr<const ExprBase> a1expr = lhs_->a(texpr);
 
-  std::shared_ptr<const ExprBase> x2expr = m_rhs->x(texpr);
-  std::shared_ptr<const ExprBase> v2expr = m_rhs->v(texpr);
-  std::shared_ptr<const ExprBase> a2expr = m_rhs->a(texpr);
+  std::shared_ptr<const ExprBase> x2expr = rhs_->x(texpr);
+  std::shared_ptr<const ExprBase> v2expr = rhs_->v(texpr);
+  std::shared_ptr<const ExprBase> a2expr = rhs_->a(texpr);
 
   const std::string name = fmt::format("{}:a@{}", this->name(), texpr->name());
 
@@ -187,14 +217,14 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::j(std::shared_ptr<const 
     if (dv_dys.has_value()) { throw std::runtime_error("Derivative of product jerk not implemented"); }
   };
 
-  std::shared_ptr<const ExprBase> v1expr = m_lhs->v(texpr);
-  std::shared_ptr<const ExprBase> a1expr = m_lhs->a(texpr);
-  std::shared_ptr<const ExprBase> j1expr = m_lhs->j(texpr);
+  std::shared_ptr<const ExprBase> v1expr = lhs_->v(texpr);
+  std::shared_ptr<const ExprBase> a1expr = lhs_->a(texpr);
+  std::shared_ptr<const ExprBase> j1expr = lhs_->j(texpr);
 
-  std::shared_ptr<const ExprBase> x2expr = m_rhs->x(texpr);
-  std::shared_ptr<const ExprBase> v2expr = m_rhs->v(texpr);
-  std::shared_ptr<const ExprBase> a2expr = m_rhs->a(texpr);
-  std::shared_ptr<const ExprBase> j2expr = m_rhs->j(texpr);
+  std::shared_ptr<const ExprBase> x2expr = rhs_->x(texpr);
+  std::shared_ptr<const ExprBase> v2expr = rhs_->v(texpr);
+  std::shared_ptr<const ExprBase> a2expr = rhs_->a(texpr);
+  std::shared_ptr<const ExprBase> j2expr = rhs_->j(texpr);
 
   const std::string name = fmt::format("{}:j@{}", this->name(), texpr->name());
 

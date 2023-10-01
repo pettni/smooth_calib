@@ -82,9 +82,8 @@ protected:
       if (Order >= 2) { jopt = j; }
     }
 
-    auto ys_range = m_deps | std::views::drop(1) | std::views::transform([&ys](const ExprBase * ptr) -> const X & {
-                      return ys.at(ptr).get<X>();
-                    });
+    auto ys_range = m_deps | std::views::drop(1)
+                  | std::views::transform([&ys](const ExprBase * ptr) -> const X & { return ys.at(ptr).get<X>(); });
 
     const auto x = cspline_eval_gs<K>(ys_range, Bt<K>, u, vopt, aopt, jopt);
 
@@ -188,6 +187,12 @@ template<LieGroup X, std::size_t K>
 const std::vector<std::shared_ptr<const Expr<X>>> & SplineTraj<X, K>::knots() const
 {
   return m_knots;
+}
+
+template<LieGroup X, std::size_t K>
+Eigen::Index SplineTraj<X, K>::dof() const
+{
+  return Dof<X>;
 }
 
 template<LieGroup X, std::size_t K>

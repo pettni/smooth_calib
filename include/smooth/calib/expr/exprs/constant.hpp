@@ -11,6 +11,12 @@ template<LieGroup X>
 class ConstantExpr : public Expr<X>
 {
 public:
+  /// @brief Constructor.
+  ConstantExpr(const X & x);
+
+  /// @brief Constructor with rvalue.
+  ConstantExpr(X && x);
+
   /// @brief Construct Identity expression.
   static std::shared_ptr<ConstantExpr<X>> Create(const X & x);
 
@@ -23,30 +29,17 @@ public:
 protected:
   void eval_impl(X & x, MaybeRef<Der> dx_das, const ValueMap &, MaybeRef<const DerivativeMap>) const override;
 
-private:
-  /// @brief Constructor.
-  ConstantExpr(const X & x);
-
-  /// @brief Constructor with rvalue.
-  ConstantExpr(X && x);
-
+public:
   /// Constant value
-  X m_x;
+  X x_;
 };
 
 /**
- * @brief A global Identity expression.
+ * @brief Getter for a global Identity expression.
  *
- * Can be used instead of creating a new expression.
+ * Use this instead of creating a new expression to minimize total number of expressions.
  */
 template<LieGroup X>
-  requires(Dof<X> > 0)
-static inline auto IdentityExpr = []() -> std::shared_ptr<const Expr<X>> {
-  auto ret = ConstantExpr<X>::CreateIdentity();
-  ret->set_name("global_identity");
-  return ret;
-}();
+std::shared_ptr<const Expr<X>> gIdentityExpr(Eigen::Index dof = ::smooth::Dof<X>);
 
 }  // namespace smooth::calib
-
-#include "detail/constant_impl.hpp"

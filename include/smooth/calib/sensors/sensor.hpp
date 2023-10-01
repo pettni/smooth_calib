@@ -5,12 +5,12 @@
 #include <memory>
 
 #include <boost/hana/define_struct.hpp>
+#include <ezconfig/yaml_fwd.hpp>
+#include <ezconfig/yaml_types/hana_fwd.hpp>
+#include <ezconfig/yaml_types/stl_fwd.hpp>
 
 #include "../expr/traj.hpp"
 #include "../types.hpp"
-#include "ezconfig/include/ezconfig/yaml_fwd.hpp"
-#include "ezconfig/include/ezconfig/yaml_types/hana_fwd.hpp"
-#include "ezconfig/include/ezconfig/yaml_types/stl_fwd.hpp"
 
 namespace smooth::calib {
 
@@ -28,17 +28,16 @@ public:
       Config,
       /// @brief Sensor name
       (std::string, name),
-      /// @brief Name of an double Trajectory modeling the sensor clock offset.
-      /// If not provided a zero offset is used.
-      (std::optional<std::string>, t_WS),
       /// @brief Name of a SE3 Trajectory.
-      (std::string, P_WS));
+      (std::string, P_WS),
+      /// @brief Name of a scalar Trajectory modeling the sensor clock offset. If not provided a zero offset is used.
+      (std::optional<std::string>, t_WS));
   };
 
   struct FactoryArg
   {
-    std::map<std::string, std::shared_ptr<ExprBase>> exprs;
-    std::map<std::string, std::shared_ptr<TrajBase>> trajs;
+    const std::unordered_map<std::string, std::shared_ptr<ExprBase>> & exprs;
+    const std::unordered_map<std::string, std::shared_ptr<TrajBase>> & trajs;
   };
 
   /// @brief Create a sensor using the global registry.
@@ -96,10 +95,12 @@ protected:
 EZ_FACTORY_DECLARE(smooth::calib::Sensor, const YAML::Node &, const smooth::calib::Sensor::FactoryArg &);
 
 /// @brief Macro to register a Sensor derived class with the global factory.
-#define CALIB_SENSOR_REGISTER(tag, Derived, Config)                                                           \
-  EZ_STATIC_INVOKE([]() {                                                                                     \
-    EZ_FACTORY_INSTANCE(smooth::calib::Sensor, const YAML::Node &, const smooth::calib::Sensor::FactoryArg &) \
-      .add(tag, [](const YAML::Node & y, const smooth::calib::Sensor::FactoryArg & args) {                    \
-        return std::make_unique<Derived>(y.as<Config>(), args);                                               \
-      });                                                                                                     \
-  })
+#define CALIB_SENSOR_REGISTER(tag, Derived)                                    \
+  EZ_FACTORY_REGISTER(                                                         \
+    tag,                                                                       \
+    [](const YAML::Node & y, const smooth::calib::Sensor::FactoryArg & args) { \
+      return std::make_unique<Derived>(y.as<Derived::Config>(), args);         \
+    },                                                                         \
+    smooth::calib::Sensor,                                                     \
+    const YAML::Node &,                                                        \
+    const smooth::calib::Sensor::FactoryArg &);

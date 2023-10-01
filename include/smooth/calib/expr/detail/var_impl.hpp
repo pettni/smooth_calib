@@ -8,6 +8,10 @@
 namespace smooth::calib {
 
 template<LieGroup X>
+Var<X>::Var(const Var<X>::Config & cfg) : m_prior_val(cfg.prior_val), m_prior_std(cfg.prior_std)
+{}
+
+template<LieGroup X>
 std::shared_ptr<Var<X>> Var<X>::Create(const X & prior_val, const Eigen::VectorXd & prior_std)
 {
   return std::shared_ptr<Var<X>>(new Var(prior_val, prior_std));

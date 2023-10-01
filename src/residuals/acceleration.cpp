@@ -6,9 +6,12 @@
 
 #include "smooth/calib/residuals/acceleration.hpp"
 
-#include <iostream>
-
+#include <ezconfig/factory.hpp>
+#include <ezconfig/yaml_types/eigen.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
+#include <ezconfig/yaml_types/stl.hpp>
 #include <smooth/diff.hpp>
+#include <yaml-cpp/yaml.h>
 
 namespace smooth::calib {
 
@@ -47,6 +50,24 @@ AccelerationResidual::AccelerationResidual(
 
 double AccelerationResidual::g() const { return m_g; }
 
+std::vector<std::unique_ptr<Residual>>
+AccelerationResidual::Create(const AccelerationResidual::Config & config, const Residual::FactoryArg & args)
+{
+  const auto & dataset_var = args.data.at(config.dataset);
+  const auto & sensor_ptr  = args.sensors.at(config.accelerometer);
+
+  const auto typed_dataset    = std::get<TypedTimeSeries<Vec3d>>(dataset_var);
+  const auto typed_sensor_ptr = std::dynamic_pointer_cast<const Accelerometer>(sensor_ptr);
+
+  std::vector<std::unique_ptr<Residual>> ret;
+  for (const auto & sample : typed_dataset) {
+    const auto t_rel = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - args.t_ref).count();
+    ret.push_back(std::make_unique<AccelerationResidual>(
+      typed_sensor_ptr, t_rel, sample.y, config.sqrt_inf.asDiagonal(), config.g));
+  }
+  return ret;
+}
+
 Eigen::Index AccelerationResidual::dof() const { return 3; }
 
 void AccelerationResidual::eval_impl(
@@ -80,3 +101,5 @@ void AccelerationResidual::eval_impl(
 }
 
 }  // namespace smooth::calib
+
+CALIB_RESIDUAL_REGISTER("!acceleration", smooth::calib::AccelerationResidual);

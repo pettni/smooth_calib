@@ -6,6 +6,8 @@
 
 #include <smooth/spline/fit.hpp>
 
+#include <ezconfig/yaml.hpp>
+
 namespace smooth::calib {
 
 DataSource::DataSource() = default;
@@ -25,3 +27,5 @@ std::function<SE3d(double)> fit_spline(const TypedTimeSeries<SE3d> & data)
 }
 
 }  // namespace smooth::calib
+
+EZ_YAML_DEFINE(smooth::calib::DataSource);

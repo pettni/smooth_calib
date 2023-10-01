@@ -4,7 +4,7 @@
 
 #include <fmt/format.h>
 
-#include "../exprs/constant.hpp"
+#include "../exprs/detail/constant_impl.hpp"
 #include "../traj.hpp"
 
 namespace smooth::calib {
@@ -41,22 +41,6 @@ template<LieGroup X>
 std::shared_ptr<const Expr<Tangent<X>>> Traj<X>::j_const(double t) const
 {
   return this->j(make_t_expr(t));
-}
-
-template<LieGroup X>
-void Traj<X>::set_name(std::string_view name) const
-{
-  m_name = name;
-}
-
-template<LieGroup X>
-std::string Traj<X>::name() const
-{
-  if (m_name.has_value()) {
-    return *m_name;
-  } else {
-    return std::to_string(reinterpret_cast<uintptr_t>(this));
-  }
 }
 
 }  // namespace smooth::calib

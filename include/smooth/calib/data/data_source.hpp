@@ -6,6 +6,8 @@
 #include <string>
 #include <unordered_map>
 
+#include <ezconfig/yaml_fwd.hpp>
+
 #include "dataset.hpp"
 
 namespace smooth::calib {
@@ -35,3 +37,5 @@ public:
 std::function<SE3d(double)> fit_spline(const TypedTimeSeries<SE3d> & data);
 
 }  // namespace smooth::calib
+
+EZ_YAML_DECLARE(smooth::calib::DataSource);

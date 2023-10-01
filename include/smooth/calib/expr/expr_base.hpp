@@ -7,6 +7,7 @@
 #include <optional>
 #include <span>
 
+#include <ezconfig/yaml_fwd.hpp>
 #include <smooth/concepts/lie_group.hpp>
 #include <smooth/detail/utils.hpp>
 
@@ -109,3 +110,5 @@ private:
 };
 
 }  // namespace smooth::calib
+
+EZ_YAML_DECLARE(smooth::calib::ExprBase);

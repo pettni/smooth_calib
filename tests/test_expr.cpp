@@ -5,6 +5,7 @@
 #include <smooth/so3.hpp>
 
 #include "smooth/calib/expr/exprs/constant.hpp"
+#include "smooth/calib/expr/exprs/detail/constant_impl.hpp"
 #include "smooth/calib/expr/exprs/functional.hpp"
 #include "smooth/calib/expr/traversal.hpp"
 

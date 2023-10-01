@@ -6,6 +6,10 @@
 
 #include "smooth/calib/residuals/magnetic_field.hpp"
 
+#include <ezconfig/factory.hpp>
+#include <ezconfig/yaml_types/eigen.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
+#include <ezconfig/yaml_types/stl.hpp>
 #include <smooth/diff.hpp>
 
 namespace smooth::calib {
@@ -27,6 +31,24 @@ MagneticFieldResidual::MagneticFieldResidual(
 
   register_static_dep(m_P_WS.get());
   register_static_dep(m_sensor->inclination_.get());
+}
+
+std::vector<std::unique_ptr<Residual>>
+MagneticFieldResidual::Create(const MagneticFieldResidual::Config & config, const Residual::FactoryArg & args)
+{
+  const auto & dataset_var = args.data.at(config.dataset);
+  const auto & sensor_ptr  = args.sensors.at(config.magnetometer);
+
+  const auto typed_dataset    = std::get<TypedTimeSeries<Vec3d>>(dataset_var);
+  const auto typed_sensor_ptr = std::dynamic_pointer_cast<const Magnetometer>(sensor_ptr);
+
+  std::vector<std::unique_ptr<Residual>> ret;
+  for (const auto & sample : typed_dataset) {
+    const auto t_rel = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - args.t_ref).count();
+    ret.push_back(
+      std::make_unique<MagneticFieldResidual>(typed_sensor_ptr, t_rel, sample.y, config.sqrt_inf.asDiagonal()));
+  }
+  return ret;
 }
 
 Eigen::Index MagneticFieldResidual::dof() const { return 3; }
@@ -58,3 +80,5 @@ void MagneticFieldResidual::eval_impl(
 }
 
 }  // namespace smooth::calib
+
+CALIB_RESIDUAL_REGISTER("!magnetic_field", smooth::calib::MagneticFieldResidual);

@@ -57,21 +57,6 @@ Visualizer::Visualizer(
   m_impl->sensors   = sensors;
   m_impl->residuals = residuals;
 
-  // // build trajectory geometry
-  // if (m_config.num_traj_pts > 1) {
-  //   m_impl->traj_geom = std::make_shared<open3d::geometry::LineSet>();
-  //   m_impl->traj_geom->points_.resize(m_config.num_traj_pts, Eigen::Vector3d::Zero());
-  //   m_impl->traj_geom->lines_.resize(m_config.num_traj_pts - 1);
-  //   for (auto i = 0u; i + 1 < m_config.num_traj_pts; ++i) { m_impl->traj_geom->lines_[i] = {i, i + 1}; }
-  //   m_impl->traj_geom->PaintUniformColor({0., 0., 0.});
-  //   // start is green, end is red
-  //   for (auto i = 0u; i < (m_config.num_traj_pts - 1) / 10; ++i) {
-  //     m_impl->traj_geom->colors_[i]                             = {0., 1., 0.};
-  //     m_impl->traj_geom->colors_[m_config.num_traj_pts - 2 - i] = {1., 0., 0.};
-  //   }
-  // }
-
-  // build sensor tree geometry
   if (!m_impl->sensors.empty()) {
     const auto N_sensors    = m_impl->sensors.size();
     m_impl->sensortree_geom = std::make_shared<open3d::geometry::LineSet>();
@@ -80,11 +65,6 @@ Visualizer::Visualizer(
     for (auto i = 0u; i < N_sensors; ++i) { m_impl->sensortree_geom->lines_[i] = {0, i}; }
     m_impl->sensortree_geom->PaintUniformColor({0.5, 0., 0.5});
   }
-
-  // // build sensor frame geometries
-  // for (auto i = 0u; i < m_impl->sensors.size(); ++i) {
-  //   m_impl->sensor_geom.push_back(open3d::geometry::TriangleMesh::CreateCoordinateFrame());
-  // }
 
   viz_init();
 
@@ -116,41 +96,10 @@ void Visualizer::add_geometries(const std::vector<std::shared_ptr<const open3d::
   for (const auto & geometry : geometries) { m_impl->viz.AddGeometry(geometry); }
 }
 
-bool Visualizer::update(const VariableManager & vm)
+bool Visualizer::update(const ValueMap & ys)
 {
-  // // update trajectory geometry
-  // if (m_impl->traj_geom) {
-  //   const double t0  = vm.t_min();
-  //   const double t1  = vm.t_max();
-  //   const double eps = 1e-8;
-  //   const double dt  = (t1 - t0) / static_cast<double>(m_config.num_traj_pts - 1);
-  //   for (auto i = 0u; i < m_config.num_traj_pts; ++i) {
-  //     const double t_i              = std::clamp(t0 + dt * i, t0 + eps, t1 - eps);
-  //     const auto & P_WB_i           = std::get<0>(vm.P_WB(t_i));
-  //     m_impl->traj_geom->points_[i] = P_WB_i.r3();
-  //   }
-  // }
-
   // update residual geometries
-  for (const auto & residual : m_impl->residuals) { residual->update_geometry(vm); }
-
-  // // update sensor geometries
-  // auto id_frame       = open3d::geometry::TriangleMesh::CreateCoordinateFrame();
-  // const auto & P_WB_0 = std::get<0>(vm.P_WB(vm.t_min() + 1e-8));
-  // for (auto i = 0u; auto & sensor : m_impl->sensors) {
-  //   if (vm.has_variable(sensor->P_BS().get())) {
-  //     const auto & P_BS                       = vm.get_val<smooth::SE3d>(sensor->P_BS().get());
-  //     const auto & P_WS                       = P_WB_0 * P_BS;
-  //     m_impl->sensortree_geom->points_[i + 1] = P_WS.r3();
-  //     // set transformation to zero, then apply transformation
-  //     *(m_impl->sensor_geom[i]) = *id_frame;
-  //     m_impl->sensor_geom[i]->Transform(P_WS.matrix());
-  //   } else {
-  //     spdlog::warn("Viz: Pose for {} not managed by VariableManager, can not update", sensor->name());
-  //   }
-  //   ++i;
-  // }
-
+  for (const auto & residual : m_impl->residuals) { residual->update_geometry(ys); }
   m_impl->new_geometry = true;
 
   if (m_impl->state == VizState::Canceled) {
@@ -231,7 +180,7 @@ create_pose_trajectory_geometry(const std::function<SE3d(double)> & traj, double
   std::vector<std::shared_ptr<const open3d::geometry::Geometry>> ret{traj_geom};
 
   // frames
-  const double dt_long = (t1 - t0) / static_cast<double>(N / 10 - 1);
+  const double dt_long = (t1 - t0) / static_cast<double>(N) / 10 - 1;
   for (auto i = 0u; i < N / 10; ++i) {
     const double t_i         = std::clamp(t0 + dt_long * i, t0, t1);
     const SE3d P_i           = traj(t_i);

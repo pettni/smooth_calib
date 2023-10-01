@@ -3,12 +3,12 @@
 #include "smooth/calib/sensors/sensor.hpp"
 
 #include <boost/hana/adapt_struct.hpp>
+#include <ezconfig/yaml.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
+#include <ezconfig/yaml_types/stl.hpp>
 #include <fmt/format.h>
 #include <fmt/ostream.h>
 
-#include "ezconfig/include/ezconfig/yaml.hpp"
-#include "ezconfig/include/ezconfig/yaml_types/hana.hpp"
-#include "ezconfig/include/ezconfig/yaml_types/stl.hpp"
 #include "smooth/calib/expr/trajs/constant.hpp"
 #include "smooth/calib/expr/trajs/product.hpp"
 
@@ -73,6 +73,7 @@ std::shared_ptr<const Expr<Vec6d>> Sensor::a_S(double t_S) const { return P_WS_-
 }  // namespace smooth::calib
 
 /// @brief Instantiate Sensor::Config yaml conversion
+template struct YAML::convert<std::optional<std::string>>;
 template struct YAML::convert<smooth::calib::Sensor::Config>;
 
 /// @brief Define sensor global factory instance

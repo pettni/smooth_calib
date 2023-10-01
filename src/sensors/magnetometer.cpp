@@ -2,8 +2,8 @@
 
 #include "smooth/calib/sensors/magnetometer.hpp"
 
-#include "ezconfig/include/ezconfig/yaml.hpp"
-#include "ezconfig/include/ezconfig/yaml_types/hana.hpp"
+#include <ezconfig/yaml.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
 
 namespace smooth::calib {
 
@@ -19,4 +19,4 @@ Magnetometer::Magnetometer(const Magnetometer::Config & config, const FactoryArg
 
 }  // namespace smooth::calib
 
-CALIB_SENSOR_REGISTER("!magnetometer", smooth::calib::Magnetometer, smooth::calib::Magnetometer::Config);
+CALIB_SENSOR_REGISTER("!magnetometer", smooth::calib::Magnetometer);

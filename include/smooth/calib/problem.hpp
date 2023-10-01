@@ -4,6 +4,7 @@
 
 #include "manifolds/any.hpp"
 #include "residuals/residual.hpp"
+#include "smooth/calib/data/transforms/transform.hpp"
 #include "smooth/calib/manifolds/submanifold.hpp"
 
 namespace smooth::calib {
@@ -11,7 +12,9 @@ namespace smooth::calib {
 class Problem
 {
 public:
+  // Variable type.
   using VarVector = std::vector<SubManifold<AnyManifold>>;
+
   /**
    * @brief Create a problem with residuals.
    */

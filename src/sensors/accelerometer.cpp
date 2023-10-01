@@ -2,6 +2,6 @@
 
 #include "smooth/calib/sensors/accelerometer.hpp"
 
-#include "ezconfig/include/ezconfig/yaml.hpp"
+#include <ezconfig/yaml.hpp>
 
-CALIB_SENSOR_REGISTER("!accelerometer", smooth::calib::Accelerometer, smooth::calib::ThreeAxisSensor::Config);
+CALIB_SENSOR_REGISTER("!accelerometer", smooth::calib::Accelerometer);

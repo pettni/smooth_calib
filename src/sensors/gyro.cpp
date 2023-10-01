@@ -2,6 +2,6 @@
 
 #include "smooth/calib/sensors/gyro.hpp"
 
-#include "ezconfig/include/ezconfig/yaml.hpp"
+#include <ezconfig/yaml.hpp>
 
-CALIB_SENSOR_REGISTER("!gyro", smooth::calib::Gyro, smooth::calib::ThreeAxisSensor::Config);
+CALIB_SENSOR_REGISTER("!gyro", smooth::calib::Gyro);
