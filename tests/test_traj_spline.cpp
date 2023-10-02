@@ -6,8 +6,8 @@
 #include <smooth/so3.hpp>
 #include <smooth/spline/bspline.hpp>
 
-#include "smooth/calib/expr/trajs/spline.hpp"
-#include "smooth/calib/expr/traversal.hpp"
+#include "smooth/calib/algebra/trajs/spline_impl.hpp"
+#include "smooth/calib/algebra/traversal.hpp"
 
 using namespace smooth::calib;
 

@@ -6,9 +6,9 @@
 
 #include <ezconfig/factory.hpp>
 
-#include "../data/data_source.hpp"
-#include "../expr/expr.hpp"
-#include "../losses/loss.hpp"
+#include "smooth/calib/algebra/exprs/expr.hpp"
+#include "smooth/calib/data/data_source.hpp"
+#include "smooth/calib/losses/loss.hpp"
 #include "smooth/calib/sensors/sensor.hpp"
 
 namespace open3d::geometry {

@@ -4,10 +4,9 @@
 #include <smooth/lie_groups.hpp>
 #include <smooth/so3.hpp>
 
-#include "smooth/calib/expr/expr_derivative.hpp"
-#include "smooth/calib/expr/exprs/constant.hpp"
-#include "smooth/calib/expr/exprs/detail/constant_impl.hpp"
-#include "smooth/calib/expr/var.hpp"
+#include "smooth/calib/algebra/exprs/constant.hpp"
+#include "smooth/calib/algebra/exprs/derivative.hpp"
+#include "smooth/calib/algebra/exprs/var.hpp"
 
 using namespace smooth::calib;
 

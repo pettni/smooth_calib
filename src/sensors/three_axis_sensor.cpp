@@ -5,7 +5,7 @@
 #include <ezconfig/yaml_types/hana.hpp>
 #include <ezconfig/yaml_types/stl.hpp>
 
-#include "smooth/calib/expr/trajs/constant.hpp"
+#include "smooth/calib/algebra/trajs/constant_impl.hpp"
 
 namespace smooth::calib {
 

@@ -4,10 +4,11 @@
 #include <smooth/lie_groups.hpp>
 #include <smooth/so3.hpp>
 
-#include "smooth/calib/expr/trajs/constant.hpp"
-#include "smooth/calib/expr/trajs/product.hpp"
-#include "smooth/calib/expr/trajs/spline.hpp"
-#include "smooth/calib/expr/traversal.hpp"
+#include "smooth/calib/algebra/exprs/constant.hpp"
+#include "smooth/calib/algebra/trajs/constant.hpp"
+#include "smooth/calib/algebra/trajs/product.hpp"
+#include "smooth/calib/algebra/trajs/spline_impl.hpp"
+#include "smooth/calib/algebra/traversal.hpp"
 
 using namespace smooth::calib;
 

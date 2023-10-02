@@ -9,8 +9,8 @@
 #include <ezconfig/yaml_types/hana_fwd.hpp>
 #include <ezconfig/yaml_types/stl_fwd.hpp>
 
-#include "../expr/traj.hpp"
-#include "../types.hpp"
+#include "smooth/calib/algebra/trajs/traj.hpp"
+#include "smooth/calib/types.hpp"
 
 namespace smooth::calib {
 

@@ -1,13 +1,14 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
+#include <ranges>
+
 #include <gtest/gtest.h>
 #include <smooth/lie_groups.hpp>
 #include <smooth/so3.hpp>
 
-#include "smooth/calib/expr/exprs/constant.hpp"
-#include "smooth/calib/expr/exprs/detail/constant_impl.hpp"
-#include "smooth/calib/expr/exprs/functional.hpp"
-#include "smooth/calib/expr/traversal.hpp"
+#include "smooth/calib/algebra/exprs/constant.hpp"
+#include "smooth/calib/algebra/exprs/functional_impl.hpp"
+#include "smooth/calib/algebra/traversal.hpp"
 
 using namespace smooth::calib;
 

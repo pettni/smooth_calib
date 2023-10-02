@@ -3,7 +3,7 @@
 #pragma once
 
 #include "sensor.hpp"
-#include "smooth/calib/expr/var.hpp"
+#include "smooth/calib/algebra/exprs/var.hpp"
 
 namespace smooth::calib {
 

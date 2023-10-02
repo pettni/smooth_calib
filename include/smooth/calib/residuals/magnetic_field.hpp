@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "../sensors/magnetometer.hpp"
+#include "smooth/calib/sensors/magnetometer.hpp"
 #include "residual.hpp"
 
 namespace smooth::calib {

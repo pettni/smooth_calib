@@ -4,8 +4,8 @@
 
 #include <boost/hana/define_struct.hpp>
 
-#include "../sensors/accelerometer.hpp"
 #include "residual.hpp"
+#include "smooth/calib/sensors/accelerometer.hpp"
 
 namespace smooth::calib {
 

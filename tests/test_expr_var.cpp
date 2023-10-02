@@ -3,7 +3,7 @@
 #include <gtest/gtest.h>
 #include <smooth/lie_groups.hpp>
 
-#include "smooth/calib/expr/var.hpp"
+#include "smooth/calib/algebra/exprs/var.hpp"
 
 using namespace smooth::calib;
 

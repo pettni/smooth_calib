@@ -1,6 +1,6 @@
 #include "smooth/calib/problem.hpp"
 
-#include "smooth/calib/expr/traversal.hpp"
+#include "smooth/calib/algebra/traversal.hpp"
 #include "smooth/calib/utils.hpp"
 #include "utils.hpp"
 

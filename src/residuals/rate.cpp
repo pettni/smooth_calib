@@ -11,8 +11,8 @@
 #include <smooth/diff.hpp>
 #include <yaml-cpp/yaml.h>
 
-#include "smooth/calib/expr/trajs/constant.hpp"
-#include "smooth/calib/expr/trajs/product.hpp"
+#include "smooth/calib/algebra/trajs/constant_impl.hpp"
+#include "smooth/calib/algebra/trajs/product_impl.hpp"
 
 namespace smooth::calib {
 

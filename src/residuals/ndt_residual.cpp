@@ -12,7 +12,7 @@
 #include <smooth/detail/utils.hpp>
 #include <spdlog/spdlog.h>
 
-#include "smooth/calib/expr/trajs/constant.hpp"
+#include "smooth/calib/algebra/trajs/constant_impl.hpp"
 #include "smooth/calib/math/statistics.hpp"
 #include "smooth/calib/math/utils.hpp"
 

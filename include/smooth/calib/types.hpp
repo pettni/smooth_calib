@@ -19,7 +19,9 @@ namespace smooth::calib {
 using VecXd = Eigen::VectorXd;
 /// @brief Matrix
 using MatXd = Eigen::MatrixXd;
-/// @brief 3-Vector
+/// @brief 1-Vector
+using Vec1d = Eigen::Vector<double, 1>;
+/// @brief 2-Vector
 using Vec2d = Eigen::Vector2d;
 /// @brief 3-Vector
 using Vec3d = Eigen::Vector3d;

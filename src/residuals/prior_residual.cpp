@@ -1,7 +1,5 @@
 // Copyright (C) 2023 Petter Nilsson. MIT License.
 
-#include "smooth/calib/residuals/prior_residual.hpp"
-
 #include <ezconfig/yaml_types/eigen.hpp>
 #include <ezconfig/yaml_types/hana.hpp>
 #include <ezconfig/yaml_types/smooth.hpp>
@@ -11,7 +9,7 @@
 #include <smooth/se3.hpp>
 #include <yaml-cpp/yaml.h>
 
-#include "smooth/calib/residuals/detail/prior_residual_impl.hpp"
+#include "smooth/calib/residuals/prior_residual_impl.hpp"
 
 #define CALIB_PRIOR_RESIDUAL_REGISTER(tag, type)                                         \
   BOOST_HANA_ADAPT_STRUCT(smooth::calib::PriorResidual<type>::Config, expr, prior, std); \

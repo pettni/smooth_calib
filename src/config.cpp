@@ -6,7 +6,7 @@
 #include <spdlog/spdlog.h>
 #include <yaml-cpp/yaml.h>
 
-#include "smooth/calib/expr/expr_base.hpp"
+#include "smooth/calib/algebra/exprs/expr_base.hpp"
 
 namespace smooth::calib {
 

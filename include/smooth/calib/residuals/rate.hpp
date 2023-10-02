@@ -4,7 +4,7 @@
 
 #include <boost/hana/define_struct.hpp>
 
-#include "../sensors/gyro.hpp"
+#include "smooth/calib/sensors/gyro.hpp"
 #include "residual.hpp"
 
 namespace smooth::calib {

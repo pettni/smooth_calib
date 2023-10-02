@@ -3,15 +3,14 @@
 #include <random>
 
 #include <gtest/gtest.h>
-#include <smooth/calib/expr/exprs/constant.hpp>
-#include <smooth/calib/expr/trajs/constant.hpp>
+#include <smooth/calib/algebra/exprs/constant.hpp>
+#include <smooth/calib/algebra/trajs/constant.hpp>
+#include <smooth/calib/algebra/trajs/spline_impl.hpp>
 #include <smooth/calib/problem.hpp>
 #include <smooth/calib/residuals/acceleration.hpp>
 #include <smooth/calib/residuals/landmark_pixel.hpp>
 #include <smooth/calib/residuals/rate.hpp>
 #include <smooth/diff.hpp>
-
-#include "smooth/calib/expr/trajs/spline.hpp"
 
 using namespace smooth;
 using namespace smooth::calib;

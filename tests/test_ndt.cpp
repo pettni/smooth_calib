@@ -8,9 +8,10 @@
 #include <smooth/calib/residuals/ndt_residual.hpp>
 #include <smooth/calib/sensors/lidar.hpp>
 // #include <smooth/calib/solver/solver.hpp>
-#include <smooth/calib/expr/trajs/constant.hpp>
-#include <smooth/calib/expr/trajs/spline.hpp>
-#include <smooth/calib/expr/traversal.hpp>
+#include <smooth/calib/algebra/exprs/var.hpp>
+#include <smooth/calib/algebra/trajs/constant.hpp>
+#include <smooth/calib/algebra/trajs/spline_impl.hpp>
+#include <smooth/calib/algebra/traversal.hpp>
 #include <smooth/calib/types.hpp>
 #include <smooth/se3.hpp>
 #include <smooth/spline/bspline.hpp>

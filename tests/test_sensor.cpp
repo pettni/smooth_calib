@@ -2,8 +2,8 @@
 
 #include <boost/hana/adapt_struct.hpp>
 #include <gtest/gtest.h>
-#include <smooth/calib/expr/exprs/constant.hpp>
-#include <smooth/calib/expr/trajs/constant.hpp>
+#include <smooth/calib/algebra/exprs/constant.hpp>
+#include <smooth/calib/algebra/trajs/constant.hpp>
 #include <smooth/calib/sensors/sensor.hpp>
 #include <yaml-cpp/yaml.h>
 

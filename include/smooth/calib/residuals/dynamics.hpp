@@ -2,8 +2,8 @@
 
 #pragma once
 
-#include "../sensors/dynamics.hpp"
 #include "residual.hpp"
+#include "smooth/calib/sensors/dynamics.hpp"
 
 namespace smooth::calib {
 

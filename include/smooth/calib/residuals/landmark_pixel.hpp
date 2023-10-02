@@ -2,9 +2,9 @@
 
 #pragma once
 
-#include "../sensors/camera.hpp"
 #include "residual.hpp"
-#include "smooth/calib/expr/var.hpp"
+#include "smooth/calib/algebra/exprs/var.hpp"
+#include "smooth/calib/sensors/camera.hpp"
 
 namespace smooth::calib {
 

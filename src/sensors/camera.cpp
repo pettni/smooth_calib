@@ -4,6 +4,7 @@
 
 #include <ezconfig/yaml.hpp>
 #include <ezconfig/yaml_types/hana.hpp>
+#include <fmt/format.h>
 
 namespace smooth::calib {
 

@@ -36,6 +36,16 @@ target_include_directories(third_party_libs SYSTEM INTERFACE
 )
 
 add_library(calib SHARED
+  src/algebra/exprs/constant.cpp
+  src/algebra/exprs/derivative.cpp
+  src/algebra/exprs/expr.cpp
+  src/algebra/exprs/expr_base.cpp
+  src/algebra/exprs/var.cpp
+  src/algebra/trajs/constant.cpp
+  src/algebra/trajs/product.cpp
+  src/algebra/trajs/traj.cpp
+  src/algebra/trajs/traj_base.cpp
+  src/algebra/traversal.cpp
   src/config.cpp
   src/data/data_source.cpp
   src/data/plot.cpp
@@ -45,14 +55,6 @@ add_library(calib SHARED
   src/data/transforms/smoothen.cpp
   src/data/transforms/subsample.cpp
   src/data/transforms/transform.cpp
-  src/expr/expr_base.cpp
-  src/expr/expr_derivative.cpp
-  src/expr/exprs/constant.cpp
-  src/expr/traj_base.cpp
-  src/expr/trajs/constant.cpp
-  src/expr/trajs/product.cpp
-  src/expr/traversal.cpp
-  src/expr/var.cpp
   src/imu/integration.cpp
   src/losses/cauchy.cpp
   src/losses/german_mcclure.cpp

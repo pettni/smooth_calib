@@ -4,8 +4,8 @@
 
 #include <boost/hana/define_struct.hpp>
 
-#include "../sensors/lidar.hpp"
 #include "residual.hpp"
+#include "smooth/calib/sensors/lidar.hpp"
 
 namespace smooth::calib {
 
