@@ -2,49 +2,43 @@ include(GoogleTest)
 find_package(GTest REQUIRED)
 
 configure_file(
-  ${CMAKE_ROOT}/Modules/DartConfiguration.tcl.in
-  ${PROJECT_BINARY_DIR}/DartConfiguration.tcl
+  ${CMAKE_ROOT}/Modules/DartConfiguration.tcl.in ${PROJECT_BINARY_DIR}/DartConfiguration.tcl
 )
 
 add_library(TestConfig INTERFACE)
-target_compile_options(TestConfig
-INTERFACE
-  -fdiagnostics-color=always
-  -Wall
-  -Wcast-align
-  -Wconversion
-  -Wdouble-promotion
-  # -Werror
-  -Wextra
-  -Wimplicit-fallthrough
-  -Wnon-virtual-dtor
-  -Wnull-dereference
-  -Wold-style-cast
-  -Woverloaded-virtual
-  -Wpedantic
-  -Wshadow
-  -Wsign-conversion
-  -Wunused
-)
-target_link_libraries(
+target_compile_options(
   TestConfig
-  INTERFACE
-  calib
-  GTest::Main
-  third_party_libs
+  INTERFACE -fdiagnostics-color=always
+            -Wall
+            -Wcast-align
+            -Wconversion
+            -Wdouble-promotion
+            # -Werror
+            -Wextra
+            -Wimplicit-fallthrough
+            -Wnon-virtual-dtor
+            -Wnull-dereference
+            -Wold-style-cast
+            -Woverloaded-virtual
+            -Wpedantic
+            -Wshadow
+            -Wsign-conversion
+            -Wunused
 )
+target_link_libraries(TestConfig INTERFACE calib GTest::Main third_party_libs)
 
 function(add_calib_test name)
   set(options)
   set(oneValueArgs)
   set(multiValueArgs LINK_LIBRARIES)
-  cmake_parse_arguments(add_calib_test
+  cmake_parse_arguments(
+    add_calib_test
     "${options}"
     "${oneValueArgs}"
     "${multiValueArgs}"
     ${ARGN}
   )
-  message(STATUS "adding test '${name}' (extra libraries '${add_calib_test_LINK_LIBRARIES}')" )
+  message(STATUS "adding test '${name}' (extra libraries '${add_calib_test_LINK_LIBRARIES}')")
   add_executable(${name} ${name}.cpp)
   target_link_libraries(${name} PRIVATE TestConfig ${add_calib_test_LINK_LIBRARIES})
   gtest_discover_tests(${name})

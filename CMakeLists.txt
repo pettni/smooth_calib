@@ -29,13 +29,15 @@ find_package(Python REQUIRED COMPONENTS Development)
 # ---------------------------------------------------------------------------------------
 
 add_library(third_party_libs INTERFACE)
-target_include_directories(third_party_libs SYSTEM INTERFACE
-  ${CMAKE_CURRENT_SOURCE_DIR}/third_party/ezconfig/include
-  ${CMAKE_CURRENT_SOURCE_DIR}/third_party/magic_enum
-  ${CMAKE_CURRENT_SOURCE_DIR}/third_party/matplotlib
+target_include_directories(
+  third_party_libs SYSTEM
+  INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/ezconfig/include
+            ${CMAKE_CURRENT_SOURCE_DIR}/third_party/magic_enum
+            ${CMAKE_CURRENT_SOURCE_DIR}/third_party/matplotlib
 )
 
-add_library(calib SHARED
+add_library(
+  calib SHARED
   src/algebra/exprs/constant.cpp
   src/algebra/exprs/derivative.cpp
   src/algebra/exprs/expr.cpp
@@ -87,57 +89,52 @@ add_library(calib SHARED
   src/solver/trust_region_strategy.cpp
   src/visualizer.cpp
 )
-target_include_directories(calib
-PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-  $<INSTALL_INTERFACE:include>
-PRIVATE
-  ${YAML_CPP_INCLUDE_DIR}
+target_include_directories(
+  calib
+  PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>
+  PRIVATE ${YAML_CPP_INCLUDE_DIR}
 )
-target_link_libraries(calib
-PUBLIC
-  Eigen3::Eigen
-  fmt::fmt
-  smooth::smooth
-PRIVATE
-  ${YAML_CPP_LIBRARIES}
-  Open3D::Open3D
-  Python::Python
-  autodiff::autodiff
-  cgraph
-  geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
-  nav_msgs::nav_msgs__rosidl_typesupport_cpp
-  rosbag2_cpp::rosbag2_cpp
-  sensor_msgs::sensor_msgs__rosidl_typesupport_cpp
-  spdlog::spdlog
-  third_party_libs
+target_link_libraries(
+  calib
+  PUBLIC Eigen3::Eigen fmt::fmt smooth::smooth
+  PRIVATE ${YAML_CPP_LIBRARIES}
+          Open3D::Open3D
+          Python::Python
+          autodiff::autodiff
+          cgraph
+          geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
+          nav_msgs::nav_msgs__rosidl_typesupport_cpp
+          rosbag2_cpp::rosbag2_cpp
+          sensor_msgs::sensor_msgs__rosidl_typesupport_cpp
+          spdlog::spdlog
+          third_party_libs
 )
-target_compile_options(calib
-PRIVATE
-  -fdiagnostics-color=always
-  -Wall
-  -Wcast-align
-  -Wconversion
-  -Wdouble-promotion
-  # -Werror
-  -Wextra
-  -Wimplicit-fallthrough
-  -Wnon-virtual-dtor
-  -Wnull-dereference
-  -Wold-style-cast
-  -Woverloaded-virtual
-  -Wpedantic
-  -Wshadow
-  -Wsign-conversion
-  -Wunused
+target_compile_options(
+  calib
+  PRIVATE -fdiagnostics-color=always
+          -Wall
+          -Wcast-align
+          -Wconversion
+          -Wdouble-promotion
+          # -Werror
+          -Wextra
+          -Wimplicit-fallthrough
+          -Wnon-virtual-dtor
+          -Wnull-dereference
+          -Wold-style-cast
+          -Woverloaded-virtual
+          -Wpedantic
+          -Wshadow
+          -Wsign-conversion
+          -Wunused
 )
 
-if (ENABLE_COVERAGE)
+if(ENABLE_COVERAGE)
   target_compile_options(calib PUBLIC $<$<CONFIG:Debug>:--coverage>)
   target_link_libraries(calib PUBLIC $<$<CONFIG:Debug>:--coverage>)
 endif()
 
-if (ENABLE_SANTITIZERS)
+if(ENABLE_SANTITIZERS)
   target_compile_options(calib PUBLIC $<$<CONFIG:Debug>:-fsanitize=undefined,address>)
   target_link_options(calib PUBLIC $<$<CONFIG:Debug>:-fsanitize=undefined,address>)
 endif()
@@ -149,17 +146,14 @@ endif()
 include(GNUInstallDirs)
 
 # Header files
-install(
-  DIRECTORY    ${PROJECT_SOURCE_DIR}/include/smooth
-  DESTINATION  ${CMAKE_INSTALL_INCLUDEDIR}
-)
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/smooth DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 # Targets
 install(
-  TARGETS               calib
-  EXPORT                ${PROJECT_NAME}_targets
-  LIBRARY DESTINATION   ${CMAKE_INSTALL_LIBDIR}
-  ARCHIVE DESTINATION   ${CMAKE_INSTALL_LIBDIR}
+  TARGETS calib
+  EXPORT ${PROJECT_NAME}_targets
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
 # ---------------------------------------------------------------------------------------
@@ -170,17 +164,16 @@ set(export_dest_dir ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME})
 
 # Generate TARGETS files
 install(
-  EXPORT       ${PROJECT_NAME}_targets
-  FILE         ${PROJECT_NAME}Targets.cmake
-  NAMESPACE    smooth::
-  DESTINATION  ${export_dest_dir}
+  EXPORT ${PROJECT_NAME}_targets
+  FILE ${PROJECT_NAME}Targets.cmake
+  NAMESPACE smooth::
+  DESTINATION ${export_dest_dir}
 )
 
 # Generate CONFIG file
 include(CMakePackageConfigHelpers)
 configure_package_config_file(
-  cmake/ConfigTemplate.cmake.in
-  ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
+  cmake/ConfigTemplate.cmake.in ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
   INSTALL_DESTINATION ${export_dest_dir}
 )
 
@@ -192,10 +185,9 @@ write_basic_package_version_file(
 )
 
 # Install CONFIG and VERSION files
-install(
-  FILES        ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
-               ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Version.cmake
-  DESTINATION  ${export_dest_dir}
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Version.cmake
+        DESTINATION ${export_dest_dir}
 )
 
 # ---------------------------------------------------------------------------------------

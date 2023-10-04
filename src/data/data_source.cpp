@@ -4,9 +4,8 @@
 
 #include <ranges>
 
-#include <smooth/spline/fit.hpp>
-
 #include <ezconfig/yaml.hpp>
+#include <smooth/spline/fit.hpp>
 
 namespace smooth::calib {
 
