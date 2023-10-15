@@ -22,26 +22,33 @@
 #include <smooth/diff.hpp>
 #include <smooth/manifolds.hpp>
 
+#include "smooth/calib/losses/huber.hpp"
+
 using namespace smooth;
 using namespace smooth::calib;
 
 namespace {
 
-using TestValueType = std::tuple<std::shared_ptr<const ExprBase>, std::string>;
+using TestValueType = std::tuple<std::shared_ptr<const Residual>, std::string>;
 
 class ExprTest : public testing::TestWithParam<TestValueType>
 {
+protected:
   using VarVariant = std::variant<double, VecXd, Vec2d, Vec3d, Vec4d, Vec5d, Vec6d, smooth::SO3d, smooth::SE3d>;
 
 public:
   void SetUp() override
   {
     std::srand(10);
-    expr = std::get<0>(GetParam()).get();
+    res  = std::get<0>(GetParam());
+    expr = res.get();
     for (const auto * var : collect_variables(std::views::single(expr))) { var_ptrs.push_back(var); }
   }
 
 protected:
+  // residual that is being tested
+  std::shared_ptr<const Residual> res;
+
   // expression that is being tested
   const ExprBase * expr;
 
@@ -149,6 +156,42 @@ TEST_P(ExprTest, VerifyDerivative)
   }
 }
 
+TEST_P(ExprTest, LossEvaluator)
+{
+  // generate values
+  const auto ys_vals = get_random_values();
+
+  // compute derivative of loss value and pack into ExprDerivative
+  auto f_diff = [this](const std::vector<VarVariant> & values) -> double {
+    ValueMap ys       = get_value_map(values);
+    const auto result = evaluate(*res, ys);
+    return res->loss(result);
+  };
+  const auto [u_, dr_dys_n_mat] = diff::dr<1, diff::Type::Numerical>(f_diff, wrt(ys_vals));
+  Der dr_dys_n{expr->dof()};
+  for (Eigen::Index dof_start = 0; const auto * ptr : var_ptrs) {
+    const auto dof_i  = ptr->dof();
+    dr_dys_n.wrt(ptr) = dr_dys_n_mat.middleCols(dof_start, dof_i);
+    dof_start += dof_i;
+  }
+
+  // compute compensated \tilde r and \tilde J
+  auto ys                     = get_value_map(ys_vals);
+  auto [rtilde, dr_das_tilde] = evaluate_der(*res, ys);
+  res->loss_update(rtilde, dr_das_tilde);
+
+  // expect derivative of 0.5 rho(r'r)  to be rtilde' Jtilde
+  for (const auto * aptr : var_ptrs) {
+    const auto J_num = dr_dys_n.at(aptr).mat();
+    if (dr_das_tilde.contains(aptr)) {
+      const auto Jtilde = dr_das_tilde.at(aptr).mat();
+      ASSERT_TRUE((rtilde.transpose() * Jtilde).isApprox(J_num, 1e-4));
+    } else {
+      ASSERT_LE(J_num.cwiseAbs().maxCoeff(), 1e-3);
+    }
+  }
+}
+
 TEST_P(ExprTest, Graph)
 {
   const auto graph = render_graph(std::ranges::single_view{expr});
@@ -207,7 +250,7 @@ const auto get_test_values = []() -> std::vector<TestValueType> {
   magnetometer->inclination_ = Var<double>::Create();
 
   auto camera            = std::make_shared<Camera>("camera", t_traj, x_traj);
-  camera->camera_matrix_ = ConstantExpr<Vec4d>::Create({500, 500, 320, 240});
+  camera->camera_matrix_ = ConstantExpr<Vec4d>::Create({1, 1, 0, 0});
   camera->distortion_    = ConstantExpr<Vec5d>::Create({0., 0., 0., 0., 0.});
 
   const auto f = []<typename T>(const T, const SE3<T> & x, const Eigen::Vector<T, 6> & v, const Eigen::VectorX<T> & phi)
@@ -234,6 +277,16 @@ const auto get_test_values = []() -> std::vector<TestValueType> {
   auto acc_residual = std::make_shared<AccelerationResidual>(accelerometer, 0.5, Vec3d{1., 2., 3.});
   test_values.push_back({acc_residual, "acceleration"});
 
+  // acc with loss
+  auto acc_residual_loss = std::make_shared<AccelerationResidual>(accelerometer, 0.5, Vec3d{1., 2., 3.});
+  acc_residual_loss->set_loss_function(std::make_shared<HuberLoss>(), false);
+  test_values.push_back({acc_residual_loss, "acceleration_loss"});
+
+  // acc with cwise loss
+  auto acc_residual_loss_cwise = std::make_shared<AccelerationResidual>(accelerometer, 0.5, Vec3d{1., 2., 3.});
+  acc_residual_loss_cwise->set_loss_function(std::make_shared<HuberLoss>(), true);
+  test_values.push_back({acc_residual_loss_cwise, "acceleration_loss_cwise"});
+
   // pixel landmark
   auto px_residual = std::make_shared<LandmarkPixelResidual>(camera, lm_W, 0.5, Vec2d{100, 200});
   test_values.push_back({px_residual, "landmark"});
@@ -245,6 +298,11 @@ const auto get_test_values = []() -> std::vector<TestValueType> {
   }
   auto ndt_residual = std::make_shared<NdtResidual>(lidar, pcl);
   test_values.push_back({ndt_residual, "ndt"});
+
+  // ndt with loss
+  auto ndt_residual_loss = std::make_shared<NdtResidual>(lidar, pcl);
+  ndt_residual_loss->set_loss_function(std::make_shared<HuberLoss>(), true);
+  test_values.push_back({ndt_residual_loss, "ndt_loss"});
 
   // dynamics
   auto dynres = std::make_shared<DynamicsResidual>(dyn, 0.5);

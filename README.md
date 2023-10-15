@@ -18,7 +18,7 @@ VAR CHANGE REMAINING TASKS
  - [x] Re-write calibrator (need interface for solver, e.g. op() and jac())
    - What to do about constant/partially constant variables?
       - [x] Implement a subspace manifold
- - [ ] Loss functions in residual
+ - [x] Loss functions in residual
  - [x] Add back all config stuff
 
 ROADMAP

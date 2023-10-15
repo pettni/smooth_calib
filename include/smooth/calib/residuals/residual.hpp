@@ -61,7 +61,7 @@ public:
   void set_loss_function(std::shared_ptr<Loss> && rho, bool is_coefwise = false);
 
   /**
-   * Residual loss value.
+   * Compute loss value of residual.
    *
    * If the loss is not coefficient-wise, it is
    * \f[
@@ -75,7 +75,12 @@ public:
    * The loss-compensated jacobian blocks are
    * J_comp(x) = sqrt(drho) ( I - alpha * rr' / ||r||^2 ) J.
    */
-  void update_with_loss(ValueMap & ys, MaybeRef<DerivativeMap> dys_das = {}) const;
+  double loss(const VecXd & r) const;
+
+  /**
+   * @brief Update value and jacobian to be compatible with loss function.
+   */
+  void loss_update(VecXd & r, MaybeRef<ExprDerivative> dx_das = {}) const;
 
   /**
    * @brief Return geometry.

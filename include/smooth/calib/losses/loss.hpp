@@ -35,14 +35,14 @@ public:
   virtual ~Loss();
 
   /**
-   * @brief Change scaling.
+   * @brief Change scaling \f$k\f$.
    */
   void set_scaling(double scaling);
 
   /**
    * @brief Evaluate loss function.
    *
-   * @param x value of squared residual.
+   * @param x value of squared residual (must be positive).
    *
    * @return k^2 rho(x / k^2)
    */
@@ -51,7 +51,7 @@ public:
   /**
    * @brief Evaluate loss function derivatives.
    *
-   * @param x value of squared residual.
+   * @param x value of squared residual (must be positive).
    *
    * @return {drho/dx, (1 / k^2) d2rho/dx2}
    */
@@ -86,7 +86,7 @@ public:
    *
    * It can be shown that
    * \f[
-   *   \tilde r = \sqrt{\rho'}{1 - \alpha} r,  \\
+   *   \tilde r = \frac{\sqrt{\rho'}}{1 - \alpha} r,  \\
    *   \tilde J = \sqrt{\rho'} \left( I - \alpha \frac{rr'}{\| r \|^2} \right) J,
    * \f]
    * where \f$ \alpha \f$ solves
