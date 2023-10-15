@@ -4,10 +4,12 @@
 
 #include <memory>
 
-#include "../data/data_source.hpp"
-#include "../losses/loss.hpp"
-#include "../sensors/sensor.hpp"
-#include "../variable_manager.hpp"
+#include <ezconfig/factory.hpp>
+
+#include "smooth/calib/algebra/exprs/expr.hpp"
+#include "smooth/calib/data/data_source.hpp"
+#include "smooth/calib/losses/loss.hpp"
+#include "smooth/calib/sensors/sensor.hpp"
 
 namespace open3d::geometry {
 class Geometry3D;  // forward-declaration
@@ -20,70 +22,21 @@ namespace smooth::calib {
  *  h : X -> R^{n_y},
  * where X is the set of all optimization variables.
  */
-class Residual
+class Residual : public Expr<Eigen::VectorXd>
 {
 public:
-  struct Config
+  Residual();
+
+  struct FactoryArg
   {
-    using DataMap   = std::unordered_map<std::string, Dataset>;
-    using SensorMap = std::unordered_map<std::string, std::shared_ptr<Sensor>>;
-
-    virtual ~Config() = default;
-
-    /**
-     * @brief Create residuals from data and sensors.
-     *
-     * @param t0 base time. Residuals for a data sample with time t are created with relative time stamp tau = t - t0.
-     * @param data available datasets.
-     * @param sensors available sensors.
-     *
-     * @note Implementations of this function may create additional variables pertaining to the residuals themselves.
-     */
-    virtual std::vector<std::shared_ptr<Residual>>
-    create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const = 0;
+    std::chrono::nanoseconds t_ref{0};
+    const std::unordered_map<std::string, std::shared_ptr<ExprBase>> & exprs;
+    const std::unordered_map<std::string, std::shared_ptr<Sensor>> & sensors;
+    const std::unordered_map<std::string, Dataset> & data;
   };
 
-  /**
-   * @brief Non-zero block of the jacobian of a residual w.r.t. a variable block.
-   */
-  struct JacobianBlock
-  {
-    /// @brief Variable x_i.
-    const VarBase * var;
-    /// @brief Derivative of residual w.r.t. xi: \f$ \mathrm{d}^r r_{x_i} \f$ of size n_y x dof(xi)
-    Eigen::MatrixXd J;
-    /// @brief Start row of block. Leave as 0 if derivative is w.r.t all elements in the residual.
-    Eigen::Index row0 = 0;
-  };
-
-  virtual ~Residual();
-
-  /**
-   * @brief Number of residuals.
-   */
-  virtual Eigen::Index n_y() const = 0;
-
-  /**
-   * @brief Report all variables that are required to calculate Residual.
-   *
-   * It is the responsability of the optimizer to add all of those variables to the VariableManager
-   * before calling operator() or Jblocks().
-   */
-  virtual std::vector<const VarBase *> variables() const;
-
-  /**
-   * @brief Residual value r(x).
-   *
-   * All variables registered in variables() are available in vm.
-   */
-  virtual Eigen::VectorXd operator()(const VariableManager & vm) const = 0;
-
-  /**
-   * @brief Residual Jacobian blocks dr_x.
-   *
-   * This function should return d (r)_xi for all variables xi that were reported in variables().
-   */
-  virtual std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const = 0;
+  /// @brief Create residuals using the global registry.
+  static std::vector<std::unique_ptr<Residual>> Create(const YAML::Node & yaml, const FactoryArg & args);
 
   /**
    * @brief Set loss function.
@@ -108,7 +61,7 @@ public:
   void set_loss_function(std::shared_ptr<Loss> && rho, bool is_coefwise = false);
 
   /**
-   * Residual loss value.
+   * Compute loss value of residual.
    *
    * If the loss is not coefficient-wise, it is
    * \f[
@@ -118,22 +71,16 @@ public:
    * \f[
    *   l(x) = \frac{1}{2} a^2 \sum_i \rho \left( r_i^2 / a^2 \right)
    * \f]
-   */
-  double loss(const VariableManager & vm) const;
-
-  /**
-   * @brief Loss-compensated residual value.
    *
-   * r_comp(x) = sqrt(drho) / (1 - alpha) * r(x).
-   */
-  Eigen::VectorXd r_comp(const VariableManager & vm) const;
-
-  /**
-   * @brief Loss-compensated Jacobian blocks.
-   *
+   * The loss-compensated jacobian blocks are
    * J_comp(x) = sqrt(drho) ( I - alpha * rr' / ||r||^2 ) J.
    */
-  std::vector<JacobianBlock> Jblocks_comp(const VariableManager & vm) const;
+  double loss(const VecXd & r) const;
+
+  /**
+   * @brief Update value and jacobian to be compatible with loss function.
+   */
+  void loss_update(VecXd & r, MaybeRef<ExprDerivative> dx_das = {}) const;
 
   /**
    * @brief Return geometry.
@@ -145,12 +92,14 @@ public:
   /**
    * @brief Update geometry.
    *
-   * @param vm variable manager
+   * @param ys values.
    */
-  virtual void update_geometry(const VariableManager & vm) const;
+  virtual void update_geometry(const ValueMap & ys) const;
 
-protected:
-  Residual();
+  /**
+   * @brief Residual degrees of freedom.
+   */
+  Eigen::Index dof() const = 0;
 
 private:
   std::shared_ptr<Loss> m_loss{nullptr};
@@ -158,3 +107,23 @@ private:
 };
 
 }  // namespace smooth::calib
+
+EZ_GENERAL_FACTORY_DECLARE(
+  true, smooth::calib::Residual, const YAML::Node &, const smooth::calib::Residual::FactoryArg &);
+
+/**
+ * @brief Register a residual factory.
+ *
+ * Note: Derived must have a member Derived::Config and a static method Create with signature
+ *   (Config, FactoryArg) -> std::vector<std::unique_ptr<Residual>>
+ */
+#define CALIB_RESIDUAL_REGISTER(tag, Derived)                                       \
+  EZ_GENERAL_FACTORY_REGISTER(                                                      \
+    true,                                                                           \
+    tag,                                                                            \
+    [](const YAML::Node & yaml, const smooth::calib::Residual::FactoryArg & args) { \
+      return Derived::Create(yaml.as<Derived::Config>(), args);                     \
+    },                                                                              \
+    smooth::calib::Residual,                                                        \
+    const YAML::Node &,                                                             \
+    const smooth::calib::Residual::FactoryArg &)

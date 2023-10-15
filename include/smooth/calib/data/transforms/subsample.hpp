@@ -22,8 +22,11 @@ public:
       TOTAL,  /// @brief Select a total of k samples
     } type{Type::TOTAL};
 
-    std::optional<std::chrono::nanoseconds> dt{};  /// @brief Time spacing for Type::DT
-    std::optional<std::size_t> k{};                /// @brief Parameter for Type::DK and Type::LINSPACE
+    /// @brief Time spacing for Type::DT
+    std::optional<std::chrono::nanoseconds> dt{};
+
+    /// @brief Parameter for Type::DK and Type::LINSPACE
+    std::optional<std::size_t> k{};
   };
 
   Subsample(const Config & config);

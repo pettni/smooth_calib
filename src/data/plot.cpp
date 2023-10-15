@@ -6,7 +6,7 @@
 
 #include <fmt/chrono.h>
 #include <fmt/format.h>
-#include <matplotlib/matplotlibcpp.h>
+#include <matplotlibcpp.h>
 #include <smooth/detail/utils.hpp>
 
 namespace plt = matplotlibcpp;

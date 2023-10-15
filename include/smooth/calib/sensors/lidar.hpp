@@ -1,4 +1,4 @@
-// Copyright (C) 2022 Petter Nilsson. MIT License.
+// Copyright (C) 2023 Petter Nilsson. MIT License.
 
 #pragma once
 
@@ -9,18 +9,14 @@ namespace smooth::calib {
 class Lidar : public Sensor
 {
 public:
-  struct Config : public Sensor::Config
+  struct Config
   {
-    /// @brief Name of an SE3VariableConfig
-    std::string frame{};
-    /// @brief Name of a RnVariableConfig<1>
-    std::optional<std::string> clock{};
-
-    std::shared_ptr<Sensor> create_sensor(const VariableMap & vars) const override;
+    BOOST_HANA_DEFINE_STRUCT(Config, (Sensor::Config, base));
   };
 
-  /// @brief Constructor.
-  Lidar(std::string name = "lidar");
+  using Sensor::Sensor;
+
+  Lidar(const Config & config, const FactoryArg & args);
 };
 
 }  // namespace smooth::calib

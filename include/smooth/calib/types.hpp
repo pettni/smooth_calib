@@ -19,10 +19,16 @@ namespace smooth::calib {
 using VecXd = Eigen::VectorXd;
 /// @brief Matrix
 using MatXd = Eigen::MatrixXd;
-/// @brief 3-Vector
+/// @brief 1-Vector
+using Vec1d = Eigen::Vector<double, 1>;
+/// @brief 2-Vector
 using Vec2d = Eigen::Vector2d;
 /// @brief 3-Vector
 using Vec3d = Eigen::Vector3d;
+/// @brief 4-Vector
+using Vec4d = Eigen::Vector4d;
+/// @brief 6-Vector
+using Vec5d = Eigen::Vector<double, 5>;
 /// @brief 6-Vector
 using Vec6d = Eigen::Vector<double, 6>;
 /// @brief 2x2-matrix
@@ -35,11 +41,6 @@ using Mat6d = Eigen::Matrix<double, 6, 6>;
 using Mat6xd = Eigen::Matrix<double, 6, -1>;
 /// @brief SE_3(3)
 using SE_3_3d = SE_K_3<double, 3>;
-
-/// @brief Allowed variables
-using VarVariant = std::variant<double, VecXd, Vec2d, Vec3d, SE3d, SE_3_3d>;
-/// @brief Allowed reduced variables
-using RedVarVariant = std::variant<VecXd, SO3d, SE3d, SE_3_3d>;
 
 template<typename T>
 struct is_rn

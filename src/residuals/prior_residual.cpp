@@ -1,49 +1,26 @@
-// Copyright (C) 2022 Petter Nilsson. MIT License.
+// Copyright (C) 2023 Petter Nilsson. MIT License.
 
-#include "smooth/calib/residuals/prior_residual.hpp"
+#include <ezconfig/yaml_types/eigen.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
+#include <ezconfig/yaml_types/smooth.hpp>
+#include <ezconfig/yaml_types/stl.hpp>
+#include <smooth/lie_groups.hpp>
+#include <smooth/se2.hpp>
+#include <smooth/se3.hpp>
+#include <yaml-cpp/yaml.h>
 
-#include <variant>
+#include "smooth/calib/residuals/prior_residual_impl.hpp"
 
-namespace smooth::calib {
+#define CALIB_PRIOR_RESIDUAL_REGISTER(tag, type)                                         \
+  BOOST_HANA_ADAPT_STRUCT(smooth::calib::PriorResidual<type>::Config, expr, prior, std); \
+  CALIB_RESIDUAL_REGISTER(tag, smooth::calib::PriorResidual<type>)
 
-PriorResidual::PriorResidual(std::shared_ptr<const VarBase> var) : m_var(std::move(var))
-{
-  m_sqrt_inf = m_var->prior_std().cwiseInverse().asDiagonal();
-}
-
-Eigen::Index PriorResidual::n_y() const { return m_var->dof(); }
-
-std::vector<const VarBase *> PriorResidual::variables() const { return {m_var.get()}; }
-
-Eigen::VectorXd PriorResidual::operator()(const VariableManager & vm) const
-{
-  const VarVariant & value_variant = vm.get_val_variant(m_var.get());
-  const VarVariant & prior_variant = m_var->prior_val_variant();
-
-  const auto visitor = [&]<LieGroup G>(const G & val) -> Eigen::VectorXd {
-    return m_sqrt_inf * smooth::rminus<G>(val, std::get<G>(prior_variant));
-  };
-
-  return std::visit(visitor, value_variant);
-}
-
-std::vector<PriorResidual::JacobianBlock> PriorResidual::Jblocks(const VariableManager & vm) const
-{
-  const VarVariant & value_variant = vm.get_val_variant(m_var.get());
-  const VarVariant & prior_variant = m_var->prior_val_variant();
-
-  const auto visitor = [&]<LieGroup G>(const G & val) -> Eigen::MatrixXd {
-    Tangent<G> e    = smooth::rminus<G>(val, std::get<G>(prior_variant));
-    TangentMap<G> c = dr_expinv<G>(e);
-    return m_sqrt_inf * c;
-  };
-
-  return {
-    JacobianBlock{
-      .var = m_var.get(),
-      .J   = std::visit(visitor, value_variant),
-    },
-  };
-}
-
-}  // namespace smooth::calib
+CALIB_PRIOR_RESIDUAL_REGISTER("!prior_scalar", double);
+CALIB_PRIOR_RESIDUAL_REGISTER("!prior_vec2", Eigen::Vector2d);
+CALIB_PRIOR_RESIDUAL_REGISTER("!prior_vec3", Eigen::Vector3d);
+CALIB_PRIOR_RESIDUAL_REGISTER("!prior_vec4", Eigen::Vector4d);
+CALIB_PRIOR_RESIDUAL_REGISTER("!prior_vecx", Eigen::VectorXd);
+CALIB_PRIOR_RESIDUAL_REGISTER("!prior_so2", smooth::SO2d);
+CALIB_PRIOR_RESIDUAL_REGISTER("!prior_se2", smooth::SE2d);
+CALIB_PRIOR_RESIDUAL_REGISTER("!prior_so3", smooth::SO3d);
+CALIB_PRIOR_RESIDUAL_REGISTER("!prior_se3", smooth::SE3d);

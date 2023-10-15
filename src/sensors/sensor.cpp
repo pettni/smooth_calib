@@ -1,84 +1,80 @@
-// Copyright (C) 2022 Petter Nilsson. MIT License.
+// Copyright (C) 2023 Petter Nilsson. MIT License.
 
 #include "smooth/calib/sensors/sensor.hpp"
 
+#include <boost/hana/adapt_struct.hpp>
+#include <ezconfig/yaml.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
+#include <ezconfig/yaml_types/stl.hpp>
 #include <fmt/format.h>
 #include <fmt/ostream.h>
 
+#include "smooth/calib/algebra/trajs/constant_impl.hpp"
+#include "smooth/calib/algebra/trajs/product_impl.hpp"
+
 namespace smooth::calib {
 
-Sensor::Sensor(std::string name, int n_intr)
-    : m_name(std::move(name)), m_t_BS(Var<double>::Create(0., VecXd::Ones(1))),
-      m_P_BS(Var<SE3d>::Create(SE3d::Identity(), VecXd::Ones(6))),
-      m_intr(Var<VecXd>::Create(VecXd::Zero(n_intr), VecXd::Ones(n_intr)))
+Sensor::Sensor() = default;
+
+Sensor::Sensor(std::string name, std::shared_ptr<Traj<double>> t_WS, std::shared_ptr<Traj<SE3d>> P_WS)
+    : name_(std::move(name)), t_WS_(std::move(t_WS)), P_WS_(std::move(P_WS))
 {}
+
+Sensor::Sensor(const Config & config, const FactoryArg & args) : name_(config.name)
+{
+  if (!config.t_WS.has_value()) {
+    t_WS_ = ConstantTraj<double>::CreateFromVal(0.);
+  } else {
+    if (!args.trajs.contains(*config.t_WS)) {
+      throw std::runtime_error(
+        fmt::format("Sensor '{}': t_WS trajectory '{}' not found in 'trajs'", name_, *config.t_WS));
+    }
+    t_WS_ = std::dynamic_pointer_cast<Traj<double>>(args.trajs.at(*config.t_WS));
+  }
+  if (!args.trajs.contains(config.P_WS)) {
+    throw std::runtime_error(fmt::format("Sensor '{}': P_WS trajectory '{}' not found in 'trajs'", name_, config.P_WS));
+  }
+  P_WS_ = std::dynamic_pointer_cast<Traj<SE3d>>(args.trajs.at(config.P_WS));
+  if (t_WS_ == nullptr || P_WS_ == nullptr) {
+    throw std::runtime_error(fmt::format("Sensor '{}': could not create t_WS and/or P_WS", name_));
+  }
+}
 
 Sensor::~Sensor() = default;
 
-const std::string & Sensor::name() const { return m_name; }
-
-const std::shared_ptr<Var<double>> & Sensor::t_BS() const { return m_t_BS; }
-const std::shared_ptr<Var<SE3d>> & Sensor::P_BS() const { return m_P_BS; }
-const std::shared_ptr<Var<VecXd>> & Sensor::intr() const { return m_intr; }
-
-void Sensor::set_t_BS(std::shared_ptr<Var<double>> var) { m_t_BS = std::move(var); }
-void Sensor::set_P_BS(std::shared_ptr<Var<SE3d>> var) { m_P_BS = std::move(var); }
-void Sensor::set_intr(std::shared_ptr<Var<VecXd>> var)
+std::shared_ptr<Sensor> Sensor::Create(const YAML::Node & yaml, const FactoryArg & args)
 {
-  if (var->dof() != m_intr->dof()) {
-    throw std::runtime_error(
-      fmt::format("{}: new intrinsics variable wrong size. Got {} expected {}", m_name, var->dof(), m_intr->dof()));
-  }
-  m_intr = std::move(var);
+  return EZ_FACTORY_INSTANCE(Sensor, const YAML::Node &, const FactoryArg &).create(yaml.Tag(), yaml, args);
 }
 
 std::string Sensor::description() const
 {
   std::stringstream ss;
-  ss << fmt::format("{}:\n", m_name);
-  ss << fmt::format("  P_BS [{}]:\n", reinterpret_cast<void *>(m_P_BS.get()));
-  ss << fmt::format("    prior: {}\n", std::get<SE3d>(m_P_BS->prior_val_variant()).coeffs().transpose());
-  ss << fmt::format("    stdev: {}\n", m_P_BS->prior_std().transpose());
-  ss << fmt::format("  t_BS [{}]:\n", reinterpret_cast<void *>(m_t_BS.get()));
-  ss << fmt::format("    prior: {}\n", std::get<double>(m_t_BS->prior_val_variant()));
-  ss << fmt::format("    stdev: {}\n", m_t_BS->prior_std());
-  ss << fmt::format("  intr [{}]:\n", reinterpret_cast<void *>(m_intr.get()));
-  ss << fmt::format("    prior: {}\n", std::get<VecXd>(m_intr->prior_val_variant()).transpose());
-  ss << fmt::format("    stdev: {}\n", m_intr->prior_std().transpose());
+  ss << fmt::format("{}:\n", name_);
+  ss << fmt::format("  P_BS [{}]:\n", reinterpret_cast<void *>(P_WS_.get()));
+  ss << fmt::format("  t_BS [{}]:\n", reinterpret_cast<void *>(t_WS_.get()));
   return ss.str();
 }
 
-Sensor::Config::~Config() = default;
-
-void Sensor::Config::set_frame_var(
-  std::shared_ptr<Sensor> & sensor, const std::string & var_name, const VariableMap & vars)
+std::shared_ptr<const Expr<double>> Sensor::t_W(double t_S) const
 {
-  if (!vars.contains(var_name) || std::dynamic_pointer_cast<Var<SE3d>>(vars.at(var_name)) == nullptr) {
-    throw std::runtime_error(fmt::format("No SE3 variable {} found", var_name));
-  }
-  sensor->set_P_BS(std::dynamic_pointer_cast<Var<SE3d>>(vars.at(var_name)));
+  // TODO: create product expression so we don't have to go via traj
+  auto t_S_traj = ConstantTraj<double>::CreateFromVal(t_S);
+  auto t_W_traj = ProductTraj<double>::Create(t_WS_, t_S_traj);  // addition
+  return t_W_traj->x_const(t_S);
 }
 
-void Sensor::Config::set_clock_var(
-  std::shared_ptr<Sensor> & sensor, const std::optional<std::string> & var_name, const VariableMap & vars)
-{
-  if (var_name.has_value()) {
-    if (!vars.contains(*var_name) || std::dynamic_pointer_cast<Var<double>>(vars.at(*var_name)) == nullptr) {
-      throw std::runtime_error(fmt::format("No Scalar variable {} found", *var_name));
-    }
-    sensor->set_t_BS(std::dynamic_pointer_cast<Var<double>>(vars.at(*var_name)));
-  } else {
-    sensor->t_BS()->prior_std().setConstant(1, -1);
-  }
-}
+std::shared_ptr<const Expr<SE3d>> Sensor::P_WS(double t_S) const { return P_WS_->x(t_W(t_S)); }
 
-void Sensor::Config::set_intr_var(
-  std::shared_ptr<Sensor> & sensor, const std::string & var_name, const VariableMap & vars)
-{
-  if (!vars.contains(var_name) || std::dynamic_pointer_cast<Var<VecXd>>(vars.at(var_name)) == nullptr) {
-    throw std::runtime_error(fmt::format("No VecX variable {} found", var_name));
-  }
-  sensor->set_intr(std::dynamic_pointer_cast<Var<VecXd>>(vars.at(var_name)));
-}
+std::shared_ptr<const Expr<Vec6d>> Sensor::v_S(double t_S) const { return P_WS_->v(t_W(t_S)); }
+
+std::shared_ptr<const Expr<Vec6d>> Sensor::a_S(double t_S) const { return P_WS_->a(t_W(t_S)); }
 
 }  // namespace smooth::calib
+
+/// @brief Instantiate Sensor::Config yaml conversion
+template struct YAML::convert<std::optional<std::string>>;
+template struct YAML::convert<smooth::calib::Sensor::Config>;
+
+/// @brief Define sensor global factory instance
+EZ_FACTORY_DEFINE(smooth::calib::Sensor, const YAML::Node &, const smooth::calib::Sensor::FactoryArg &);

@@ -2,49 +2,34 @@
 
 #pragma once
 
-#include "../sensors/sensor.hpp"
+#include "sensor.hpp"
+#include "smooth/calib/algebra/exprs/expr.hpp"
 
 namespace smooth::calib {
-
-struct PinholeIntrinsicsVariableConfig
-{
-  /// @brief Camera matrix [fx, fy, cx, cy]
-  RnVariableConfig<4> camera_matrix{};
-  /// @brief Distortion parameters
-  RnVariableConfig<5> distortion{};
-};
 
 class Camera : public Sensor
 {
 public:
-  struct Config : public Sensor::Config
+  struct Config
   {
-    /// @brief Name of an SE3VariableConfig
-    std::string frame{};
-    /// @brief Name of a RnVariableConfig<1>
-    std::optional<std::string> clock{};
-    /// @brief Name of a PinholeIntrinsicsVariableConfig
-    std::string intrinsics{};
-
-    std::shared_ptr<Sensor> create_sensor(const VariableMap & vars) const override;
+    BOOST_HANA_DEFINE_STRUCT(
+      Config,
+      (Sensor::Config, base),
+      /// @brief Name of a Vec4 expression representing [fx, fy, cx, cy]
+      (std::string, camera_matrix),
+      /// @brief Name of a Vec5 expression representing a plump bob model.
+      (std::string, distortion));
   };
 
-  /// @brief Constructor.
-  Camera(std::string name = "camera");
+  using Sensor::Sensor;
 
-  /// @brief Extract x focal length from intrinsics vector.
-  static auto & Fx(MaybeConstRn auto & intr) { return intr(0); }
-  /// @brief Extract y focal length from intrinsics vector.
-  static auto & Fy(MaybeConstRn auto & intr) { return intr(1); }
-  /// @brief Extract x pixel offset from intrinsics vector.
-  static auto & Cx(MaybeConstRn auto & intr) { return intr(2); }
-  /// @brief Extract y pixel offset from intrinsics vector.
-  static auto & Cy(MaybeConstRn auto & intr) { return intr(3); }
-  /// @brief Extract distortion vector from intrinsics vector.
-  static auto Distortion(MaybeConstRn auto & intr) -> MaybeConstRnRef<decltype(intr), 5>
-  {
-    return intr.template segment<5>(4);
-  }
+  Camera(const Config & config, const FactoryArg & args);
+
+public:
+  // fx, fy, cx, cy
+  std::shared_ptr<Expr<Vec4d>> camera_matrix_;
+  // plump bob model
+  std::shared_ptr<Expr<Vec5d>> distortion_;
 };
 
 }  // namespace smooth::calib

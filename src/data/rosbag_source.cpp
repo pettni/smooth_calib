@@ -2,6 +2,11 @@
 
 #include "smooth/calib/data/rosbag_source.hpp"
 
+#include <boost/hana/adapt_struct.hpp>
+#include <ezconfig/yaml.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
+#include <ezconfig/yaml_types/smooth.hpp>
+#include <ezconfig/yaml_types/stl.hpp>
 #include <rclcpp/time.hpp>
 #include <rmw/rmw.h>
 #include <rosbag2_cpp/readers/sequential_reader.hpp>
@@ -141,3 +146,10 @@ std::unordered_map<std::string, Dataset> RosbagSource::read() const
 }
 
 }  // namespace smooth::calib
+
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config::Dataset, name, topic, frame, reader);
+
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::RosbagSource::Config, filename, datasets, t_beg, t_len);
+
+EZ_YAML_REGISTER(
+  smooth::calib::DataSource, "!rosbag", smooth::calib::RosbagSource, smooth::calib::RosbagSource::Config);

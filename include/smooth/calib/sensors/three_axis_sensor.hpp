@@ -15,47 +15,32 @@ namespace smooth::calib {
 class ThreeAxisSensor : public Sensor
 {
 public:
-  struct IntrinsicsVariableConfig
+  /// @brief Config
+  struct Config
   {
-    /// @brief Bias variable.
-    RnVariableConfig<3> bias{};
-    /// @brief Scaling variable.
-    RnVariableConfig<3> scaling{};
-    /// @brief Cross sensitivity variable.
-    RnVariableConfig<6> cross_sensitivity{};
+    BOOST_HANA_DEFINE_STRUCT(
+      Config,
+      /// @brief Base sensor config.
+      (Sensor::Config, base),
+      /// @brief Bias trajectory name.
+      (std::optional<std::string>, bias),
+      /// @brief Scaling trajectory name.
+      (std::optional<std::string>, scaling),
+      /// @brief Cross sensitivity trajectory.
+      (std::optional<std::string>, cross_sensitivity));
   };
 
-  /**
-   * @brief Bias part of intrinsic calibration (mutable).
-   */
-  static auto Bias(MaybeConstRn auto & intr) -> MaybeConstRnRef<decltype(intr), 3>
-  {
-    return intr.template segment<3>(0);
-  }
+  using Sensor::Sensor;
 
-  /**
-   * @brief Scaling part of intrinsic calibration (mutable).
-   */
-  static auto Scaling(MaybeConstRn auto & intr) -> MaybeConstRnRef<decltype(intr), 3>
-  {
-    return intr.template segment<3>(3);
-  }
-
-  /**
-   * @brief Cross-sensitivity part of intrinsic calibration (mutable).
-   */
-  static auto CrossSensitivity(MaybeConstRn auto & intr) -> MaybeConstRnRef<decltype(intr), 6>
-  {
-    return intr.template segment<6>(6);
-  }
+  /// @brief Constructor.
+  ThreeAxisSensor(const Config & config, const FactoryArg & args);
 
   /**
    * @brief Cross-sensitivity matrix from intrinsic calibration.
    */
   template<typename T>
-  static Eigen::Matrix3<T> CrossSensitivityMatrix(const Eigen::VectorX<T> & intr)
+  static Eigen::Matrix3<T> CrossSensitivityMatrix(const Eigen::Vector<T, 6> & cs)
   {
-    const auto cs = CrossSensitivity(intr);
     return Eigen::Matrix3<T>{
       {T(1.), cs(0), cs(1)},
       {cs(2), T(1.), cs(3)},
@@ -63,39 +48,25 @@ public:
     };
   }
 
-  /**
-   * @brief Access intrinsic prior value bias part.
-   */
-  Eigen::Ref<Eigen::Vector3d> bias_prior_val();
+  /// @brief Get expression for bias at measurement time.
+  std::shared_ptr<const Expr<Vec3d>> bias(double t_S) const;
 
-  /**
-   * @brief Access scaling prior value scaling part.
-   */
-  Eigen::Ref<Eigen::Vector3d> scaling_prior_val();
+  /// @brief Get expression for scaling at measurement time.
+  std::shared_ptr<const Expr<Vec3d>> scaling(double t_S) const;
 
-  /**
-   * @brief Access scaling prior value cross sensitivity part.
-   */
-  Eigen::Ref<Eigen::Vector<double, 6>> cross_sensitivity_prior_val();
+  /// @brief Get expression for cross sensitivity at measurement time.
+  std::shared_ptr<const Expr<Vec6d>> cross_sensitivity(double t_S) const;
 
-  /**
-   * @brief Access intrinsic prior std bias part.
-   */
-  Eigen::Ref<Eigen::Vector3d> bias_prior_std();
-
-  /**
-   * @brief Access scaling prior std scaling part.
-   */
-  Eigen::Ref<Eigen::Vector3d> scaling_prior_std();
-
-  /**
-   * @brief Access scaling prior std cross sensitivity part.
-   */
-  Eigen::Ref<Eigen::Vector<double, 6>> cross_sensitivity_prior_std();
-
-protected:
-  /// @brief Constructor.
-  ThreeAxisSensor(std::string name);
+public:
+  /// @brief Bias trajectory.
+  std::shared_ptr<Traj<Vec3d>> bias_{};
+  /// @brief Scaling trajectory.
+  ///
+  /// @note Scaling is additative to [1; 1; 1]. That is, for unit scaling
+  /// scaling_ should be equal to zero.
+  std::shared_ptr<Traj<Vec3d>> scaling_{};
+  /// @brief Cross sensitivity trajectory.
+  std::shared_ptr<Traj<Vec6d>> cross_sensitivity_{};
 };
 
 }  // namespace smooth::calib

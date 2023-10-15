@@ -5,6 +5,12 @@
 #include <iostream>
 #include <variant>
 
+#include <boost/hana/adapt_struct.hpp>
+#include <ezconfig/yaml.hpp>
+#include <ezconfig/yaml_types/enum.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
+#include <ezconfig/yaml_types/stl.hpp>
+
 namespace smooth::calib {
 
 Subsample::Subsample(const Subsample::Config & config) : m_config(config) {}
@@ -92,3 +98,7 @@ Dataset Subsample::apply(const Dataset & dataset) const
 }
 
 }  // namespace smooth::calib
+
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::Subsample::Config, type, dt, k);
+
+EZ_YAML_REGISTER(smooth::calib::Transform, "!subsample", smooth::calib::Subsample, smooth::calib::Subsample::Config);

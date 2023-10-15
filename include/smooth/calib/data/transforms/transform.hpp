@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include <ezconfig/yaml_fwd.hpp>
+
 #include "../data_source.hpp"
 
 namespace smooth::calib {
@@ -15,3 +17,5 @@ public:
 };
 
 }  // namespace smooth::calib
+
+EZ_YAML_DECLARE(smooth::calib::Transform);

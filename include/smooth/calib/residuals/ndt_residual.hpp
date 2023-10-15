@@ -2,8 +2,10 @@
 
 #pragma once
 
-#include "../sensors/lidar.hpp"
-#include "kinematic_residual.hpp"
+#include <boost/hana/define_struct.hpp>
+
+#include "residual.hpp"
+#include "smooth/calib/sensors/lidar.hpp"
 
 namespace smooth::calib {
 
@@ -18,7 +20,7 @@ namespace smooth::calib {
  *  - A plane has eigenvalues l0 << l1 < l2, so l0 / l2 is a scale-invariant measure of plane-ness..
  *  - An edge has eigenvalues l0 < l1 << l2, so l1 / l2 is a scale-invariant measure of edge-ness.
  */
-class NdtResidual : public KinematicResidual
+class NdtResidual : public Residual
 {
 public:
   /// @brief Residual settings.
@@ -26,7 +28,7 @@ public:
   {
     /// @brief Number of nearest neighbors per point cluster.
     std::size_t num_nns{10};
-    /// @brief Separation between points.
+    /// @brief Separation between points where NN eigenvalues are evaluated to define residuals.
     std::size_t pt_separation{5};
     /// @brief Use second smallest eigenvalue (for edge point clouds)
     bool use_second_eigenvalue{false};
@@ -37,17 +39,16 @@ public:
     static Settings Default() { return Settings{}; }
   };
 
-  struct Config : public Residual::Config
+  struct Config
   {
-    /// @brief Name of dataset
-    std::string dataset{};
-    /// @brief Name of sensor
-    std::string sensor{};
-    /// @brief Residual settings
-    Settings settings{};
-
-    virtual std::vector<std::shared_ptr<Residual>>
-    create_residuals(const std::chrono::nanoseconds t0, const DataMap & data, const SensorMap & sensors) const override;
+    BOOST_HANA_DEFINE_STRUCT(
+      Config,
+      /// @brief Name of sensor
+      (std::string, lidar),
+      /// @brief Name of dataset
+      (std::string, dataset),
+      /// @brief Settings
+      (Settings, settings));
   };
 
   /// @brief 3D point with time stamp.
@@ -85,29 +86,29 @@ public:
     const std::vector<StampedPoint> & pcl_dynamic,
     const Settings & settings = Settings::Default());
 
-  Eigen::Index n_y() const override;
-  std::pair<double, double> t_lim() const override;
-  std::vector<const VarBase *> variables_nonkinematic() const override;
-  Eigen::VectorXd operator()(const VariableManager & vm) const override;
-  std::vector<JacobianBlock> Jblocks(const VariableManager & vm) const override;
+  /**
+   * @brief Create residuals from config.
+   */
+  static std::vector<std::unique_ptr<Residual>> Create(const Config & config, const Residual::FactoryArg & args);
+
+  Eigen::Index dof() const override;
 
   std::shared_ptr<open3d::geometry::Geometry3D> get_geometry() const override;
-  void update_geometry(const VariableManager & vm) const override;
+  void update_geometry(const ValueMap & vm) const override;
+
+protected:
+  void eval_impl(Eigen::VectorXd & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das)
+    const override;
 
 private:
-  /// @brief Scaling factor
-  double calculate_scaling() const;
-
-  /// @brief Internal helper function to iterate over point clusters.
-  void iterate(const VariableManager & vm, auto && visitor) const;
-
-private:
+  // settings
   Settings m_settings;
-  double m_tmin, m_tmax;
-  std::shared_ptr<const Lidar> m_sensor;
+  // pointcloud data
   std::vector<StampedPoint> m_pcl_dynamic;
   std::vector<Vec3d> m_pcl_static;
-
+  // expressions
+  std::unordered_map<double, std::shared_ptr<const Expr<SE3d>>> m_P_WSs;
+  // geometry
   std::shared_ptr<open3d::geometry::Geometry3D> m_geometry{};
 };
 

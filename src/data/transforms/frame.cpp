@@ -2,6 +2,13 @@
 
 #include "smooth/calib/data/transforms/frame.hpp"
 
+#include <boost/hana/adapt_struct.hpp>
+
+#include <ezconfig/yaml.hpp>
+#include <ezconfig/yaml_types/hana.hpp>
+#include <ezconfig/yaml_types/smooth.hpp>
+#include <ezconfig/yaml_types/stl.hpp>
+
 namespace smooth::calib {
 
 Frame::Frame(const Frame::Config & config) : m_config(config) {}
@@ -32,3 +39,7 @@ Dataset Frame::apply(const Dataset & dataset) const
 }
 
 }  // namespace smooth::calib
+
+BOOST_HANA_ADAPT_STRUCT(smooth::calib::Frame::Config, T_left, T_right);
+
+EZ_YAML_REGISTER(smooth::calib::Transform, "!frame", smooth::calib::Frame, smooth::calib::Frame::Config);

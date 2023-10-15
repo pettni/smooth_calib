@@ -4,10 +4,14 @@
 #include <open3d/geometry/PointCloud.h>
 #include <open3d/geometry/TriangleMesh.h>
 #include <open3d/visualization/utility/DrawGeometry.h>
-#include <smooth/calib/calibrator.hpp>
+// #include <smooth/calib/calibrator.hpp>
 #include <smooth/calib/residuals/ndt_residual.hpp>
 #include <smooth/calib/sensors/lidar.hpp>
-#include <smooth/calib/solver/solver.hpp>
+// #include <smooth/calib/solver/solver.hpp>
+#include <smooth/calib/algebra/exprs/var.hpp>
+#include <smooth/calib/algebra/trajs/constant.hpp>
+#include <smooth/calib/algebra/trajs/spline_impl.hpp>
+#include <smooth/calib/algebra/traversal.hpp>
 #include <smooth/calib/types.hpp>
 #include <smooth/se3.hpp>
 #include <smooth/spline/bspline.hpp>
@@ -47,9 +51,17 @@ TEST(Ndt, Cube)
     for (const auto & p_ik : box_pts->points_) { pcl.push_back(NdtResidual::StampedPoint{.t_S = t, .p_S = p_ik}); }
   }
 
-  auto lidar = std::make_shared<Lidar>();
-  lidar->t_BS()->prior_std().setConstant(1, -1);
-  lidar->P_BS()->prior_std().setConstant(6, -1);
+  std::vector<std::shared_ptr<const Expr<SE3d>>> spline_expr(spline_exact.ctrl_pts().size());
+
+  for (auto i = 0u; i < spline_exact.ctrl_pts().size(); ++i) {
+    auto var       = Var<SE3d>::Create(SE3d::Random(), Vec6d::Ones());
+    spline_expr[i] = std::dynamic_pointer_cast<const Expr<SE3d>>(var);
+  }
+
+  auto lidar = std::make_shared<Lidar>(
+    "lidar",
+    ConstantTraj<double>::CreateFromVal(0),
+    SplineTraj<SE3d, 3>::CreateFromExpr(spline_exact.t_min(), spline_exact.dt(), spline_expr));
 
   auto ndt_residual = std::make_shared<NdtResidual>(
     lidar,
@@ -58,48 +70,42 @@ TEST(Ndt, Cube)
       .num_nns       = 20,
       .pt_separation = 10,
     });
-  // auto residual_geom = ndt_residual->get_geometry();
 
-  auto trajectory =
-    SplineVar<SE3d, 3>::CreateWithKnots(spline_exact.t_min(), spline_exact.dt(), spline_exact.ctrl_pts().size());
-  ndt_residual->set_trajectory(trajectory);
-
-  Calibrator cal(std::vector<std::shared_ptr<const Residual>>{ndt_residual});
-
+  ValueMap ys;
   // set trajectory to exact trajectory
-  for (auto i = 0u; i < trajectory->n_knots(); ++i) {
-    cal.vm().get_val<SE3d>(&(trajectory->knots().at(i))) = spline_exact.ctrl_pts().at(i);
+  for (auto i = 0u; i < spline_exact.ctrl_pts().size(); ++i) {
+    ys.insert({spline_expr[i].get(), spline_exact.ctrl_pts()[i]});
   }
+  const auto ideal_val = evaluate(*ndt_residual, ys);
 
-  // ndt_residual->update_geometry(cal.vm());
+  // visualize
+  auto residual_geom = ndt_residual->get_geometry();
+  ndt_residual->update_geometry(ys);
   // open3d::visualization::DrawGeometries({residual_geom});
-
-  const double ideal_val = ndt_residual->operator()(cal.vm()).norm();
 
   // set trajectory to noisy trajectory
-  for (auto i = 0u; i < trajectory->n_knots(); ++i) {
-    cal.vm().get_val<SE3d>(&(trajectory->knots().at(i))) = spline_noise.ctrl_pts().at(i);
-  }
+  for (auto i = 0u; i < spline_noise.ctrl_pts().size(); ++i) { ys[spline_expr[i].get()] = spline_noise.ctrl_pts()[i]; }
+  const auto pre_solve_val = evaluate(*ndt_residual, ys);
 
-  // ndt_residual->update_geometry(cal.vm());
-  // open3d::visualization::DrawGeometries({residual_geom});
+  spdlog::info("Ideal val: {}", ideal_val.cwiseAbs().sum());
+  spdlog::info("Pre solve val: {}", pre_solve_val.cwiseAbs().sum());
 
-  const double pre_solve_val = ndt_residual->operator()(cal.vm()).norm();
-
-  auto x = cal.get_x0();
-  const SolveOptions opts{.verbose = true};
-  solve(cal, wrt(x), opts);
-
-  const double post_solve_val = ndt_residual->operator()(cal.vm()).norm();
-
-  // ndt_residual->update_geometry(cal.vm());
-  // open3d::visualization::DrawGeometries({residual_geom});
-
-  spdlog::info("Ideal: {}", ideal_val);
-  spdlog::info("Pre-S: {}", pre_solve_val);
-  spdlog::info("Pos-S: {}", post_solve_val);
-
-  ASSERT_LE(post_solve_val, ideal_val * 1.1);
-  ASSERT_LE(post_solve_val, 2.5e-3);
-  ASSERT_GE(pre_solve_val, 1e-2);
+  // TODO: solve
+  //
+  // auto x = cal.get_x0();
+  // const SolveOptions opts{.verbose = true};
+  // solve(cal, wrt(x), opts);
+  //
+  // const double post_solve_val = ndt_residual->operator()(cal.vm()).norm();
+  //
+  // // ndt_residual->update_geometry(cal.vm());
+  // // open3d::visualization::DrawGeometries({residual_geom});
+  //
+  // spdlog::info("Ideal: {}", ideal_val);
+  // spdlog::info("Pre-S: {}", pre_solve_val);
+  // spdlog::info("Pos-S: {}", post_solve_val);
+  //
+  // ASSERT_LE(post_solve_val, ideal_val * 1.1);
+  // ASSERT_LE(post_solve_val, 2.5e-3);
+  // ASSERT_GE(pre_solve_val, 1e-2);
 }

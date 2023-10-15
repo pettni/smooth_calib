@@ -4,6 +4,7 @@
 
 #include <ranges>
 
+#include <ezconfig/yaml.hpp>
 #include <smooth/spline/fit.hpp>
 
 namespace smooth::calib {
@@ -25,3 +26,5 @@ std::function<SE3d(double)> fit_spline(const TypedTimeSeries<SE3d> & data)
 }
 
 }  // namespace smooth::calib
+
+EZ_YAML_DEFINE(smooth::calib::DataSource);
