@@ -85,8 +85,6 @@ add_library(
   src/sensors/magnetometer.cpp
   src/sensors/sensor.cpp
   src/sensors/three_axis_sensor.cpp
-  src/solver/trust_region_solver.cpp
-  src/solver/trust_region_strategy.cpp
   src/visualizer.cpp
 )
 target_include_directories(

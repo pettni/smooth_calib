@@ -1,16 +1,16 @@
 #include <chrono>
+#include <random>
 #include <ranges>
 #include <thread>
 
 #include <fmt/format.h>
 #include <fmt/ostream.h>
-#include <smooth/calib/calibrator.hpp>
-#include <smooth/calib/residuals/measurements/acceleration.hpp>
-#include <smooth/calib/residuals/measurements/landmark_pixel.hpp>
-#include <smooth/calib/residuals/measurements/rate.hpp>
+#include <smooth/calib/residuals/acceleration.hpp>
+#include <smooth/calib/residuals/landmark_pixel.hpp>
 #include <smooth/calib/residuals/prior_residual.hpp>
-#include <smooth/calib/solver/solver.hpp>
+#include <smooth/calib/residuals/rate.hpp>
 #include <smooth/calib/visualizer.hpp>
+#include <smooth/optim.hpp>
 #include <smooth/se3.hpp>
 #include <smooth/spline/bspline.hpp>
 

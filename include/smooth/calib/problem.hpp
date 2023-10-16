@@ -1,11 +1,11 @@
 #pragma once
 
 #include <Eigen/Sparse>
+#include <smooth/manifolds/any.hpp>
+#include <smooth/manifolds/submanifold.hpp>
 
-#include "manifolds/any.hpp"
 #include "residuals/residual.hpp"
 #include "smooth/calib/data/transforms/transform.hpp"
-#include "smooth/calib/manifolds/submanifold.hpp"
 
 namespace smooth::calib {
 
@@ -36,6 +36,11 @@ public:
   VarVector x0() const;
 
   /**
+   * @brief Convert solution vector to expression values.
+   */
+  ValueMap value_map(const VarVector & x) const;
+
+  /**
    * @brief Evaluate residual vector.
    *
    * @param x variable values.
@@ -44,8 +49,10 @@ public:
 
   /**
    * @brief Evaluate jacobian.
+   *
+   * Returns a const reference to internal variable.
    */
-  Eigen::SparseMatrix<double, Eigen::RowMajor> jacobian(const VarVector & x);
+  const Eigen::SparseMatrix<double> & jacobian(const VarVector & x);
 
 private:
   struct Impl;

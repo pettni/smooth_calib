@@ -9,9 +9,9 @@
 
 #include <ezconfig/yaml_fwd.hpp>
 #include <smooth/concepts/lie_group.hpp>
+#include <smooth/manifolds/any.hpp>
 
 #include "derivative.hpp"
-#include "smooth/calib/manifolds/any.hpp"
 
 namespace smooth::calib {
 

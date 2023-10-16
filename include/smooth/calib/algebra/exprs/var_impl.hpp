@@ -2,7 +2,8 @@
 
 #pragma once
 
-#include "smooth/calib/manifolds/submanifold.hpp"
+#include <smooth/manifolds/submanifold.hpp>
+
 #include "var.hpp"
 #include "var_base_impl.hpp"
 

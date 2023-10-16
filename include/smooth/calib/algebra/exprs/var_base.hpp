@@ -5,8 +5,7 @@
 #include <any>
 
 #include <smooth/concepts/lie_group.hpp>
-
-#include "smooth/calib/manifolds/any.hpp"
+#include <smooth/manifolds/any.hpp>
 
 namespace smooth::calib {
 

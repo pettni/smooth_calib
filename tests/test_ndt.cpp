@@ -1,18 +1,20 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
+#define SMOOTH_HAS_FMT
+
 #include <gtest/gtest.h>
 #include <open3d/geometry/PointCloud.h>
 #include <open3d/geometry/TriangleMesh.h>
 #include <open3d/visualization/utility/DrawGeometry.h>
-// #include <smooth/calib/calibrator.hpp>
-#include <smooth/calib/residuals/ndt_residual.hpp>
-#include <smooth/calib/sensors/lidar.hpp>
-// #include <smooth/calib/solver/solver.hpp>
 #include <smooth/calib/algebra/exprs/var.hpp>
 #include <smooth/calib/algebra/trajs/constant.hpp>
 #include <smooth/calib/algebra/trajs/spline_impl.hpp>
 #include <smooth/calib/algebra/traversal.hpp>
+#include <smooth/calib/problem.hpp>
+#include <smooth/calib/residuals/ndt_residual.hpp>
+#include <smooth/calib/sensors/lidar.hpp>
 #include <smooth/calib/types.hpp>
+#include <smooth/optim.hpp>
 #include <smooth/se3.hpp>
 #include <smooth/spline/bspline.hpp>
 #include <spdlog/spdlog.h>
@@ -32,7 +34,7 @@ TEST(Ndt, Cube)
   // generate random motion
   std::vector<smooth::SE3d> pp1{smooth::SE3d::Identity()}, pp2{smooth::SE3d::Identity()};
   for (auto i = 0u; i < 8; ++i) {
-    pp1.push_back(pp1.back() + (Vec6d::UnitX() + 0.2 * Vec6d::Random()));
+    pp1.push_back(pp1.back() + (Vec6d::UnitX() + 0.3 * Vec6d::Random()));
     pp2.push_back(pp2.back() + Vec6d::UnitX());
   }
   smooth::BSpline<3, smooth::SE3d> spline_noise(0, dt_spline, pp1);
@@ -54,7 +56,7 @@ TEST(Ndt, Cube)
   std::vector<std::shared_ptr<const Expr<SE3d>>> spline_expr(spline_exact.ctrl_pts().size());
 
   for (auto i = 0u; i < spline_exact.ctrl_pts().size(); ++i) {
-    auto var       = Var<SE3d>::Create(SE3d::Random(), Vec6d::Ones());
+    auto var       = Var<SE3d>::Create(spline_noise.ctrl_pts()[i], Vec6d::Ones());  // prior is noisy value
     spline_expr[i] = std::dynamic_pointer_cast<const Expr<SE3d>>(var);
   }
 
@@ -71,41 +73,37 @@ TEST(Ndt, Cube)
       .pt_separation = 10,
     });
 
+  // set to exact value
   ValueMap ys;
-  // set trajectory to exact trajectory
   for (auto i = 0u; i < spline_exact.ctrl_pts().size(); ++i) {
     ys.insert({spline_expr[i].get(), spline_exact.ctrl_pts()[i]});
   }
   const auto ideal_val = evaluate(*ndt_residual, ys);
 
-  // visualize
-  auto residual_geom = ndt_residual->get_geometry();
-  ndt_residual->update_geometry(ys);
-  // open3d::visualization::DrawGeometries({residual_geom});
-
   // set trajectory to noisy trajectory
   for (auto i = 0u; i < spline_noise.ctrl_pts().size(); ++i) { ys[spline_expr[i].get()] = spline_noise.ctrl_pts()[i]; }
-  const auto pre_solve_val = evaluate(*ndt_residual, ys);
 
-  spdlog::info("Ideal val: {}", ideal_val.cwiseAbs().sum());
-  spdlog::info("Pre solve val: {}", pre_solve_val.cwiseAbs().sum());
+  Problem prob(std::vector<std::shared_ptr<const Residual>>{std::dynamic_pointer_cast<Residual>(ndt_residual)});
+  auto x = prob.x0();
 
-  // TODO: solve
-  //
-  // auto x = cal.get_x0();
-  // const SolveOptions opts{.verbose = true};
-  // solve(cal, wrt(x), opts);
-  //
-  // const double post_solve_val = ndt_residual->operator()(cal.vm()).norm();
-  //
-  // // ndt_residual->update_geometry(cal.vm());
-  // // open3d::visualization::DrawGeometries({residual_geom});
-  //
-  // spdlog::info("Ideal: {}", ideal_val);
-  // spdlog::info("Pre-S: {}", pre_solve_val);
-  // spdlog::info("Pos-S: {}", post_solve_val);
-  //
-  // ASSERT_LE(post_solve_val, ideal_val * 1.1);
-  // ASSERT_LE(post_solve_val, 2.5e-3);
-  // ASSERT_GE(pre_solve_val, 1e-2);
+  auto residual_geom = ndt_residual->get_geometry();
+
+  auto ys_presolve         = prob.value_map(x);
+  const auto pre_solve_val = evaluate(*ndt_residual, ys_presolve);
+  // ndt_residual->update_geometry(ys_presolve);
+  // open3d::visualization::DrawGeometries({residual_geom});
+
+  const MinimizeOptions opts{.verbose = true};
+  minimize<diff::Type::Analytic>(prob, wrt(x), opts);
+
+  auto ys_postsolve         = prob.value_map(x);
+  const auto post_solve_val = evaluate(*ndt_residual, ys_postsolve);
+  // ndt_residual->update_geometry(ys_postsolve);
+  // open3d::visualization::DrawGeometries({residual_geom});
+
+  spdlog::info("Ideal: {}", ideal_val.norm());
+  spdlog::info("Pre-S: {}", pre_solve_val.norm());
+  spdlog::info("Pos-S: {}", post_solve_val.norm());
+
+  ASSERT_LE(post_solve_val.norm(), ideal_val.norm() * 1.1);
 }
