@@ -10,21 +10,17 @@
 #include "smooth/calib/algebra/exprs/constant_impl.hpp"
 #include "smooth/calib/types.hpp"
 
-#define REGISTER_CEXPR(tag, type)                   \
-  template class smooth::calib::ConstantExpr<type>; \
-  EZ_YAML_REGISTER(smooth::calib::ExprBase, tag, smooth::calib::ConstantExpr<type>, type);
-
 using namespace smooth::calib;
 
-REGISTER_CEXPR("!const_expr_scalar", double);
-REGISTER_CEXPR("!const_expr_vec1", Vec1d);
-REGISTER_CEXPR("!const_expr_vec2", Vec2d);
-REGISTER_CEXPR("!const_expr_vec3", Vec3d);
-REGISTER_CEXPR("!const_expr_vec4", Vec4d);
-REGISTER_CEXPR("!const_expr_vec5", Vec5d);
-REGISTER_CEXPR("!const_expr_vec6", Vec6d);
-REGISTER_CEXPR("!const_expr_vecx", VecXd);
-REGISTER_CEXPR("!const_expr_so2", smooth::SO2d);
-REGISTER_CEXPR("!const_expr_se2", smooth::SE2d);
-REGISTER_CEXPR("!const_expr_so3", smooth::SO3d);
-REGISTER_CEXPR("!const_expr_se3", smooth::SE3d);
+CALIB_EXPR_REGISTER("!const_expr_scalar", ConstantExpr<double>, double);
+CALIB_EXPR_REGISTER("!const_expr_vec1", ConstantExpr<Vec1d>, Vec1d);
+CALIB_EXPR_REGISTER("!const_expr_vec2", ConstantExpr<Vec2d>, Vec2d);
+CALIB_EXPR_REGISTER("!const_expr_vec3", ConstantExpr<Vec3d>, Vec3d);
+CALIB_EXPR_REGISTER("!const_expr_vec4", ConstantExpr<Vec4d>, Vec4d);
+CALIB_EXPR_REGISTER("!const_expr_vec5", ConstantExpr<Vec5d>, Vec5d);
+CALIB_EXPR_REGISTER("!const_expr_vec6", ConstantExpr<Vec6d>, Vec6d);
+CALIB_EXPR_REGISTER("!const_expr_vecx", ConstantExpr<VecXd>, VecXd);
+CALIB_EXPR_REGISTER("!const_expr_so2", ConstantExpr<smooth::SO2d>, smooth::SO2d);
+CALIB_EXPR_REGISTER("!const_expr_se2", ConstantExpr<smooth::SE2d>, smooth::SE2d);
+CALIB_EXPR_REGISTER("!const_expr_so3", ConstantExpr<smooth::SO3d>, smooth::SO3d);
+CALIB_EXPR_REGISTER("!const_expr_se3", ConstantExpr<smooth::SE3d>, smooth::SE3d);

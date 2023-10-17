@@ -1,6 +1,9 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
+#include <csignal>
 #define SMOOTH_HAS_FMT
+
+#include <fstream>
 
 #include <gtest/gtest.h>
 #include <open3d/geometry/PointCloud.h>
@@ -56,14 +59,15 @@ TEST(Ndt, Cube)
   std::vector<std::shared_ptr<const Expr<SE3d>>> spline_expr(spline_exact.ctrl_pts().size());
 
   for (auto i = 0u; i < spline_exact.ctrl_pts().size(); ++i) {
-    auto var       = Var<SE3d>::Create(spline_noise.ctrl_pts()[i], Vec6d::Ones());  // prior is noisy value
+    auto var = Var<SE3d>::Create(spline_noise.ctrl_pts()[i], Vec6d::Ones());  // prior is noisy value
+    var->set_name(fmt::format("knot_{}", i));
     spline_expr[i] = std::dynamic_pointer_cast<const Expr<SE3d>>(var);
   }
 
-  auto lidar = std::make_shared<Lidar>(
-    "lidar",
-    ConstantTraj<double>::CreateFromVal(0),
-    SplineTraj<SE3d, 3>::CreateFromExpr(spline_exact.t_min(), spline_exact.dt(), spline_expr));
+  auto lidar_traj = SplineTraj<SE3d, 3>::CreateFromExpr(spline_exact.t_min(), spline_exact.dt(), spline_expr);
+  lidar_traj->set_name("traj");
+
+  auto lidar = std::make_shared<Lidar>("lidar", ConstantTraj<double>::CreateFromVal(0), lidar_traj);
 
   auto ndt_residual = std::make_shared<NdtResidual>(
     lidar,
@@ -72,6 +76,11 @@ TEST(Ndt, Cube)
       .num_nns       = 20,
       .pt_separation = 10,
     });
+
+  auto graph = render_graph(std::ranges::single_view(dynamic_cast<const ExprBase *>(ndt_residual.get())));
+  std::ofstream myfile("graph.dot");
+  myfile << graph;
+  myfile.close();
 
   // set to exact value
   ValueMap ys;

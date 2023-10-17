@@ -9,8 +9,8 @@
 #include <fmt/format.h>
 #include <fmt/ostream.h>
 
+#include "smooth/calib/algebra/exprs/product_impl.hpp"
 #include "smooth/calib/algebra/trajs/constant_impl.hpp"
-#include "smooth/calib/algebra/trajs/product_impl.hpp"
 
 namespace smooth::calib {
 
@@ -58,10 +58,7 @@ std::string Sensor::description() const
 
 std::shared_ptr<const Expr<double>> Sensor::t_W(double t_S) const
 {
-  // TODO: create product expression so we don't have to go via traj
-  auto t_S_traj = ConstantTraj<double>::CreateFromVal(t_S);
-  auto t_W_traj = ProductTraj<double>::Create(t_WS_, t_S_traj);  // addition
-  return t_W_traj->x_const(t_S);
+  return ProductExpr<double>::Create(t_WS_->x_const(t_S), ConstantExpr<double>::Create(t_S));
 }
 
 std::shared_ptr<const Expr<SE3d>> Sensor::P_WS(double t_S) const { return P_WS_->x(t_W(t_S)); }

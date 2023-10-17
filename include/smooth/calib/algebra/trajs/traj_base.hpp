@@ -47,8 +47,6 @@ private:
 /// @brief Declare a global factory for TrajBase.
 EZ_FACTORY_DECLARE(smooth::calib::TrajBase, const YAML::Node &, const smooth::calib::TrajBase::FactoryArg &);
 
-#define CALIB_TRAJ_CREATE(yaml, expr_map)
-
 /// @brief Macro to register a trajectory class with the global factory.
 #define CALIB_TRAJ_REGISTER(tag, Derived, Config)                                \
   EZ_FACTORY_REGISTER(                                                           \

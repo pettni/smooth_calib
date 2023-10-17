@@ -21,8 +21,14 @@ CalibrationProblemData read_problem(const YAML::Node & cfg)
   const auto & residuals_cfg    = cfg["residuals"];
 
   spdlog::info("EXPRESSIONS");
-  // TODO: expressions should take variables as inputs, but for now we don't have any such expressions..
-  auto exprs = expr_cfg.as<std::unordered_map<std::string, std::shared_ptr<ExprBase>>>();
+  std::unordered_map<std::string, std::shared_ptr<ExprBase>> exprs;
+  for (const auto & yaml : expr_cfg) {
+    const auto & name = yaml.first.as<std::string>();
+    auto new_expr     = ExprBase::Create(yaml.second, ExprBase::FactoryArg{.exprs = exprs});
+    if (exprs.contains(name)) { throw std::runtime_error(fmt::format("Duplicate expression name '{}'", name)); }
+    exprs[name] = std::move(new_expr);
+  }
+
   for (const auto & [name, expr] : exprs) {
     spdlog::info("  {:<20}   dof={:<2}   name={:<20}", name, expr->name(), expr->dof());
   }

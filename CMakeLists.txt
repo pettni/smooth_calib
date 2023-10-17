@@ -42,6 +42,7 @@ add_library(
   src/algebra/exprs/derivative.cpp
   src/algebra/exprs/expr.cpp
   src/algebra/exprs/expr_base.cpp
+  src/algebra/exprs/product.cpp
   src/algebra/exprs/var.cpp
   src/algebra/trajs/constant.cpp
   src/algebra/trajs/product.cpp

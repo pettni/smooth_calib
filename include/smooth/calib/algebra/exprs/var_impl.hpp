@@ -10,7 +10,8 @@
 namespace smooth::calib {
 
 template<LieGroup X>
-Var<X>::Var(const Var<X>::Config & cfg) : m_prior_val(cfg.prior_val), m_prior_std(cfg.prior_std)
+Var<X>::Var(const Var<X>::Config & cfg, const ExprBase::FactoryArg &)
+    : m_prior_val(cfg.prior_val), m_prior_std(cfg.prior_std)
 {}
 
 template<LieGroup X>

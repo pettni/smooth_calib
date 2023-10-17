@@ -11,6 +11,10 @@ ConstantExpr<X>::ConstantExpr(const X & x) : x_(x)
 {}
 
 template<LieGroup X>
+ConstantExpr<X>::ConstantExpr(const X & x, const ExprBase::FactoryArg &) : x_(x)
+{}
+
+template<LieGroup X>
 ConstantExpr<X>::ConstantExpr(X && x) : x_(std::move(x))
 {}
 

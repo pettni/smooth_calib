@@ -27,9 +27,9 @@ prior_val: 1.5
 prior_std: [2.5]
 )"};
 
-  auto expr_ptr = YAML::Load(yaml_str).as<std::shared_ptr<ExprBase>>();
-
-  auto var_ptr = std::dynamic_pointer_cast<Var<double>>(expr_ptr);
+  std::unordered_map<std::string, std::shared_ptr<ExprBase>> exprs;
+  auto expr_ptr = ExprBase::Create(YAML::Load(yaml_str), ExprBase::FactoryArg{.exprs = exprs});
+  auto var_ptr  = std::dynamic_pointer_cast<Var<double>>(expr_ptr);
 
   ASSERT_NE(var_ptr, nullptr);
   ASSERT_DOUBLE_EQ(var_ptr->prior_val(), 1.5);
@@ -47,9 +47,9 @@ prior_val:
 prior_std: [2.5, 3.5, 4.5]
 )"};
 
-  auto expr_ptr = YAML::Load(yaml_str).as<std::shared_ptr<ExprBase>>();
-
-  auto var_ptr = std::dynamic_pointer_cast<Var<SE2d>>(expr_ptr);
+  std::unordered_map<std::string, std::shared_ptr<ExprBase>> exprs;
+  auto expr_ptr = ExprBase::Create(YAML::Load(yaml_str), ExprBase::FactoryArg{.exprs = exprs});
+  auto var_ptr  = std::dynamic_pointer_cast<Var<SE2d>>(expr_ptr);
 
   ASSERT_NE(var_ptr, nullptr);
   ASSERT_TRUE(var_ptr->prior_val().isApprox(SE2d{SO2d{1.41}, Vec2d{1, 2}}));
@@ -64,8 +64,8 @@ TEST(Config, CExprVec4)
 [5.,4.,3.,2.]
 )"};
 
-  auto expr_ptr = YAML::Load(yaml_str).as<std::shared_ptr<ExprBase>>();
-
+  std::unordered_map<std::string, std::shared_ptr<ExprBase>> exprs;
+  auto expr_ptr  = ExprBase::Create(YAML::Load(yaml_str), ExprBase::FactoryArg{.exprs = exprs});
   auto cexpr_ptr = std::dynamic_pointer_cast<ConstantExpr<Vec4d>>(expr_ptr);
 
   ASSERT_NE(cexpr_ptr, nullptr);
@@ -100,7 +100,9 @@ traj2:
   expr: expr2
 )"};
 
-    expr_map = YAML::Load(expr_config).as<std::unordered_map<std::string, std::shared_ptr<ExprBase>>>();
+    for (const auto & item : YAML::Load(expr_config)) {
+      expr_map[item.first.as<std::string>()] = ExprBase::Create(item.second, {expr_map});
+    }
 
     for (const auto & item : YAML::Load(traj_config)) {
       traj_map[item.first.as<std::string>()] = TrajBase::Create(item.second, {expr_map, traj_map});

@@ -17,6 +17,9 @@ public:
   /// @brief Constructor with rvalue.
   ConstantExpr(X && x);
 
+  /// @brief Constructor.
+  ConstantExpr(const X & x, const ExprBase::FactoryArg &);
+
   /// @brief Construct Identity expression.
   static std::shared_ptr<ConstantExpr<X>> Create(const X & x);
 

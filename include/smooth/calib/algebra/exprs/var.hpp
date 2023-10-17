@@ -27,7 +27,7 @@ public:
   /**
    * @brief Create a variable from config.
    */
-  Var(const Config & cfg);
+  Var(const Config & cfg, const ExprBase::FactoryArg &);
 
   /**
    * @brief Create a variable.

@@ -15,7 +15,7 @@
 #define REGISTER_VAR(tag, type)                                                    \
   template class smooth::calib::Var<type>;                                         \
   BOOST_HANA_ADAPT_STRUCT(smooth::calib::Var<type>::Config, prior_val, prior_std); \
-  EZ_YAML_REGISTER(smooth::calib::ExprBase, tag, smooth::calib::Var<type>, smooth::calib::Var<type>::Config);
+  CALIB_EXPR_REGISTER(tag, smooth::calib::Var<type>, smooth::calib::Var<type>::Config)
 
 using namespace smooth::calib;
 

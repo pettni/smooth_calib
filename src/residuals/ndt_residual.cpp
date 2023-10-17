@@ -20,22 +20,6 @@ using namespace std::views;
 
 namespace smooth::calib {
 
-// std::vector<std::shared_ptr<Residual>> NdtResidual::Config::create_residuals(
-//   const std::chrono::nanoseconds t0, const DataMap & datasets, const SensorMap & sensors) const
-// {
-//   auto sensor_obj          = std::dynamic_pointer_cast<const Lidar>(sensors.at(sensor));
-//   const auto & dataset_obj = std::get<TypedTimeSeries<Vec3d>>(datasets.at(dataset));
-//
-//   std::vector<NdtResidual::StampedPoint> pcl;
-//
-//   for (const auto & sample : dataset_obj) {
-//     const double t_dbl = std::chrono::duration_cast<std::chrono::duration<double>>(sample.t_S - t0).count();
-//     pcl.push_back(NdtResidual::StampedPoint{t_dbl, sample.y});
-//   }
-//
-//   return {std::make_shared<NdtResidual>(sensor_obj, pcl, settings)};
-// }
-
 NdtResidual::NdtResidual(
   std::shared_ptr<const Lidar> lidar,
   const std::vector<StampedPoint> & pcl_dynamic,
@@ -55,9 +39,6 @@ NdtResidual::NdtResidual(
         fmt::format("NdtResidual points must be finite, got [{}, {}, {}]", pt.p_S.x(), pt.p_S.y(), pt.p_S.z()));
     }
   }
-
-  // const auto [pmin, pmax] = std::ranges::minmax_element(m_pcl_dynamic, {}, &StampedPoint::t_S);
-  // std::tie(m_tmin, m_tmax) = {pmin->t_S, pmax->t_S};
 
   // extract variables for all dynamic points and register them
   for (const auto & pt : pcl_dynamic) {
