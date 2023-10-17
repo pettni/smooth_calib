@@ -21,19 +21,6 @@ TEST(Math, Exp)
   }
 }
 
-TEST(Math, ColwiseNorm)
-{
-  for (auto i = 0u; i < 5; ++i) {
-    Eigen::MatrixXd Md            = Eigen::MatrixXd::Random(10, 15);
-    Eigen::SparseMatrix<double> M = Md.sparseView();
-
-    Eigen::VectorXd n1 = Md.colwise().norm();
-    Eigen::VectorXd n2 = colwise_norm(M);
-
-    ASSERT_LE((n1 - n2).cwiseAbs().maxCoeff(), 1e-8);
-  }
-}
-
 TEST(Math, Sigma)
 {
   Eigen::Matrix<double, 10, 3> ps;

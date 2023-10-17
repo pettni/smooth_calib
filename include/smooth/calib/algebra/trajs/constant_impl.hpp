@@ -55,25 +55,25 @@ std::pair<double, double> ConstantTraj<X>::tlim() const
 };
 
 template<LieGroup X>
-std::shared_ptr<const Expr<X>> ConstantTraj<X>::x(std::shared_ptr<const Expr<double>>) const
+std::shared_ptr<const Expr<X>> ConstantTraj<X>::x_impl(std::shared_ptr<const Expr<double>>) const
 {
   return expr_;
 };
 
 template<LieGroup X>
-std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::v(std::shared_ptr<const Expr<double>>) const
+std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::v_impl(std::shared_ptr<const Expr<double>>) const
 {
   return gIdentityExpr<Tangent<X>>(expr_->dof());
 };
 
 template<LieGroup X>
-std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::a(std::shared_ptr<const Expr<double>>) const
+std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::a_impl(std::shared_ptr<const Expr<double>>) const
 {
   return gIdentityExpr<Tangent<X>>(expr_->dof());
 };
 
 template<LieGroup X>
-std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::j(std::shared_ptr<const Expr<double>>) const
+std::shared_ptr<const Expr<Tangent<X>>> ConstantTraj<X>::j_impl(std::shared_ptr<const Expr<double>>) const
 {
   return gIdentityExpr<Tangent<X>>(expr_->dof());
 };

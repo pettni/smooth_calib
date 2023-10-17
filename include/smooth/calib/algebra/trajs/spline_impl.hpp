@@ -203,7 +203,7 @@ std::pair<double, double> SplineTraj<X, K>::tlim() const
 }
 
 template<LieGroup X, std::size_t K>
-std::shared_ptr<const Expr<X>> SplineTraj<X, K>::x(std::shared_ptr<const Expr<double>> t) const
+std::shared_ptr<const Expr<X>> SplineTraj<X, K>::x_impl(std::shared_ptr<const Expr<double>> t) const
 {
   const std::string name = fmt::format("{}:x@{}", this->name(), t->name());
 
@@ -213,7 +213,7 @@ std::shared_ptr<const Expr<X>> SplineTraj<X, K>::x(std::shared_ptr<const Expr<do
 }
 
 template<LieGroup X, std::size_t K>
-std::shared_ptr<const Expr<Tangent<X>>> SplineTraj<X, K>::v(std::shared_ptr<const Expr<double>> t) const
+std::shared_ptr<const Expr<Tangent<X>>> SplineTraj<X, K>::v_impl(std::shared_ptr<const Expr<double>> t) const
 {
   const std::string name = fmt::format("{}:v@{}", this->name(), t->name());
 
@@ -223,7 +223,7 @@ std::shared_ptr<const Expr<Tangent<X>>> SplineTraj<X, K>::v(std::shared_ptr<cons
 }
 
 template<LieGroup X, std::size_t K>
-std::shared_ptr<const Expr<Tangent<X>>> SplineTraj<X, K>::a(std::shared_ptr<const Expr<double>> t) const
+std::shared_ptr<const Expr<Tangent<X>>> SplineTraj<X, K>::a_impl(std::shared_ptr<const Expr<double>> t) const
 {
   const std::string name = fmt::format("{}:a@{}", this->name(), t->name());
 
@@ -233,7 +233,7 @@ std::shared_ptr<const Expr<Tangent<X>>> SplineTraj<X, K>::a(std::shared_ptr<cons
 }
 
 template<LieGroup X, std::size_t K>
-std::shared_ptr<const Expr<Tangent<X>>> SplineTraj<X, K>::j(std::shared_ptr<const Expr<double>> t) const
+std::shared_ptr<const Expr<Tangent<X>>> SplineTraj<X, K>::j_impl(std::shared_ptr<const Expr<double>> t) const
 {
   const std::string name = fmt::format("{}:j@{}", this->name(), t->name());
 

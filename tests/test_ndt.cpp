@@ -1,6 +1,5 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include <csignal>
 #define SMOOTH_HAS_FMT
 
 #include <fstream>
@@ -24,6 +23,9 @@
 
 using namespace smooth;
 using namespace smooth::calib;
+
+static constexpr auto kViz   = false;
+static constexpr auto kGraph = false;
 
 TEST(Ndt, Cube)
 {
@@ -76,11 +78,7 @@ TEST(Ndt, Cube)
       .num_nns       = 20,
       .pt_separation = 10,
     });
-
-  auto graph = render_graph(std::ranges::single_view(dynamic_cast<const ExprBase *>(ndt_residual.get())));
-  std::ofstream myfile("graph.dot");
-  myfile << graph;
-  myfile.close();
+  ndt_residual->set_name("ndt");
 
   // set to exact value
   ValueMap ys;
@@ -99,16 +97,30 @@ TEST(Ndt, Cube)
 
   auto ys_presolve         = prob.value_map(x);
   const auto pre_solve_val = evaluate(*ndt_residual, ys_presolve);
-  // ndt_residual->update_geometry(ys_presolve);
-  // open3d::visualization::DrawGeometries({residual_geom});
+
+  if (kViz) {
+    ndt_residual->update_geometry(ys_presolve);
+    open3d::visualization::DrawGeometries({residual_geom});
+  }
 
   const MinimizeOptions opts{.verbose = true};
   minimize<diff::Type::Analytic>(prob, wrt(x), opts);
 
   auto ys_postsolve         = prob.value_map(x);
   const auto post_solve_val = evaluate(*ndt_residual, ys_postsolve);
-  // ndt_residual->update_geometry(ys_postsolve);
-  // open3d::visualization::DrawGeometries({residual_geom});
+
+  if (kViz) {
+    ndt_residual->update_geometry(ys_postsolve);
+    open3d::visualization::DrawGeometries({residual_geom});
+  }
+
+  if (kGraph) {
+    auto graph =
+      render_graph(std::ranges::single_view(dynamic_cast<const ExprBase *>(ndt_residual.get())), ys_postsolve);
+    std::ofstream myfile("graph.dot");
+    myfile << graph;
+    myfile.close();
+  }
 
   spdlog::info("Ideal: {}", ideal_val.norm());
   spdlog::info("Pre-S: {}", pre_solve_val.norm());

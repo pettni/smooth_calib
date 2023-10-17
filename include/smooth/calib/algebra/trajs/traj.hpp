@@ -32,22 +32,22 @@ public:
   /**
    * @brief Evaluate trajectory value at time point defined by expression.
    */
-  virtual std::shared_ptr<const Expr<X>> x(std::shared_ptr<const Expr<double>> t) const = 0;
+  std::shared_ptr<const Expr<X>> x(std::shared_ptr<const Expr<double>> t) const;
 
   /**
    * @brief Evaluate trajectory velocity at time point defined by expression.
    */
-  virtual std::shared_ptr<const Expr<Tangent<X>>> v(std::shared_ptr<const Expr<double>> t) const = 0;
+  std::shared_ptr<const Expr<Tangent<X>>> v(std::shared_ptr<const Expr<double>> t) const;
 
   /**
    * @brief Evaluate trajectory acceleration at time point defined by expression.
    */
-  virtual std::shared_ptr<const Expr<Tangent<X>>> a(std::shared_ptr<const Expr<double>> t) const = 0;
+  std::shared_ptr<const Expr<Tangent<X>>> a(std::shared_ptr<const Expr<double>> t) const;
 
   /**
    * @brief Evaluate trajectory jerk at time point defined by expression.
    */
-  virtual std::shared_ptr<const Expr<Tangent<X>>> j(std::shared_ptr<const Expr<double>> t) const = 0;
+  std::shared_ptr<const Expr<Tangent<X>>> j(std::shared_ptr<const Expr<double>> t) const;
 
   /**
    * @brief Evaluate trajectory value at constant time point.
@@ -71,6 +71,21 @@ public:
 
 protected:
   Traj();
+
+  virtual std::shared_ptr<const Expr<X>> x_impl(std::shared_ptr<const Expr<double>> t) const          = 0;
+  virtual std::shared_ptr<const Expr<Tangent<X>>> v_impl(std::shared_ptr<const Expr<double>> t) const = 0;
+  virtual std::shared_ptr<const Expr<Tangent<X>>> a_impl(std::shared_ptr<const Expr<double>> t) const = 0;
+  virtual std::shared_ptr<const Expr<Tangent<X>>> j_impl(std::shared_ptr<const Expr<double>> t) const = 0;
+
+private:
+  std::shared_ptr<const Expr<double>> make_t_expr(double t) const;
+
+  // cache of emitted expressions to prevent duplication
+  mutable std::unordered_map<double, std::shared_ptr<const Expr<double>>> m_txprs{};
+  mutable std::unordered_map<const ExprBase *, std::shared_ptr<const Expr<X>>> m_xcache{};
+  mutable std::unordered_map<const ExprBase *, std::shared_ptr<const Expr<Tangent<X>>>> m_vcache{};
+  mutable std::unordered_map<const ExprBase *, std::shared_ptr<const Expr<Tangent<X>>>> m_acache{};
+  mutable std::unordered_map<const ExprBase *, std::shared_ptr<const Expr<Tangent<X>>>> m_jcache{};
 };
 
 }  // namespace smooth::calib

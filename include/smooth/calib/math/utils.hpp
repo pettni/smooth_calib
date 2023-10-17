@@ -24,11 +24,6 @@ namespace smooth::calib {
 template<std::size_t e>
 auto fpow(auto x) -> decltype(x);
 
-/**
- * @brief Column-wise norm of sparse matrix.
- */
-Eigen::VectorXd colwise_norm(const Eigen::SparseMatrix<double> & M);
-
 }  // namespace smooth::calib
 
 #include "detail/utils_impl.hpp"

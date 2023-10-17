@@ -62,7 +62,7 @@ std::pair<double, double> ProductTraj<X>::tlim() const
 }
 
 template<LieGroup X>
-std::shared_ptr<const Expr<X>> ProductTraj<X>::x(std::shared_ptr<const Expr<double>> texpr) const
+std::shared_ptr<const Expr<X>> ProductTraj<X>::x_impl(std::shared_ptr<const Expr<double>> texpr) const
 {
   using Ys = std::tuple<
     const X &,  // x1
@@ -93,7 +93,7 @@ std::shared_ptr<const Expr<X>> ProductTraj<X>::x(std::shared_ptr<const Expr<doub
 }
 
 template<LieGroup X>
-std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::v(std::shared_ptr<const Expr<double>> texpr) const
+std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::v_impl(std::shared_ptr<const Expr<double>> texpr) const
 {
   using Ys = std::tuple<
     const Tangent<X> &,  // v1
@@ -134,7 +134,7 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::v(std::shared_ptr<const 
 }
 
 template<LieGroup X>
-std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::a(std::shared_ptr<const Expr<double>> texpr) const
+std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::a_impl(std::shared_ptr<const Expr<double>> texpr) const
 {
   using Ys = std::tuple<
     const Tangent<X> &,  // v1
@@ -184,7 +184,7 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::a(std::shared_ptr<const 
 }
 
 template<LieGroup X>
-std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::j(std::shared_ptr<const Expr<double>> texpr) const
+std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::j_impl(std::shared_ptr<const Expr<double>> texpr) const
 {
   using Ys = std::tuple<
     const Tangent<X> &,  // v1

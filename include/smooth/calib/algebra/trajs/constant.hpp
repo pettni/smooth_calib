@@ -37,10 +37,12 @@ public:
   /// Overrides
   Eigen::Index dof() const override;
   std::pair<double, double> tlim() const override;
-  std::shared_ptr<const Expr<X>> x(std::shared_ptr<const Expr<double>>) const override;
-  std::shared_ptr<const Expr<Tangent<X>>> v(std::shared_ptr<const Expr<double>>) const override;
-  std::shared_ptr<const Expr<Tangent<X>>> a(std::shared_ptr<const Expr<double>>) const override;
-  std::shared_ptr<const Expr<Tangent<X>>> j(std::shared_ptr<const Expr<double>>) const override;
+
+protected:
+  std::shared_ptr<const Expr<X>> x_impl(std::shared_ptr<const Expr<double>>) const override;
+  std::shared_ptr<const Expr<Tangent<X>>> v_impl(std::shared_ptr<const Expr<double>>) const override;
+  std::shared_ptr<const Expr<Tangent<X>>> a_impl(std::shared_ptr<const Expr<double>>) const override;
+  std::shared_ptr<const Expr<Tangent<X>>> j_impl(std::shared_ptr<const Expr<double>>) const override;
 
 private:
   ConstantTraj(std::shared_ptr<const Expr<X>> expr);
