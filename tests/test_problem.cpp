@@ -4,6 +4,7 @@
 
 #include <gtest/gtest.h>
 #include <smooth/calib/algebra/exprs/constant.hpp>
+#include <smooth/calib/algebra/exprs/product.hpp>
 #include <smooth/calib/algebra/trajs/constant.hpp>
 #include <smooth/calib/algebra/trajs/spline_impl.hpp>
 #include <smooth/calib/problem.hpp>
@@ -67,6 +68,57 @@ TEST(Problem, Derivative)
   const auto [U, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(prob, smooth::wrt(xs));
 
   ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-6));
+}
+
+TEST(Problem, ClockOffsetChangesSplineSupport)
+{
+  const auto clock_offset = Var<double>::Create(0.);
+  const std::vector<std::shared_ptr<const Expr<double>>> knots{
+    Var<double>::Create(1.), Var<double>::Create(4.), Var<double>::Create(9.),
+    Var<double>::Create(16.), Var<double>::Create(25.),
+  };
+  const auto make_problem = [&] {
+    const auto spline = SplineTraj<double, 3>::CreateFromExpr(0., 1., knots);
+    const auto time   = ProductExpr<double>::Create(ConstantExpr<double>::Create(0.75), clock_offset);
+    return Problem(std::vector<std::shared_ptr<Residual>>{
+      std::make_shared<PriorResidual<double>>(spline->x(time), 0., Eigen::MatrixXd::Identity(1, 1)),
+    });
+  };
+  auto problem = make_problem();
+  const auto x0 = problem.x0();
+  const auto column_for = [&](double prior) {
+    const auto it = std::ranges::find_if(x0, [=](const auto & x) { return x.m().template get<double>() == prior; });
+    return static_cast<Eigen::Index>(it - x0.begin());
+  };
+  const auto offset_col = column_for(0.);
+  const auto first_col  = column_for(1.);
+  const auto last_col   = column_for(25.);
+  ASSERT_EQ(smooth::dof(x0), 6);
+  ASSERT_LT(offset_col, 6);
+  ASSERT_LT(first_col, 6);
+  ASSERT_LT(last_col, 6);
+
+  for (const double offset : {0., 0.5, 0.}) {
+    SCOPED_TRACE(offset);
+    Eigen::VectorXd delta = Eigen::VectorXd::Zero(6);
+    delta(offset_col)     = offset;
+    const auto x         = smooth::rplus(x0, delta);
+    auto rebuilt         = make_problem();
+
+    const Eigen::MatrixXd J = problem.jacobian(x);
+    EXPECT_TRUE(problem(x).isApprox(rebuilt(x)));
+    EXPECT_TRUE(J.isApprox(Eigen::MatrixXd(rebuilt.jacobian(x))));
+    const auto [value, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(problem, smooth::wrt(x));
+    EXPECT_TRUE(J.isApprox(J_num, 1e-6));
+
+    if (offset == 0.) {
+      EXPECT_GT(J(0, first_col), 0.);
+      EXPECT_EQ(J(0, last_col), 0.);
+    } else {
+      EXPECT_EQ(J(0, first_col), 0.);
+      EXPECT_GT(J(0, last_col), 0.);
+    }
+  }
 }
 
 TEST(Problem, FixedCoordinates)
