@@ -27,6 +27,23 @@ using namespace smooth::calib;
 static constexpr auto kViz   = false;
 static constexpr auto kGraph = false;
 
+TEST(Ndt, DofCountsSampledPoints)
+{
+  const auto lidar = std::make_shared<Lidar>(
+    "lidar", ConstantTraj<double>::CreateFromVal(0.), ConstantTraj<SE3d>::CreateFromVal(SE3d::Identity()));
+  const std::vector<NdtResidual::StampedPoint> points{
+    {0., Vec3d::Zero()},
+    {1., Vec3d::UnitX()},
+    {2., Vec3d::UnitY()},
+    {3., Vec3d::UnitZ()},
+    {4., Vec3d::Ones()},
+    {5., -Vec3d::Ones()},
+  };
+
+  EXPECT_EQ(NdtResidual(lidar, points, NdtResidual::Settings{.pt_separation = 2}).dof(), 3);
+  EXPECT_EQ(NdtResidual(lidar, points, NdtResidual::Settings{.pt_separation = 4}).dof(), 2);
+}
+
 TEST(Ndt, Cube)
 {
   std::srand(5);
@@ -127,4 +144,30 @@ TEST(Ndt, Cube)
   spdlog::info("Pos-S: {}", post_solve_val.norm());
 
   ASSERT_LE(post_solve_val.norm(), ideal_val.norm() * 1.1);
+
+  std::vector<SE3d> fitted_knots;
+  for (const auto & knot : spline_expr) { fitted_knots.push_back(ys_postsolve.at(knot.get()).get<SE3d>()); }
+  const BSpline<3, SE3d> fitted(spline_exact.t_min(), dt_spline, fitted_knots);
+
+  // Align the first pose because the lidar objective is invariant to a common rigid transform.
+  const auto trajectory_rmse = [&](const BSpline<3, SE3d> & estimate) {
+    const double t0      = spline_exact.t_min();
+    const SE3d alignment = spline_exact(t0) * estimate(t0).inverse();
+    Vec2d squared_error  = Vec2d::Zero();
+    int count            = 0;
+    for (double t = t0; t < spline_exact.t_max(); t += dt_sample) {
+      const SE3d error = spline_exact(t).inverse() * alignment * estimate(t);
+      squared_error.x() += error.r3().squaredNorm();
+      squared_error.y() += error.so3().log().squaredNorm();
+      ++count;
+    }
+    return Vec2d((squared_error / count).cwiseSqrt());
+  };
+
+  const auto before = trajectory_rmse(spline_noise);
+  const auto after  = trajectory_rmse(fitted);
+  spdlog::info("Position RMSE (m): {} -> {}", before.x(), after.x());
+  spdlog::info("Rotation RMSE (rad): {} -> {}", before.y(), after.y());
+  EXPECT_LT(after.x(), 0.5 * before.x());
+  EXPECT_LT(after.y(), 0.5 * before.y());
 }

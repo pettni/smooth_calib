@@ -95,7 +95,7 @@ NdtResidual::Create(const NdtResidual::Config & config, const Residual::FactoryA
 
 Eigen::Index NdtResidual::dof() const
 {
-  return static_cast<Eigen::Index>(1 + m_pcl_dynamic.size() / m_settings.pt_separation);
+  return static_cast<Eigen::Index>(1 + (m_pcl_dynamic.size() - 1) / m_settings.pt_separation);
 }
 
 std::shared_ptr<open3d::geometry::Geometry3D> NdtResidual::get_geometry() const { return m_geometry; }
