@@ -28,6 +28,12 @@ NdtResidual::NdtResidual(
     : Residual(), m_settings(settings), m_pcl_dynamic(pcl_dynamic), m_pcl_static(pcl_static)
 {
   if (m_settings.pt_separation < 1) { throw std::invalid_argument("pt_separation must be >= 1"); }
+  if (m_settings.bipartite && (m_settings.num_nns < 3 || pcl_static.size() < 3)) {
+    throw std::invalid_argument("Bipartite plane fitting requires at least three static neighbors");
+  }
+  if (m_settings.bipartite && m_settings.use_second_eigenvalue) {
+    throw std::invalid_argument("Bipartite plane fitting does not support use_second_eigenvalue");
+  }
 
   std::ranges::sort(m_pcl_dynamic, {}, &StampedPoint::t_S);
 
@@ -156,7 +162,7 @@ void NdtResidual::eval_impl(
   idx_dyn.reserve(m_settings.num_nns);
 
   Eigen::Index x_idx = 0;
-  for (std::size_t i = 0u; i < m_pcl_dynamic.size(); i += m_settings.pt_separation) {
+  for (std::size_t i = 0u; i < m_pcl_dynamic.size(); i += m_settings.pt_separation, ++x_idx) {
     // NN neighbor around i:th dynamic point
     kd_tree.Search(pcl_W_dyn[i], kd_search, ret_index, ret_sqdist);
 
@@ -182,7 +188,26 @@ void NdtResidual::eval_impl(
     const double lam_sm = solver.eigenvalues()(lam_sm_idx);
     const double lam_lg = solver.eigenvalues()(2);
 
-    if (lam_sm >= 0 && lam_lg > 0) {
+    if (m_settings.bipartite) {
+      // A repeated smallest eigenvalue leaves the plane normal undetermined.
+      if (solver.eigenvalues()(1) - lam_sm <= Eigen::NumTraits<double>::dummy_precision() * lam_lg) {
+        continue;
+      }
+
+      Vec3d normal = solver.eigenvectors().col(0);
+      Eigen::Index dominant;
+      normal.cwiseAbs().maxCoeff(&dominant);
+      if (normal(dominant) < 0) { normal = -normal; }
+      x(x_idx) = normal.dot(pcl_W_dyn[i] - mu);
+
+      if (dx_das.has_value()) {
+        const auto & pt   = m_pcl_dynamic[i];
+        const auto & expr = m_P_WSs.at(pt.t_S);
+        const auto & P_WS = ys.at(expr.get()).get<SE3d>();
+        dys_das->get().add_with_chain_rule_row(
+          dx_das->get(), expr.get(), x_idx, P_WS.dr_action(pt.p_S).transpose() * normal);
+      }
+    } else if (lam_sm >= 0 && lam_lg > 0) {
       // residual value
       x(x_idx) = lam_sm / lam_lg;
 
@@ -211,8 +236,6 @@ void NdtResidual::eval_impl(
         }
       }
     }
-
-    ++x_idx;
   }
 }
 

@@ -13,8 +13,12 @@ namespace smooth::calib {
  * @brief Residual that aligns pointcloud via the Normal Distribution Transform.
  *
  * For each k-nearest neighbor cluster a normal distribution \f$ (\mu, \Sigma) \f$
- * is estimated. Residuals are created from the fraction between the smallest and
+ * is estimated. By default, residuals are the ratio between the smallest and
  * largest eigenvalue of \f$ \Sigma \f$.
+ *
+ * Bipartite mode measures signed distance in meters to the plane fitted to static
+ * neighbors. The normal's largest absolute component is oriented positive.
+ * Neighborhoods without a unique normal contribute zero.
  *
  * The rationale is that an aligned pointcloud should mostly consist of surfaces.
  *  - A plane has eigenvalues l0 << l1 < l2, so l0 / l2 is a scale-invariant measure of plane-ness..
@@ -32,7 +36,7 @@ public:
     std::size_t pt_separation{5};
     /// @brief Use second smallest eigenvalue (for edge point clouds)
     bool use_second_eigenvalue{false};
-    /// @brief Fit dynamic points to static points (but not dynamic to dynamic)
+    /// @brief Fit queries to static planes. Requires at least three static neighbors and use_second_eigenvalue=false.
     bool bipartite{false};
 
     /// @brief Default-constructed config
