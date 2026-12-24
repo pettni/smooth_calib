@@ -44,6 +44,52 @@ TEST(Ndt, DofCountsSampledPoints)
   EXPECT_EQ(NdtResidual(lidar, points, NdtResidual::Settings{.pt_separation = 4}).dof(), 2);
 }
 
+TEST(Ndt, BipartiteSignedPlaneDistance)
+{
+  const auto pose  = Var<SE3d>::Create(SE3d::Identity());
+  const auto lidar = std::make_shared<Lidar>(
+    "lidar", ConstantTraj<double>::CreateFromVal(0.), ConstantTraj<SE3d>::CreateFromExpr(pose));
+  const std::vector<NdtResidual::StampedPoint> points{
+    {0., {0.25, -0.5, 1.5}},
+    {1., {-0.5, 0.25, 2.25}},
+  };
+  const std::vector<Vec3d> plane{{-1., -1., 2.}, {-1., 1., 2.}, {1., -1., 2.}, {1., 1., 2.}};
+  const auto residual = std::make_shared<NdtResidual>(
+    lidar, points, plane, NdtResidual::Settings{.num_nns = 4, .pt_separation = 1, .bipartite = true});
+  Problem prob(std::vector<std::shared_ptr<Residual>>{residual});
+
+  const auto x0 = prob.x0();
+  Vec6d dz      = Vec6d::Zero();
+  dz(2)         = 0.75;
+  const auto x  = smooth::rplus(x0, dz);
+  EXPECT_TRUE(prob(x0).isApprox(Vec2d{-0.5, 0.25}));
+  EXPECT_TRUE(prob(x).isApprox(Vec2d{0.25, 1.}));
+
+  const Eigen::MatrixXd J = prob.jacobian(x);
+  EXPECT_TRUE(J.col(2).isApprox(Vec2d::Ones()));
+  const auto [value, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(prob, smooth::wrt(x));
+  EXPECT_TRUE(J.isApprox(J_num, 1e-6));
+}
+
+TEST(Ndt, BipartiteRequiresPlaneSupport)
+{
+  const auto lidar = std::make_shared<Lidar>(
+    "lidar", ConstantTraj<double>::CreateFromVal(0.), ConstantTraj<SE3d>::CreateFromVal(SE3d::Identity()));
+  const std::vector<NdtResidual::StampedPoint> points{{0., Vec3d::UnitZ()}, {1., Vec3d::UnitY()}};
+  const std::vector<Vec3d> line{Vec3d::Zero(), Vec3d::UnitX(), -Vec3d::UnitX()};
+  NdtResidual::Settings settings{.num_nns = 3, .bipartite = true};
+  EXPECT_THROW(NdtResidual(lidar, points, settings), std::invalid_argument);
+
+  const NdtResidual residual(lidar, points, line, settings);
+  EXPECT_TRUE(evaluate(residual).isZero());
+
+  settings.num_nns = 2;
+  EXPECT_THROW(NdtResidual(lidar, points, line, settings), std::invalid_argument);
+  settings.num_nns               = 3;
+  settings.use_second_eigenvalue = true;
+  EXPECT_THROW(NdtResidual(lidar, points, line, settings), std::invalid_argument);
+}
+
 TEST(Ndt, Cube)
 {
   std::srand(5);
