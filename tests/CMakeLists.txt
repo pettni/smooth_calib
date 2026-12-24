@@ -44,6 +44,7 @@ function(add_calib_test name)
   gtest_discover_tests(${name})
 endfunction()
 
+add_calib_test(test_calibration)
 add_calib_test(test_config LINK_LIBRARIES ${YAML_CPP_LIBRARIES})
 add_calib_test(test_data_transforms LINK_LIBRARIES ${YAML_CPP_LIBRARIES})
 add_calib_test(test_expr)
