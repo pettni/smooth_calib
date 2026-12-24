@@ -138,3 +138,30 @@ TEST_F(TrajSplineKnot, DerAcc)
     }
   }
 }
+
+TEST(TrajSpline, ExpressionLifetime)
+{
+  auto spline = SplineTraj<smooth::SO3d, 5>::CreateFromInterval(0, 5, 0.5);
+  std::weak_ptr<Traj<smooth::SO3d>> owner = spline;
+  auto pose = spline->x_const(1.);
+  EXPECT_EQ(pose, spline->x_const(1.));
+  spline.reset();
+  EXPECT_TRUE(evaluate(*pose).isApprox(smooth::SO3d::Identity()));
+  pose.reset();
+  EXPECT_TRUE(owner.expired());
+}
+
+TEST(TrajSpline, ReleaseUnusedExpressions)
+{
+  auto spline = SplineTraj<smooth::SO3d, 5>::CreateFromInterval(0, 5, 0.5);
+  std::weak_ptr<const Expr<double>> time;
+  {
+    auto t = Var<double>::Create(1.);
+    time = t;
+    auto v = spline->v(t);
+    EXPECT_EQ(v, spline->v(t));
+    spline->a(t);
+    spline->j(t);
+  }
+  EXPECT_TRUE(time.expired());
+}

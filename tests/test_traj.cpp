@@ -48,6 +48,10 @@ TEST(Traj, ProdTraj)
   auto x_at_1 = ptraj->x(texpr);
   auto v_at_1 = ptraj->v(texpr);
 
+  auto constant_time = ptraj->x_const(1.);
+  for (int i = 2; i < 200; ++i) { ptraj->x_const(i); }
+  EXPECT_EQ(constant_time, ptraj->x_const(1.));
+
   auto xres = evaluate(*x_at_1);
   auto vres = evaluate(*v_at_1);
 

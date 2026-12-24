@@ -69,8 +69,9 @@ std::shared_ptr<const Expr<X>> ProductTraj<X>::x_impl(std::shared_ptr<const Expr
     const X &   // x2
     >;
 
+  // Keep the time cache key alive even when both factors ignore time.
   // x = x1 * x2
-  auto f = [](X & x, Ys ys, MaybeRef<std::array<Eigen::MatrixXd, 2>> dx_dys) {
+  auto f = [texpr](X & x, Ys ys, MaybeRef<std::array<Eigen::MatrixXd, 2>> dx_dys) {
     const auto & x1 = std::get<0>(ys);
     const auto & x2 = std::get<1>(ys);
 
@@ -102,7 +103,7 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::v_impl(std::shared_ptr<c
     >;
 
   // v = v2 + Ad(inv(x2)) * v1
-  auto f = [](Tangent<X> & v, Ys ys, MaybeRef<std::array<Eigen::MatrixXd, 3>> dv_dys) {
+  auto f = [texpr](Tangent<X> & v, Ys ys, MaybeRef<std::array<Eigen::MatrixXd, 3>> dv_dys) {
     const auto & v1 = std::get<0>(ys);
     const auto & x2 = std::get<1>(ys);
     const auto & v2 = std::get<2>(ys);
@@ -145,7 +146,7 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::a_impl(std::shared_ptr<c
     >;
 
   // a = a2 + Ad(inv(x2)) * a1 + ad(Ad(inv(x2)) * v1) * v2
-  auto f = [](Tangent<X> & a, Ys ys, MaybeRef<std::array<Eigen::MatrixXd, 5>> da_dys) {
+  auto f = [texpr](Tangent<X> & a, Ys ys, MaybeRef<std::array<Eigen::MatrixXd, 5>> da_dys) {
     const auto & v1 = std::get<0>(ys);
     const auto & a1 = std::get<1>(ys);
     const auto & x2 = std::get<2>(ys);
@@ -196,7 +197,7 @@ std::shared_ptr<const Expr<Tangent<X>>> ProductTraj<X>::j_impl(std::shared_ptr<c
     const Tangent<X> &   // j2
     >;
 
-  auto f = [](Tangent<X> & j, Ys ys, MaybeRef<std::array<Eigen::MatrixXd, 7>> dv_dys) {
+  auto f = [texpr](Tangent<X> & j, Ys ys, MaybeRef<std::array<Eigen::MatrixXd, 7>> dv_dys) {
     const auto & v1 = std::get<0>(ys);
     const auto & a1 = std::get<1>(ys);
     const auto & j1 = std::get<2>(ys);
