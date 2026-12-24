@@ -17,6 +17,28 @@
 using namespace smooth;
 using namespace smooth::calib;
 
+TEST(Problem, AccelerometerInUniformTurn)
+{
+  // Forward speed 2 m/s and yaw rate 0.5 rad/s give 1 m/s² of lateral acceleration.
+  const Vec6d twist{2., 0., 0., 0., 0., 0.5};
+  std::vector<std::shared_ptr<const Expr<SE3d>>> knots;
+  for (int i = 0; i < 4; ++i) { knots.push_back(Var<SE3d>::Create(SE3d::exp(i * twist))); }
+  const auto trajectory = SplineTraj<SE3d, 3>::CreateFromExpr(0., 1., knots);
+  const auto sensor = std::make_shared<Accelerometer>("imu", ConstantTraj<double>::CreateFromVal(0.), trajectory);
+  sensor->bias_              = ConstantTraj<Vec3d>::CreateFromVal(Vec3d::Zero());
+  sensor->scaling_           = ConstantTraj<Vec3d>::CreateFromVal(Vec3d::Zero());
+  sensor->cross_sensitivity_ = ConstantTraj<Vec6d>::CreateFromVal(Vec6d::Zero());
+
+  Problem problem(std::vector<std::shared_ptr<Residual>>{
+    std::make_shared<AccelerationResidual>(sensor, 0.5, Vec3d{0., 1., 9.81}),
+  });
+  const auto x = problem.x0();
+  EXPECT_TRUE(problem(x).isZero(1e-10));
+  const Eigen::MatrixXd J = problem.jacobian(x);
+  const auto [value, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(problem, smooth::wrt(x));
+  EXPECT_TRUE(J.isApprox(J_num, 1e-6));
+}
+
 TEST(Problem, Derivative)
 {
   auto t_WS_var              = Var<double>::Create();
