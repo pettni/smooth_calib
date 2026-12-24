@@ -102,13 +102,8 @@ const Eigen::SparseMatrix<double> & Problem::jacobian(const VarVector & x)
       }
     }
     m_impl->J.reserve(nnz);
-  }
-
-  // set zero
-  if (m_impl->J.isCompressed()) {
-    m_impl->J.coeffs().setZero();
   } else {
-    m_impl->J.setZero();
+    m_impl->J.coeffs().setZero();
   }
 
   Eigen::Index row0 = 0;
