@@ -20,7 +20,9 @@ PriorResidual<X>::PriorResidual(std::shared_ptr<const Expr<X>> expr, const X & p
 template<LieGroup X>
 PriorResidual<X>::PriorResidual(std::shared_ptr<const Var<X>> var)
     : PriorResidual(
-      std::dynamic_pointer_cast<const Expr<X>>(var), var->prior_val(), var->prior_std().cwiseInverse().asDiagonal())
+      std::dynamic_pointer_cast<const Expr<X>>(var),
+      var->prior_val(),
+      var->prior_std().unaryExpr([](double sigma) { return sigma > 0. ? 1. / sigma : 0.; }).asDiagonal())
 {}
 
 template<LieGroup X>
@@ -32,8 +34,10 @@ PriorResidual<X>::Create(const PriorResidual<X>::Config & config, const Residual
   std::vector<std::unique_ptr<Residual>> ret(1);
   if (config.prior.has_value()) {
     if (!config.std.has_value()) { throw std::runtime_error("PriorResidual: Need both prior and std values"); }
+    const auto & sigma = config.std.value();
+    if (!(sigma.array() > 0.).all()) { throw std::runtime_error("PriorResidual: Expected strictly positive std values"); }
     const auto typed_expr_ptr = dynamic_cast_throw<const Expr<X>>(expr_ptr);
-    ret[0] = std::make_unique<PriorResidual>(typed_expr_ptr, config.prior.value(), config.std.value());
+    ret[0] = std::make_unique<PriorResidual>(typed_expr_ptr, config.prior.value(), sigma.cwiseInverse().asDiagonal());
   } else {
     const auto typed_var_ptr = dynamic_cast_throw<const Var<X>>(expr_ptr);
     ret[0]                   = std::make_unique<PriorResidual>(typed_var_ptr);
