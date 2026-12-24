@@ -17,6 +17,7 @@ namespace smooth::calib {
 
 inline const auto accel_h = []<typename T>(
                               const SE3<T> & P_WS,
+                              const Tangent<SE3<T>> & v_S,
                               const Tangent<SE3<T>> & a_S,
                               const Eigen::Vector3<T> & b,
                               const Eigen::Vector3<T> & s,
@@ -26,7 +27,9 @@ inline const auto accel_h = []<typename T>(
 
   const Eigen::Vector3<T> g_W{T(0), T(0), g};
 
-  return s.asDiagonal() * CS * (a_S.template head<3>() + P_WS.so3().inverse() * g_W + b);
+  // Differentiate world velocity R_WS * v_linear and express the result in sensor axes.
+  const Eigen::Vector3<T> acc = a_S.template head<3>() + v_S.template tail<3>().cross(v_S.template head<3>());
+  return (Eigen::Vector3<T>::Ones() + s).asDiagonal() * CS * (acc + P_WS.so3().inverse() * g_W + b);
 };
 
 AccelerationResidual::AccelerationResidual(
@@ -35,6 +38,7 @@ AccelerationResidual::AccelerationResidual(
 {
   // grab dependent expressions from sensor
   m_P_WS              = sensor->P_WS(t_S);
+  m_v_S               = sensor->v_S(t_S);
   m_a_S               = sensor->a_S(t_S);
   m_bias              = sensor->bias(t_S);
   m_scaling           = sensor->scaling(t_S);
@@ -42,6 +46,7 @@ AccelerationResidual::AccelerationResidual(
 
   // register expressions as dependencies
   register_static_dep(m_P_WS);
+  register_static_dep(m_v_S);
   register_static_dep(m_a_S);
   register_static_dep(m_bias);
   register_static_dep(m_scaling);
@@ -74,17 +79,18 @@ void AccelerationResidual::eval_impl(
   Eigen::VectorXd & x, MaybeRef<Der> dx_das, const ValueMap & ys, MaybeRef<const DerivativeMap> dys_das) const
 {
   const auto & P_WS = ys.at(m_P_WS.get()).get<SE3d>();
+  const auto & v_S  = ys.at(m_v_S.get()).get<Vec6d>();
   const auto & a_S  = ys.at(m_a_S.get()).get<Vec6d>();
   const auto & b    = ys.at(m_bias.get()).get<Vec3d>();
   const auto & s    = ys.at(m_scaling.get()).get<Vec3d>();
   const auto & cs   = ys.at(m_cross_sensitivity.get()).get<Vec6d>();
 
   if (!dx_das.has_value()) {
-    x = m_sqrt_inf * (accel_h(P_WS, a_S, b, s, cs, m_g) - m_y);
+    x = m_sqrt_inf * (accel_h(P_WS, v_S, a_S, b, s, cs, m_g) - m_y);
   } else {
     assert(dys_das.has_value());
 
-    auto [x_loc, dx_dys_loc] = diff::dr<1, diff::Type::Autodiff>(accel_h, wrt(P_WS, a_S, b, s, cs, m_g));
+    auto [x_loc, dx_dys_loc] = diff::dr<1, diff::Type::Autodiff>(accel_h, wrt(P_WS, v_S, a_S, b, s, cs, m_g));
 
     x = m_sqrt_inf * (x_loc - m_y);
 
@@ -92,11 +98,12 @@ void AccelerationResidual::eval_impl(
 
     dx_das.value().get().set_zero();
     dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_P_WS.get(), dx_dys_loc.middleCols<6>(0));
-    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_a_S.get(), dx_dys_loc.middleCols<6>(6));
-    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_bias.get(), dx_dys_loc.middleCols<3>(12));
-    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_scaling.get(), dx_dys_loc.middleCols<3>(15));
+    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_v_S.get(), dx_dys_loc.middleCols<6>(6));
+    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_a_S.get(), dx_dys_loc.middleCols<6>(12));
+    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_bias.get(), dx_dys_loc.middleCols<3>(18));
+    dys_das.value().get().add_with_chain_rule(dx_das.value().get(), m_scaling.get(), dx_dys_loc.middleCols<3>(21));
     dys_das.value().get().add_with_chain_rule(
-      dx_das.value().get(), m_cross_sensitivity.get(), dx_dys_loc.middleCols<6>(18));
+      dx_das.value().get(), m_cross_sensitivity.get(), dx_dys_loc.middleCols<6>(24));
   }
 }
 

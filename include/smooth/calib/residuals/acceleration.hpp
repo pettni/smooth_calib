@@ -71,7 +71,8 @@ private:
   Eigen::Matrix3d m_sqrt_inf{Eigen::Matrix3d::Identity()};
   /// @brief Sensor pose in body frame.
   std::shared_ptr<const Expr<SE3d>> m_P_WS;
-  /// @brief Sensor acceleration in body frame.
+  /// @brief Body twist and its time derivative.
+  std::shared_ptr<const Expr<Tangent<SE3d>>> m_v_S;
   std::shared_ptr<const Expr<Tangent<SE3d>>> m_a_S;
   /// @brief Sensor calibration expressions.
   std::shared_ptr<const Expr<Tangent<Vec3d>>> m_bias;
