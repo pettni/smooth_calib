@@ -60,6 +60,13 @@ window. Each solve uses lidar and a prior on the first fitted pose. Compare
 held-out odometry errors across budgets. The NDT norm depends on the number
 of residuals, so compare it only within a budget.
 
+To spread the same budget across fewer scans, append the scan count.
+For example, `--smoothbot-lidar 1000 25` takes 40 points from each of
+25 evenly spaced scans, including the first and last. A scan groups finite
+returns with the same header stamp. Each selected scan is divided into
+equal-width bins in point order, with one return taken from each midpoint.
+Omit the scan count to sample across the full flattened cloud.
+
 DEVELOPMENT NOTES
 =================
 
