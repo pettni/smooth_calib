@@ -41,6 +41,25 @@ an identity mount and the supplied mount. It assumes gravity points along
 world −z at 9.81 m/s². Only IMU header stamps within the odometry interval
 are scored. IMU samples do not enter the fit.
 
+For the Smoothbot recording, run the lidar comparison with
+
+```bash
+build/examples/rosbag_test /path/to/bag_directory --smoothbot-lidar 1000
+```
+
+This reads the first five seconds of recording time from `/odom` and
+`/lidar` and uses the earliest sensor header as the time origin. The first
+scan precedes odometry by 10 ms, so its pose comes from the spline extended
+to that origin. The lidar mount assumes translation (0, 0.4, 2) m and yaw
+−1.5707 rad relative to the odometry body.
+
+The argument sets the total point budget across all scans. NDT evaluates
+every fifth sampled point with ten neighbors. Compare the odometry fit
+with a second start that adds 0.25 m of linear drift along world x over the
+window. Each solve uses lidar and a prior on the first fitted pose. Compare
+held-out odometry errors across budgets. The NDT norm depends on the number
+of residuals, so compare it only within a budget.
+
 DEVELOPMENT NOTES
 =================
 
