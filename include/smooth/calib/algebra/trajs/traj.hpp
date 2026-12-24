@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include <unordered_map>
+
 #include <smooth/concepts/lie_group.hpp>
 #include <smooth/lie_groups/scalar.hpp>
 
@@ -16,7 +18,7 @@ namespace smooth::calib {
  *
  * Evaluating a Trajectory for a given t yields an expression.
  *
- * TODO: Remember emitted expressions so that we can return the same copies when the same time is requested.
+ * Repeated requests share live expressions. The caller owns the result.
  */
 template<LieGroup X>
 class Traj : public TrajBase
@@ -78,14 +80,20 @@ protected:
   virtual std::shared_ptr<const Expr<Tangent<X>>> j_impl(std::shared_ptr<const Expr<double>> t) const = 0;
 
 private:
-  std::shared_ptr<const Expr<double>> make_t_expr(double t) const;
+  struct Entry
+  {
+    std::weak_ptr<const Expr<double>> time;
+    std::weak_ptr<const Expr<X>> x;
+    std::weak_ptr<const Expr<Tangent<X>>> v, a, j;
+  };
 
-  // cache of emitted expressions to prevent duplication
-  mutable std::unordered_map<double, std::shared_ptr<const Expr<double>>> m_txprs{};
-  mutable std::unordered_map<const ExprBase *, std::shared_ptr<const Expr<X>>> m_xcache{};
-  mutable std::unordered_map<const ExprBase *, std::shared_ptr<const Expr<Tangent<X>>>> m_vcache{};
-  mutable std::unordered_map<const ExprBase *, std::shared_ptr<const Expr<Tangent<X>>>> m_acache{};
-  mutable std::unordered_map<const ExprBase *, std::shared_ptr<const Expr<Tangent<X>>>> m_jcache{};
+  Entry & entry(const std::shared_ptr<const Expr<double>> & t) const;
+  std::shared_ptr<const Expr<double>> make_t_expr(double t) const;
+  void prune_cache() const;
+
+  mutable std::unordered_map<const Expr<double> *, Entry> m_exprs;
+  mutable std::unordered_map<double, std::weak_ptr<const Expr<double>>> m_constants;
+  mutable std::size_t m_next_prune = 64;
 };
 
 }  // namespace smooth::calib
