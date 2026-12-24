@@ -33,6 +33,14 @@ and fitting. It reports translation and rotation RMSE on the remaining poses
 before and after optimization. This measures interpolation accuracy against
 recorded odometry.
 
+To compare the fitted motion with `sensor_msgs/msg/Imu` on `/imu`, append
+`--imu HEIGHT_M YAW_RAD`. For example, `--imu 0.20 0.02` places the IMU
+0.20 m along the odometry body's positive z-axis with 0.02 rad of yaw.
+The example reports angular velocity and specific force RMSE for both
+an identity mount and the supplied mount. It assumes gravity points along
+world −z at 9.81 m/s². Only IMU header stamps within the odometry interval
+are scored. IMU samples do not enter the fit.
+
 DEVELOPMENT NOTES
 =================
 
