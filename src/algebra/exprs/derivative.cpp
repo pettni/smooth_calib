@@ -128,11 +128,10 @@ void ExprDerivativeMap::add_with_chain_rule(
   if (dx_das.m_dof != dx_dy.rows()) { throw std::runtime_error("Invalid size of dx_dy"); }
   for (const auto & [a_ptr, dy_da] : this->at(y_ptr)) {
     if (dy_da.is_sparse()) { throw std::runtime_error("Can not left-multiply a row-sparse representation"); }
-    if (dy_da.rows() != y_ptr->dof() || dy_da.cols() != a_ptr->dof()) {
-      throw std::runtime_error("Invalid size of dy_da");
-    }
+    if (dy_da.rows() != y_ptr->dof()) { throw std::runtime_error("Invalid size of dy_da"); }
     const auto & dy_da_mat = std::get<PartialExprDerivative::DenseData>(dy_da.m_data);
-    dx_das.wrt(a_ptr, false) += dx_dy * dy_da_mat;
+    auto & dx_da = dx_das.try_emplace(a_ptr, dx_das.m_dof, dy_da.cols()).first->second;
+    dx_da += dx_dy * dy_da_mat;
   }
 }
 
@@ -141,10 +140,10 @@ void ExprDerivativeMap::add_with_chain_rule_row(
 {
   for (const auto & [a_ptr, dy_da] : this->at(y_ptr)) {
     if (dy_da.is_sparse()) { throw std::runtime_error("Can not left-multiply a row-sparse representation"); }
-    dx_das.wrt(a_ptr, true)
-      .add_to_row(
-        static_cast<std::size_t>(row),
-        dx_dy_row.reshaped().transpose() * std::get<PartialExprDerivative::DenseData>(dy_da.m_data));
+    auto & dx_da = dx_das.try_emplace(a_ptr, dx_das.m_dof, dy_da.cols(), true).first->second;
+    dx_da.add_to_row(
+      static_cast<std::size_t>(row),
+      dx_dy_row.reshaped().transpose() * std::get<PartialExprDerivative::DenseData>(dy_da.m_data));
   }
 }
 

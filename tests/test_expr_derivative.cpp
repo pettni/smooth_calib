@@ -135,3 +135,21 @@ TEST(ExprDerivativeMap, ChainRuleRow)
 
   ASSERT_TRUE(Eigen::MatrixXd{dexpr2.wrt(var1.get())}.isApprox(dexpr2_dvar1_full));
 }
+
+TEST(ExprDerivativeMap, ChainRuleRowWithFixedCoordinate)
+{
+  auto var = Var<Eigen::Vector3d>::Create();
+  ExprDerivativeMap map;
+  Eigen::MatrixXd seed(3, 2);
+  seed << 1., 0., 0., 0., 0., 1.;
+  map.of(var.get()).wrt(var.get()) = seed;
+
+  ExprDerivative derivative(2);
+  map.add_with_chain_rule_row(derivative, var.get(), 1, Eigen::Vector3d{2., 3., 4.});
+
+  const auto & block = derivative.at(var.get());
+  ASSERT_EQ(block.cols(), 2);
+  Eigen::Matrix2d expected;
+  expected << 0., 0., 2., 4.;
+  EXPECT_TRUE(block.mat().isApprox(expected));
+}

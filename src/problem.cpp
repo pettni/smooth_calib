@@ -12,16 +12,20 @@ struct Problem::Impl
   std::vector<const ExprBase *> res_expr_ptrs{};
   // size of jacobian
   Eigen::Index n_rows, n_cols;
-  // variables
-  std::vector<const VarBase *> var_ptrs{};
+  struct Variable
+  {
+    const VarBase * ptr;
+    Eigen::VectorXi fixed_dims;
+  };
+  std::vector<Variable> variables;
   // map of variable ptr to first column index
   std::unordered_map<const VarBase *, Eigen::Index> var_ptr_to_col;
 
   /// @brief Update values
   void update_values(ValueMap & vm, const Problem::VarVector & x);
 
-  /// @brief Call this after updating residuals, or their variables.
-  void update_variables(const std::vector<std::shared_ptr<const Residual>> & residuals);
+  /// @brief Initialize the variable layout and derivative seeds.
+  void initialize_variables(const std::vector<std::shared_ptr<const Residual>> & residuals);
 
   // Working memory
   ValueMap ys;
@@ -31,7 +35,7 @@ struct Problem::Impl
 
 Problem::Problem(const std::vector<std::shared_ptr<const Residual>> & residuals) : m_impl(std::make_unique<Impl>())
 {
-  m_impl->update_variables(residuals);
+  m_impl->initialize_variables(residuals);
 }
 
 Problem::Problem(const std::vector<std::shared_ptr<Residual>> & residuals) : Problem(to_const_vector(residuals)) {}
@@ -40,16 +44,11 @@ Problem::~Problem() = default;
 
 Problem::VarVector Problem::x0() const
 {
-  // x[i] corresponds to var_ptrs[i]
-  const auto to_any_manif = [](const VarBase * varptr) -> SubManifold<AnyManifold> {
-    const auto & std           = varptr->prior_std();
-    const auto is_nonpositive  = [&](auto i) { return std(i) <= 0; };
-    const auto num_nonpositive = std::ranges::count_if(std::views::iota(0, std.size()), is_nonpositive);
-    Eigen::VectorXi fixed_dims = Eigen::VectorXi::Zero(num_nonpositive);
-    std::ranges::copy(std::views::iota(0, std.size()) | std::views::filter(is_nonpositive), fixed_dims.begin());
-    return SubManifold<AnyManifold>(varptr->prior_val_any_manifold(), varptr->prior_val_any_manifold(), fixed_dims);
+  const auto to_any_manif = [](const Impl::Variable & var) -> SubManifold<AnyManifold> {
+    const auto prior = var.ptr->prior_val_any_manifold();
+    return SubManifold<AnyManifold>(prior, prior, var.fixed_dims);
   };
-  return to_vector(std::views::transform(m_impl->var_ptrs, to_any_manif));
+  return to_vector(std::views::transform(m_impl->variables, to_any_manif));
 }
 
 ValueMap Problem::value_map(const VarVector & x) const
@@ -61,7 +60,7 @@ ValueMap Problem::value_map(const VarVector & x) const
 
 Eigen::VectorXd Problem::operator()(const VarVector & x)
 {
-  if (x.size() != m_impl->var_ptrs.size()) { throw std::logic_error("Expected x.size() == var_ptrs.size()"); }
+  if (x.size() != m_impl->variables.size()) { throw std::logic_error("Expected one value per variable"); }
 
   // set ys to values from x
   m_impl->update_values(m_impl->ys, x);
@@ -79,14 +78,11 @@ Eigen::VectorXd Problem::operator()(const VarVector & x)
 
 const Eigen::SparseMatrix<double> & Problem::jacobian(const VarVector & x)
 {
-  // set ys to values from x, and dys_das to Identity
+  // Set variable values while retaining their derivative seeds.
   for (auto i = 0u; i < x.size(); ++i) {
-    const VarBase * varptr   = m_impl->var_ptrs[i];
+    const VarBase * varptr   = m_impl->variables[i].ptr;
     const ExprBase * exprptr = dynamic_cast<const ExprBase *>(varptr);
     m_impl->ys.insert_or_assign(exprptr, x[i].m());
-
-    m_impl->dys_das.of(exprptr).set_zero();
-    m_impl->dys_das.of(exprptr).wrt(varptr).set_identity();
   }
 
   // evaluate our residuals
@@ -140,7 +136,7 @@ const Eigen::SparseMatrix<double> & Problem::jacobian(const VarVector & x)
 void Problem::Impl::update_values(ValueMap & vm, const Problem::VarVector & x)
 {
   for (auto i = 0u; i < x.size(); ++i) {
-    const VarBase * varptr   = var_ptrs[i];
+    const VarBase * varptr   = variables[i].ptr;
     const ExprBase * exprptr = dynamic_cast<const ExprBase *>(varptr);
     vm.insert_or_assign(exprptr, x[i].m());
   }
@@ -148,26 +144,36 @@ void Problem::Impl::update_values(ValueMap & vm, const Problem::VarVector & x)
   recursive_evaluate(vm, {}, res_expr_ptrs);
 }
 
-void Problem::Impl::update_variables(const std::vector<std::shared_ptr<const Residual>> & residuals)
+void Problem::Impl::initialize_variables(const std::vector<std::shared_ptr<const Residual>> & residuals)
 {
   const auto f_get_ptr = [](const std::shared_ptr<const Residual> & res) -> const ExprBase * { return res.get(); };
   res_expr_ptrs        = to_vector(residuals | std::views::transform(f_get_ptr));
   const auto var_set   = collect_variables(res_expr_ptrs);
 
-  Eigen::Index col0 = 0;
-
-  // update var_ptr_to_col
-  var_ptr_to_col.clear();
+  n_cols = 0;
   for (const auto * var_ptr : var_set) {
-    var_ptrs.push_back(var_ptr);
-    var_ptr_to_col[var_ptr] = col0;
-    col0 += var_ptr->dof();
+    const auto & sigma  = var_ptr->prior_std();
+    const auto dims     = std::views::iota(Eigen::Index{0}, var_ptr->dof());
+    const auto is_fixed = [&](Eigen::Index i) { return sigma(i) <= 0; };
+    Eigen::VectorXi fixed_dims(std::ranges::count_if(dims, is_fixed));
+    std::ranges::copy(dims | std::views::filter(is_fixed), fixed_dims.begin());
+    const auto active_dof = var_ptr->dof() - fixed_dims.size();
+    variables.push_back({var_ptr, std::move(fixed_dims)});
+
+    auto & derivative = dys_das.of(dynamic_cast<const ExprBase *>(var_ptr));
+    if (active_dof == 0) { continue; }
+    Eigen::MatrixXd seed = Eigen::MatrixXd::Zero(var_ptr->dof(), active_dof);
+    Eigen::Index col     = 0;
+    for (auto dim : dims) {
+      if (!is_fixed(dim)) { seed(dim, col++) = 1.; }
+    }
+    derivative.try_emplace(var_ptr, seed);
+    var_ptr_to_col.emplace(var_ptr, n_cols);
+    n_cols += active_dof;
   }
 
   n_rows = std::accumulate(
     residuals.begin(), residuals.end(), 0, [](Eigen::Index i, const auto & ptr) { return i + ptr->dof(); });
-  n_cols =
-    std::accumulate(var_set.begin(), var_set.end(), 0, [](Eigen::Index i, const auto & ptr) { return i + ptr->dof(); });
 }
 
 }  // namespace smooth::calib
