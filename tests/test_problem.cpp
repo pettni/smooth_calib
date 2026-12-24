@@ -98,3 +98,17 @@ TEST(Problem, FixedCoordinates)
   const auto [U, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(prob, smooth::wrt(x));
   EXPECT_TRUE(J_ana.isApprox(J_num, 1e-6));
 }
+
+TEST(Problem, ResidualLifetime)
+{
+  auto residual = std::make_shared<PriorResidual<Vec3d>>(Var<Vec3d>::Create());
+  std::weak_ptr<const Residual> observer = residual;
+  {
+    Problem problem(std::vector<std::shared_ptr<Residual>>{std::move(residual)});
+    ASSERT_FALSE(observer.expired());
+    const auto x = problem.x0();
+    EXPECT_TRUE(problem(x).isZero());
+    EXPECT_TRUE(Eigen::MatrixXd(problem.jacobian(x)).isIdentity());
+  }
+  EXPECT_TRUE(observer.expired());
+}
