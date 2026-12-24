@@ -16,6 +16,23 @@ Residuals:
  * Vision landmarks.
  * Pointcloud alignment (via novel(?) normal density transform approach).
 
+## Headless odometry replay
+
+For a ROS 2 SQLite bag with timestamp-ordered `nav_msgs/msg/Odometry` on
+`/odom`, run the following from the repository root with dependencies available.
+
+```bash
+cmake -S . -B build -DBUILD_EXAMPLES=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --target rosbag_test
+build/examples/rosbag_test /path/to/bag_directory
+```
+
+The example fits a cubic pose spline with 0.5 s knot spacing using message
+header times. It uses every other pose plus the final pose for initialization
+and fitting. It reports translation and rotation RMSE on the remaining poses
+before and after optimization. This measures interpolation accuracy against
+recorded odometry.
+
 DEVELOPMENT NOTES
 =================
 

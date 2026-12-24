@@ -1,106 +1,84 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#include <cxxopts.hpp>
-#include <smooth/calib/visualizer.hpp>
-#include <spdlog/spdlog.h>
-#include <yaml-cpp/yaml.h>
+#include <algorithm>
+#include <chrono>
 
-#include "smooth/calib/calibrator.hpp"
-#include "smooth/calib/config.hpp"
-#include "smooth/calib/data/plot.hpp"
-#include "smooth/calib/data/rosbag_source.hpp"
-#include "smooth/calib/solver/solver.hpp"
-#include "smooth/calib/utils.hpp"
+#include <fmt/format.h>
+#include <smooth/calib/algebra/trajs/spline_impl.hpp>
+#include <smooth/calib/data/rosbag_source.hpp>
+#include <smooth/calib/problem.hpp>
+#include <smooth/calib/residuals/prior_residual.hpp>
+#include <smooth/optim.hpp>
+#include <smooth/spline/bspline.hpp>
 
 using namespace smooth;
 using namespace smooth::calib;
 
-int main(int argc, const char ** argv)
+int main(int argc, char ** argv)
 {
-  cxxopts::Options options("rosbag_test", "Just read a rosbag..");
-
-  // clang-format off
-  options.add_options()
-    ("c,config", "YAML config file path", cxxopts::value<std::string>())
-    ("h,help", "Print usage");
-  // clang-format on
-
-  auto parse_results = options.parse(argc, argv);
-
-  if (parse_results.count("config") == 0 || parse_results.count("help")) {
-    std::cout << options.help() << std::endl;
-    exit(0);
+  if (argc != 2) {
+    fmt::print(stderr, "Usage: rosbag_test BAG_DIRECTORY\n");
+    return 1;
   }
 
-  spdlog::set_level(spdlog::level::trace);
-
-  const auto filename = parse_results["config"].as<std::string>();
-  spdlog::info("Opening config file {}", filename);
-  const auto yaml = YAML::LoadFile(filename);
-
-  CalibrationProblem::Config::AddDefaultFactories();
   RosbagSource::AddDefaultReaders();
-
-  const auto config                = CalibrationProblem::Config::FromYaml(yaml);
-  const CalibrationProblem problem = create_problem(config);
-
-  const auto & acc_raw    = problem.datasets.at("imu_acc_data");
-  const auto & acc_smooth = problem.datasets.at("imu_acc_data_smooth");
-
-  plot_timeseries({problem.datasets.at("imu_rate_data")}, {"imu rate"});
-  plot_timeseries({acc_raw, acc_smooth}, {"raw", "smoothened"});
-
-  Visualizer viz{
-    map_values(problem.sensors),
-    problem.residuals,
-    Visualizer::Config{
-      .num_traj_pts      = 200,
-      .wait_for_keypress = true,
-    },
+  const RosbagSource source({
+    .filename = argv[1],
+    .datasets = {{.name = "odom", .topic = "/odom", .reader = "odom"}},
+  });
+  const auto data   = source.read();
+  const auto & odom = std::get<TypedTimeSeries<SE3d>>(data.at("odom"));
+  const auto time   = [&](const auto & sample) {
+    return std::chrono::duration<double>(sample.t_S - odom.front().t_S).count();
   };
 
-  // find SE3 dataset and transform it
-  auto odom_data = std::get<TypedTimeSeries<SE3d>>(problem.datasets.at("odom"));
-  // transform it
-  const SE3d tf_pre = odom_data[0].y.inverse();
-  for (auto & x : odom_data) { x.y = tf_pre * x.y; }
+  TypedTimeSeries<SE3d> training, held_out;
+  for (std::size_t i = 0; i < odom.size(); ++i) {
+    (i % 2 == 0 || i + 1 == odom.size() ? training : held_out).push_back(odom[i]);
+  }
 
-  std::function<SE3d(double)> motion_prior = fit_spline(odom_data);
+  // Initialize the cubic control poses from training data only.
+  constexpr double dt   = 0.5;
+  const double duration = time(odom.back());
+  const int intervals   = static_cast<int>(duration / dt) + 1;
+  if (training.size() < static_cast<std::size_t>(intervals + 3)) {
+    fmt::print(stderr, "Too few odometry poses for a cubic spline with 0.5 s knot spacing\n");
+    return 1;
+  }
+  const auto interpolate = fit_spline(training);
+  std::vector<std::shared_ptr<const Expr<SE3d>>> knots;
+  for (int i = 0; i < intervals + 3; ++i) {
+    const double t = std::clamp((i - 1) * dt, 0., duration);
+    knots.push_back(Var<SE3d>::Create(interpolate(t)));
+  }
 
-  Calibrator cal{
-    problem.residuals,
-    motion_prior,
-    Calibrator::Config{
-      .variable_manager =
-        VariableManager::Config{
-          .kin_dt                  = 0.5,
-          .fix_initial_translation = true,
-          .fix_initial_orientation = true,
-        },
-    },
+  const auto trajectory = SplineTraj<SE3d, 3>::CreateFromExpr(0., dt, knots);
+  std::vector<std::shared_ptr<Residual>> residuals;
+  for (const auto & sample : training) {
+    residuals.push_back(
+      std::make_shared<PriorResidual<SE3d>>(trajectory->x_const(time(sample)), sample.y, Mat6d::Identity()));
+  }
+  Problem problem(residuals);
+  auto x            = problem.x0();
+  const auto report = [&](const char * stage) {
+    const auto values = problem.value_map(x);
+    std::vector<SE3d> poses;
+    for (const auto & knot : knots) { poses.push_back(values.at(knot.get()).get<SE3d>()); }
+    const BSpline<3, SE3d> spline(0., dt, poses);
+    Vec2d squared_error = Vec2d::Zero();
+    for (const auto & sample : held_out) {
+      const SE3d error = sample.y.inverse() * spline(time(sample));
+      squared_error.x() += error.r3().squaredNorm();
+      squared_error.y() += error.so3().log().squaredNorm();
+    }
+    const Vec2d rmse = (squared_error / static_cast<double>(held_out.size())).cwiseSqrt();
+    fmt::print("{} held-out RMSE: {:.6f} m, {:.6f} rad\n", stage, rmse.x(), rmse.y());
   };
 
-  std::vector<RedVarVariant> x0 = cal.get_x0();
-  std::vector<RedVarVariant> x  = x0;
-
-  auto callback = [&](const auto & x_cur) {
-    // std::cout << x_cur << std::endl;
-    const auto xx = std::invoke(cal, x_cur);
-    viz.update(cal.vm());
-  };
-
-  const SolveOptions opts{
-    .strat    = StrategyType::Ceres,
-    .ptol     = 1e-7,
-    .ftol     = 1e-7,
-    .max_iter = 500,
-    .verbose  = true,
-  };
-
-  spdlog::info("Solving...");
-  [[maybe_unused]] auto result = solve(cal, wrt(x), callback, opts);
-
-  callback(x);
-
-  return EXIT_SUCCESS;
+  fmt::print("{:.3f} s of odometry, {} training poses, {} held out\n", duration, training.size(), held_out.size());
+  report("Initial");
+  const auto result = minimize<diff::Type::Analytic>(problem, wrt(x), MinimizeOptions{.max_iter = 50});
+  report("Fitted");
+  fmt::print("{} iterations, {:.3f} s solve time\n", result.iter, std::chrono::duration<double>(result.time).count());
+  return result.status == SolveResult::Status::MaxIters ? 1 : 0;
 }
