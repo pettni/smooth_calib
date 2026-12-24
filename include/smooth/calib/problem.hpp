@@ -9,6 +9,8 @@
 
 namespace smooth::calib {
 
+/// Fixed coordinates are determined from nonpositive prior standard deviations
+/// at construction. Rebuild the problem to change the active coordinates.
 class Problem
 {
 public:

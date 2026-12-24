@@ -9,6 +9,7 @@
 #include <smooth/calib/problem.hpp>
 #include <smooth/calib/residuals/acceleration.hpp>
 #include <smooth/calib/residuals/landmark_pixel.hpp>
+#include <smooth/calib/residuals/prior_residual.hpp>
 #include <smooth/calib/residuals/rate.hpp>
 #include <smooth/diff.hpp>
 
@@ -66,4 +67,34 @@ TEST(Problem, Derivative)
   const auto [U, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(prob, smooth::wrt(xs));
 
   ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-6));
+}
+
+TEST(Problem, FixedCoordinates)
+{
+  const Vec3d initial{1., 2., 3.};
+  const auto free    = Var<Vec3d>::Create(initial);
+  const auto partial = Var<Vec3d>::Create(initial, Vec3d{-1., 1., -1.});
+  const auto fixed   = Var<Vec3d>::CreateFixed(initial);
+  const Eigen::Matrix3d sqrt_info = Eigen::Matrix3d::Identity();
+
+  const std::vector<std::shared_ptr<Residual>> residuals{
+    std::make_shared<PriorResidual<Vec3d>>(free, Vec3d::Zero(), sqrt_info),
+    std::make_shared<PriorResidual<Vec3d>>(partial, Vec3d::Zero(), sqrt_info),
+    std::make_shared<PriorResidual<Vec3d>>(fixed, Vec3d::Zero(), sqrt_info),
+  };
+  Problem prob(residuals);
+  auto x = prob.x0();
+
+  ASSERT_EQ(smooth::dof(x), 4);
+  x = smooth::rplus(x, Vec4d::Ones());
+
+  Eigen::VectorXd expected(9);
+  expected << 2., 3., 4., 1., 3., 3., 1., 2., 3.;
+  ASSERT_TRUE(prob(x).isApprox(expected));
+
+  const Eigen::MatrixXd J_ana = prob.jacobian(x);
+  ASSERT_EQ(J_ana.rows(), expected.size());
+  ASSERT_EQ(J_ana.cols(), smooth::dof(x));
+  const auto [U, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(prob, smooth::wrt(x));
+  EXPECT_TRUE(J_ana.isApprox(J_num, 1e-6));
 }
