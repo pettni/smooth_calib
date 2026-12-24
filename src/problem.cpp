@@ -8,7 +8,7 @@ namespace smooth::calib {
 
 struct Problem::Impl
 {
-  // residuals
+  std::vector<std::shared_ptr<const Residual>> residual_owners;
   std::vector<const ExprBase *> res_expr_ptrs{};
   // size of jacobian
   Eigen::Index n_rows, n_cols;
@@ -35,6 +35,7 @@ struct Problem::Impl
 
 Problem::Problem(const std::vector<std::shared_ptr<const Residual>> & residuals) : m_impl(std::make_unique<Impl>())
 {
+  m_impl->residual_owners = residuals;
   m_impl->initialize_variables(residuals);
 }
 
