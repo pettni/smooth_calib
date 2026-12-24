@@ -12,7 +12,9 @@
 #include "smooth/calib/algebra/trajs/constant.hpp"
 #include "smooth/calib/algebra/trajs/product.hpp"
 #include "smooth/calib/algebra/trajs/traj.hpp"
+#include "smooth/calib/algebra/traversal.hpp"
 #include "smooth/calib/config.hpp"
+#include "smooth/calib/residuals/prior_residual.hpp"
 #include "smooth/calib/types.hpp"
 
 using namespace smooth;
@@ -146,6 +148,53 @@ rhs: traj2
   ASSERT_NE(typed_traj_ptr, nullptr);
   ASSERT_EQ(static_cast<const TrajBase *>(typed_traj_ptr->lhs_.get()), traj_map.at("traj1").get());
   ASSERT_EQ(static_cast<const TrajBase *>(typed_traj_ptr->rhs_.get()), traj_map.at("traj2").get());
+}
+
+TEST_F(ExprConfigTest, ExplicitPriorVec3)
+{
+  const auto residuals = Residual::Create(YAML::Load(R"(
+!prior_vec3
+expr: expr1
+prior: [1, 2, 1]
+std: [2, 4, 8]
+)"), {.exprs = expr_map, .sensors = {}, .data = {}});
+  ASSERT_EQ(residuals.size(), 1u);
+
+  const auto var = std::dynamic_pointer_cast<Var<Vec3d>>(expr_map.at("expr1"));
+  const PriorResidual<Vec3d> direct(var, Vec3d{1., 2., 1.}, Vec3d{0.5, 0.25, 0.125}.asDiagonal());
+  const auto [value, jacobian] = evaluate_der(*residuals.front());
+  const auto [expected, expected_jacobian] = evaluate_der(direct);
+  EXPECT_TRUE(value.isApprox(expected));
+  EXPECT_TRUE(jacobian.at(var.get()).mat().isApprox(expected_jacobian.at(var.get()).mat()));
+}
+
+TEST_F(ExprConfigTest, NonpositiveExplicitPriorStd)
+{
+  auto cfg = YAML::Load("!prior_vec3 {expr: expr1, prior: [1, 2, 1], std: [2, 4, 8]}");
+  for (double sigma : {0., -1.}) {
+    cfg["std"][1] = sigma;
+    EXPECT_THROW(Residual::Create(cfg, {.exprs = expr_map, .sensors = {}, .data = {}}), std::runtime_error);
+  }
+}
+
+TEST_F(ExprConfigTest, InferredPriorVec3WithFixedCoordinates)
+{
+  const auto var = Var<Vec3d>::Create(Vec3d{1., 2., 3.}, Vec3d{0., 2., -1.});
+  expr_map["fixed_var"] = var;
+  const auto residuals = Residual::Create(YAML::Load(R"(
+!prior_vec3
+expr: fixed_var
+prior:
+std:
+)"), {.exprs = expr_map, .sensors = {}, .data = {}});
+  ASSERT_EQ(residuals.size(), 1u);
+
+  ValueMap values;
+  values.insert_or_assign(var.get(), Vec3d{2., 4., 6.});
+  const auto [value, jacobian] = evaluate_der(*residuals.front(), values);
+  const Eigen::Matrix3d expected_jacobian = Vec3d{0., 0.5, 0.}.asDiagonal();
+  EXPECT_TRUE(value.isApprox(Vec3d{0., 1., 0.}));
+  EXPECT_TRUE(jacobian.at(var.get()).mat().isApprox(expected_jacobian));
 }
 
 TEST(Config, FullRead)
