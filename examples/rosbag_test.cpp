@@ -2,6 +2,9 @@
 
 #include <algorithm>
 #include <chrono>
+#include <stdexcept>
+#include <string>
+#include <string_view>
 
 #include <fmt/format.h>
 #include <smooth/calib/algebra/trajs/spline_impl.hpp>
@@ -16,17 +19,22 @@ using namespace smooth::calib;
 
 int main(int argc, char ** argv)
 {
-  if (argc != 2) {
-    fmt::print(stderr, "Usage: rosbag_test BAG_DIRECTORY\n");
+  const bool check_imu = argc == 5 && std::string_view(argv[2]) == "--imu";
+  if (argc != 2 && !check_imu) {
+    fmt::print(stderr, "Usage: rosbag_test BAG_DIRECTORY [--imu HEIGHT_M YAW_RAD]\n");
     return 1;
   }
 
   RosbagSource::AddDefaultReaders();
-  const RosbagSource source({
+  RosbagSource::Config config{
     .filename = argv[1],
     .datasets = {{.name = "odom", .topic = "/odom", .reader = "odom"}},
-  });
-  const auto data   = source.read();
+  };
+  if (check_imu) {
+    config.datasets.push_back({.name = "rate", .topic = "/imu", .reader = "imu_rate"});
+    config.datasets.push_back({.name = "force", .topic = "/imu", .reader = "imu_accel"});
+  }
+  const auto data   = RosbagSource(config).read();
   const auto & odom = std::get<TypedTimeSeries<SE3d>>(data.at("odom"));
   const auto time   = [&](const auto & sample) {
     return std::chrono::duration<double>(sample.t_S - odom.front().t_S).count();
@@ -73,12 +81,41 @@ int main(int argc, char ** argv)
     }
     const Vec2d rmse = (squared_error / static_cast<double>(held_out.size())).cwiseSqrt();
     fmt::print("{} held-out RMSE: {:.6f} m, {:.6f} rad\n", stage, rmse.x(), rmse.y());
+    return spline;
   };
 
   fmt::print("{:.3f} s of odometry, {} training poses, {} held out\n", duration, training.size(), held_out.size());
   report("Initial");
   const auto result = minimize<diff::Type::Analytic>(problem, wrt(x), MinimizeOptions{.max_iter = 50});
-  report("Fitted");
+  const auto fitted = report("Fitted");
   fmt::print("{} iterations, {:.3f} s solve time\n", result.iter, std::chrono::duration<double>(result.time).count());
+  if (check_imu) {
+    const auto & rate  = std::get<TypedTimeSeries<Vec3d>>(data.at("rate"));
+    const auto & force = std::get<TypedTimeSeries<Vec3d>>(data.at("force"));
+    const auto compare = [&](const char * label, const SE3d & P_BI) {
+      // A fixed mount transforms both the body twist and its derivative by the same adjoint.
+      const Mat6d Ad_IB = P_BI.inverse().Ad();
+      Vec2d sum         = Vec2d::Zero();
+      std::size_t count = 0;
+      for (std::size_t i = 0; i < rate.size(); ++i) {
+        const double t = time(rate[i]);
+        if (t < 0. || t > duration) { continue; }
+        Vec6d v_B, a_B;
+        const SE3d P_WI   = fitted(t, v_B, a_B) * P_BI;
+        const Vec6d v_I   = Ad_IB * v_B;
+        const Vec6d a_I   = Ad_IB * a_B;
+        const Vec3d omega = v_I.tail<3>();
+        const Vec3d f     = a_I.head<3>() + omega.cross(v_I.head<3>()) + P_WI.so3().inverse() * Vec3d{0., 0., 9.81};
+        sum.x() += (omega - rate[i].y).squaredNorm();
+        sum.y() += (f - force[i].y).squaredNorm();
+        ++count;
+      }
+      if (count == 0) { throw std::runtime_error("No IMU samples overlap odometry"); }
+      const Vec2d rmse = (sum / static_cast<double>(count)).cwiseSqrt();
+      fmt::print("{} IMU RMSE ({} samples): {:.6f} rad/s, {:.6f} m/s²\n", label, count, rmse.x(), rmse.y());
+    };
+    compare("Identity", SE3d::Identity());
+    compare("Mounted", SE3d(SO3d::rot_z(std::stod(argv[4])), Vec3d{0., 0., std::stod(argv[3])}));
+  }
   return result.status == SolveResult::Status::MaxIters ? 1 : 0;
 }
