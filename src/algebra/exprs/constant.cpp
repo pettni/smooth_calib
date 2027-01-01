@@ -12,15 +12,20 @@
 
 using namespace smooth::calib;
 
-CALIB_EXPR_REGISTER("!const_expr_scalar", ConstantExpr<double>, double);
-CALIB_EXPR_REGISTER("!const_expr_vec1", ConstantExpr<Vec1d>, Vec1d);
-CALIB_EXPR_REGISTER("!const_expr_vec2", ConstantExpr<Vec2d>, Vec2d);
-CALIB_EXPR_REGISTER("!const_expr_vec3", ConstantExpr<Vec3d>, Vec3d);
-CALIB_EXPR_REGISTER("!const_expr_vec4", ConstantExpr<Vec4d>, Vec4d);
-CALIB_EXPR_REGISTER("!const_expr_vec5", ConstantExpr<Vec5d>, Vec5d);
-CALIB_EXPR_REGISTER("!const_expr_vec6", ConstantExpr<Vec6d>, Vec6d);
-CALIB_EXPR_REGISTER("!const_expr_vecx", ConstantExpr<VecXd>, VecXd);
-CALIB_EXPR_REGISTER("!const_expr_so2", ConstantExpr<smooth::SO2d>, smooth::SO2d);
-CALIB_EXPR_REGISTER("!const_expr_se2", ConstantExpr<smooth::SE2d>, smooth::SE2d);
-CALIB_EXPR_REGISTER("!const_expr_so3", ConstantExpr<smooth::SO3d>, smooth::SO3d);
-CALIB_EXPR_REGISTER("!const_expr_se3", ConstantExpr<smooth::SE3d>, smooth::SE3d);
+#define REGISTER_CONSTANT(tag, type)                                                           \
+  template class smooth::calib::ConstantExpr<type>;                                            \
+  template std::shared_ptr<const Expr<type>> smooth::calib::gIdentityExpr<type>(Eigen::Index); \
+  CALIB_EXPR_REGISTER(tag, ConstantExpr<type>, type)
+
+REGISTER_CONSTANT("!const_expr_scalar", double);
+REGISTER_CONSTANT("!const_expr_vec1", Vec1d);
+REGISTER_CONSTANT("!const_expr_vec2", Vec2d);
+REGISTER_CONSTANT("!const_expr_vec3", Vec3d);
+REGISTER_CONSTANT("!const_expr_vec4", Vec4d);
+REGISTER_CONSTANT("!const_expr_vec5", Vec5d);
+REGISTER_CONSTANT("!const_expr_vec6", Vec6d);
+REGISTER_CONSTANT("!const_expr_vecx", VecXd);
+REGISTER_CONSTANT("!const_expr_so2", smooth::SO2d);
+REGISTER_CONSTANT("!const_expr_se2", smooth::SE2d);
+REGISTER_CONSTANT("!const_expr_so3", smooth::SO3d);
+REGISTER_CONSTANT("!const_expr_se3", smooth::SE3d);

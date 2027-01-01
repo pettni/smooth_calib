@@ -16,15 +16,19 @@ using namespace smooth::calib;
 
 BOOST_HANA_ADAPT_STRUCT(ProductExprConfig, lhs, rhs);
 
-CALIB_EXPR_REGISTER("!prod_expr_scalar", ProductExpr<double>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_vec1", ProductExpr<Vec1d>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_vec2", ProductExpr<Vec2d>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_vec3", ProductExpr<Vec3d>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_vec4", ProductExpr<Vec4d>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_vec5", ProductExpr<Vec5d>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_vec6", ProductExpr<Vec6d>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_vecx", ProductExpr<VecXd>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_so2", ProductExpr<smooth::SO2d>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_se2", ProductExpr<smooth::SE2d>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_so3", ProductExpr<smooth::SO3d>, ProductExprConfig);
-CALIB_EXPR_REGISTER("!prod_expr_se3", ProductExpr<smooth::SE3d>, ProductExprConfig);
+#define REGISTER_PRODUCT(tag, type)                \
+  template class smooth::calib::ProductExpr<type>; \
+  CALIB_EXPR_REGISTER(tag, ProductExpr<type>, ProductExprConfig)
+
+REGISTER_PRODUCT("!prod_expr_scalar", double);
+REGISTER_PRODUCT("!prod_expr_vec1", Vec1d);
+REGISTER_PRODUCT("!prod_expr_vec2", Vec2d);
+REGISTER_PRODUCT("!prod_expr_vec3", Vec3d);
+REGISTER_PRODUCT("!prod_expr_vec4", Vec4d);
+REGISTER_PRODUCT("!prod_expr_vec5", Vec5d);
+REGISTER_PRODUCT("!prod_expr_vec6", Vec6d);
+REGISTER_PRODUCT("!prod_expr_vecx", VecXd);
+REGISTER_PRODUCT("!prod_expr_so2", smooth::SO2d);
+REGISTER_PRODUCT("!prod_expr_se2", smooth::SE2d);
+REGISTER_PRODUCT("!prod_expr_so3", smooth::SO3d);
+REGISTER_PRODUCT("!prod_expr_se3", smooth::SE3d);
