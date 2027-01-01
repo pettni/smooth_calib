@@ -27,11 +27,24 @@ jobs:
           submodules: true
           persist-credentials: false
 
-      - name: Build dependency image
-        run: docker build -t smooth-calib-ci - < Dockerfile
+      - name: Install dependencies
+        run: |
+          # The runner's amd64v3 index lacks libembree4-4, required by Open3D.
+          echo 'APT::Architecture-Variants "";' | sudo tee /etc/apt/apt.conf.d/99zz-calib
+          sudo bash scripts/install-deps.sh
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ccache
+          key: ccache-lyrical-${{ runner.arch }}-${{ hashFiles('scripts/install-deps.sh') }}-${{ github.sha }}
+          restore-keys: |
+            ccache-lyrical-${{ runner.arch }}-${{ hashFiles('scripts/install-deps.sh') }}-
 
       - name: Build library and examples, then run tests
+        env:
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
         run: |
-          mkdir -p build
-          docker run --rm --network none -v "$PWD:/work:ro" --mount type=volume,dst=/work/build \
-            -e CMAKE_BUILD_PARALLEL_LEVEL smooth-calib-ci cmake --workflow --preset ci
+          export PATH="/usr/bin:$PATH"
+          source /opt/ros/lyrical/setup.bash
+          cmake --workflow --preset ci
+          ccache --show-stats

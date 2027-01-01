@@ -22,32 +22,43 @@ batch of measurements. There is no online filter.
 
 ## Build and test
 
-The quickest way to try the library is with Git and Docker. The
-[Dockerfile](Dockerfile) installs the build dependencies on ROS 2 Lyrical
-(Ubuntu 26.04). It uses Ubuntu packages for Open3D, fmt and spdlog and pinned
-revisions of `smooth` and `autodiff`.
-The tests generate their own data and run headlessly.
+CI runs natively on Ubuntu 26.04 with ROS 2 Lyrical. The tests generate
+their own data and run headlessly. Clone with submodules to include
+[ezconfig](https://github.com/pettni/ezconfig).
 
 ```bash
 git clone --recurse-submodules https://github.com/pettni/smooth_calib.git
 cd smooth_calib
-docker build -t smooth-calib-ci - < Dockerfile
-mkdir -p build
-docker run --rm -it -v "$PWD:/work:ro" --mount type=volume,dst=/work/build smooth-calib-ci bash
 ```
 
-Inside the container, run the following commands. The build directory lives
-in the container and is removed when you exit.
+For an existing checkout, run `git submodule update --init`.
+
+### Native Ubuntu 26.04
+
+The [dependency installer](scripts/install-deps.sh) requires curl, adds the
+ROS 2 apt repository if needed and installs system packages including Open3D,
+fmt and spdlog. It installs pinned revisions of `smooth` and `autodiff` under
+`/usr/local`. ROS 2 is a build dependency even when examples are disabled.
 
 ```bash
+sudo bash scripts/install-deps.sh
+source /opt/ros/lyrical/setup.bash
 CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --workflow --preset ci
 ```
 
-For an existing checkout, run `git submodule update --init` on the host to
-populate [ezconfig](https://github.com/pettni/ezconfig). For a native build,
-install the dependencies listed in the Dockerfile, source
-`/opt/ros/lyrical/setup.bash` and run the same CMake commands from the repository
-root. ROS 2 is a build dependency even when examples are disabled.
+### Docker
+
+To keep dependencies off the host, build the development image using the
+same installer. The source directory is mounted read-only. Docker removes
+the build volume when you exit the container.
+
+```bash
+docker build -t smooth-calib-dev .
+mkdir -p build
+docker run --rm -it -v "$PWD:/work:ro" --mount type=volume,dst=/work/build smooth-calib-dev bash
+```
+
+Inside the container, run `CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --workflow --preset ci`.
 
 ## CMake presets
 
