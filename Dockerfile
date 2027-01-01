@@ -3,15 +3,16 @@ FROM ros:lyrical-ros-base
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       build-essential cmake curl git ninja-build xz-utils \
       libboost-dev libeigen3-dev libfmt-dev libgraphviz-dev libgtest-dev \
-      libspdlog-dev libyaml-cpp-dev libegl1 libgl1 libusb-1.0-0 libx11-6 \
+      libspdlog-dev libyaml-cpp-dev libegl1 libglu1-mesa-dev libusb-1.0-0 libx11-6 \
       python3-dev python3-matplotlib python3-numpy \
     && rm -rf /var/lib/apt/lists/*
 
+# Use the system fmt headers that match the spdlog binary.
 RUN curl -fsSL --retry 3 -o /tmp/open3d.tar.xz \
       https://github.com/isl-org/Open3D/releases/download/v0.20.0/open3d-devel-linux-x86_64-cxx11-abi-0.20.0.tar.xz \
     && echo "fc34e846419afa21aa96eb3c61a62e967e3d64d6d9ad5a8d27d5c56046e11ccf  /tmp/open3d.tar.xz" | sha256sum -c - \
     && mkdir /opt/open3d \
-    && tar -xJf /tmp/open3d.tar.xz --strip-components=1 -C /opt/open3d \
+    && tar -xJf /tmp/open3d.tar.xz --strip-components=1 --exclude='*/include/open3d/3rdparty/fmt' -C /opt/open3d \
     && rm /tmp/open3d.tar.xz
 ENV Open3D_DIR=/opt/open3d/lib/cmake/Open3D
 
