@@ -1,5 +1,7 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
+#include <cmath>
+
 #include <gtest/gtest.h>
 #include <smooth/diff.hpp>
 #include <smooth/lie_groups.hpp>
@@ -10,6 +12,24 @@
 #include "smooth/calib/algebra/traversal.hpp"
 
 using namespace smooth::calib;
+
+TEST(TrajSpline, LastRepresentableTime)
+{
+  constexpr std::size_t K = 3;
+  const auto spline       = SplineTraj<smooth::SO3d, K>::CreateFromKnots(0., 0.1, K + 17);
+  const auto [tmin, tmax] = spline->tlim();
+  const double t          = std::nextafter(tmax, tmin);
+  const auto time         = Var<double>::Create(t);
+  const auto pose         = spline->x(time);
+
+  ValueMap values;
+  values.emplace(time.get(), t);
+  const auto deps = pose->dynamic_deps(values);
+  ASSERT_EQ(deps.size(), K + 1);
+  for (std::size_t i = 0; i <= K; ++i) { EXPECT_EQ(deps[i], spline->knots()[16 + i].get()); }
+  EXPECT_TRUE(evaluate(*pose).isApprox(smooth::SO3d::Identity()));
+  EXPECT_THROW(evaluate(*spline->x_const(tmax)), std::invalid_argument);
+}
 
 TEST(TrajSpline, Val)
 {

@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include <algorithm>
+
 #include <fmt/format.h>
 #include <smooth/spline/cumulative_spline.hpp>
 
@@ -249,9 +251,10 @@ std::pair<std::size_t, double> SplineTraj<X, K>::get_istar_u(double t) const
   if (t < tmin) { throw std::invalid_argument(fmt::format("Time {} smaller than spline start {}", t, m_tmin)); }
   if (t >= tmax) { throw std::invalid_argument(fmt::format("Time {} greater than spline end {}", t, tmax)); }
 
-  const auto istar = static_cast<std::size_t>((t - m_tmin) / m_dt);
+  // Division can round a time just below tmax up to the number of spans.
+  const auto istar = std::min(static_cast<std::size_t>((t - m_tmin) / m_dt), n_knots() - K - 1);
   const double u   = (t - m_tmin - static_cast<double>(istar) * m_dt) / m_dt;
-  return {istar, u};
+  return {istar, std::clamp(u, 0., 1.)};
 }
 
 }  // namespace smooth::calib
