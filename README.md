@@ -1,6 +1,9 @@
 # smooth_calib
 
-[![CI](https://github.com/pettni/smooth_calib/actions/workflows/ci.yml/badge.svg)](https://github.com/pettni/smooth_calib/actions/workflows/ci.yml)
+[![Docs][doc-shield]][doc-link]
+[![CI][ci-shield]][ci-link]
+[![Coverage][cov-shield]][cov-link]
+[![License][license-shield]][license-link]
 
 `smooth_calib` is an experimental C++20 library for **batch sensor calibration
 and continuous-time trajectory estimation**. It builds on
@@ -162,3 +165,12 @@ errors to compare point budgets. The NDT norm depends on the residual count.
 ## License
 
 [MIT](LICENSE)
+
+[doc-shield]: https://img.shields.io/badge/docs-guide-blue?style=flat-square
+[doc-link]: #build-and-test
+[ci-shield]: https://img.shields.io/github/actions/workflow/status/pettni/smooth_calib/ci.yml?branch=master&label=CI&style=flat-square
+[ci-link]: https://github.com/pettni/smooth_calib/actions/workflows/ci.yml
+[cov-shield]: https://img.shields.io/badge/coverage-not%20reported-lightgrey?style=flat-square
+[cov-link]: https://github.com/pettni/smooth_calib/tree/master/tests
+[license-shield]: https://img.shields.io/github/license/pettni/smooth_calib?style=flat-square
+[license-link]: https://github.com/pettni/smooth_calib/blob/master/LICENSE
