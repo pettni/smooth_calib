@@ -2,13 +2,12 @@ cmake_minimum_required(VERSION 3.15)
 
 project(smooth_calib VERSION 0.0.1)
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+include(GNUInstallDirs)
 
 option(BUILD_EXAMPLES "Build the examples." OFF)
 option(BUILD_TESTS "Build the tests." OFF)
 option(ENABLE_COVERAGE "Enable code coverage for debug build" OFF)
-option(ENABLE_SANTITIZERS "Enable santitzer for debug build" OFF)
+option(ENABLE_SANITIZERS "Enable sanitizers for debug build" OFF)
 
 find_package(Eigen3 3.4 CONFIG REQUIRED)
 find_package(Open3D CONFIG REQUIRED)
@@ -88,9 +87,12 @@ add_library(
   src/sensors/three_axis_sensor.cpp
   src/visualizer.cpp
 )
+set_source_files_properties(src/data/plot.cpp PROPERTIES INCLUDE_DIRECTORIES "${Python_NumPy_INCLUDE_DIRS}")
+add_library(smooth::calib ALIAS calib)
+target_compile_features(calib PUBLIC cxx_std_20)
 target_include_directories(
   calib
-  PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>
+  PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
   PRIVATE ${YAML_CPP_INCLUDE_DIR}
 )
 target_link_libraries(
@@ -135,7 +137,7 @@ if(ENABLE_COVERAGE)
   target_link_libraries(calib PUBLIC $<$<CONFIG:Debug>:--coverage>)
 endif()
 
-if(ENABLE_SANTITIZERS)
+if(ENABLE_SANITIZERS)
   target_compile_options(calib PUBLIC $<$<CONFIG:Debug>:-fsanitize=undefined,address>)
   target_link_options(calib PUBLIC $<$<CONFIG:Debug>:-fsanitize=undefined,address>)
 endif()
@@ -143,8 +145,6 @@ endif()
 # ---------------------------------------------------------------------------------------
 # INSTALLATION
 # ---------------------------------------------------------------------------------------
-
-include(GNUInstallDirs)
 
 # Header files
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/smooth DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
@@ -180,14 +180,14 @@ configure_package_config_file(
 
 # Generate VERSION file
 write_basic_package_version_file(
-  ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Version.cmake
-  VERSION ${PACKAGE_VERSION}
+  ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
+  VERSION ${PROJECT_VERSION}
   COMPATIBILITY SameMajorVersion
 )
 
 # Install CONFIG and VERSION files
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Config.cmake
-              ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}Version.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake
         DESTINATION ${export_dest_dir}
 )
 
