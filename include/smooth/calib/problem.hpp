@@ -1,5 +1,7 @@
 #pragma once
 
+#include <tuple>
+
 #include <Eigen/Sparse>
 #include <smooth/manifolds/any.hpp>
 #include <smooth/manifolds/submanifold.hpp>
@@ -55,6 +57,9 @@ public:
    * Returns a const reference to internal variable.
    */
   const Eigen::SparseMatrix<double> & jacobian(const VarVector & x);
+
+  /// Evaluate both outputs in one traversal. The Jacobian is borrowed until the next derivative evaluation.
+  std::tuple<Eigen::VectorXd, const Eigen::SparseMatrix<double> &> value_and_jacobian(const VarVector & x);
 
 private:
   struct Impl;

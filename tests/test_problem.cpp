@@ -127,8 +127,11 @@ TEST(Problem, ClockOffsetChangesSplineSupport)
     const auto x         = smooth::rplus(x0, delta);
     auto rebuilt         = make_problem();
 
-    const Eigen::MatrixXd J = problem.jacobian(x);
-    EXPECT_TRUE(problem(x).isApprox(rebuilt(x)));
+    const auto [residual, jacobian] = problem.value_and_jacobian(x);
+    const Eigen::MatrixXd J         = jacobian;
+    EXPECT_TRUE(residual.isApprox(rebuilt(x)));
+    EXPECT_TRUE(problem(x).isApprox(residual));
+    EXPECT_TRUE(Eigen::MatrixXd(jacobian).isApprox(J));
     EXPECT_TRUE(J.isApprox(Eigen::MatrixXd(rebuilt.jacobian(x))));
     const auto [value, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(problem, smooth::wrt(x));
     EXPECT_TRUE(J.isApprox(J_num, 1e-6));

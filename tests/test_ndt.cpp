@@ -146,12 +146,14 @@ TEST(Ndt, Cube)
   // set to exact value
   ValueMap ys;
   for (auto i = 0u; i < spline_exact.ctrl_pts().size(); ++i) {
-    ys.insert({spline_expr[i].get(), spline_exact.ctrl_pts()[i]});
+    ys.emplace(spline_expr[i].get(), spline_exact.ctrl_pts()[i]);
   }
   const auto ideal_val = evaluate(*ndt_residual, ys);
 
   // set trajectory to noisy trajectory
-  for (auto i = 0u; i < spline_noise.ctrl_pts().size(); ++i) { ys[spline_expr[i].get()] = spline_noise.ctrl_pts()[i]; }
+  for (auto i = 0u; i < spline_noise.ctrl_pts().size(); ++i) {
+    ys.at(spline_expr[i].get()).get<SE3d>() = spline_noise.ctrl_pts()[i];
+  }
 
   Problem prob(std::vector<std::shared_ptr<const Residual>>{std::dynamic_pointer_cast<Residual>(ndt_residual)});
   auto x = prob.x0();

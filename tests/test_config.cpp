@@ -190,7 +190,7 @@ std:
   ASSERT_EQ(residuals.size(), 1u);
 
   ValueMap values;
-  values.insert_or_assign(var.get(), Vec3d{2., 4., 6.});
+  values.emplace(var.get(), Vec3d{2., 4., 6.});
   const auto [value, jacobian] = evaluate_der(*residuals.front(), values);
   const Eigen::Matrix3d expected_jacobian = Vec3d{0., 0.5, 0.}.asDiagonal();
   EXPECT_TRUE(value.isApprox(Vec3d{0., 1., 0.}));

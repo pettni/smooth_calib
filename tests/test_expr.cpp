@@ -51,15 +51,15 @@ TEST(Expr, FuncExpr)
 
   static_assert(std::is_same_v<decltype((*x_expr)(vals)), double>);
 
-  vals.insert({y1_expr.get(), Y1{1, 2}});
-  vals.insert({y2_expr.get(), Y2{3, 4, 5}});
+  vals.emplace(y1_expr.get(), Y1{1, 2});
+  vals.emplace(y2_expr.get(), Y2{3, 4, 5});
 
   const auto [x0, dx0] = (*x_expr)(vals, ders);
   ASSERT_DOUBLE_EQ(x0, 15);
   ASSERT_TRUE(dx0.empty());
 
-  vals[y1_expr.get()]  = Y1{11, 12};
-  vals[y2_expr.get()]  = Y2{3, 4, 5};
+  vals.at(y1_expr.get()).get<Y1>() = Y1{11, 12};
+  vals.at(y2_expr.get()).get<Y2>() = Y2{3, 4, 5};
   const auto [x1, dx1] = (*x_expr)(vals, ders);
   ASSERT_DOUBLE_EQ(x1, 35);
   ASSERT_TRUE(dx1.empty());
