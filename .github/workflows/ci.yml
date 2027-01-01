@@ -60,11 +60,12 @@ jobs:
             --include "$PWD/include/*" --include "$PWD/src/*" -o coverage.info
           awk -F: '/^LF:/ { total += $2 } /^LH:/ { hit += $2 }
             END { if (!total) exit 1; printf "percent=%.1f%%\n", 100 * hit / total }' coverage.info >> "$GITHUB_OUTPUT"
-          genhtml coverage.info --output-directory coverage --prefix "$PWD"
+          # Optimized template instantiations can share a line but have different hit counts.
+          genhtml --ignore-errors inconsistent coverage.info --output-directory coverage --prefix "$PWD"
           {
             echo '### Library coverage'
             echo '```'
-            lcov --summary coverage.info 2>&1
+            lcov --summary --ignore-errors inconsistent coverage.info 2>&1
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
