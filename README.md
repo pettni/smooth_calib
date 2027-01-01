@@ -17,11 +17,8 @@ the mount and clock offset variables, you can estimate both along with the
 trajectory in one solve.
 
 The library supports pose priors, inertial and magnetic measurements, camera
-reprojection, dynamics and lidar alignment. The
-[lidar residual](include/smooth/calib/residuals/ndt_residual.hpp) uses local
-point distributions (NDT) to measure surface planarity, or point-to-plane
-distance when given a static reference cloud. The solver works on a fixed
-batch of measurements. There is no online filter.
+reprojection, dynamics and [lidar alignment](#choosing-a-lidar-residual).
+The solver works on a fixed batch of measurements. There is no online filter.
 
 ## Build and test
 
@@ -115,6 +112,38 @@ const auto offset_seconds = values.at(delay.get()).get<double>();
 
 For more examples, see [spline derivatives and sensor residuals](tests/test_problem.cpp)
 and [lidar alignment on a synthetic cube](tests/test_ndt.cpp).
+
+## Choosing a lidar residual
+
+Use [PointToPlaneResidual](include/smooth/calib/residuals/point_to_plane.hpp)
+when you have a point in scan Q and a matching plane in reference frame R.
+The two pose expressions map their respective frames into the world.
+A constant reference pose gives a fixed map. A variable reference pose lets
+both scans move, including when they share spline controls.
+
+```cpp
+#include <smooth/calib/residuals/point_to_plane.hpp>
+
+auto match = std::make_shared<smooth::calib::PointToPlaneResidual>(
+  lidar->P_WS(t_query), point_Q, lidar->P_WS(t_reference),
+  center_R, normal_R, sigma);
+```
+
+The residual is the signed distance in R divided by a positive scale in
+meters. The normal is normalized internally. Fit the plane in a rigid or
+motion-compensated reference scan. Reject poorly supported planes and
+outliers before constructing factors. Correspondences stay fixed during a
+solve. Rebuild them between solves if the pose estimate changes appreciably.
+A single plane cannot constrain motion along its surface or rotation about
+its normal.
+
+[NdtResidual](include/smooth/calib/residuals/ndt_residual.hpp) searches for
+neighbors at each evaluation. Bipartite mode measures signed distances to
+planes in a static cloud. The default mode measures cloud sharpness using
+the smallest-to-largest covariance eigenvalue ratio. Near a plane with
+fixed tangential spread, normal displacement contributes quadratically to
+the ratio and quartically to its squared cost. The ratio is dimensionless
+and its weight is not interchangeable with a distance uncertainty.
 
 ## Replay a ROS 2 bag
 

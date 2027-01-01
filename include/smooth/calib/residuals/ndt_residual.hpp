@@ -10,19 +10,21 @@
 namespace smooth::calib {
 
 /**
- * @brief Residual that aligns pointcloud via the Normal Distribution Transform.
+ * @brief Local covariance shape residual for point cloud alignment.
  *
  * For each k-nearest neighbor cluster a normal distribution \f$ (\mu, \Sigma) \f$
  * is estimated. By default, residuals are the ratio between the smallest and
- * largest eigenvalue of \f$ \Sigma \f$.
+ * largest eigenvalue of \f$ \Sigma \f$. The least-squares cost uses the square of this
+ * dimensionless shape measure.
+ * Neighbors are recomputed on evaluation and held fixed for differentiation.
  *
  * Bipartite mode measures signed distance in meters to the plane fitted to static
  * neighbors. The normal's largest absolute component is oriented positive.
  * Neighborhoods without a unique normal contribute zero.
  *
- * The rationale is that an aligned pointcloud should mostly consist of surfaces.
- *  - A plane has eigenvalues l0 << l1 < l2, so l0 / l2 is a scale-invariant measure of plane-ness..
- *  - An edge has eigenvalues l0 < l1 << l2, so l1 / l2 is a scale-invariant measure of edge-ness.
+ * The rationale is that an aligned point cloud should mostly consist of surfaces.
+ *  - A plane has l0 << l1 <= l2. A small l0 / l2 alone can also indicate a line.
+ *  - A line has l0 <= l1 << l2. A small l1 / l2 indicates linearity.
  */
 class NdtResidual : public Residual
 {

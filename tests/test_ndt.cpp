@@ -9,12 +9,14 @@
 #include <open3d/geometry/TriangleMesh.h>
 #include <open3d/utility/Random.h>
 #include <open3d/visualization/utility/DrawGeometry.h>
+#include <smooth/calib/algebra/exprs/constant.hpp>
 #include <smooth/calib/algebra/exprs/var.hpp>
 #include <smooth/calib/algebra/trajs/constant.hpp>
 #include <smooth/calib/algebra/trajs/spline_impl.hpp>
 #include <smooth/calib/algebra/traversal.hpp>
 #include <smooth/calib/problem.hpp>
 #include <smooth/calib/residuals/ndt_residual.hpp>
+#include <smooth/calib/residuals/point_to_plane.hpp>
 #include <smooth/calib/sensors/lidar.hpp>
 #include <smooth/calib/types.hpp>
 #include <smooth/optim.hpp>
@@ -89,6 +91,80 @@ TEST(Ndt, BipartiteRequiresPlaneSupport)
   settings.num_nns               = 3;
   settings.use_second_eigenvalue = true;
   EXPECT_THROW(NdtResidual(lidar, points, line, settings), std::invalid_argument);
+}
+
+TEST(Ndt, RatioAndPlaneDistanceHaveDifferentUnits)
+{
+  const auto pose = Var<SE3d>::Create(SE3d::Identity());
+  const auto lidar =
+    std::make_shared<Lidar>("lidar", ConstantTraj<double>::CreateFromVal(0.), ConstantTraj<SE3d>::CreateFromExpr(pose));
+  const std::vector<Vec3d> plane{{-2., -1., 0.}, {-2., 1., 0.}, {2., -1., 0.}, {2., 1., 0.}};
+  const std::vector<NdtResidual::StampedPoint> points{{0., Vec3d::Zero()}, {1., 10. * Vec3d::UnitZ()}};
+  const auto ratio    = std::make_shared<NdtResidual>(lidar, points, plane, NdtResidual::Settings{.num_nns = 5});
+  const auto distance = std::make_shared<PointToPlaneResidual>(
+    pose, points.front().p_S, Var<SE3d>::CreateFixed(SE3d::Identity()), plane.front(), 2. * Vec3d::UnitZ(), 0.5);
+  Problem problem(std::vector<std::shared_ptr<Residual>>{ratio, distance});
+  for (double h : {-0.4, 0., 0.4}) {
+    const auto x      = smooth::rplus(problem.x0(), h * Vec6d::Unit(2));
+    const auto [r, J] = problem.value_and_jacobian(x);
+    // The five-point covariance has diagonal (16/5, 4/5, 4 h²/25).
+    EXPECT_NEAR(r[0], h * h / 20., 1e-12);
+    EXPECT_NEAR(J.coeff(0, 2), h / 10., 1e-12);
+    EXPECT_NEAR(r[1], h / 0.5, 1e-12);
+    EXPECT_NEAR(J.coeff(1, 2), 2., 1e-12);
+  }
+}
+
+TEST(PointToPlane, MovingReference)
+{
+  const auto query     = Var<SE3d>::Create(SE3d(SO3d::rot_x(0.3), Vec3d{0.3, 1., -2.}));
+  const auto reference = Var<SE3d>::Create(SE3d(SO3d::rot_y(-0.7), Vec3d{-1., 0.5, 0.}));
+  const Vec3d p{1., 2., 3.}, center{0., -1., 3.}, normal{0., 3., 4.};
+  const auto match = std::make_shared<PointToPlaneResidual>(query, p, reference, center, normal, 0.3);
+  Problem problem(std::vector<std::shared_ptr<Residual>>{match});
+  const auto x            = problem.x0();
+  const Eigen::MatrixXd J = problem.jacobian(x);
+  ASSERT_EQ(J.cols(), 12);
+  const auto [r, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(problem, smooth::wrt(x));
+  EXPECT_TRUE(J.isApprox(J_num, 1e-6));
+  EXPECT_NEAR(
+    r(0), normal.normalized().dot(reference->prior_val().inverse() * (query->prior_val() * p) - center) / 0.3, 1e-12);
+  EXPECT_THROW(PointToPlaneResidual(query, p, reference, center, Vec3d::Zero(), 1.), std::invalid_argument);
+  EXPECT_THROW(PointToPlaneResidual(query, p, reference, center, normal, 0.), std::invalid_argument);
+}
+
+TEST(PointToPlane, CommonPoseCancels)
+{
+  const auto pose = Var<SE3d>::Create(SE3d(SO3d::rot_x(0.3), Vec3d{0.3, 1., -2.}));
+  const auto match =
+    std::make_shared<PointToPlaneResidual>(pose, Vec3d::UnitZ(), pose, Vec3d::Zero(), Vec3d::UnitZ(), 1.);
+  Problem problem(std::vector<std::shared_ptr<Residual>>{match});
+  const auto [r, J] = problem.value_and_jacobian(problem.x0());
+  EXPECT_NEAR(r(0), 1., 1e-12);
+  EXPECT_TRUE(Eigen::MatrixXd(J).isZero(1e-12));
+}
+
+TEST(PointToPlane, RecoverPoseAgainstThreePlanes)
+{
+  const SE3d truth(SO3d::rot_y(0.2), Vec3d{1., 0.2, -0.4});
+  const auto pose  = Var<SE3d>::Create(truth * SE3d::exp(Vec6d{0.1, -0.2, 0.3, 0.05, 0.04, -0.1}));
+  const auto world = ConstantExpr<SE3d>::CreateIdentity();
+  std::vector<std::shared_ptr<Residual>> factors;
+  for (int axis = 0; axis < 3; ++axis) {
+    const Vec3d normal = Vec3d::Unit(axis);
+    for (int j = 0; j < 3; ++j) {
+      Vec3d point = normal;
+      if (j != 0) { point += Vec3d::Unit((axis + j) % 3); }
+      factors.push_back(
+        std::make_shared<PointToPlaneResidual>(pose, truth.inverse() * point, world, normal, normal, 0.01));
+    }
+  }
+  Problem problem(factors);
+  auto x           = problem.x0();
+  const auto solve = minimize(block_objective(problem), wrt(x));
+  ASSERT_NE(solve.status, SolveResult::Status::MaxIters);
+  const auto result = problem.value_map(x).at(pose.get()).get<SE3d>();
+  EXPECT_LT((truth.inverse() * result).log().norm(), 1e-6);
 }
 
 TEST(Ndt, Cube)
