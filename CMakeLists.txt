@@ -6,7 +6,7 @@ include(GNUInstallDirs)
 
 option(BUILD_EXAMPLES "Build the examples." OFF)
 option(BUILD_TESTS "Build the tests." OFF)
-option(ENABLE_COVERAGE "Enable code coverage for debug build" OFF)
+option(ENABLE_COVERAGE "Collect coverage from the calibration library" OFF)
 option(ENABLE_SANITIZERS "Enable sanitizers for debug build" OFF)
 
 find_package(Eigen3 3.4 CONFIG REQUIRED)
@@ -133,8 +133,8 @@ target_compile_options(
 )
 
 if(ENABLE_COVERAGE)
-  target_compile_options(calib PUBLIC $<$<CONFIG:Debug>:--coverage>)
-  target_link_libraries(calib PUBLIC $<$<CONFIG:Debug>:--coverage>)
+  target_compile_options(calib PRIVATE --coverage)
+  target_link_options(calib PRIVATE --coverage)
 endif()
 
 if(ENABLE_SANITIZERS)
