@@ -32,17 +32,15 @@ The tests generate their own data and run headlessly.
 git clone --recurse-submodules https://github.com/pettni/smooth_calib.git
 cd smooth_calib
 docker build -t smooth-calib-ci - < Dockerfile
-docker run --rm -it -v "$PWD:/work:ro" smooth-calib-ci bash
+mkdir -p build
+docker run --rm -it -v "$PWD:/work:ro" --mount type=volume,dst=/work/build smooth-calib-ci bash
 ```
 
 Inside the container, run the following commands. The build directory lives
 in the container and is removed when you exit.
 
 ```bash
-cmake -S . -B /tmp/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DBUILD_TESTS=ON -DBUILD_EXAMPLES=ON
-cmake --build /tmp/build --parallel 2
-ctest --test-dir /tmp/build --output-on-failure --no-tests=error
+CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --workflow --preset ci
 ```
 
 For an existing checkout, run `git submodule update --init` on the host to
@@ -51,13 +49,20 @@ install the dependencies listed in the Dockerfile, source
 `/opt/ros/lyrical/setup.bash` and run the same CMake commands from the repository
 root. ROS 2 is a build dependency even when examples are disabled.
 
+## CMake presets
+
+With CMake 3.25 or newer, Ninja and the test dependencies installed, run
+`cmake --preset default`, then `cmake --build --preset debug` and
+`ctest --preset debug`. Use `release` for an optimized build.
+`cmake --workflow --preset ci` runs the Release build and tests.
+
 ## A first calibration
 
 Run the [camera and IMU tests](tests/test_calibration.cpp) to see a complete
 calibration with exact and noisy measurements.
 
 ```bash
-ctest --test-dir /tmp/build -R '^Calibration\.CameraImu' -V
+ctest --preset release -R '^Calibration\.CameraImu' -V
 ```
 
 The IMU defines the body frame and reference clock. The tests start the
@@ -105,7 +110,7 @@ To use your own recording in Docker, add `-v /absolute/path/to/bag:/bag:ro`
 to the `docker run` command before the image name.
 
 ```bash
-/tmp/build/examples/rosbag_test /bag
+build/examples/Release/rosbag_test /bag
 ```
 
 The example fits a cubic pose spline with 0.5 s knot spacing using message
@@ -116,7 +121,7 @@ poses. This measures interpolation against recorded odometry.
 ### Check an IMU mount
 
 ```bash
-/tmp/build/examples/rosbag_test /bag --imu 0.20 0.02
+build/examples/Release/rosbag_test /bag --imu 0.20 0.02
 ```
 
 This compares predicted angular velocity and specific force with
@@ -128,7 +133,7 @@ scoring.
 ### Reproduce the Smoothbot lidar experiment
 
 ```bash
-/tmp/build/examples/rosbag_test /bag --smoothbot-lidar 10000
+build/examples/Release/rosbag_test /bag --smoothbot-lidar 10000
 ```
 
 This mode assumes `sensor_msgs/msg/PointCloud2` on `/lidar` with a fixed mount
