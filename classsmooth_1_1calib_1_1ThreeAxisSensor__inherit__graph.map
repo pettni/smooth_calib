@@ -1,0 +1,9 @@
+<map id="smooth::calib::ThreeAxisSensor" name="smooth::calib::ThreeAxisSensor">
+<area shape="rect" id="Node000001" title="Sensor that measures a quantity along three axis with a noise model for bias, scaling,..." alt="" coords="122,81,304,126"/>
+<area shape="rect" id="Node000003" href="$classsmooth_1_1calib_1_1Accelerometer.html" title=" " alt="" coords="5,174,218,201"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="177,135,129,175,126,171,172,136"/>
+<area shape="rect" id="Node000004" href="$classsmooth_1_1calib_1_1Gyro.html" title=" " alt="" coords="241,174,390,201"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="253,133,302,173,296,173,251,138"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1Sensor.html" title="A sensor has a position, clock offset, and intrinsic parameters." alt="" coords="132,5,294,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="214,47,215,81,210,79,211,51"/>
+</map>

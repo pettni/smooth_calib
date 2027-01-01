@@ -1,0 +1,5 @@
+<map id="smooth::calib::SquareLoss" name="smooth::calib::SquareLoss">
+<area shape="rect" id="Node000001" title="Normal square loss." alt="" coords="5,81,197,109"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1Loss.html" title="A loss function &#160;defines a loss." alt="" coords="28,5,174,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,47,103,82,99,80,99,51"/>
+</map>

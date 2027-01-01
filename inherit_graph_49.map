@@ -1,0 +1,13 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" title=" " alt="" coords="243,5,388,50"/>
+<area shape="rect" id="Node000001" href="$classsmooth_1_1calib_1_1SplineTraj.html" title="A Lie group Product between Trajectories." alt="" coords="482,5,662,50"/>
+<area shape="poly" id="edge40_Node000000_Node000001" title=" " alt="" coords="403,25,484,27,478,28,404,30"/>
+<area shape="rect" id="Node000005" href="$classsmooth_1_1calib_1_1TrajBase.html" title=" " alt="" coords="5,74,178,102"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1Traj.html" title="Trajectory." alt="" coords="226,74,405,102"/>
+<area shape="poly" id="edge41_Node000005_Node000002" title=" " alt="" coords="193,85,228,87,223,88,193,90"/>
+<area shape="poly" id="edge44_Node000002_Node000001" title=" " alt="" coords="392,67,479,49,484,48,393,72"/>
+<area shape="rect" id="Node000003" href="$classsmooth_1_1calib_1_1ConstantTraj.html" title="An Expr wrapped as a trajectory." alt="" coords="453,74,690,102"/>
+<area shape="poly" id="edge42_Node000002_Node000003" title=" " alt="" coords="420,85,455,87,450,88,421,90"/>
+<area shape="rect" id="Node000004" href="$classsmooth_1_1calib_1_1ProductTraj.html" title="A Lie group Product between Trajectories." alt="" coords="458,126,686,154"/>
+<area shape="poly" id="edge43_Node000002_Node000004" title=" " alt="" coords="402,103,502,125,497,125,402,108"/>
+</map>

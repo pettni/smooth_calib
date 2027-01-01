@@ -1,0 +1,21 @@
+<map id="smooth::calib::Residual" name="smooth::calib::Residual">
+<area shape="rect" id="Node000001" title="A residual is a function h : X &#45;&gt; R^{n_y}, where X is the set of all optimization variables." alt="" coords="433,203,606,231"/>
+<area shape="rect" id="Node000004" href="$classsmooth_1_1calib_1_1AccelerationResidual.html" title="Acceleration measurement from an accelerometer." alt="" coords="676,5,875,50"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="536,188,583,124,615,89,653,60,674,52,679,49,656,65,619,93,587,127,539,192"/>
+<area shape="rect" id="Node000005" href="$classsmooth_1_1calib_1_1DynamicsResidual.html" title="Acceleration &quot;measurement&quot; from a dynamics &quot;sensor&quot;." alt="" coords="656,74,895,102"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="544,190,592,149,621,128,653,111,686,101,681,103,655,115,624,133,595,153,547,195"/>
+<area shape="rect" id="Node000006" href="$classsmooth_1_1calib_1_1LandmarkPixelResidual.html" title="Pixel measurement of a world landmark." alt="" coords="669,125,882,170"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="587,196,693,170,688,171,589,201"/>
+<area shape="rect" id="Node000007" href="$classsmooth_1_1calib_1_1MagneticFieldResidual.html" title="Magnetic field measurement from a magnetometer in the ENU frame." alt="" coords="671,195,880,239"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="622,214,674,217,668,217,622,220"/>
+<area shape="rect" id="Node000008" href="$classsmooth_1_1calib_1_1NdtResidual.html" title="Residual that aligns pointcloud via the Normal Distribution Transform." alt="" coords="677,263,874,291"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="589,233,655,249,706,262,700,263,654,254,589,238"/>
+<area shape="rect" id="Node000009" href="$classsmooth_1_1calib_1_1PriorResidual.html" title=" " alt="" coords="654,315,897,343"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="551,238,599,270,655,300,694,315,688,314,653,305,597,275,550,243"/>
+<area shape="rect" id="Node000010" href="$classsmooth_1_1calib_1_1RateResidual.html" title="Residual for a rate measurement from a gyro." alt="" coords="674,367,877,395"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="540,241,589,298,620,328,656,352,686,367,680,366,653,357,617,332,585,302,538,246"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1Expr.html" title=" " alt="" coords="232,195,385,239"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="400,214,435,216,430,218,401,220"/>
+<area shape="rect" id="Node000003" href="$classsmooth_1_1calib_1_1ExprBase.html" title="Expression abstract base class." alt="" coords="5,203,184,231"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="198,214,234,216,229,218,200,220"/>
+</map>

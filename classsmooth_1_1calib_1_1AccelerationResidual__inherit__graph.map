@@ -1,0 +1,9 @@
+<map id="smooth::calib::AccelerationResidual" name="smooth::calib::AccelerationResidual">
+<area shape="rect" id="Node000001" title="Acceleration measurement from an accelerometer." alt="" coords="5,249,204,294"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1Residual.html" title="A residual is a function h : X &#45;&gt; R^{n_y}, where X is the set of all optimization variables." alt="" coords="18,174,191,201"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="106,215,107,250,102,248,103,219"/>
+<area shape="rect" id="Node000003" href="$classsmooth_1_1calib_1_1Expr.html" title=" " alt="" coords="28,81,181,126"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="106,139,107,174,102,172,103,144"/>
+<area shape="rect" id="Node000004" href="$classsmooth_1_1calib_1_1ExprBase.html" title="Expression abstract base class." alt="" coords="15,5,194,33"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="105,46,107,81,102,80,104,51"/>
+</map>

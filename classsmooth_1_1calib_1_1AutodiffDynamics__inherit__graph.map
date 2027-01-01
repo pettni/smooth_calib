@@ -1,0 +1,7 @@
+<map id="smooth::calib::AutodiffDynamics&lt; F &gt;" name="smooth::calib::AutodiffDynamics&lt; F &gt;">
+<area shape="rect" id="Node000001" title="Dynamics with derivatives handled through automatic differentiation." alt="" coords="5,157,277,184"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1Dynamics.html" title="Model of robot dynamics." alt="" coords="50,81,232,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="143,123,143,157,139,155,139,126"/>
+<area shape="rect" id="Node000003" href="$classsmooth_1_1calib_1_1Sensor.html" title="A sensor has a position, clock offset, and intrinsic parameters." alt="" coords="60,5,222,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="142,47,144,81,138,80,140,51"/>
+</map>

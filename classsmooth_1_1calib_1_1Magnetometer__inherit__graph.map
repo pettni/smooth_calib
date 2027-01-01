@@ -1,0 +1,5 @@
+<map id="smooth::calib::Magnetometer" name="smooth::calib::Magnetometer">
+<area shape="rect" id="Node000001" title="Magnetometer sensor." alt="" coords="5,81,219,109"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1Sensor.html" title="A sensor has a position, clock offset, and intrinsic parameters." alt="" coords="31,5,193,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="114,47,114,82,110,79,110,51"/>
+</map>

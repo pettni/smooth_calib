@@ -1,0 +1,5 @@
+<map id="smooth::calib::TukeyLoss" name="smooth::calib::TukeyLoss">
+<area shape="rect" id="Node000001" title="Tukey loss." alt="" coords="5,81,189,109"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1Loss.html" title="A loss function &#160;defines a loss." alt="" coords="24,5,170,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="99,47,99,82,95,80,95,51"/>
+</map>

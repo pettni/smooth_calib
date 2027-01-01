@@ -1,0 +1,19 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$classsmooth_1_1calib_1_1Sensor.html" title="A sensor has a position, clock offset, and intrinsic parameters." alt="" coords="5,109,167,137"/>
+<area shape="rect" id="Node000001" href="$classsmooth_1_1calib_1_1Camera.html" title=" " alt="" coords="237,5,406,33"/>
+<area shape="poly" id="edge26_Node000000_Node000001" title=" " alt="" coords="117,98,162,70,214,43,253,32,248,35,216,48,164,74,121,102"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1Dynamics.html" title="Model of robot dynamics." alt="" coords="230,57,412,85"/>
+<area shape="poly" id="edge27_Node000000_Node000002" title=" " alt="" coords="166,103,257,84,253,87,168,108"/>
+<area shape="rect" id="Node000004" href="$classsmooth_1_1calib_1_1Lidar.html" title=" " alt="" coords="247,109,396,137"/>
+<area shape="poly" id="edge29_Node000000_Node000004" title=" " alt="" coords="181,121,248,122,244,124,183,126"/>
+<area shape="rect" id="Node000005" href="$classsmooth_1_1calib_1_1Magnetometer.html" title="Magnetometer sensor." alt="" coords="215,161,428,189"/>
+<area shape="poly" id="edge30_Node000000_Node000005" title=" " alt="" coords="167,138,258,160,253,162,167,144"/>
+<area shape="rect" id="Node000006" href="$classsmooth_1_1calib_1_1ThreeAxisSensor.html" title="Sensor that measures a quantity along three axis with a noise model for bias, scaling,..." alt="" coords="230,213,412,258"/>
+<area shape="poly" id="edge31_Node000000_Node000006" title=" " alt="" coords="120,143,165,171,216,198,246,212,241,212,214,203,163,176,120,149"/>
+<area shape="rect" id="Node000003" href="$classsmooth_1_1calib_1_1AutodiffDynamics.html" title="Dynamics with derivatives handled through automatic differentiation." alt="" coords="476,57,747,85"/>
+<area shape="poly" id="edge28_Node000002_Node000003" title=" " alt="" coords="428,69,478,71,473,72,429,74"/>
+<area shape="rect" id="Node000007" href="$classsmooth_1_1calib_1_1Accelerometer.html" title=" " alt="" coords="506,195,718,222"/>
+<area shape="poly" id="edge32_Node000006_Node000007" title=" " alt="" coords="428,223,508,218,503,219,428,228"/>
+<area shape="rect" id="Node000008" href="$classsmooth_1_1calib_1_1Gyro.html" title=" " alt="" coords="538,247,686,274"/>
+<area shape="poly" id="edge33_Node000006_Node000008" title=" " alt="" coords="428,242,540,254,535,254,428,247"/>
+</map>

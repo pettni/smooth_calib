@@ -1,0 +1,7 @@
+<map id="smooth::calib::Gyro" name="smooth::calib::Gyro">
+<area shape="rect" id="Node000001" title=" " alt="" coords="22,174,171,201"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1ThreeAxisSensor.html" title="Sensor that measures a quantity along three axis with a noise model for bias, scaling,..." alt="" coords="5,81,188,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="98,140,99,174,94,172,95,143"/>
+<area shape="rect" id="Node000003" href="$classsmooth_1_1calib_1_1Sensor.html" title="A sensor has a position, clock offset, and intrinsic parameters." alt="" coords="16,5,177,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="98,46,99,81,94,80,95,51"/>
+</map>

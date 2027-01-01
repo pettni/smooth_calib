@@ -1,0 +1,13 @@
+var searchData=
+[
+  ['n_0',['n',['../structsmooth_1_1calib_1_1Smoothen_1_1Config.html#af2a6d8cacef039deb554969736abd0f1',1,'smooth::calib::Smoothen::Config']]],
+  ['n_5fcols_1',['n_cols',['../structsmooth_1_1calib_1_1PartialExprDerivative_1_1SparseData.html#a4bf2c15ff23f458577ccd1ad40087d3a',1,'smooth::calib::PartialExprDerivative::SparseData']]],
+  ['n_5fknots_2',['n_knots',['../classsmooth_1_1calib_1_1SplineTraj.html#a7a830e66128e949dad0ef0852f0e1fc3',1,'smooth::calib::SplineTraj']]],
+  ['name_3',['name',['../structsmooth_1_1calib_1_1ConstantTrajConfig.html#aa98b2ae661ddafb6129b8dc90ccf3d1e',1,'smooth::calib::ConstantTrajConfig::name'],['../structsmooth_1_1calib_1_1ProductTrajConfig.html#a81a60f46d561b06c9b6e108eec009afd',1,'smooth::calib::ProductTrajConfig::name'],['../structsmooth_1_1calib_1_1RosbagSource_1_1Config_1_1Dataset.html#aee7be588f1dfa81ff5f88a6b154f5bd1',1,'smooth::calib::RosbagSource::Config::Dataset::name'],['../classsmooth_1_1calib_1_1ExprBase.html#a275df6d0d39bc040b1d9721227850866',1,'smooth::calib::ExprBase::name()'],['../classsmooth_1_1calib_1_1TrajBase.html#a44c09a995c5c4a967d091e6e9bb445c1',1,'smooth::calib::TrajBase::name()']]],
+  ['name_5f_4',['name_',['../classsmooth_1_1calib_1_1Sensor.html#ab96845b008bd183c6be6d3c27d503e56',1,'smooth::calib::Sensor']]],
+  ['native_20ubuntu_2026_2004_5',['Native Ubuntu 26.04',['../index.html#autotoc_md2',1,'']]],
+  ['ndtresidual_6',['NdtResidual',['../classsmooth_1_1calib_1_1NdtResidual.html',1,'smooth::calib::NdtResidual'],['../classsmooth_1_1calib_1_1NdtResidual.html#ac0c144a5b9f119edfcc17cb256a955ef',1,'smooth::calib::NdtResidual::NdtResidual(std::shared_ptr&lt; const Lidar &gt; sensor, const std::vector&lt; StampedPoint &gt; &amp;pcl_dynamic, const std::vector&lt; Eigen::Vector3d &gt; &amp;pcl_static, const Settings &amp;settings=Settings::Default())'],['../classsmooth_1_1calib_1_1NdtResidual.html#abd788ae5281fe80b09006aee78bfbffb',1,'smooth::calib::NdtResidual::NdtResidual(std::shared_ptr&lt; const Lidar &gt; sensor, const std::vector&lt; StampedPoint &gt; &amp;pcl_dynamic, const Settings &amp;settings=Settings::Default())']]],
+  ['nnz_5frows_7',['nnz_rows',['../structsmooth_1_1calib_1_1PartialExprDerivative.html#ad7bf336d61aa35493f28f51d636db6e6',1,'smooth::calib::PartialExprDerivative']]],
+  ['num_5fnns_8',['num_nns',['../structsmooth_1_1calib_1_1NdtResidual_1_1Settings.html#a6d5e140276ecb90bcadb04013c654327',1,'smooth::calib::NdtResidual::Settings']]],
+  ['num_5ftraj_5fpts_9',['num_traj_pts',['../structsmooth_1_1calib_1_1Visualizer_1_1Config.html#aab6b3fdf14fb1019cdbc8ae3f59e7bc0',1,'smooth::calib::Visualizer::Config']]]
+];

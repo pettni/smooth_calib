@@ -1,0 +1,27 @@
+var searchData=
+[
+  ['t_5fbeg_0',['t_beg',['../structsmooth_1_1calib_1_1RosbagSource_1_1Config.html#af7f16f718800664287da7ea50f1e5e40',1,'smooth::calib::RosbagSource::Config']]],
+  ['t_5fleft_1',['T_left',['../structsmooth_1_1calib_1_1Frame_1_1Config.html#a77aba3a25bc017978f0c74d116ae6e4d',1,'smooth::calib::Frame::Config']]],
+  ['t_5flen_2',['t_len',['../structsmooth_1_1calib_1_1RosbagSource_1_1Config.html#a161bdfa77500660547ba2009711d8fdc',1,'smooth::calib::RosbagSource::Config']]],
+  ['t_5fright_3',['T_right',['../structsmooth_1_1calib_1_1Frame_1_1Config.html#a1010d8e5784f26d21a840c27455ce2f9',1,'smooth::calib::Frame::Config']]],
+  ['t_5fs_4',['t_S',['../structsmooth_1_1calib_1_1TypedSample.html#a61e48b856501bf8e04827f41274db2c9',1,'smooth::calib::TypedSample::t_S'],['../structsmooth_1_1calib_1_1TypedSampleWithId.html#a565dffa1b00a444370f74662dffe7bf9',1,'smooth::calib::TypedSampleWithId::t_S'],['../structsmooth_1_1calib_1_1NdtResidual_1_1StampedPoint.html#a48ed30f82e54631c7f54eecd89784af4',1,'smooth::calib::NdtResidual::StampedPoint::t_S']]],
+  ['t_5fw_5',['t_W',['../classsmooth_1_1calib_1_1Sensor.html#a9529cc375ab58d0f8c919aa8b5e1ef60',1,'smooth::calib::Sensor']]],
+  ['t_5fws_5f_6',['t_WS_',['../classsmooth_1_1calib_1_1Sensor.html#ab310a774407ba47dc9faa2cd469f6faf',1,'smooth::calib::Sensor']]],
+  ['test_7',['Build and test',['../index.html#autotoc_md1',1,'']]],
+  ['the_20smoothbot_20lidar_20experiment_8',['Reproduce the Smoothbot lidar experiment',['../index.html#autotoc_md8',1,'']]],
+  ['theory_9',['THEORY',['../classsmooth_1_1calib_1_1Loss.html#autotoc_md10',1,'']]],
+  ['threeaxissensor_10',['ThreeAxisSensor',['../classsmooth_1_1calib_1_1ThreeAxisSensor.html',1,'smooth::calib::ThreeAxisSensor'],['../classsmooth_1_1calib_1_1ThreeAxisSensor.html#a5b5230e2f1dbf29792f64c014d8f1267',1,'smooth::calib::ThreeAxisSensor::ThreeAxisSensor()'],['../classsmooth_1_1calib_1_1Accelerometer.html#a5b5230e2f1dbf29792f64c014d8f1267',1,'smooth::calib::Accelerometer::ThreeAxisSensor()'],['../classsmooth_1_1calib_1_1Gyro.html#a5b5230e2f1dbf29792f64c014d8f1267',1,'smooth::calib::Gyro::ThreeAxisSensor()']]],
+  ['tlim_11',['tlim',['../classsmooth_1_1calib_1_1ConstantTraj.html#a948ae90022c15ea196887ec2f90ef44c',1,'smooth::calib::ConstantTraj::tlim()'],['../classsmooth_1_1calib_1_1ProductTraj.html#acbf52c4aa58a9d998e89ed61a4e2c400',1,'smooth::calib::ProductTraj::tlim()'],['../classsmooth_1_1calib_1_1SplineTraj.html#aa0f23ec7f05a848bffebb39599e3052a',1,'smooth::calib::SplineTraj::tlim()'],['../classsmooth_1_1calib_1_1Traj.html#a5b463c7d9d96071ea6c442846cf4f7c8',1,'smooth::calib::Traj::tlim()']]],
+  ['todo_20list_12',['Todo List',['../todo.html',1,'']]],
+  ['topic_13',['topic',['../structsmooth_1_1calib_1_1RosbagSource_1_1Config_1_1Dataset.html#a71500c3f4b19430ca71ed110a4f67645',1,'smooth::calib::RosbagSource::Config::Dataset']]],
+  ['total_14',['TOTAL',['../structsmooth_1_1calib_1_1Subsample_1_1Config.html#a0787beeaf98c9fb3c0f11f6d65c89ce8a3af22b59f4641bc5501998297f9ac70d',1,'smooth::calib::Subsample::Config']]],
+  ['traj_15',['Traj',['../classsmooth_1_1calib_1_1Traj.html',1,'smooth::calib']]],
+  ['trajbase_16',['TrajBase',['../classsmooth_1_1calib_1_1TrajBase.html',1,'smooth::calib']]],
+  ['transform_17',['Transform',['../classsmooth_1_1calib_1_1Transform.html',1,'smooth::calib']]],
+  ['truncatedsquareloss_18',['TruncatedSquareLoss',['../classsmooth_1_1calib_1_1TruncatedSquareLoss.html',1,'smooth::calib']]],
+  ['tukeyloss_19',['TukeyLoss',['../classsmooth_1_1calib_1_1TukeyLoss.html',1,'smooth::calib']]],
+  ['type_20',['Type',['../structsmooth_1_1calib_1_1Subsample_1_1Config.html#a0787beeaf98c9fb3c0f11f6d65c89ce8',1,'smooth::calib::Subsample::Config']]],
+  ['typedsample_21',['TypedSample',['../structsmooth_1_1calib_1_1TypedSample.html',1,'smooth::calib']]],
+  ['typedsamplewithid_22',['TypedSampleWithId',['../structsmooth_1_1calib_1_1TypedSampleWithId.html',1,'smooth::calib']]],
+  ['types_2ehpp_23',['types.hpp',['../types_8hpp.html',1,'']]]
+];

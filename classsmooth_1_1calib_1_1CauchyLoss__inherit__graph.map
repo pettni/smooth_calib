@@ -1,0 +1,5 @@
+<map id="smooth::calib::CauchyLoss" name="smooth::calib::CauchyLoss">
+<area shape="rect" id="Node000001" title="Cauchy loss." alt="" coords="5,81,200,109"/>
+<area shape="rect" id="Node000002" href="$classsmooth_1_1calib_1_1Loss.html" title="A loss function &#160;defines a loss." alt="" coords="29,5,176,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,47,105,82,100,80,101,51"/>
+</map>
