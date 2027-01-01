@@ -28,7 +28,12 @@ struct Problem::Impl
   /// @brief Initialize the variable layout and derivative seeds.
   void initialize_variables(const std::vector<std::shared_ptr<const Residual>> & residuals);
 
+  void evaluate_derivatives(const VarVector & x);
+
   // Working memory
+  std::vector<std::pair<Eigen::Index, const PartialExprDerivative *>> blocks;
+  std::vector<Eigen::Index> columns;
+  std::vector<double> values;
   ValueMap ys;
   DerivativeMap dys_das;
   Eigen::SparseMatrix<double> J;
@@ -88,19 +93,58 @@ std::tuple<Eigen::VectorXd, const Eigen::SparseMatrix<double> &> Problem::value_
   return {m_impl->residual_vector(), J};
 }
 
-const Eigen::SparseMatrix<double> & Problem::jacobian(const VarVector & x)
+void Problem::Impl::evaluate_derivatives(const VarVector & x)
 {
-  if (x.size() != m_impl->variables.size()) { throw std::logic_error("Expected one value per variable"); }
+  if (x.size() != variables.size()) { throw std::logic_error("Expected one value per variable"); }
 
   // Set variable values while retaining their derivative seeds.
   for (auto i = 0u; i < x.size(); ++i) {
-    const VarBase * varptr   = m_impl->variables[i].ptr;
+    const VarBase * varptr   = variables[i].ptr;
     const ExprBase * exprptr = dynamic_cast<const ExprBase *>(varptr);
-    m_impl->ys.insert_or_assign(exprptr, x[i].m());
+    ys.insert_or_assign(exprptr, x[i].m());
   }
 
   // evaluate our residuals
-  recursive_evaluate(m_impl->ys, m_impl->dys_das, m_impl->res_expr_ptrs);
+  recursive_evaluate(ys, dys_das, res_expr_ptrs);
+}
+
+void Problem::linearize(BlockAccumulator & out, const VarVector & x)
+{
+  auto & impl = *m_impl;
+  impl.evaluate_derivatives(x);
+  for (const auto * res : impl.res_expr_ptrs) {
+    const auto & r = impl.ys.at(res).get<VecXd>();
+    impl.blocks.clear();
+    for (const auto & [var, block] : impl.dys_das.of(res)) {
+      impl.blocks.emplace_back(impl.var_ptr_to_col.at(var), &block);
+    }
+
+    for (Eigen::Index i = 0; i < r.size(); ++i) {
+      impl.columns.clear();
+      impl.values.clear();
+      for (const auto & [col, block] : impl.blocks) {
+        const auto append = [&](const auto & row) {
+          for (Eigen::Index j = 0; j < row.size(); ++j) {
+            if (row[j] == 0.) { continue; }
+            impl.columns.push_back(col + j);
+            impl.values.push_back(row[j]);
+          }
+        };
+        if (const auto * dense = std::get_if<PartialExprDerivative::DenseData>(&block->m_data)) {
+          append(dense->row(i));
+        } else {
+          const auto & row = std::get<PartialExprDerivative::SparseData>(block->m_data).rows[static_cast<std::size_t>(i)];
+          if (row) { append(*row); }
+        }
+      }
+      out.add_row(r[i], impl.values, impl.columns);
+    }
+  }
+}
+
+const Eigen::SparseMatrix<double> & Problem::jacobian(const VarVector & x)
+{
+  m_impl->evaluate_derivatives(x);
 
   // resize
   if (m_impl->J.rows() != m_impl->n_rows || m_impl->J.cols() != m_impl->n_cols) {

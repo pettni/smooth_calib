@@ -92,6 +92,19 @@ TEST(Problem, Derivative)
   ASSERT_TRUE(Eigen::MatrixXd(J_ana).isApprox(J_num, 1e-6));
 }
 
+static void check_linearization(Problem & problem, const Problem::VarVector & x)
+{
+  const auto [r, J] = problem.value_and_jacobian(x);
+  const Eigen::MatrixXd H = J.transpose() * J;
+  const Eigen::VectorXd g = J.transpose() * r;
+  BlockAccumulator out(J.cols());
+  problem.linearize(out, x);
+  EXPECT_EQ(out.rows(), r.size());
+  EXPECT_NEAR(out.norm(), r.stableNorm(), 1e-12);
+  EXPECT_TRUE(Eigen::MatrixXd(out.hessian()).isApprox(H));
+  EXPECT_TRUE(out.gradient().isApprox(g));
+}
+
 TEST(Problem, ClockOffsetChangesSplineSupport)
 {
   const auto clock_offset = Var<double>::Create(0.);
@@ -126,6 +139,7 @@ TEST(Problem, ClockOffsetChangesSplineSupport)
     delta(offset_col)     = offset;
     const auto x         = smooth::rplus(x0, delta);
     auto rebuilt         = make_problem();
+    check_linearization(problem, x);
 
     const auto [residual, jacobian] = problem.value_and_jacobian(x);
     const Eigen::MatrixXd J         = jacobian;
@@ -168,6 +182,7 @@ TEST(Problem, FixedCoordinates)
   Eigen::VectorXd expected(9);
   expected << 2., 3., 4., 1., 3., 3., 1., 2., 3.;
   ASSERT_TRUE(prob(x).isApprox(expected));
+  check_linearization(prob, x);
 
   const Eigen::MatrixXd J_ana = prob.jacobian(x);
   ASSERT_EQ(J_ana.rows(), expected.size());
