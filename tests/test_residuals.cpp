@@ -6,7 +6,7 @@
 #include <fmt/ostream.h>
 #include <gtest/gtest.h>
 #include <smooth/bundle.hpp>
-#include <smooth/calib/algebra/exprs/constant_impl.hpp>
+#include <smooth/calib/algebra/exprs/constant.hpp>
 #include <smooth/calib/algebra/exprs/var.hpp>
 #include <smooth/calib/algebra/trajs/constant.hpp>
 #include <smooth/calib/algebra/trajs/spline_impl.hpp>

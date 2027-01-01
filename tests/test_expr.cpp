@@ -6,8 +6,9 @@
 #include <smooth/lie_groups.hpp>
 #include <smooth/so3.hpp>
 
-#include "smooth/calib/algebra/exprs/constant_impl.hpp"
+#include "smooth/calib/algebra/exprs/constant.hpp"
 #include "smooth/calib/algebra/exprs/functional_impl.hpp"
+#include "smooth/calib/algebra/exprs/product.hpp"
 #include "smooth/calib/algebra/traversal.hpp"
 
 using namespace smooth::calib;
@@ -22,6 +23,20 @@ TEST(Expr, ZeroExpr)
   auto expr = ConstantExpr<X>::Create(x);
   auto val  = (*expr)(vals);
   ASSERT_TRUE(val.isApprox(x));
+}
+
+TEST(Expr, ProductWithIdentity)
+{
+  using X = Eigen::Vector2d;
+  const X x{1., 2.};
+  const auto value    = ConstantExpr<X>::Create(x);
+  const auto identity = gIdentityExpr<X>();
+  const auto product  = ProductExpr<X>::Create(value, identity);
+
+  ValueMap vals;
+  vals.emplace(value.get(), (*value)(vals));
+  vals.emplace(identity.get(), (*identity)(vals));
+  EXPECT_TRUE((*product)(vals).isApprox(x));
 }
 
 TEST(Expr, FuncExpr)
