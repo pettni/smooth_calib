@@ -24,7 +24,7 @@ batch of measurements. There is no online filter.
 
 The quickest way to try the library is with Git and Docker. The
 [Dockerfile](Dockerfile) installs the build dependencies on ROS 2 Lyrical
-(Ubuntu 26.04), including Open3D 0.20.0 (Linux x86-64 CPU build) and pinned
+(Ubuntu 26.04). It uses Ubuntu packages for Open3D, fmt and spdlog and pinned
 revisions of `smooth` and `autodiff`.
 The tests generate their own data and run headlessly.
 
