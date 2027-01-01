@@ -8,7 +8,6 @@
 #include <ezconfig/yaml_types/smooth.hpp>
 #include <ezconfig/yaml_types/stl.hpp>
 #include <rclcpp/typesupport_helpers.hpp>
-#include <rclcpp/version.h>
 #include <rmw/rmw.h>
 #include <rosbag2_cpp/readers/sequential_reader.hpp>
 #include <rosbag2_storage/storage_options.hpp>
@@ -79,11 +78,7 @@ std::unordered_map<std::string, Dataset> RosbagSource::read() const
     spdlog::info(" -{}: adding {} type support", data.topic, topic2type[data.topic]);
     const auto & type  = topic2type.at(topic);
     const auto library = rclcpp::get_typesupport_library(type, ti);
-#if RCLCPP_VERSION_MAJOR == 16  // Humble
-    typesupp_map.emplace(topic, rclcpp::get_typesupport_handle(type, ti, *library));
-#else
     typesupp_map.emplace(topic, rclcpp::get_message_typesupport_handle(type, ti, *library));
-#endif
     lib_map.emplace(topic, library);
     filter.topics.push_back(topic);
   }
@@ -95,11 +90,7 @@ std::unordered_map<std::string, Dataset> RosbagSource::read() const
 
   while (reader.has_next()) {
     const auto msg_s = reader.read_next();
-#if RCLCPP_VERSION_MAJOR == 16  // Humble
-    const std::chrono::nanoseconds time_stamp{msg_s->time_stamp};
-#else
     const std::chrono::nanoseconds time_stamp{msg_s->recv_timestamp};
-#endif
 
     if (!t_start.has_value()) {
       t_start = time_stamp;
