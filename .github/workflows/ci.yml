@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -32,6 +33,7 @@ jobs:
           # The runner's amd64v3 index lacks libembree4-4, required by Open3D.
           echo 'APT::Architecture-Variants "";' | sudo tee /etc/apt/apt.conf.d/99zz-calib
           sudo bash scripts/install-deps.sh
+          sudo apt-get install -y --no-install-recommends lcov
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -46,5 +48,19 @@ jobs:
         run: |
           export PATH="/usr/bin:$PATH"
           source /opt/ros/lyrical/setup.bash
+          cmake --preset default -DENABLE_COVERAGE=ON
           cmake --workflow --preset ci
           ccache --show-stats
+
+      - name: Collect library coverage
+        run: |
+          lcov --capture --directory build/CMakeFiles/calib.dir --base-directory "$PWD" \
+            --include "$PWD/include/*" --include "$PWD/src/*" -o coverage.info
+          lcov --summary coverage.info
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          use_oidc: true
+          files: coverage.info
+          disable_search: true

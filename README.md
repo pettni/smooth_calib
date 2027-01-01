@@ -170,7 +170,7 @@ errors to compare point budgets. The NDT norm depends on the residual count.
 [doc-link]: #build-and-test
 [ci-shield]: https://img.shields.io/github/actions/workflow/status/pettni/smooth_calib/ci.yml?branch=master&label=CI&style=flat-square
 [ci-link]: https://github.com/pettni/smooth_calib/actions/workflows/ci.yml
-[cov-shield]: https://img.shields.io/badge/coverage-not%20reported-lightgrey?style=flat-square
-[cov-link]: https://github.com/pettni/smooth_calib/tree/master/tests
+[cov-shield]: https://img.shields.io/codecov/c/gh/pettni/smooth_calib/master?style=flat-square
+[cov-link]: https://codecov.io/gh/pettni/smooth_calib
 [license-shield]: https://img.shields.io/github/license/pettni/smooth_calib?style=flat-square
 [license-link]: https://github.com/pettni/smooth_calib/blob/master/LICENSE
