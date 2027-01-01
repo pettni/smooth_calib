@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html class="theme-green">
+
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <title>GCC Code Coverage Report</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="stylesheet" href="index.css"/>
+  </head>
+
+  <body>
+    <header>
+      <h1>GCC Code Coverage Report</h1>
+
+      <hr/>
+
+      <div class="summary">
+<div>
+  <table class="legend">
+    <tr>
+      <th scope="row">Directory:</th>
+      <td>./</td>
+    </tr>
+    <tr>
+      <th scope="row">File:</th>
+      <td>include/smooth/calib/residuals/prior_residual_impl.hpp</td>
+    </tr>
+    <tr>
+      <th scope="row">Date:</th>
+      <td>2027-01-01 17:43:43</td>
+    </tr>
+  </table>
+</div>
+<div>
+  <table class="coverage">
+    <tr>
+      <th></th>
+      <th scope="col">Exec</th>
+      <th scope="col">Total</th>
+      <th scope="col">Coverage</th>
+    </tr>
+    <tr>
+      <th scope="row">Lines:</th>
+      <td>32</td>
+      <td>33</td>
+      <td class="coverage-high">97.0%</td>
+    </tr>
+    <tr>
+      <th scope="row">Functions:</th>
+      <td>13</td>
+      <td>45</td>
+      <td class="coverage-low">28.9%</td>
+    </tr>
+    <tr>
+      <th scope="row">Branches:</th>
+      <td>25</td>
+      <td>76</td>
+      <td class="coverage-low">32.9%</td>
+    </tr>
+  </table>
+</div>
+      </div>
+
+      <hr/>
+    </header>
+
+    <nav>
+<details>
+  <summary>List of functions</summary>
+  <table class="listOfFunctions">
+    <tr>
+      <th>Function (Line)</th>
+      <th>Call count</th>
+      <th>Block coverage</th>
+    </tr>
+    <tr><td><a href="#l30">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; &gt;::Create(smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; &gt;::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 30)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l13">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Expr&lt;Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; &gt; const&gt;, Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; const&amp;, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;) (line 13)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l21">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Var&lt;Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; &gt; const&gt;) (line 21)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l50">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; &gt;::dof() const (line 50)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l56">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; &gt;::eval_impl(Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt;&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 56)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l30">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 2, 1, 0, 2, 1&gt; &gt;::Create(smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 2, 1, 0, 2, 1&gt; &gt;::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 30)</a></td><td>called 1 time, returned 1 time</td><td>26.0%</td></tr>
+    <tr><td><a href="#l13">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 2, 1, 0, 2, 1&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Expr&lt;Eigen::Matrix&lt;double, 2, 1, 0, 2, 1&gt; &gt; const&gt;, Eigen::Matrix&lt;double, 2, 1, 0, 2, 1&gt; const&amp;, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;) (line 13)</a></td><td>called 165 times, returned 165 times</td><td>37.0%</td></tr>
+    <tr><td><a href="#l21">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 2, 1, 0, 2, 1&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Var&lt;Eigen::Matrix&lt;double, 2, 1, 0, 2, 1&gt; &gt; const&gt;) (line 21)</a></td><td>called 165 times, returned 165 times</td><td>59.0%</td></tr>
+    <tr><td><a href="#l50">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 2, 1, 0, 2, 1&gt; &gt;::dof() const (line 50)</a></td><td>called 38 times, returned 38 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l56">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 2, 1, 0, 2, 1&gt; &gt;::eval_impl(Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt;&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 56)</a></td><td>called 26 times, returned 26 times</td><td>81.0%</td></tr>
+    <tr><td><a href="#l30">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; &gt;::Create(smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; &gt;::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 30)</a></td><td>called 4 times, returned 2 times</td><td>59.0%</td></tr>
+    <tr><td><a href="#l13">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Expr&lt;Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; &gt; const&gt;, Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; const&amp;, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;) (line 13)</a></td><td>called 7 times, returned 7 times</td><td>37.0%</td></tr>
+    <tr><td><a href="#l21">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Var&lt;Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; &gt; const&gt;) (line 21)</a></td><td>called 2 times, returned 2 times</td><td>59.0%</td></tr>
+    <tr><td><a href="#l50">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; &gt;::dof() const (line 50)</a></td><td>called 60 times, returned 60 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l56">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; &gt;::eval_impl(Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt;&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 56)</a></td><td>called 26 times, returned 26 times</td><td>81.0%</td></tr>
+    <tr><td><a href="#l30">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 4, 1, 0, 4, 1&gt; &gt;::Create(smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 4, 1, 0, 4, 1&gt; &gt;::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 30)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l13">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 4, 1, 0, 4, 1&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Expr&lt;Eigen::Matrix&lt;double, 4, 1, 0, 4, 1&gt; &gt; const&gt;, Eigen::Matrix&lt;double, 4, 1, 0, 4, 1&gt; const&amp;, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;) (line 13)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l21">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 4, 1, 0, 4, 1&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Var&lt;Eigen::Matrix&lt;double, 4, 1, 0, 4, 1&gt; &gt; const&gt;) (line 21)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l50">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 4, 1, 0, 4, 1&gt; &gt;::dof() const (line 50)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l56">smooth::calib::PriorResidual&lt;Eigen::Matrix&lt;double, 4, 1, 0, 4, 1&gt; &gt;::eval_impl(Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt;&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 56)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l30">smooth::calib::PriorResidual&lt;double&gt;::Create(smooth::calib::PriorResidual&lt;double&gt;::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 30)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l13">smooth::calib::PriorResidual&lt;double&gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Expr&lt;double&gt; const&gt;, double const&amp;, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;) (line 13)</a></td><td>called 4 times, returned 4 times</td><td>37.0%</td></tr>
+    <tr><td><a href="#l21">smooth::calib::PriorResidual&lt;double&gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Var&lt;double&gt; const&gt;) (line 21)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l50">smooth::calib::PriorResidual&lt;double&gt;::dof() const (line 50)</a></td><td>called 78 times, returned 78 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l56">smooth::calib::PriorResidual&lt;double&gt;::eval_impl(Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt;&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 56)</a></td><td>called 33 times, returned 33 times</td><td>80.0%</td></tr>
+    <tr><td><a href="#l30">smooth::calib::PriorResidual&lt;smooth::v1_1::SE2&lt;double&gt; &gt;::Create(smooth::calib::PriorResidual&lt;smooth::v1_1::SE2&lt;double&gt; &gt;::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 30)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l13">smooth::calib::PriorResidual&lt;smooth::v1_1::SE2&lt;double&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Expr&lt;smooth::v1_1::SE2&lt;double&gt; &gt; const&gt;, smooth::v1_1::SE2&lt;double&gt; const&amp;, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;) (line 13)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l21">smooth::calib::PriorResidual&lt;smooth::v1_1::SE2&lt;double&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Var&lt;smooth::v1_1::SE2&lt;double&gt; &gt; const&gt;) (line 21)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l50">smooth::calib::PriorResidual&lt;smooth::v1_1::SE2&lt;double&gt; &gt;::dof() const (line 50)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l56">smooth::calib::PriorResidual&lt;smooth::v1_1::SE2&lt;double&gt; &gt;::eval_impl(Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt;&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 56)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l30">smooth::calib::PriorResidual&lt;smooth::v1_1::SE3&lt;double&gt; &gt;::Create(smooth::calib::PriorResidual&lt;smooth::v1_1::SE3&lt;double&gt; &gt;::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 30)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l13">smooth::calib::PriorResidual&lt;smooth::v1_1::SE3&lt;double&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Expr&lt;smooth::v1_1::SE3&lt;double&gt; &gt; const&gt;, smooth::v1_1::SE3&lt;double&gt; const&amp;, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;) (line 13)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l21">smooth::calib::PriorResidual&lt;smooth::v1_1::SE3&lt;double&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Var&lt;smooth::v1_1::SE3&lt;double&gt; &gt; const&gt;) (line 21)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l50">smooth::calib::PriorResidual&lt;smooth::v1_1::SE3&lt;double&gt; &gt;::dof() const (line 50)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l56">smooth::calib::PriorResidual&lt;smooth::v1_1::SE3&lt;double&gt; &gt;::eval_impl(Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt;&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 56)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l30">smooth::calib::PriorResidual&lt;smooth::v1_1::SO2&lt;double&gt; &gt;::Create(smooth::calib::PriorResidual&lt;smooth::v1_1::SO2&lt;double&gt; &gt;::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 30)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l13">smooth::calib::PriorResidual&lt;smooth::v1_1::SO2&lt;double&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Expr&lt;smooth::v1_1::SO2&lt;double&gt; &gt; const&gt;, smooth::v1_1::SO2&lt;double&gt; const&amp;, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;) (line 13)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l21">smooth::calib::PriorResidual&lt;smooth::v1_1::SO2&lt;double&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Var&lt;smooth::v1_1::SO2&lt;double&gt; &gt; const&gt;) (line 21)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l50">smooth::calib::PriorResidual&lt;smooth::v1_1::SO2&lt;double&gt; &gt;::dof() const (line 50)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l56">smooth::calib::PriorResidual&lt;smooth::v1_1::SO2&lt;double&gt; &gt;::eval_impl(Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt;&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 56)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l30">smooth::calib::PriorResidual&lt;smooth::v1_1::SO3&lt;double&gt; &gt;::Create(smooth::calib::PriorResidual&lt;smooth::v1_1::SO3&lt;double&gt; &gt;::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 30)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l13">smooth::calib::PriorResidual&lt;smooth::v1_1::SO3&lt;double&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Expr&lt;smooth::v1_1::SO3&lt;double&gt; &gt; const&gt;, smooth::v1_1::SO3&lt;double&gt; const&amp;, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;) (line 13)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l21">smooth::calib::PriorResidual&lt;smooth::v1_1::SO3&lt;double&gt; &gt;::PriorResidual(std::shared_ptr&lt;smooth::calib::Var&lt;smooth::v1_1::SO3&lt;double&gt; &gt; const&gt;) (line 21)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l50">smooth::calib::PriorResidual&lt;smooth::v1_1::SO3&lt;double&gt; &gt;::dof() const (line 50)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l56">smooth::calib::PriorResidual&lt;smooth::v1_1::SO3&lt;double&gt; &gt;::eval_impl(Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt;&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 56)</a></td><td>not called</td><td>0.0%</td></tr>
+  </table>
+</details>
+
+    </nav>
+
+    <main>
+<div class="file-source">
+  <table>
+    <tr>
+      <th align="right">Line</th>
+      <th align="right">Branch</th>
+      <th align="right">Exec</th>
+      <th align="left">Source</th>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l1" href="#l1">1</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="c1">// Copyright (C) 2023 Petter Nilsson. MIT License.</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l2" href="#l2">2</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l3" href="#l3">3</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;ranges&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l4" href="#l4">4</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;variant&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l5" href="#l5">5</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l6" href="#l6">6</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;prior_residual.hpp&quot;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l7" href="#l7">7</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;smooth/calib/algebra/exprs/var_impl.hpp&quot;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l8" href="#l8">8</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;smooth/calib/utils.hpp&quot;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l9" href="#l9">9</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l10" href="#l10">10</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">namespace</span><span class="w"> </span><span class="nn">smooth</span><span class="o">::</span><span class="nn">calib</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l11" href="#l11">11</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l12" href="#l12">12</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">template</span><span class="o">&lt;</span><span class="n">LieGroup</span><span class="w"> </span><span class="n">X</span><span class="o">&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l13" href="#l13">13</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">352</td>
+      <td class="src coveredLine"><span class="n">PriorResidual</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;::</span><span class="n">PriorResidual</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">Expr</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">expr</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">X</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">prior</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Eigen</span><span class="o">::</span><span class="n">MatrixXd</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">sqrt_inf</span><span class="p">)</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l14" href="#l14">14</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 2 taken 176 times.</div>
+          <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">352</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">m_expr</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">move</span><span class="p">(</span><span class="n">expr</span><span class="p">)),</span><span class="w"> </span><span class="n">m_prior</span><span class="p">(</span><span class="n">prior</span><span class="p">),</span><span class="w"> </span><span class="n">m_sqrt_inf</span><span class="p">(</span><span class="n">sqrt_inf</span><span class="p">)</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l15" href="#l15">15</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l16" href="#l16">16</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/4</summary>
+        <div class="linebranchContents">
+          <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
+          <div class="takenBranch">&check; Branch 1 taken 176 times.</div>
+          <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">352</td>
+      <td class="src partialCoveredLine"><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_expr</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">nullptr</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span><span class="p">(</span><span class="s">&quot;PriorResidual constructed with nullptr!&quot;</span><span class="p">);</span><span class="w"> </span><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l17" href="#l17">17</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 176 times.</div>
+          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">352</td>
+      <td class="src partialCoveredLine"><span class="w">  </span><span class="n">register_static_dep</span><span class="p">(</span><span class="n">m_expr</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l18" href="#l18">18</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">352</td>
+      <td class="src coveredLine"><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l19" href="#l19">19</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l20" href="#l20">20</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">template</span><span class="o">&lt;</span><span class="n">LieGroup</span><span class="w"> </span><span class="n">X</span><span class="o">&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l21" href="#l21">21</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">334</td>
+      <td class="src coveredLine"><span class="n">PriorResidual</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;::</span><span class="n">PriorResidual</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">Var</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">var</span><span class="p">)</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l22" href="#l22">22</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">PriorResidual</span><span class="p">(</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l23" href="#l23">23</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/4</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 0 taken 167 times.</div>
+          <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">334</td>
+      <td class="src partialCoveredLine"><span class="w">      </span><span class="n">std</span><span class="o">::</span><span class="n">dynamic_pointer_cast</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">Expr</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;&gt;</span><span class="p">(</span><span class="n">var</span><span class="p">),</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l24" href="#l24">24</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">      </span><span class="n">var</span><span class="o">-&gt;</span><span class="n">prior_val</span><span class="p">(),</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l25" href="#l25">25</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">4/18</summary>
+        <div class="linebranchContents">
+          <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+          <div class="takenBranch">&check; Branch 2 taken 167 times.</div>
+          <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 6 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 7 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 8 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 9 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 10 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 11 not taken.</div>
+          <div class="takenBranch">&check; Branch 12 taken 4 times.</div>
+          <div class="takenBranch">&check; Branch 13 taken 2 times.</div>
+          <div class="takenBranch">&check; Branch 14 taken 330 times.</div>
+          <div class="notTakenBranch">&cross; Branch 15 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 16 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 17 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">1004</td>
+      <td class="src partialCoveredLine"><span class="w">      </span><span class="n">var</span><span class="o">-&gt;</span><span class="n">prior_std</span><span class="p">().</span><span class="n">unaryExpr</span><span class="p">([](</span><span class="kt">double</span><span class="w"> </span><span class="n">sigma</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">sigma</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mf">1.</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">sigma</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mf">0.</span><span class="p">;</span><span class="w"> </span><span class="p">}).</span><span class="n">asDiagonal</span><span class="p">())</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l26" href="#l26">26</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">334</td>
+      <td class="src coveredLine"><span class="p">{}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l27" href="#l27">27</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l28" href="#l28">28</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">template</span><span class="o">&lt;</span><span class="n">LieGroup</span><span class="w"> </span><span class="n">X</span><span class="o">&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l29" href="#l29">29</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">Residual</span><span class="o">&gt;&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l30" href="#l30">30</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">10</td>
+      <td class="src coveredLine"><span class="n">PriorResidual</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;::</span><span class="n">Create</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">PriorResidual</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;::</span><span class="n">Config</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Residual</span><span class="o">::</span><span class="n">FactoryArg</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">args</span><span class="p">)</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l31" href="#l31">31</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l32" href="#l32">32</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">10</td>
+      <td class="src coveredLine"><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">expr_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">args</span><span class="p">.</span><span class="n">exprs</span><span class="p">.</span><span class="n">at</span><span class="p">(</span><span class="n">config</span><span class="p">.</span><span class="n">expr</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l33" href="#l33">33</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l34" href="#l34">34</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">2/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 3 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 2 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">10</td>
+      <td class="src coveredLine"><span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">unique_ptr</span><span class="o">&lt;</span><span class="n">Residual</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="n">ret</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l35" href="#l35">35</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">2/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 0 taken 3 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 2 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">10</td>
+      <td class="src coveredLine"><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">config</span><span class="p">.</span><span class="n">prior</span><span class="p">.</span><span class="n">has_value</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l36" href="#l36">36</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/4</summary>
+        <div class="linebranchContents">
+          <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
+          <div class="takenBranch">&check; Branch 1 taken 3 times.</div>
+          <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">6</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">config</span><span class="p">.</span><span class="n">std</span><span class="p">.</span><span class="n">has_value</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span><span class="p">(</span><span class="s">&quot;PriorResidual: Need both prior and std values&quot;</span><span class="p">);</span><span class="w"> </span><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l37" href="#l37">37</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">sigma</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">std</span><span class="p">.</span><span class="n">value</span><span class="p">();</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l38" href="#l38">38</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/6</summary>
+        <div class="linebranchContents">
+          <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+          <div class="takenBranch">&check; Branch 2 taken 2 times.</div>
+          <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">4</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">sigma</span><span class="p">.</span><span class="n">array</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.</span><span class="p">).</span><span class="n">all</span><span class="p">())</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">runtime_error</span><span class="p">(</span><span class="s">&quot;PriorResidual: Expected strictly positive std values&quot;</span><span class="p">);</span><span class="w"> </span><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l39" href="#l39">39</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 1 times.</div>
+          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">2</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">typed_expr_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dynamic_cast_throw</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">Expr</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;&gt;</span><span class="p">(</span><span class="n">expr_ptr</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l40" href="#l40">40</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">2/6</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 1 times.</div>
+          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+          <div class="takenBranch">&check; Branch 3 taken 1 times.</div>
+          <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 6 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">4</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="n">ret</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">PriorResidual</span><span class="o">&gt;</span><span class="p">(</span><span class="n">typed_expr_ptr</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">.</span><span class="n">prior</span><span class="p">.</span><span class="n">value</span><span class="p">(),</span><span class="w"> </span><span class="n">sigma</span><span class="p">.</span><span class="n">cwiseInverse</span><span class="p">().</span><span class="n">asDiagonal</span><span class="p">());</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l41" href="#l41">41</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">  </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l42" href="#l42">42</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 2 times.</div>
+          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">4</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">typed_var_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">dynamic_cast_throw</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">Var</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;&gt;</span><span class="p">(</span><span class="n">expr_ptr</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l43" href="#l43">43</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">2/6</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 2 times.</div>
+          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+          <div class="takenBranch">&check; Branch 3 taken 2 times.</div>
+          <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 6 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">8</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="n">ret</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w">                   </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_unique</span><span class="o">&lt;</span><span class="n">PriorResidual</span><span class="o">&gt;</span><span class="p">(</span><span class="n">typed_var_ptr</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l44" href="#l44">44</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">  </span><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l45" href="#l45">45</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l46" href="#l46">46</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">6</td>
+      <td class="src coveredLine"><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l47" href="#l47">47</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">4</td>
+      <td class="src coveredLine"><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l48" href="#l48">48</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l49" href="#l49">49</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">template</span><span class="o">&lt;</span><span class="n">LieGroup</span><span class="w"> </span><span class="n">X</span><span class="o">&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l50" href="#l50">50</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">352</td>
+      <td class="src coveredLine"><span class="n">Eigen</span><span class="o">::</span><span class="n">Index</span><span class="w"> </span><span class="n">PriorResidual</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;::</span><span class="n">dof</span><span class="p">()</span><span class="w"> </span><span class="k">const</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l51" href="#l51">51</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l52" href="#l52">52</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">352</td>
+      <td class="src coveredLine"><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">m_expr</span><span class="o">-&gt;</span><span class="n">dof</span><span class="p">();</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l53" href="#l53">53</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l54" href="#l54">54</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l55" href="#l55">55</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="k">template</span><span class="o">&lt;</span><span class="n">LieGroup</span><span class="w"> </span><span class="n">X</span><span class="o">&gt;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l56" href="#l56">56</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">170</td>
+      <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">PriorResidual</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;::</span><span class="n">eval_impl</span><span class="p">(</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l57" href="#l57">57</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">  </span><span class="n">Eigen</span><span class="o">::</span><span class="n">VectorXd</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">MaybeRef</span><span class="o">&lt;</span><span class="n">Der</span><span class="o">&gt;</span><span class="w"> </span><span class="n">dx_das</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">ValueMap</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">ys</span><span class="p">,</span><span class="w"> </span><span class="n">MaybeRef</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">DerivativeMap</span><span class="o">&gt;</span><span class="w"> </span><span class="n">dys_das</span><span class="p">)</span><span class="w"> </span><span class="k">const</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l58" href="#l58">58</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l59" href="#l59">59</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">170</td>
+      <td class="src coveredLine"><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">val_ptr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m_expr</span><span class="p">.</span><span class="n">get</span><span class="p">();</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l60" href="#l60">60</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">66</td>
+      <td class="src coveredLine"><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="n">val</span><span class="w">       </span><span class="o">=</span><span class="w"> </span><span class="n">ys</span><span class="p">.</span><span class="n">at</span><span class="p">(</span><span class="n">val_ptr</span><span class="p">).</span><span class="n">get</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;</span><span class="p">();</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l61" href="#l61">61</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="n">Tangent</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;</span><span class="w"> </span><span class="n">e</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">smooth</span><span class="o">::</span><span class="n">rminus</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;</span><span class="p">(</span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="n">m_prior</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l62" href="#l62">62</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l63" href="#l63">63</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">  </span><span class="c1">// value</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l64" href="#l64">64</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">2/4</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 19 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 66 times.</div>
+          <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">170</td>
+      <td class="src partialCoveredLine"><span class="w">  </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m_sqrt_inf</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">e</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l65" href="#l65">65</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l66" href="#l66">66</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">2/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 0 taken 19 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 66 times.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">170</td>
+      <td class="src coveredLine"><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">dx_das</span><span class="p">.</span><span class="n">has_value</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l67" href="#l67">67</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">    </span><span class="n">assert</span><span class="p">(</span><span class="n">dys_das</span><span class="p">.</span><span class="n">has_value</span><span class="p">());</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l68" href="#l68">68</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">0/4</summary>
+        <div class="linebranchContents">
+          <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">26</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">TangentMap</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;</span><span class="w"> </span><span class="n">dx_dval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m_sqrt_inf</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">dr_expinv</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;</span><span class="p">(</span><span class="n">e</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l69" href="#l69">69</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">0/2</summary>
+        <div class="linebranchContents">
+          <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">38</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="n">dx_das</span><span class="p">.</span><span class="n">value</span><span class="p">().</span><span class="n">get</span><span class="p">().</span><span class="n">set_zero</span><span class="p">();</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l70" href="#l70">70</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 1 taken 19 times.</div>
+          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+        </div>
+        </details>
+      </td>
+      <td class="linecount partialCoveredLine">76</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="n">dys_das</span><span class="p">.</span><span class="n">value</span><span class="p">().</span><span class="n">get</span><span class="p">().</span><span class="n">add_with_chain_rule</span><span class="p">(</span><span class="n">dx_das</span><span class="p">.</span><span class="n">value</span><span class="p">().</span><span class="n">get</span><span class="p">(),</span><span class="w"> </span><span class="n">val_ptr</span><span class="p">,</span><span class="w"> </span><span class="n">dx_dval</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l71" href="#l71">71</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">  </span><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l72" href="#l72">72</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">170</td>
+      <td class="src coveredLine"><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l73" href="#l73">73</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l74" href="#l74">74</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span><span class="w">  </span><span class="c1">// namespace smooth::calib</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l75" href="#l75">75</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+  </table>
+</div>
+      <hr/>
+    </main>
+
+    <footer>
+      Generated by: <a href="http://gcovr.com/en/7.2">GCOVR (Version 7.2)</a>
+    </footer>
+  </body>
+</html>
