@@ -8,6 +8,9 @@
 #include <open3d/geometry/PointCloud.h>
 #include <open3d/geometry/TriangleMesh.h>
 #include <open3d/visualization/utility/DrawGeometry.h>
+#if __has_include(<open3d/utility/Random.h>)
+#include <open3d/utility/Random.h>
+#endif
 #include <smooth/calib/algebra/exprs/var.hpp>
 #include <smooth/calib/algebra/trajs/constant.hpp>
 #include <smooth/calib/algebra/trajs/spline_impl.hpp>
@@ -116,7 +119,12 @@ TEST(Ndt, Cube)
   std::vector<NdtResidual::StampedPoint> pcl;
   for (double t = spline_exact.t_min(); t < spline_exact.t_max(); t += dt_sample) {
     const auto seed = std::rand();
-    auto box_pts    = box->SamplePointsUniformly(N_sample, false, seed);
+#if __has_include(<open3d/utility/Random.h>)
+    open3d::utility::random::Seed(seed);
+    auto box_pts = box->SamplePointsUniformly(N_sample);
+#else
+    auto box_pts = box->SamplePointsUniformly(N_sample, false, seed);
+#endif
     box_pts->Transform(spline_exact(t).inverse().matrix());
     for (const auto & p_ik : box_pts->points_) { pcl.push_back(NdtResidual::StampedPoint{.t_S = t, .p_S = p_ik}); }
   }
