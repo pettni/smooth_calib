@@ -110,9 +110,9 @@ FNDA:24320,smooth::calib::ConstantExpr<double>::Create(double const&)
 FN:28,smooth::calib::ConstantExpr<double>::CreateIdentity(long)
 FNDA:0,smooth::calib::ConstantExpr<double>::CreateIdentity(long)
 FN:34,smooth::calib::ConstantExpr<double>::dof() const
-FNDA:65275,smooth::calib::ConstantExpr<double>::dof() const
+FNDA:65293,smooth::calib::ConstantExpr<double>::dof() const
 FN:40,smooth::calib::ConstantExpr<double>::eval_impl(double&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
-FNDA:56499,smooth::calib::ConstantExpr<double>::eval_impl(double&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
+FNDA:56505,smooth::calib::ConstantExpr<double>::eval_impl(double&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FN:10,smooth::calib::ConstantExpr<smooth::v1_1::SE2<double> >::ConstantExpr(smooth::v1_1::SE2<double> const&)
 FNDA:0,smooth::calib::ConstantExpr<smooth::v1_1::SE2<double> >::ConstantExpr(smooth::v1_1::SE2<double> const&)
 FN:14,smooth::calib::ConstantExpr<smooth::v1_1::SE2<double> >::ConstantExpr(smooth::v1_1::SE2<double> const&, smooth::calib::ExprBase::FactoryArg const&)
@@ -282,9 +282,9 @@ BRDA:30,5,35,51
 BRDA:30,e5,36,-
 BRDA:40,2,0,692
 BRDA:40,2,1,1714
-BRDA:42,2,0,13093
+BRDA:42,2,0,13099
 BRDA:42,2,1,43406
-BRDA:43,2,0,13785
+BRDA:43,2,0,13791
 BRDA:43,2,1,45121
 BRDA:49,2,0,63
 BRDA:49,2,1,128
@@ -304,12 +304,12 @@ DA:22,49548,82c16dc4fb66e7a099a7a352f7eec556
 DA:24,99096,d6b440adb92ddd93dacc54b36a252a2b
 DA:28,0,1983282b55322ff1bd1a206f1946f214
 DA:30,63,fe529a9b2f3d27f735c4291929677cfb
-DA:34,132546,a200b23e01f439f70b97ee6fff7ad75e
-DA:36,132546,5f71ea03ea13f1d1e2fdc787a07f4c76
-DA:40,117812,c12015e1a9ad8fe0fdbbd2c706b6c053
-DA:42,112998,567597a8075c619a868e72eaeada06fa
-DA:43,117812,1a91d5f3229e83089add29600b835b98
-DA:44,117812,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:34,132582,a200b23e01f439f70b97ee6fff7ad75e
+DA:36,132582,5f71ea03ea13f1d1e2fdc787a07f4c76
+DA:40,117824,c12015e1a9ad8fe0fdbbd2c706b6c053
+DA:42,113010,567597a8075c619a868e72eaeada06fa
+DA:43,117824,1a91d5f3229e83089add29600b835b98
+DA:44,117824,cbb184dd8e05c9709e5dcaedaa0495cf
 DA:47,382,9de9352e761cc237667c76c12c5f51ca
 DA:49,508,ab28bc73fd96731d9153aab4edfbe2f4
 DA:50,382,b02bbbf1a219633053240da3d9f9023f
@@ -320,16 +320,16 @@ end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/include/smooth/calib/algebra/exprs/derivative.hpp
 VER:96e0e64a897b3a55dc516d9ad5512f22
 FN:128,smooth::calib::PartialExprDerivative& smooth::calib::PartialExprDerivative::operator+=<Eigen::Product<Eigen::Matrix<double, -1, -1, 0, -1, -1>, Eigen::Matrix<double, -1, -1, 0, -1, -1>, 0> >(Eigen::MatrixBase<Eigen::Product<Eigen::Matrix<double, -1, -1, 0, -1, -1>, Eigen::Matrix<double, -1, -1, 0, -1, -1>, 0> > const&)
-FNDA:72302,smooth::calib::PartialExprDerivative& smooth::calib::PartialExprDerivative::operator+=<Eigen::Product<Eigen::Matrix<double, -1, -1, 0, -1, -1>, Eigen::Matrix<double, -1, -1, 0, -1, -1>, 0> >(Eigen::MatrixBase<Eigen::Product<Eigen::Matrix<double, -1, -1, 0, -1, -1>, Eigen::Matrix<double, -1, -1, 0, -1, -1>, 0> > const&)
+FNDA:72376,smooth::calib::PartialExprDerivative& smooth::calib::PartialExprDerivative::operator+=<Eigen::Product<Eigen::Matrix<double, -1, -1, 0, -1, -1>, Eigen::Matrix<double, -1, -1, 0, -1, -1>, 0> >(Eigen::MatrixBase<Eigen::Product<Eigen::Matrix<double, -1, -1, 0, -1, -1>, Eigen::Matrix<double, -1, -1, 0, -1, -1>, 0> > const&)
 FNF:1
 FNH:1
 BRDA:24,None,1,476
 BRDA:24,eNone,2,-
 BRDA:39,None,1,76
 BRDA:39,eNone,2,-
-BRDA:128,2,0,72302
+BRDA:128,2,0,72376
 BRDA:128,2,1,-
-BRDA:130,2,0,72302
+BRDA:130,2,0,72376
 BRDA:130,2,1,-
 BRDA:133,5,2,-
 BRDA:133,e5,3,-
@@ -363,10 +363,10 @@ BRF:36
 BRH:12
 DA:24,4496,284df77c2b59fb7a6cb9fd0edf5f47e0
 DA:39,76,89e263bed46e324800c066285ae33904
-DA:128,72302,6c1f423af59c57a20ca6d56f10262469
-DA:130,72302,5fa7b34e92402c3d446c3fbdca6290bf
+DA:128,72376,6c1f423af59c57a20ca6d56f10262469
+DA:130,72376,5fa7b34e92402c3d446c3fbdca6290bf
 DA:133,0,1b0f05e2f01cf538a59ed7a4875c43f5
-DA:135,72302,3669d295989f2f8f1c4c2b06743400d2
+DA:135,72376,3669d295989f2f8f1c4c2b06743400d2
 DA:142,353,47fcd3382da7687d747538fb9c91f298
 DA:157,16958,d1d3017ae8a4a47920805399df686774
 DA:192,107,484938d637e823f776f3424a5cc842a2
@@ -451,7 +451,7 @@ FNDA:0,smooth::calib::Expr<Eigen::Matrix<double, -1, 1, 0, -1, 1> >::operator()(
 FN:20,smooth::calib::Expr<Eigen::Matrix<double, -1, 1, 0, -1, 1> >::operator()(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, smooth::calib::ExprDerivativeMap const&) const
 FNDA:0,smooth::calib::Expr<Eigen::Matrix<double, -1, 1, 0, -1, 1> >::operator()(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, smooth::calib::ExprDerivativeMap const&) const
 FN:47,smooth::calib::Expr<Eigen::Matrix<double, -1, 1, 0, -1, 1> >::update(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap> >) const
-FNDA:7808,smooth::calib::Expr<Eigen::Matrix<double, -1, 1, 0, -1, 1> >::update(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap> >) const
+FNDA:7820,smooth::calib::Expr<Eigen::Matrix<double, -1, 1, 0, -1, 1> >::update(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap> >) const
 FN:41,smooth::calib::Expr<Eigen::Matrix<double, 1, 1, 0, 1, 1> >::dof() const
 FNDA:0,smooth::calib::Expr<Eigen::Matrix<double, 1, 1, 0, 1, 1> >::dof() const
 FN:35,smooth::calib::Expr<Eigen::Matrix<double, 1, 1, 0, 1, 1> >::eval(Eigen::Matrix<double, 1, 1, 0, 1, 1>&, smooth::calib::ExprDerivative&, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, smooth::calib::ExprDerivativeMap const&) const
@@ -535,7 +535,7 @@ FNDA:0,smooth::calib::Expr<double>::operator()(std::unordered_map<smooth::calib:
 FN:20,smooth::calib::Expr<double>::operator()(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, smooth::calib::ExprDerivativeMap const&) const
 FNDA:2,smooth::calib::Expr<double>::operator()(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, smooth::calib::ExprDerivativeMap const&) const
 FN:47,smooth::calib::Expr<double>::update(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap> >) const
-FNDA:112574,smooth::calib::Expr<double>::update(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap> >) const
+FNDA:112592,smooth::calib::Expr<double>::update(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap> >) const
 FN:41,smooth::calib::Expr<smooth::v1_1::SE2<double> >::dof() const
 FNDA:0,smooth::calib::Expr<smooth::v1_1::SE2<double> >::dof() const
 FN:35,smooth::calib::Expr<smooth::v1_1::SE2<double> >::eval(smooth::v1_1::SE2<double>&, smooth::calib::ExprDerivative&, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, smooth::calib::ExprDerivativeMap const&) const
@@ -645,11 +645,11 @@ BRDA:37,e5,68,-
 BRDA:37,5,70,2
 BRDA:37,e5,71,-
 BRDA:49,2,0,65301
-BRDA:49,2,1,115317
-BRDA:51,8,0,42509
+BRDA:49,2,1,115347
+BRDA:51,8,0,42539
 BRDA:51,8,1,138109
 BRDA:53,19,0,138109
-BRDA:53,19,1,42509
+BRDA:53,19,1,42539
 BRF:64
 BRH:8
 DA:12,10,1d5799fa7e9147028bbd32dd68578fb0
@@ -665,14 +665,14 @@ DA:37,2,4d6e99ae3512ccf3919092dddcd6b925
 DA:38,0,cbb184dd8e05c9709e5dcaedaa0495cf
 DA:41,8256,d80b5c0db5b6f52cf58a399c32df3024
 DA:43,8256,4aa1934584af238abd8021d29a463de0
-DA:47,361236,dae92223bc6aeda8f6de3e6a1ae750f5
-DA:49,361236,0177ea550c5047e713ec1507641610fb
+DA:47,361296,dae92223bc6aeda8f6de3e6a1ae750f5
+DA:49,361296,0177ea550c5047e713ec1507641610fb
 DA:50,180800,e406365961509a65dd32daa9ed873d23
-DA:51,380480,cd5e7eb54b490ce3cea7c7eb3323660e
-DA:53,361236,6051ad648bc9f7f7618131ad7555a053
+DA:51,380540,cd5e7eb54b490ce3cea7c7eb3323660e
+DA:53,361296,6051ad648bc9f7f7618131ad7555a053
 DA:54,276218,7cbe06f78801a144444857622281df79
-DA:56,170036,1618db3f18d06acdf653e2a6fc8246c2
-DA:58,361236,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:56,170156,1618db3f18d06acdf653e2a6fc8246c2
+DA:58,361296,cbb184dd8e05c9709e5dcaedaa0495cf
 LH:17
 LF:21
 end_of_record
@@ -1030,9 +1030,9 @@ FNDA:0,smooth::calib::ProductExpr<double>::ProductExpr(smooth::calib::ProductExp
 FN:10,smooth::calib::ProductExpr<double>::ProductExpr(std::shared_ptr<smooth::calib::Expr<double> const>, std::shared_ptr<smooth::calib::Expr<double> const>)
 FNDA:12026,smooth::calib::ProductExpr<double>::ProductExpr(std::shared_ptr<smooth::calib::Expr<double> const>, std::shared_ptr<smooth::calib::Expr<double> const>)
 FN:34,smooth::calib::ProductExpr<double>::dof() const
-FNDA:48352,smooth::calib::ProductExpr<double>::dof() const
+FNDA:48370,smooth::calib::ProductExpr<double>::dof() const
 FN:40,smooth::calib::ProductExpr<double>::eval_impl(double&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
-FNDA:56039,smooth::calib::ProductExpr<double>::eval_impl(double&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
+FNDA:56045,smooth::calib::ProductExpr<double>::eval_impl(double&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FN:28,smooth::calib::ProductExpr<smooth::v1_1::SE2<double> >::Create(std::shared_ptr<smooth::calib::Expr<smooth::v1_1::SE2<double> > const>, std::shared_ptr<smooth::calib::Expr<smooth::v1_1::SE2<double> > const>)
 FNDA:0,smooth::calib::ProductExpr<smooth::v1_1::SE2<double> >::Create(std::shared_ptr<smooth::calib::Expr<smooth::v1_1::SE2<double> > const>, std::shared_ptr<smooth::calib::Expr<smooth::v1_1::SE2<double> > const>)
 FN:20,smooth::calib::ProductExpr<smooth::v1_1::SE2<double> >::ProductExpr(smooth::calib::ProductExprConfig const&, smooth::calib::ExprBase::FactoryArg const&)
@@ -1107,15 +1107,15 @@ BRDA:30,14,6,-
 BRDA:30,14,7,-
 BRDA:30,17,8,-
 BRDA:30,17,9,-
-BRDA:47,2,1,13056
+BRDA:47,2,1,13062
 BRDA:47,2,2,42984
-BRDA:49,2,0,13056
+BRDA:49,2,0,13062
 BRDA:49,2,1,42983
-BRDA:51,2,0,13056
+BRDA:51,2,0,13062
 BRDA:51,2,1,42984
-BRDA:53,6,1,13056
+BRDA:53,6,1,13062
 BRDA:53,e6,2,-
-BRDA:54,6,1,13056
+BRDA:54,6,1,13062
 BRDA:54,e6,2,-
 BRF:42
 BRH:16
@@ -1131,18 +1131,18 @@ DA:23,0,b3aa9a7290942ab5df8f9e3688964099
 DA:24,0,99914b932bd37a50b983c5e7c90ae93b
 DA:28,24054,43c78791ee1db3a075d8ab35de431c6c
 DA:30,48108,a8924a63d79a3231b92eae5c0a65fc9a
-DA:34,96704,88f29d49929a5fe1c3710434657c50af
-DA:36,96704,4542229bc29f2e86b8a1ddab60efeb31
-DA:40,112080,0c5a85364d7ca421045bc5913f30ac2c
-DA:46,112080,1760eaa1e24675eea31a9e9b77c3beed
-DA:47,112080,a218e56ddd3951117e316d310c6f8248
-DA:49,112078,06d63d9a38c38f8379e8b5f2f8c23a95
-DA:51,112080,cf9f7761edf83ff43f500bcf71fbc6fc
-DA:52,26112,ca0d73a86299ef1c3fbf2426a4d81880
-DA:53,26112,6f87a4cf27d6160fc1e915ae4fc410e2
-DA:54,26112,fa1018ec74845022ced844f1dc150bbe
-DA:55,52224,dd6625c2285c37f73d80d08e82b4a871
-DA:57,112080,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:34,96740,88f29d49929a5fe1c3710434657c50af
+DA:36,96740,4542229bc29f2e86b8a1ddab60efeb31
+DA:40,112092,0c5a85364d7ca421045bc5913f30ac2c
+DA:46,112092,1760eaa1e24675eea31a9e9b77c3beed
+DA:47,112092,a218e56ddd3951117e316d310c6f8248
+DA:49,112090,06d63d9a38c38f8379e8b5f2f8c23a95
+DA:51,112092,cf9f7761edf83ff43f500bcf71fbc6fc
+DA:52,26124,ca0d73a86299ef1c3fbf2426a4d81880
+DA:53,26124,6f87a4cf27d6160fc1e915ae4fc410e2
+DA:54,26124,fa1018ec74845022ced844f1dc150bbe
+DA:55,52248,dd6625c2285c37f73d80d08e82b4a871
+DA:57,112092,cbb184dd8e05c9709e5dcaedaa0495cf
 LH:20
 LF:24
 end_of_record
@@ -1257,7 +1257,7 @@ FNDA:502,smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::Var(Eigen::M
 FN:13,smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::Var(smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::Config const&, smooth::calib::ExprBase::FactoryArg const&)
 FNDA:5,smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::Var(smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::Config const&, smooth::calib::ExprBase::FactoryArg const&)
 FN:48,smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::dof() const
-FNDA:377,smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::dof() const
+FNDA:390,smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::dof() const
 FN:54,smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::eval_impl(Eigen::Matrix<double, 3, 1, 0, 3, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FNDA:0,smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::eval_impl(Eigen::Matrix<double, 3, 1, 0, 3, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FN:72,smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::prior_std()
@@ -1361,7 +1361,7 @@ FNDA:345,smooth::calib::Var<double>::Var(double const&, Eigen::Matrix<double, -1
 FN:13,smooth::calib::Var<double>::Var(smooth::calib::Var<double>::Config const&, smooth::calib::ExprBase::FactoryArg const&)
 FNDA:1,smooth::calib::Var<double>::Var(smooth::calib::Var<double>::Config const&, smooth::calib::ExprBase::FactoryArg const&)
 FN:48,smooth::calib::Var<double>::dof() const
-FNDA:30130,smooth::calib::Var<double>::dof() const
+FNDA:30160,smooth::calib::Var<double>::dof() const
 FN:54,smooth::calib::Var<double>::eval_impl(double&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FNDA:0,smooth::calib::Var<double>::eval_impl(double&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FN:72,smooth::calib::Var<double>::prior_std()
@@ -1535,8 +1535,8 @@ DA:36,2,5b6f2c78023a561614987bfdbf63ce51
 DA:38,169,0472932815741695a2f39f75eece847f
 DA:42,6,2894ec97638fbfb0683cfc9773088efd
 DA:44,6,0472932815741695a2f39f75eece847f
-DA:48,171764,cf1b80ae47a980b741fad873ba4b6323
-DA:50,171764,7d5f01765e0321712f84c59ffd9be34a
+DA:48,171850,cf1b80ae47a980b741fad873ba4b6323
+DA:50,171850,7d5f01765e0321712f84c59ffd9be34a
 DA:54,0,91a35636dc86b7d8eda9b9c19293baa7
 DA:56,0,ed98339aaf55b71171df701629c76a15
 DA:60,1344,6df93dd0ec45aeaeeb34ec3333a9463c
@@ -3154,9 +3154,9 @@ FNDA:7,smooth::calib::PriorResidual<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::Prio
 FN:21,smooth::calib::PriorResidual<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::PriorResidual(std::shared_ptr<smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> > const>)
 FNDA:2,smooth::calib::PriorResidual<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::PriorResidual(std::shared_ptr<smooth::calib::Var<Eigen::Matrix<double, 3, 1, 0, 3, 1> > const>)
 FN:50,smooth::calib::PriorResidual<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::dof() const
-FNDA:60,smooth::calib::PriorResidual<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::dof() const
+FNDA:69,smooth::calib::PriorResidual<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::dof() const
 FN:56,smooth::calib::PriorResidual<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
-FNDA:26,smooth::calib::PriorResidual<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
+FNDA:32,smooth::calib::PriorResidual<Eigen::Matrix<double, 3, 1, 0, 3, 1> >::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FN:30,smooth::calib::PriorResidual<Eigen::Matrix<double, 4, 1, 0, 4, 1> >::Create(smooth::calib::PriorResidual<Eigen::Matrix<double, 4, 1, 0, 4, 1> >::Config const&, smooth::calib::Residual::FactoryArg const&)
 FNDA:0,smooth::calib::PriorResidual<Eigen::Matrix<double, 4, 1, 0, 4, 1> >::Create(smooth::calib::PriorResidual<Eigen::Matrix<double, 4, 1, 0, 4, 1> >::Config const&, smooth::calib::Residual::FactoryArg const&)
 FN:13,smooth::calib::PriorResidual<Eigen::Matrix<double, 4, 1, 0, 4, 1> >::PriorResidual(std::shared_ptr<smooth::calib::Expr<Eigen::Matrix<double, 4, 1, 0, 4, 1> > const>, Eigen::Matrix<double, 4, 1, 0, 4, 1> const&, Eigen::Matrix<double, -1, -1, 0, -1, -1> const&)
@@ -3174,9 +3174,9 @@ FNDA:4,smooth::calib::PriorResidual<double>::PriorResidual(std::shared_ptr<smoot
 FN:21,smooth::calib::PriorResidual<double>::PriorResidual(std::shared_ptr<smooth::calib::Var<double> const>)
 FNDA:0,smooth::calib::PriorResidual<double>::PriorResidual(std::shared_ptr<smooth::calib::Var<double> const>)
 FN:50,smooth::calib::PriorResidual<double>::dof() const
-FNDA:78,smooth::calib::PriorResidual<double>::dof() const
+FNDA:87,smooth::calib::PriorResidual<double>::dof() const
 FN:56,smooth::calib::PriorResidual<double>::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
-FNDA:33,smooth::calib::PriorResidual<double>::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
+FNDA:39,smooth::calib::PriorResidual<double>::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FN:30,smooth::calib::PriorResidual<smooth::v1_1::SE2<double> >::Create(smooth::calib::PriorResidual<smooth::v1_1::SE2<double> >::Config const&, smooth::calib::Residual::FactoryArg const&)
 FNDA:0,smooth::calib::PriorResidual<smooth::v1_1::SE2<double> >::Create(smooth::calib::PriorResidual<smooth::v1_1::SE2<double> >::Config const&, smooth::calib::Residual::FactoryArg const&)
 FN:13,smooth::calib::PriorResidual<smooth::v1_1::SE2<double> >::PriorResidual(std::shared_ptr<smooth::calib::Expr<smooth::v1_1::SE2<double> > const>, smooth::v1_1::SE2<double> const&, Eigen::Matrix<double, -1, -1, 0, -1, -1> const&)
@@ -3281,11 +3281,11 @@ BRDA:43,39,5,-
 BRDA:43,39,6,-
 BRDA:61,2,1,-
 BRDA:61,e2,2,-
-BRDA:64,2,1,19
+BRDA:64,2,1,31
 BRDA:64,e2,2,66
 BRDA:64,6,3,-
 BRDA:64,6,4,-
-BRDA:66,2,0,19
+BRDA:66,2,0,31
 BRDA:66,2,1,66
 BRDA:68,8,1,-
 BRDA:68,e8,2,-
@@ -3293,7 +3293,7 @@ BRDA:68,30,3,-
 BRDA:68,30,4,-
 BRDA:69,12,1,-
 BRDA:69,e12,2,-
-BRDA:70,5,1,19
+BRDA:70,5,1,31
 BRDA:70,e5,2,-
 BRF:76
 BRH:25
@@ -3318,18 +3318,18 @@ DA:42,4,fd55893a326fa495efe5012a06e1accb
 DA:43,8,fb3ebd23daff8cf7b4bbd8145d9604ea
 DA:46,6,d85867ec2813abff3f410a94acde4f38
 DA:47,4,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:50,352,4310f870fdce10dd0459765c028e92c5
-DA:52,352,a35f2555076b589bfac33af9be71a551
-DA:56,170,a718d07c5f03a9a379a31f6d8d3bdad5
-DA:59,170,f650475ffbed4d1ef52053568463540f
-DA:60,66,653d0c096a55fd6b1cf42696f96e876c
+DA:50,388,4310f870fdce10dd0459765c028e92c5
+DA:52,388,a35f2555076b589bfac33af9be71a551
+DA:56,194,a718d07c5f03a9a379a31f6d8d3bdad5
+DA:59,194,f650475ffbed4d1ef52053568463540f
+DA:60,78,653d0c096a55fd6b1cf42696f96e876c
 DA:61,0,1fc9383d319f27b0c9e6df80940fea52
-DA:64,170,c8bd5522df1439f2026741369ad959da
-DA:66,170,cf9f7761edf83ff43f500bcf71fbc6fc
-DA:68,26,9efc52c8775d240a690e961fffd54637
-DA:69,38,ca0d73a86299ef1c3fbf2426a4d81880
-DA:70,76,e655ce698c16caaa8543a3c3dec306a5
-DA:72,170,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:64,194,c8bd5522df1439f2026741369ad959da
+DA:66,194,cf9f7761edf83ff43f500bcf71fbc6fc
+DA:68,38,9efc52c8775d240a690e961fffd54637
+DA:69,62,ca0d73a86299ef1c3fbf2426a4d81880
+DA:70,124,e655ce698c16caaa8543a3c3dec306a5
+DA:72,194,cbb184dd8e05c9709e5dcaedaa0495cf
 LH:32
 LF:33
 end_of_record
@@ -3495,23 +3495,23 @@ VER:6962124dee8f507519b0baf0941b27cd
 FN:104,smooth::calib::ExprDerivative::ExprDerivative(long)
 FNDA:5718,smooth::calib::ExprDerivative::ExprDerivative(long)
 FN:106,smooth::calib::ExprDerivative::set_zero(bool)
-FNDA:28730,smooth::calib::ExprDerivative::set_zero(bool)
+FNDA:28754,smooth::calib::ExprDerivative::set_zero(bool)
 FN:111,smooth::calib::ExprDerivative::wrt(smooth::calib::VarBase const*, bool)
 FNDA:1352,smooth::calib::ExprDerivative::wrt(smooth::calib::VarBase const*, bool)
 FN:125,smooth::calib::ExprDerivativeMap::add_with_chain_rule(smooth::calib::ExprDerivative&, smooth::calib::ExprBase const*, Eigen::Matrix<double, -1, -1, 0, -1, -1> const&) const
-FNDA:101714,smooth::calib::ExprDerivativeMap::add_with_chain_rule(smooth::calib::ExprDerivative&, smooth::calib::ExprBase const*, Eigen::Matrix<double, -1, -1, 0, -1, -1> const&) const
+FNDA:101768,smooth::calib::ExprDerivativeMap::add_with_chain_rule(smooth::calib::ExprDerivative&, smooth::calib::ExprBase const*, Eigen::Matrix<double, -1, -1, 0, -1, -1> const&) const
 FN:138,smooth::calib::ExprDerivativeMap::add_with_chain_rule_row(smooth::calib::ExprDerivative&, smooth::calib::ExprBase const*, long, Eigen::Matrix<double, -1, 1, 0, -1, 1> const&) const
 FNDA:231525,smooth::calib::ExprDerivativeMap::add_with_chain_rule_row(smooth::calib::ExprDerivative&, smooth::calib::ExprBase const*, long, Eigen::Matrix<double, -1, 1, 0, -1, 1> const&) const
 FN:119,smooth::calib::ExprDerivativeMap::of(smooth::calib::ExprBase const*)
-FNDA:3046,smooth::calib::ExprDerivativeMap::of(smooth::calib::ExprBase const*)
+FNDA:3058,smooth::calib::ExprDerivativeMap::of(smooth::calib::ExprBase const*)
 FN:18,smooth::calib::PartialExprDerivative::PartialExprDerivative(long, long, bool)
 FNDA:10245,smooth::calib::PartialExprDerivative::PartialExprDerivative(long, long, bool)
 FN:91,smooth::calib::PartialExprDerivative::add_to_row(unsigned long, Eigen::Ref<Eigen::Matrix<double, -1, 1, 0, -1, 1> const, 0, Eigen::InnerStride<1> >)
 FNDA:926572,smooth::calib::PartialExprDerivative::add_to_row(unsigned long, Eigen::Ref<Eigen::Matrix<double, -1, 1, 0, -1, 1> const, 0, Eigen::InnerStride<1> >)
 FN:57,smooth::calib::PartialExprDerivative::cols() const
-FNDA:1002433,smooth::calib::PartialExprDerivative::cols() const
+FNDA:1002507,smooth::calib::PartialExprDerivative::cols() const
 FN:46,smooth::calib::PartialExprDerivative::is_sparse() const
-FNDA:2076814,smooth::calib::PartialExprDerivative::is_sparse() const
+FNDA:2077036,smooth::calib::PartialExprDerivative::is_sparse() const
 FN:44,smooth::calib::PartialExprDerivative::mat() const
 FNDA:1025,smooth::calib::PartialExprDerivative::mat() const
 FN:68,smooth::calib::PartialExprDerivative::nnz_rows() const
@@ -3519,11 +3519,11 @@ FNDA:1407,smooth::calib::PartialExprDerivative::nnz_rows() const
 FN:30,smooth::calib::PartialExprDerivative::operator Eigen::Matrix<double, -1, -1, 0, -1, -1>() const
 FNDA:1041,smooth::calib::PartialExprDerivative::operator Eigen::Matrix<double, -1, -1, 0, -1, -1>() const
 FN:48,smooth::calib::PartialExprDerivative::rows() const
-FNDA:73061,smooth::calib::PartialExprDerivative::rows() const
+FNDA:73135,smooth::calib::PartialExprDerivative::rows() const
 FN:66,smooth::calib::PartialExprDerivative::set_identity()
 FNDA:759,smooth::calib::PartialExprDerivative::set_identity()
 FN:78,smooth::calib::PartialExprDerivative::set_zero(bool)
-FNDA:58403,smooth::calib::PartialExprDerivative::set_zero(bool)
+FNDA:58481,smooth::calib::PartialExprDerivative::set_zero(bool)
 FNF:16
 FNH:16
 BRDA:18,2,0,123
@@ -3547,14 +3547,14 @@ BRDA:35,15,1,114
 BRDA:36,10,0,432
 BRDA:36,10,1,38
 BRDA:50,2,1,-
-BRDA:50,2,2,73061
+BRDA:50,2,2,73135
 BRDA:59,2,1,21
-BRDA:59,2,2,1002412
+BRDA:59,2,2,1002486
 BRDA:70,2,1,12
 BRDA:70,2,2,1395
-BRDA:78,2,0,58264
+BRDA:78,2,0,58342
 BRDA:78,2,1,139
-BRDA:80,2,0,58264
+BRDA:80,2,0,58342
 BRDA:80,2,1,139
 BRDA:84,17,0,-
 BRDA:84,17,1,97641
@@ -3573,17 +3573,17 @@ BRDA:97,7,1,919641
 BRDA:111,2,0,1340
 BRDA:111,2,1,12
 BRDA:119,2,0,841
-BRDA:119,2,1,2205
+BRDA:119,2,1,2217
 BRDA:128,2,0,-
-BRDA:128,2,1,101714
+BRDA:128,2,1,101768
 BRDA:128,3,4,-
 BRDA:128,e3,5,-
 BRDA:130,8,2,-
 BRDA:130,e8,3,-
 BRDA:130,25,6,-
-BRDA:130,25,7,72302
+BRDA:130,25,7,72376
 BRDA:131,11,2,-
-BRDA:131,11,3,72302
+BRDA:131,11,3,72376
 BRDA:131,14,6,-
 BRDA:131,e14,7,-
 BRDA:142,4,2,-
@@ -3611,23 +3611,23 @@ DA:36,470,df5c0a4a738dc09150ae9590e1b90f55
 DA:37,470,9681bf3847f5bd48be180930efadf5ed
 DA:41,927,c6b890b61d877debbf65b51ee9d484f1
 DA:44,1025,4b3dffa662e9ecf722212d2b5292c20d
-DA:46,2076814,78bc3d7a82ddd0f824c713f38e2f6f8d
-DA:48,73061,8b54c76676d194385b2eea5ca1cd7736
-DA:50,73061,8cde6212c974bdf3fe9cb7b9a1c55f1c
-DA:51,73061,0f7481d92dc7683bf9d66339053358d3
-DA:57,1002433,8b6c01fb3e51c22ca3e186357c3e46da
-DA:59,1002454,0da466b42b47a32c55a63f9bc3d23019
-DA:60,1002412,f37b85b4467a1ecf46f37fd64cceae00
+DA:46,2077036,78bc3d7a82ddd0f824c713f38e2f6f8d
+DA:48,73135,8b54c76676d194385b2eea5ca1cd7736
+DA:50,73135,8cde6212c974bdf3fe9cb7b9a1c55f1c
+DA:51,73135,0f7481d92dc7683bf9d66339053358d3
+DA:57,1002507,8b6c01fb3e51c22ca3e186357c3e46da
+DA:59,1002528,0da466b42b47a32c55a63f9bc3d23019
+DA:60,1002486,f37b85b4467a1ecf46f37fd64cceae00
 DA:66,759,5e5cb6bc84434af8de2ef6a11a87d65b
 DA:68,1407,e4a4b97df3a2095677b1f72ce39b50ff
 DA:70,1407,46a00949a51bf1f7b64918c5c7485d4d
 DA:74,1395,adba5a880dcd311a5e404c295d90b8fc
-DA:78,58403,0bdbb94d3580b293e12ac4d6656a63f2
-DA:80,58403,bdf2f98fc1d1daed4ba1c7ee1d7b47c6
+DA:78,58481,0bdbb94d3580b293e12ac4d6656a63f2
+DA:80,58481,bdf2f98fc1d1daed4ba1c7ee1d7b47c6
 DA:84,97641,0fecd746b4609c391e463762da78c0b7
 DA:85,97502,f20db3a240ed2d1ea71669e874b66768
 DA:86,97502,640c5c045d9b31c81c38b5cd3ee90dd6
-DA:89,58403,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:89,58481,cbb184dd8e05c9709e5dcaedaa0495cf
 DA:91,926572,851644348ed80599baa694c060530256
 DA:93,926572,bdf2f98fc1d1daed4ba1c7ee1d7b47c6
 DA:94,3,11419fe76689e46d9b21ac720beb5469
@@ -3635,23 +3635,23 @@ DA:97,926569,23858500c4eaa3a2901c0a45ae8b8680
 DA:98,926569,bcf588c212c0ee75c7847bba40133e3b
 DA:100,926572,cbb184dd8e05c9709e5dcaedaa0495cf
 DA:104,5718,8c8bcdfd746b3bed7f85b3f6a4a546e4
-DA:106,28730,49c295caec709d7c3f2943581013afdf
-DA:108,87129,13dc5a8c964fb707b1e77a4e06ebcc2c
-DA:109,28730,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:106,28754,49c295caec709d7c3f2943581013afdf
+DA:108,87231,13dc5a8c964fb707b1e77a4e06ebcc2c
+DA:109,28754,cbb184dd8e05c9709e5dcaedaa0495cf
 DA:111,1352,8657e963af87513a9484c96af194aa05
 DA:113,2680,f4c2cdca5fe5dd38076f6941866c69b9
 DA:114,1352,c783c106fb7dff144ee3d1edfcd6b18b
-DA:119,3046,456129a6475d43ac4798ec6bb8b7c786
+DA:119,3058,456129a6475d43ac4798ec6bb8b7c786
 DA:121,1682,a149359717c6bb7aa7db2b0e51006677
-DA:122,3046,d9d5d3871fe6c7b51bbf58e89cdee5ac
-DA:125,101714,1b47255a50472f7148bd4c0cf0166280
-DA:128,101714,4e6862b13094d6b8dcfa04449dc254e8
-DA:129,101714,f4cf0e6b7878695f558d77a0252ead98
-DA:130,72302,c9e53e4056210d0e6428757db5237044
-DA:131,72302,81aae1c8b035686aa5045d8fbfbcb926
-DA:133,72302,7a225de2594e293f72b3984f906b79ad
-DA:134,72302,a0f1256654c4d7bcc4547de26c758e2e
-DA:136,101714,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:122,3058,d9d5d3871fe6c7b51bbf58e89cdee5ac
+DA:125,101768,1b47255a50472f7148bd4c0cf0166280
+DA:128,101768,4e6862b13094d6b8dcfa04449dc254e8
+DA:129,101768,f4cf0e6b7878695f558d77a0252ead98
+DA:130,72376,c9e53e4056210d0e6428757db5237044
+DA:131,72376,81aae1c8b035686aa5045d8fbfbcb926
+DA:133,72376,7a225de2594e293f72b3984f906b79ad
+DA:134,72376,a0f1256654c4d7bcc4547de26c758e2e
+DA:136,101768,cbb184dd8e05c9709e5dcaedaa0495cf
 DA:138,231525,b84ebbd78e56cd39cda9359894be6e45
 DA:141,231525,f4cf0e6b7878695f558d77a0252ead98
 DA:142,926565,c9e53e4056210d0e6428757db5237044
@@ -3671,7 +3671,7 @@ FNDA:15,smooth::calib::ExprBase::Create(YAML::Node const&, smooth::calib::ExprBa
 FN:12,smooth::calib::ExprBase::ExprBase()
 FNDA:51442,smooth::calib::ExprBase::ExprBase()
 FN:24,smooth::calib::ExprBase::dynamic_deps(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
-FNDA:124279,smooth::calib::ExprBase::dynamic_deps(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
+FNDA:124303,smooth::calib::ExprBase::dynamic_deps(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
 FN:26,smooth::calib::ExprBase::dynamic_deps_all() const
 FNDA:4312,smooth::calib::ExprBase::dynamic_deps_all() const
 FN:30,smooth::calib::ExprBase::name[abi:cxx11]() const
@@ -3683,13 +3683,13 @@ FNDA:46125,smooth::calib::ExprBase::register_static_dep(std::shared_ptr<smooth::
 FN:28,smooth::calib::ExprBase::set_name(std::basic_string_view<char, std::char_traits<char> >) const
 FNDA:24055,smooth::calib::ExprBase::set_name(std::basic_string_view<char, std::char_traits<char> >) const
 FN:22,smooth::calib::ExprBase::static_deps() const
-FNDA:191112,smooth::calib::ExprBase::static_deps() const
+FNDA:191142,smooth::calib::ExprBase::static_deps() const
 FN:14,smooth::calib::ExprBase::~ExprBase()
 FNDA:51442,smooth::calib::ExprBase::~ExprBase()
 FNF:11
 FNH:11
 BRDA:22,2,0,-
-BRDA:22,2,1,191112
+BRDA:22,2,1,191142
 BRDA:30,2,0,704
 BRDA:30,2,1,10221
 BRDA:32,2,0,704
@@ -3707,8 +3707,8 @@ DA:14,102884,1d65e574f21aa54ad338bc3441bae6fc
 DA:16,15,e5f733eb34875acbd9849ebf2dea4ca1
 DA:18,15,c1d52e024db3728f797434ba9bd8e226
 DA:19,30,bcfbb7e4acd9cad0c43020375646e731
-DA:22,191112,4393634f247011efb6544e95ae3c5f96
-DA:24,124279,ae532e2672112336f8305c89cbbf3432
+DA:22,191142,4393634f247011efb6544e95ae3c5f96
+DA:24,124303,ae532e2672112336f8305c89cbbf3432
 DA:26,4312,a2edeac813984b3d2a78b3cd14e9239a
 DA:28,24055,8acac1b4ba44a5a8c64d06e248e39956
 DA:30,10925,a16ff14de4f35017b4e1a2aea16c67c6
@@ -4075,7 +4075,7 @@ FNDA:73,smooth::calib::evaluate_der(smooth::calib::ExprBase const&, std::optiona
 FN:41,smooth::calib::initialize_variables(std::set<smooth::calib::VarBase const*, std::less<smooth::calib::VarBase const*>, std::allocator<smooth::calib::VarBase const*> >)
 FNDA:23,smooth::calib::initialize_variables(std::set<smooth::calib::VarBase const*, std::less<smooth::calib::VarBase const*>, std::allocator<smooth::calib::VarBase const*> >)
 FN:59,smooth::calib::recursive_evaluate(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap> >, std::span<smooth::calib::ExprBase const* const, 18446744073709551615ul>)
-FNDA:3474,smooth::calib::recursive_evaluate(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap> >, std::span<smooth::calib::ExprBase const* const, 18446744073709551615ul>)
+FNDA:3482,smooth::calib::recursive_evaluate(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap> >, std::span<smooth::calib::ExprBase const* const, 18446744073709551615ul>)
 FN:132,smooth::calib::render_graph[abi:cxx11](std::span<smooth::calib::ExprBase const* const, 18446744073709551615ul>, std::optional<std::reference_wrapper<std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const> >)
 FNDA:11,smooth::calib::render_graph[abi:cxx11](std::span<smooth::calib::ExprBase const* const, 18446744073709551615ul>, std::optional<std::reference_wrapper<std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const> >)
 FNF:6
@@ -4118,35 +4118,35 @@ BRDA:48,14,4,182
 BRDA:48,e14,5,-
 BRDA:48,15,7,182
 BRDA:48,e15,8,-
-BRDA:64,4,1,7910
+BRDA:64,4,1,7922
 BRDA:64,e4,2,-
-BRDA:64,7,3,7910
-BRDA:64,7,4,3474
-BRDA:66,51,0,842043
-BRDA:66,51,1,3473
-BRDA:67,10,0,824847
+BRDA:64,7,3,7922
+BRDA:64,7,4,3482
+BRDA:66,51,0,842169
+BRDA:66,51,1,3481
+BRDA:67,10,0,824973
 BRDA:67,10,1,17196
-BRDA:70,13,0,480806
-BRDA:70,13,1,180619
-BRDA:70,13,2,180618
+BRDA:70,13,0,480872
+BRDA:70,13,1,180649
+BRDA:70,13,2,180648
 BRDA:70,13,3,-
 BRDA:72,23,0,274388
-BRDA:72,23,1,206418
-BRDA:77,26,0,206418
+BRDA:72,23,1,206484
+BRDA:77,26,0,206484
 BRDA:77,26,1,-
-BRDA:77,27,2,25799
-BRDA:77,27,3,180619
-BRDA:82,31,1,180619
+BRDA:77,27,2,25835
+BRDA:77,27,3,180649
+BRDA:82,31,1,180649
 BRDA:82,e31,2,-
-BRDA:82,36,3,247534
-BRDA:82,36,4,180619
-BRDA:85,38,1,180619
+BRDA:82,36,3,247564
+BRDA:82,36,4,180649
+BRDA:85,38,1,180649
 BRDA:85,e38,2,-
-BRDA:89,40,1,180618
+BRDA:89,40,1,180648
 BRDA:89,e40,2,1
-BRDA:89,45,3,225362
-BRDA:89,45,4,180618
-BRDA:94,47,1,180618
+BRDA:89,45,3,225386
+BRDA:89,45,4,180648
+BRDA:94,47,1,180648
 BRDA:94,e47,2,-
 BRDA:101,2,0,3165
 BRDA:101,2,1,11
@@ -4327,23 +4327,23 @@ DA:46,182,0573718f1ef3832123380bedb62b7dbb
 DA:47,182,93b5c17379c2cd97e7fa34f9d77ad5ca
 DA:48,182,131f70685302f9d144ed850970a1b81a
 DA:50,46,ac1f65fc02949aa193c8841316fb6afa
-DA:59,3474,23aef2d71021fa7c1f8f193e3417bc37
-DA:64,11384,d138ec28d3a2690173402b065bf9bf1d
-DA:66,845516,0f8909f55e5047d6527c075e72175cd4
-DA:67,842043,0490f3b70a5a6fef8e3fc38d32433dac
-DA:70,842043,cca0ba7b367ef75e20c0f989c6d7fc14
-DA:72,506605,151e028981ed8a15530a87baeaa68d2d
-DA:77,206418,6ddd5af0fde30df15786bf43c197fbc2
-DA:80,180620,0b28645c5be1d392ecface140f5b5753
-DA:82,428153,5919bb28d8899345ff48b0af0edde688
-DA:83,180619,b196f20f76addf41e9513a5869eacdf4
-DA:85,180619,018d0de11b2c78cf0d5c5cd6b3f0625e
-DA:87,180620,bebf295cc192e130615fd6560c45eb66
-DA:89,405981,68a531941dd130e2384feef798949052
-DA:90,180618,b196f20f76addf41e9513a5869eacdf4
-DA:92,180618,4ecdb1d201787bdd76600990b6f7f234
-DA:94,180618,60c214819e76099ba6ee568771850de9
-DA:99,3473,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:59,3482,23aef2d71021fa7c1f8f193e3417bc37
+DA:64,11404,d138ec28d3a2690173402b065bf9bf1d
+DA:66,845650,0f8909f55e5047d6527c075e72175cd4
+DA:67,842169,0490f3b70a5a6fef8e3fc38d32433dac
+DA:70,842169,cca0ba7b367ef75e20c0f989c6d7fc14
+DA:72,506707,151e028981ed8a15530a87baeaa68d2d
+DA:77,206484,6ddd5af0fde30df15786bf43c197fbc2
+DA:80,180650,0b28645c5be1d392ecface140f5b5753
+DA:82,428213,5919bb28d8899345ff48b0af0edde688
+DA:83,180649,b196f20f76addf41e9513a5869eacdf4
+DA:85,180649,018d0de11b2c78cf0d5c5cd6b3f0625e
+DA:87,180650,bebf295cc192e130615fd6560c45eb66
+DA:89,406035,68a531941dd130e2384feef798949052
+DA:90,180648,b196f20f76addf41e9513a5869eacdf4
+DA:92,180648,4ecdb1d201787bdd76600990b6f7f234
+DA:94,180648,60c214819e76099ba6ee568771850de9
+DA:99,3481,cbb184dd8e05c9709e5dcaedaa0495cf
 DA:101,3176,6abe4f402696e6bcf2c66db0ca799678
 DA:103,3176,5472e2b9f1ff7488185a9112dfe9f816
 DA:104,3165,5add552de3bf1b64f1df77e26e2cd892
@@ -5849,248 +5849,294 @@ LH:41
 LF:41
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/problem.cpp
-VER:3277ceed6a41bb0a3c550958c6e6b9bd
-FN:156,smooth::calib::Problem::Impl::initialize_variables(std::vector<std::shared_ptr<smooth::calib::Residual const>, std::allocator<std::shared_ptr<smooth::calib::Residual const> > > const&)
+VER:b29d9ab3c86b3c09d66659e39b8c2f61
+FN:126,auto smooth::calib::Problem::linearize(smooth::v1_1::BlockAccumulator&, std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)::{lambda(auto:1 const&)#1}::operator()<Eigen::Block<Eigen::Matrix<double, -1, -1, 0, -1, -1> const, 1, -1, false> >(Eigen::Block<Eigen::Matrix<double, -1, -1, 0, -1, -1> const, 1, -1, false> const&) const
+FNDA:23,auto smooth::calib::Problem::linearize(smooth::v1_1::BlockAccumulator&, std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)::{lambda(auto:1 const&)#1}::operator()<Eigen::Block<Eigen::Matrix<double, -1, -1, 0, -1, -1> const, 1, -1, false> >(Eigen::Block<Eigen::Matrix<double, -1, -1, 0, -1, -1> const, 1, -1, false> const&) const
+FN:126,auto smooth::calib::Problem::linearize(smooth::v1_1::BlockAccumulator&, std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)::{lambda(auto:1 const&)#1}::operator()<Eigen::Matrix<double, -1, 1, 0, -1, 1> >(Eigen::Matrix<double, -1, 1, 0, -1, 1> const&) const
+FNDA:0,auto smooth::calib::Problem::linearize(smooth::v1_1::BlockAccumulator&, std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)::{lambda(auto:1 const&)#1}::operator()<Eigen::Matrix<double, -1, 1, 0, -1, 1> >(Eigen::Matrix<double, -1, 1, 0, -1, 1> const&) const
+FN:96,smooth::calib::Problem::Impl::evaluate_derivatives(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
+FNDA:48,smooth::calib::Problem::Impl::evaluate_derivatives(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
+FN:200,smooth::calib::Problem::Impl::initialize_variables(std::vector<std::shared_ptr<smooth::calib::Residual const>, std::allocator<std::shared_ptr<smooth::calib::Residual const> > > const&)
 FNDA:12,smooth::calib::Problem::Impl::initialize_variables(std::vector<std::shared_ptr<smooth::calib::Residual const>, std::allocator<std::shared_ptr<smooth::calib::Residual const> > > const&)
-FN:73,smooth::calib::Problem::Impl::residual_vector() const
-FNDA:213,smooth::calib::Problem::Impl::residual_vector() const
-FN:145,smooth::calib::Problem::Impl::update_values(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
+FN:78,smooth::calib::Problem::Impl::residual_vector() const
+FNDA:217,smooth::calib::Problem::Impl::residual_vector() const
+FN:189,smooth::calib::Problem::Impl::update_values(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
 FNDA:185,smooth::calib::Problem::Impl::update_values(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > >&, std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
-FN:37,smooth::calib::Problem::Problem(std::vector<std::shared_ptr<smooth::calib::Residual const>, std::allocator<std::shared_ptr<smooth::calib::Residual const> > > const&)
+FN:42,smooth::calib::Problem::Problem(std::vector<std::shared_ptr<smooth::calib::Residual const>, std::allocator<std::shared_ptr<smooth::calib::Residual const> > > const&)
 FNDA:12,smooth::calib::Problem::Problem(std::vector<std::shared_ptr<smooth::calib::Residual const>, std::allocator<std::shared_ptr<smooth::calib::Residual const> > > const&)
-FN:43,smooth::calib::Problem::Problem(std::vector<std::shared_ptr<smooth::calib::Residual>, std::allocator<std::shared_ptr<smooth::calib::Residual> > > const&)
+FN:48,smooth::calib::Problem::Problem(std::vector<std::shared_ptr<smooth::calib::Residual>, std::allocator<std::shared_ptr<smooth::calib::Residual> > > const&)
 FNDA:11,smooth::calib::Problem::Problem(std::vector<std::shared_ptr<smooth::calib::Residual>, std::allocator<std::shared_ptr<smooth::calib::Residual> > > const&)
-FN:91,smooth::calib::Problem::jacobian(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
-FNDA:40,smooth::calib::Problem::jacobian(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
-FN:63,smooth::calib::Problem::operator()(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
+FN:145,smooth::calib::Problem::jacobian(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
+FNDA:44,smooth::calib::Problem::jacobian(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
+FN:111,smooth::calib::Problem::linearize(smooth::v1_1::BlockAccumulator&, std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
+FNDA:4,smooth::calib::Problem::linearize(smooth::v1_1::BlockAccumulator&, std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
+FN:68,smooth::calib::Problem::operator()(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
 FNDA:181,smooth::calib::Problem::operator()(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
-FN:85,smooth::calib::Problem::value_and_jacobian(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
-FNDA:32,smooth::calib::Problem::value_and_jacobian(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
-FN:56,smooth::calib::Problem::value_map(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&) const
+FN:90,smooth::calib::Problem::value_and_jacobian(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
+FNDA:36,smooth::calib::Problem::value_and_jacobian(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&)
+FN:61,smooth::calib::Problem::value_map(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&) const
 FNDA:4,smooth::calib::Problem::value_map(std::vector<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold>, std::allocator<smooth::v1_1::SubManifold<smooth::v1_1::AnyManifold> > > const&) const
-FN:47,smooth::calib::Problem::x0() const
+FN:52,smooth::calib::Problem::x0() const
 FNDA:9,smooth::calib::Problem::x0() const
-FN:49,smooth::calib::Problem::x0() const::{lambda(smooth::calib::Problem::Impl::Variable const&)#1}::operator()(smooth::calib::Problem::Impl::Variable const&) const
+FN:54,smooth::calib::Problem::x0() const::{lambda(smooth::calib::Problem::Impl::Variable const&)#1}::operator()(smooth::calib::Problem::Impl::Variable const&) const
 FNDA:59,smooth::calib::Problem::x0() const::{lambda(smooth::calib::Problem::Impl::Variable const&)#1}::operator()(smooth::calib::Problem::Impl::Variable const&) const
-FN:45,smooth::calib::Problem::~Problem()
+FN:50,smooth::calib::Problem::~Problem()
 FNDA:12,smooth::calib::Problem::~Problem()
-FNF:12
-FNH:12
-BRDA:39,2,1,12
-BRDA:39,e2,2,-
-BRDA:40,4,1,12
-BRDA:40,e4,2,-
-BRDA:43,2,2,11
-BRDA:43,e2,3,-
-BRDA:51,2,1,59
-BRDA:51,e2,2,-
-BRDA:51,4,3,59
-BRDA:51,4,4,-
-BRDA:51,8,5,-
-BRDA:51,8,6,-
-BRDA:56,2,1,4
+FNF:16
+FNH:15
+BRDA:44,2,1,12
+BRDA:44,e2,2,-
+BRDA:45,4,1,12
+BRDA:45,e4,2,-
+BRDA:48,2,2,11
+BRDA:48,e2,3,-
+BRDA:56,2,1,59
 BRDA:56,e2,2,-
-BRDA:59,2,1,4
-BRDA:59,e2,2,-
-BRDA:63,2,0,-
-BRDA:63,2,1,181
-BRDA:65,6,0,-
-BRDA:65,6,1,181
-BRDA:65,7,4,-
-BRDA:65,e7,5,-
-BRDA:77,4,1,4359
-BRDA:77,e4,2,-
-BRDA:77,9,3,4359
-BRDA:77,9,4,213
-BRDA:78,5,1,4359
-BRDA:78,e5,2,-
-BRDA:78,11,3,-
-BRDA:78,11,4,-
-BRDA:79,11,1,4359
-BRDA:79,e11,2,-
-BRDA:91,2,0,-
-BRDA:91,2,1,40
-BRDA:93,6,0,-
-BRDA:93,6,1,40
-BRDA:93,7,4,-
-BRDA:93,e7,5,-
-BRDA:96,14,0,-
-BRDA:96,14,1,385
-BRDA:96,16,2,345
-BRDA:96,16,3,40
-BRDA:98,10,0,345
-BRDA:98,10,1,-
-BRDA:103,19,1,28
-BRDA:103,19,2,12
-BRDA:106,19,0,28
-BRDA:106,19,1,12
-BRDA:106,21,2,-
-BRDA:106,21,3,28
-BRDA:111,37,0,302
-BRDA:111,37,1,12
-BRDA:112,27,1,302
-BRDA:112,e27,2,-
-BRDA:114,29,1,1403
-BRDA:114,e29,2,-
-BRDA:114,30,4,1403
-BRDA:114,e30,5,-
-BRDA:114,31,7,1403
-BRDA:114,e31,8,-
-BRDA:114,69,9,-
-BRDA:114,69,10,-
-BRDA:117,38,1,12
-BRDA:117,e38,2,-
-BRDA:123,64,0,1903
-BRDA:123,64,1,40
-BRDA:125,44,0,8797
-BRDA:125,44,1,145
-BRDA:126,44,0,8797
-BRDA:126,44,1,145
-BRDA:128,47,0,145
-BRDA:128,47,1,-
-BRDA:130,52,0,-
-BRDA:130,52,1,104115
-BRDA:130,54,2,103970
-BRDA:130,54,3,145
-BRDA:131,48,0,103135
-BRDA:131,48,1,835
-BRDA:134,55,2,-
-BRDA:134,e55,3,-
-BRDA:147,7,0,-
-BRDA:147,7,1,1817
-BRDA:147,9,2,1632
-BRDA:147,9,3,185
-BRDA:149,3,0,1632
-BRDA:149,3,1,-
-BRDA:159,7,2,-
-BRDA:159,7,3,12
-BRDA:163,42,0,77
-BRDA:163,42,1,12
-BRDA:164,11,1,77
-BRDA:164,e11,2,-
-BRDA:165,12,1,77
-BRDA:165,e12,2,-
-BRDA:166,5,0,1
-BRDA:166,5,1,3
-BRDA:166,6,2,300
-BRDA:166,6,3,2
-BRDA:166,13,4,5
-BRDA:166,13,5,301
-BRDA:167,17,1,77
-BRDA:167,e17,2,-
-BRDA:169,18,1,77
-BRDA:169,e18,2,-
-BRDA:172,23,0,77
-BRDA:172,23,1,-
-BRDA:172,25,3,77
-BRDA:172,e25,4,-
-BRDA:173,26,0,1
-BRDA:173,26,1,76
-BRDA:174,28,1,76
-BRDA:174,e28,2,-
-BRDA:174,55,3,-
-BRDA:174,55,4,-
-BRDA:176,35,0,303
-BRDA:176,35,1,76
-BRDA:177,32,0,301
-BRDA:177,32,1,2
-BRDA:180,37,1,76
-BRDA:180,e37,2,-
-BRDA:181,38,0,76
-BRDA:181,38,1,-
-BRDA:185,44,1,302
-BRDA:185,e44,2,-
-BRDA:186,20,1,77
-BRDA:186,e20,2,-
-BRF:126
-BRH:74
+BRDA:56,4,3,59
+BRDA:56,4,4,-
+BRDA:56,8,5,-
+BRDA:56,8,6,-
+BRDA:61,2,1,4
+BRDA:61,e2,2,-
+BRDA:64,2,1,4
+BRDA:64,e2,2,-
+BRDA:68,2,0,-
+BRDA:68,2,1,181
+BRDA:70,6,0,-
+BRDA:70,6,1,181
+BRDA:70,7,4,-
+BRDA:70,e7,5,-
+BRDA:82,4,1,4365
+BRDA:82,e4,2,-
+BRDA:82,9,3,4365
+BRDA:82,9,4,217
+BRDA:83,5,1,4365
+BRDA:83,e5,2,-
+BRDA:83,11,3,-
+BRDA:83,11,4,-
+BRDA:84,11,1,4365
+BRDA:84,e11,2,-
+BRDA:96,2,0,-
+BRDA:96,2,1,48
+BRDA:98,6,0,-
+BRDA:98,6,1,48
+BRDA:98,7,4,-
+BRDA:98,e7,5,-
+BRDA:101,14,0,-
+BRDA:101,14,1,435
+BRDA:101,16,2,387
+BRDA:101,16,3,48
+BRDA:103,10,0,387
+BRDA:103,10,1,-
+BRDA:115,36,1,6
+BRDA:115,36,2,4
+BRDA:122,34,0,12
+BRDA:122,34,1,6
+BRDA:125,27,0,23
+BRDA:125,27,1,12
+BRDA:127,10,0,29
+BRDA:127,10,1,23
+BRDA:128,3,0,10
+BRDA:128,3,1,19
+BRDA:130,5,0,-
+BRDA:130,5,1,-
+BRDA:133,18,0,23
+BRDA:133,18,1,-
+BRDA:136,24,0,-
+BRDA:136,24,1,-
+BRDA:137,24,0,-
+BRDA:137,24,1,-
+BRDA:150,2,0,32
+BRDA:150,2,1,12
+BRDA:150,4,2,-
+BRDA:150,4,3,32
+BRDA:155,20,0,302
+BRDA:155,20,1,12
+BRDA:156,10,1,302
+BRDA:156,e10,2,-
+BRDA:158,12,1,1403
+BRDA:158,e12,2,-
+BRDA:158,13,4,1403
+BRDA:158,e13,5,-
+BRDA:158,14,7,1403
+BRDA:158,e14,8,-
+BRDA:158,50,9,-
+BRDA:158,50,10,-
+BRDA:161,21,1,12
+BRDA:161,e21,2,-
+BRDA:167,47,0,1909
+BRDA:167,47,1,44
+BRDA:169,27,0,8816
+BRDA:169,27,1,145
+BRDA:170,27,0,8816
+BRDA:170,27,1,145
+BRDA:172,30,0,145
+BRDA:172,30,1,-
+BRDA:174,35,0,-
+BRDA:174,35,1,104115
+BRDA:174,37,2,103970
+BRDA:174,37,3,145
+BRDA:175,31,0,103135
+BRDA:175,31,1,835
+BRDA:178,38,2,-
+BRDA:178,e38,3,-
+BRDA:191,7,0,-
+BRDA:191,7,1,1817
+BRDA:191,9,2,1632
+BRDA:191,9,3,185
+BRDA:193,3,0,1632
+BRDA:193,3,1,-
+BRDA:203,7,2,-
+BRDA:203,7,3,12
+BRDA:207,42,0,77
+BRDA:207,42,1,12
+BRDA:208,11,1,77
+BRDA:208,e11,2,-
+BRDA:209,12,1,77
+BRDA:209,e12,2,-
+BRDA:210,5,0,1
+BRDA:210,5,1,3
+BRDA:210,6,2,300
+BRDA:210,6,3,2
+BRDA:210,13,4,5
+BRDA:210,13,5,301
+BRDA:211,17,1,77
+BRDA:211,e17,2,-
+BRDA:213,18,1,77
+BRDA:213,e18,2,-
+BRDA:216,23,0,77
+BRDA:216,23,1,-
+BRDA:216,25,3,77
+BRDA:216,e25,4,-
+BRDA:217,26,0,1
+BRDA:217,26,1,76
+BRDA:218,28,1,76
+BRDA:218,e28,2,-
+BRDA:218,55,3,-
+BRDA:218,55,4,-
+BRDA:220,35,0,303
+BRDA:220,35,1,76
+BRDA:221,32,0,301
+BRDA:221,32,1,2
+BRDA:224,37,1,76
+BRDA:224,e37,2,-
+BRDA:225,38,0,76
+BRDA:225,38,1,-
+BRDA:229,44,1,302
+BRDA:229,e44,2,-
+BRDA:230,20,1,77
+BRDA:230,e20,2,-
+BRF:142
+BRH:83
 DA:15,248,ef70a2707992d950ea9146418cd4b2c8
-DA:37,12,55489ef309925cfdceaa8a1b4021f4d8
-DA:39,12,ec0cd2d7930d5bb58734da6693b9cdae
-DA:40,12,9bc0fa5ab1c885a18d373f360e288b36
-DA:41,12,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:43,11,be4c5826a22612a1298d123c32c82e61
-DA:45,12,5e56f1b9fc9f9e70c482e2e928f1dee6
-DA:47,9,42937beaa8017c66f3d17307684726a7
-DA:49,59,63fc72a871ea98caf80b67f9f66d38c3
-DA:50,59,32d62d1a776619fcb9e9cfc9e0783e4a
-DA:51,118,2a582f9bfe32425239cd52cbc13e3a07
-DA:53,9,dae6250c0770f80591675d1aa6679110
-DA:56,4,caca69642ecb5f1950f1b554f699c8cb
-DA:59,4,ed7ff7d0d52f71ded83cae7267124fa8
-DA:60,4,1b67f5c92ea9c2f31cac2252b0f8450b
-DA:63,181,bc50630f9bccb6fc9ff391c91a9530d1
-DA:65,181,e16c81ba1cb780a8e71beb0a859b3598
-DA:68,181,cb2943655154ba0003910e01d4814997
-DA:70,181,ccb86ea54057a907a048f03891199bc7
-DA:73,213,6be6cd5d286a2526d88b9bce2b5dcdab
-DA:75,213,625571e90eb5d7b136fbf7cae677681a
-DA:77,4572,c7aa69051b4f270107fe2238920f4c47
-DA:78,4359,57b3b3047dba8f0e4a46a0748aada488
-DA:79,4359,95a3d7420311c489cfc949b11479605a
-DA:82,213,d85867ec2813abff3f410a94acde4f38
-DA:85,32,b1439622e7fe279cf230f1fd291729ba
-DA:87,32,41f9fe0bdc4132a2515665228d92dd87
-DA:88,32,fe852179c9a6c359cb7be27b94806382
-DA:91,40,4af3a9db52b403064e2a0ace2e288066
-DA:93,40,e16c81ba1cb780a8e71beb0a859b3598
-DA:96,385,5264ba3efffd78b8ffc46049ab43137d
-DA:97,345,bad2fdce8e5ad71525f4af818b28852c
-DA:98,345,ddc95062458376ae35d1fe6981eaa872
-DA:99,345,ac9b3b6c842fb74e34d3abc9d8b317a2
-DA:103,40,adebd4e9528b88ca0de0fcd055dec7d6
-DA:106,40,330359fb8c9c714ac4fa4e76b53b427f
-DA:107,12,7952158248fedef1531508fddc19d511
-DA:110,12,73f7cfb616de11350c81413549b440a4
-DA:111,314,9fb344751140ed71a9d4b616a30934db
-DA:112,302,bfa2715334211dd33f2749c9b2aafdfb
-DA:113,1403,d0c424d704f49a4555adace31e36c50a
-DA:114,2806,9333960ae6db53f288ff6d19a889221c
-DA:117,12,e00e1c0b44520c2525735bb8f2800815
-DA:119,28,99322fd470f554e4090624479ea68d01
-DA:123,1943,de1ed9cf66470a3e35ba6b340b7ea2b6
-DA:124,1903,c5d7a533a3bed9f2c7a34eabe6eae065
-DA:125,8942,8ddffb067a43742f5abcf5273a8ecb9e
-DA:126,8942,a3969cf1f292cf66c455ff90cfcd1f24
-DA:127,8797,02646d15dd3967a967aa3bcf4e26cf73
-DA:128,145,ccc43b3981d8b8f30caa4fb86f5878fc
-DA:130,104115,b40982dff2da8473781108b786cc96d9
-DA:131,103970,7987123de43a7e52c1055e3c4cd0cb1e
-DA:134,0,90e33d1e305d0ecffc160af23eb9cc93
-DA:137,1903,d33911314355269e59b60f3e4959f0aa
-DA:140,40,04df45eb1cc7e8a9510743e8e80443ab
-DA:142,40,2aa9fecbe358b5c9c0d225423e5a750f
-DA:145,185,b820936ddc6e4068c187ab9aac95c1ad
-DA:147,1817,5264ba3efffd78b8ffc46049ab43137d
-DA:148,1632,a699e731e8b3f51c6839d7f11bafed61
-DA:149,1632,ddc95062458376ae35d1fe6981eaa872
-DA:150,1632,c50820d289ed945a9de2bfa2136a5a81
-DA:153,185,aedb6861cbb6ec7fb230b6f0f0ace002
-DA:154,185,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:156,12,d97aa7b052714603aa71bb542ea31949
-DA:159,24,a98a4eca8a1559f5d63b34edec6dd577
-DA:160,12,dc7009e159f307650b9dac6af0481586
-DA:162,12,11a99068d9078f2dc65014b55f84db37
-DA:163,89,988bb89496ca571838d24f9cb0ff68c4
-DA:164,77,67882010263d1419a8c62c32b63f8c58
-DA:165,77,fa9ecc9f6d38aeda15934a411541e57a
-DA:166,612,49fbc888f92567ecd44b3887c2eb63d8
-DA:167,77,f880455f05488219f6a6f68ea2b4d409
-DA:168,77,7edc2800a5dca46d495d18d8cd8c4cf6
-DA:169,77,5413aa84ffc18a3e4f824cd0e8dfbc54
-DA:170,154,bcfa92e5629557874f29270e9a922982
-DA:172,77,2e49de3be89fccc84f42931afbd3e925
-DA:173,77,57320b5e293bc3e0fe41f8d10c0de219
-DA:174,152,fca643337f9d4765f61e0aa858da8f21
-DA:176,379,32d1b5d2045aed1dc559d04e9a6c7e81
-DA:177,303,aa64874449c2879931a0e452ca09b9aa
-DA:180,76,d9f847cc7d391cd131de2999dc0d7d0b
-DA:181,76,dd73fa511a65a334959c20f20ed6cf06
-DA:184,12,9d5383778a937f76ab073497bf0a4f44
-DA:185,302,e1e26f24b38ef644e92e957564ed79f7
-DA:186,89,cbb184dd8e05c9709e5dcaedaa0495cf
-LH:84
-LF:85
+DA:42,12,55489ef309925cfdceaa8a1b4021f4d8
+DA:44,12,ec0cd2d7930d5bb58734da6693b9cdae
+DA:45,12,9bc0fa5ab1c885a18d373f360e288b36
+DA:46,12,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:48,11,be4c5826a22612a1298d123c32c82e61
+DA:50,12,5e56f1b9fc9f9e70c482e2e928f1dee6
+DA:52,9,42937beaa8017c66f3d17307684726a7
+DA:54,59,63fc72a871ea98caf80b67f9f66d38c3
+DA:55,59,32d62d1a776619fcb9e9cfc9e0783e4a
+DA:56,118,2a582f9bfe32425239cd52cbc13e3a07
+DA:58,9,dae6250c0770f80591675d1aa6679110
+DA:61,4,caca69642ecb5f1950f1b554f699c8cb
+DA:64,4,ed7ff7d0d52f71ded83cae7267124fa8
+DA:65,4,1b67f5c92ea9c2f31cac2252b0f8450b
+DA:68,181,bc50630f9bccb6fc9ff391c91a9530d1
+DA:70,181,e16c81ba1cb780a8e71beb0a859b3598
+DA:73,181,cb2943655154ba0003910e01d4814997
+DA:75,181,ccb86ea54057a907a048f03891199bc7
+DA:78,217,6be6cd5d286a2526d88b9bce2b5dcdab
+DA:80,217,625571e90eb5d7b136fbf7cae677681a
+DA:82,4582,c7aa69051b4f270107fe2238920f4c47
+DA:83,4365,57b3b3047dba8f0e4a46a0748aada488
+DA:84,4365,95a3d7420311c489cfc949b11479605a
+DA:87,217,d85867ec2813abff3f410a94acde4f38
+DA:90,36,b1439622e7fe279cf230f1fd291729ba
+DA:92,36,41f9fe0bdc4132a2515665228d92dd87
+DA:93,36,fe852179c9a6c359cb7be27b94806382
+DA:96,48,f08ed81f5f722b82f40d2eae4a9f4460
+DA:98,48,bff7e7fefb7b021b7996fb17a8acdf36
+DA:101,435,5264ba3efffd78b8ffc46049ab43137d
+DA:102,387,a699e731e8b3f51c6839d7f11bafed61
+DA:103,387,ddc95062458376ae35d1fe6981eaa872
+DA:104,387,09a2901e1342645387af5dd0ff4d39cd
+DA:108,48,880d6e3fbcf69e60903d11081c303e9b
+DA:109,48,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:111,4,48df45c4e2e574a98d9e8c5fd3a8cce4
+DA:114,4,40c273691a365e56365ca7df8af600b2
+DA:115,10,c4f94635a3335d026d8202e12c5afc6a
+DA:118,6,d74ebe152764aa6ddb8708bddd8d2c6c
+DA:119,19,d07ff374d5938595da260da7cdf47210
+DA:122,18,8bd37794dcdea3474a607c420cb7428c
+DA:125,35,d589f771c5005541516babc28d420bb7
+DA:126,46,c34647aa78a0e0d13944747bdecc65af
+DA:127,104,a75ea44d925888dd0cad0a5f6236744b
+DA:128,58,65cd5b7589edda3acbcf80668a4c72b8
+DA:129,38,0d2099f60e17596c85b7c693abe35625
+DA:130,38,7b7ba5da974f5e8f885a1313757d9cca
+DA:132,69,3dfefe60cd3394d01587351caf03bd3f
+DA:133,23,00c349bb2c8feeae3a4ff49d846628d4
+DA:134,23,c1548be268ce0238bbcfa96fe15df03e
+DA:136,0,3f819d84621ed689f41527803ceb959f
+DA:137,0,1d2a11c4be8d71be938eef23fab1f1d0
+DA:140,12,46064f23613c4c69c2a0ee2bc74cd961
+DA:143,4,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:145,44,4af3a9db52b403064e2a0ace2e288066
+DA:147,44,0df17fd49813c82ebe7a3fe4ffcad6d3
+DA:150,44,330359fb8c9c714ac4fa4e76b53b427f
+DA:151,12,7952158248fedef1531508fddc19d511
+DA:154,12,73f7cfb616de11350c81413549b440a4
+DA:155,314,9fb344751140ed71a9d4b616a30934db
+DA:156,302,bfa2715334211dd33f2749c9b2aafdfb
+DA:157,1403,d0c424d704f49a4555adace31e36c50a
+DA:158,2806,9333960ae6db53f288ff6d19a889221c
+DA:161,12,e00e1c0b44520c2525735bb8f2800815
+DA:163,32,99322fd470f554e4090624479ea68d01
+DA:167,1953,de1ed9cf66470a3e35ba6b340b7ea2b6
+DA:168,1909,c5d7a533a3bed9f2c7a34eabe6eae065
+DA:169,8961,8ddffb067a43742f5abcf5273a8ecb9e
+DA:170,8961,a3969cf1f292cf66c455ff90cfcd1f24
+DA:171,8816,02646d15dd3967a967aa3bcf4e26cf73
+DA:172,145,ccc43b3981d8b8f30caa4fb86f5878fc
+DA:174,104115,b40982dff2da8473781108b786cc96d9
+DA:175,103970,7987123de43a7e52c1055e3c4cd0cb1e
+DA:178,0,90e33d1e305d0ecffc160af23eb9cc93
+DA:181,1909,d33911314355269e59b60f3e4959f0aa
+DA:184,44,04df45eb1cc7e8a9510743e8e80443ab
+DA:186,44,2aa9fecbe358b5c9c0d225423e5a750f
+DA:189,185,b820936ddc6e4068c187ab9aac95c1ad
+DA:191,1817,5264ba3efffd78b8ffc46049ab43137d
+DA:192,1632,a699e731e8b3f51c6839d7f11bafed61
+DA:193,1632,ddc95062458376ae35d1fe6981eaa872
+DA:194,1632,c50820d289ed945a9de2bfa2136a5a81
+DA:197,185,aedb6861cbb6ec7fb230b6f0f0ace002
+DA:198,185,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:200,12,d97aa7b052714603aa71bb542ea31949
+DA:203,24,a98a4eca8a1559f5d63b34edec6dd577
+DA:204,12,dc7009e159f307650b9dac6af0481586
+DA:206,12,11a99068d9078f2dc65014b55f84db37
+DA:207,89,988bb89496ca571838d24f9cb0ff68c4
+DA:208,77,67882010263d1419a8c62c32b63f8c58
+DA:209,77,fa9ecc9f6d38aeda15934a411541e57a
+DA:210,612,49fbc888f92567ecd44b3887c2eb63d8
+DA:211,77,f880455f05488219f6a6f68ea2b4d409
+DA:212,77,7edc2800a5dca46d495d18d8cd8c4cf6
+DA:213,77,5413aa84ffc18a3e4f824cd0e8dfbc54
+DA:214,154,bcfa92e5629557874f29270e9a922982
+DA:216,77,2e49de3be89fccc84f42931afbd3e925
+DA:217,77,57320b5e293bc3e0fe41f8d10c0de219
+DA:218,152,fca643337f9d4765f61e0aa858da8f21
+DA:220,379,32d1b5d2045aed1dc559d04e9a6c7e81
+DA:221,303,aa64874449c2879931a0e452ca09b9aa
+DA:224,76,d9f847cc7d391cd131de2999dc0d7d0b
+DA:225,76,dd73fa511a65a334959c20f20ed6cf06
+DA:228,12,9d5383778a937f76ab073497bf0a4f44
+DA:229,302,e1e26f24b38ef644e92e957564ed79f7
+DA:230,89,cbb184dd8e05c9709e5dcaedaa0495cf
+LH:104
+LF:107
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/residuals/acceleration.cpp
 VER:7922729efe8dd186bde3d19e16ae49ec
@@ -7468,29 +7514,29 @@ end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/utils.hpp
 VER:4d3b17a03ef68753cfcd06592f47de5d
 FN:34,void smooth::calib::block_add<Eigen::Matrix<double, -1, -1, 0, -1, -1>, 0>(Eigen::SparseMatrix<double, 0, int>&, long, long, Eigen::Matrix<double, -1, -1, 0, -1, -1> const&, double, double)
-FNDA:8797,void smooth::calib::block_add<Eigen::Matrix<double, -1, -1, 0, -1, -1>, 0>(Eigen::SparseMatrix<double, 0, int>&, long, long, Eigen::Matrix<double, -1, -1, 0, -1, -1> const&, double, double)
+FNDA:8816,void smooth::calib::block_add<Eigen::Matrix<double, -1, -1, 0, -1, -1>, 0>(Eigen::SparseMatrix<double, 0, int>&, long, long, Eigen::Matrix<double, -1, -1, 0, -1, -1> const&, double, double)
 FN:34,void smooth::calib::block_add<Eigen::Transpose<Eigen::Matrix<double, -1, 1, 0, -1, 1> const>, 0>(Eigen::SparseMatrix<double, 0, int>&, long, long, Eigen::Transpose<Eigen::Matrix<double, -1, 1, 0, -1, 1> const> const&, double, double)
 FNDA:103135,void smooth::calib::block_add<Eigen::Transpose<Eigen::Matrix<double, -1, 1, 0, -1, 1> const>, 0>(Eigen::SparseMatrix<double, 0, int>&, long, long, Eigen::Transpose<Eigen::Matrix<double, -1, 1, 0, -1, 1> const> const&, double, double)
 FNF:2
 FNH:2
-BRDA:42,12,0,152596
-BRDA:42,12,1,111932
+BRDA:42,12,0,152617
+BRDA:42,12,1,111951
 BRDA:44,4,0,-
 BRDA:44,4,1,-
 BRDA:44,11,2,-
-BRDA:44,11,3,747757
+BRDA:44,11,3,747786
 BRDA:58,2,2,11
 BRDA:58,e2,3,-
 BRDA:58,4,5,-
 BRDA:58,e4,6,-
 BRF:10
 BRH:4
-DA:34,223864,88d057c8cf59343d35f76f61b94f2813
-DA:42,529056,f50d89ac6eb57d8e47d37aa2c9d02aa6
-DA:43,305192,b8436da4f08e7ca6926bbf6f4f38b972
-DA:44,1495514,76a7756efc3af0d7668cb0c1e9264c65
-DA:45,1495514,334468a70e0aba42a6043d220ed19b89
-DA:49,223864,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:34,223902,88d057c8cf59343d35f76f61b94f2813
+DA:42,529136,f50d89ac6eb57d8e47d37aa2c9d02aa6
+DA:43,305234,b8436da4f08e7ca6926bbf6f4f38b972
+DA:44,1495572,76a7756efc3af0d7668cb0c1e9264c65
+DA:45,1495572,334468a70e0aba42a6043d220ed19b89
+DA:49,223902,cbb184dd8e05c9709e5dcaedaa0495cf
 DA:58,11,4ac3986f2badc1480056dffb47b37079
 LH:7
 LF:7

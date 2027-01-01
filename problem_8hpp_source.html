@@ -83,45 +83,49 @@ $(function() {
 <div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span> </div>
 <div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &lt;tuple&gt;</span></div>
 <div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span> </div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;Eigen/Sparse&gt;</span></div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="preprocessor">#include &lt;smooth/manifolds/any.hpp&gt;</span></div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;smooth/manifolds/submanifold.hpp&gt;</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span> </div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &quot;residuals/residual.hpp&quot;</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="preprocessor">#include &quot;smooth/calib/data/transforms/transform.hpp&quot;</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span> </div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="keyword">namespace </span>smooth::calib {</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span></div>
-<div class="foldopen" id="foldopen00016" data-start="{" data-end="};">
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html">   16</a></span><span class="keyword">class </span><a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a4238f51516c41b210badbc3f9666d903">Problem</a></div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>{</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span><span class="keyword">public</span>:</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>  <span class="comment">// Variable type.</span></div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>  <span class="keyword">using </span>VarVector = std::vector&lt;SubManifold&lt;AnyManifold&gt;&gt;;</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span></div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a4238f51516c41b210badbc3f9666d903">   25</a></span>  <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a4238f51516c41b210badbc3f9666d903">Problem</a>(<span class="keyword">const</span> std::vector&lt;std::shared_ptr&lt;const Residual&gt;&gt; &amp; residuals);</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#af88e25736403ae34a9077ef4d0b84cdf">   30</a></span>  <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#af88e25736403ae34a9077ef4d0b84cdf">Problem</a>(<span class="keyword">const</span> std::vector&lt;std::shared_ptr&lt;Residual&gt;&gt; &amp; residuals);</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span></div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a2ad3d8bca90eeb91d57f5acd976c19b7">   35</a></span>  <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a2ad3d8bca90eeb91d57f5acd976c19b7">~Problem</a>();</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a1f5cdf7e40aa544b7384886be3d1ae21">   40</a></span>  VarVector <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a1f5cdf7e40aa544b7384886be3d1ae21">x0</a>() <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span></div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a203e8c6ca26701cbe8f846ab36c9e59f">   45</a></span>  ValueMap <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a203e8c6ca26701cbe8f846ab36c9e59f">value_map</a>(<span class="keyword">const</span> VarVector &amp; x) <span class="keyword">const</span>;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a16a435d96cfec3a24e1684a84d9c0a29">   52</a></span>  Eigen::VectorXd <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a16a435d96cfec3a24e1684a84d9c0a29">operator()</a>(<span class="keyword">const</span> VarVector &amp; x);</div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span></div>
-<div class="line"><a id="l00059" name="l00059"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a959482885060d6cd36ce7b073c88005e">   59</a></span>  <span class="keyword">const</span> Eigen::SparseMatrix&lt;double&gt; &amp; <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a959482885060d6cd36ce7b073c88005e">jacobian</a>(<span class="keyword">const</span> VarVector &amp; x);</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span></div>
-<div class="line"><a id="l00062" name="l00062"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#ab80f372e8876f9f17beb285618b7c591">   62</a></span>  std::tuple&lt;Eigen::VectorXd, const Eigen::SparseMatrix&lt;double&gt; &amp;&gt; <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#ab80f372e8876f9f17beb285618b7c591">value_and_jacobian</a>(<span class="keyword">const</span> VarVector &amp; x);</div>
-<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
-<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="keyword">private</span>:</div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>  <span class="keyword">struct </span>Impl;</div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  std::unique_ptr&lt;Impl&gt; m_impl;</div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>};</div>
-</div>
+<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="preprocessor">#include &lt;smooth/optim/block.hpp&gt;</span></div>
+<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
+<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="preprocessor">#include &lt;Eigen/Sparse&gt;</span></div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="preprocessor">#include &lt;smooth/manifolds/any.hpp&gt;</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="preprocessor">#include &lt;smooth/manifolds/submanifold.hpp&gt;</span></div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span> </div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="preprocessor">#include &quot;residuals/residual.hpp&quot;</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="preprocessor">#include &quot;smooth/calib/data/transforms/transform.hpp&quot;</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span> </div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keyword">namespace </span>smooth::calib {</div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span></div>
+<div class="foldopen" id="foldopen00018" data-start="{" data-end="};">
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html">   18</a></span><span class="keyword">class </span><a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a4238f51516c41b210badbc3f9666d903">Problem</a></div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>{</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span><span class="keyword">public</span>:</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>  <span class="comment">// Variable type.</span></div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>  <span class="keyword">using </span>VarVector = std::vector&lt;SubManifold&lt;AnyManifold&gt;&gt;;</div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span></div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a4238f51516c41b210badbc3f9666d903">   27</a></span>  <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a4238f51516c41b210badbc3f9666d903">Problem</a>(<span class="keyword">const</span> std::vector&lt;std::shared_ptr&lt;const Residual&gt;&gt; &amp; residuals);</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span></div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#af88e25736403ae34a9077ef4d0b84cdf">   32</a></span>  <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#af88e25736403ae34a9077ef4d0b84cdf">Problem</a>(<span class="keyword">const</span> std::vector&lt;std::shared_ptr&lt;Residual&gt;&gt; &amp; residuals);</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a2ad3d8bca90eeb91d57f5acd976c19b7">   37</a></span>  <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a2ad3d8bca90eeb91d57f5acd976c19b7">~Problem</a>();</div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a1f5cdf7e40aa544b7384886be3d1ae21">   42</a></span>  VarVector <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a1f5cdf7e40aa544b7384886be3d1ae21">x0</a>() <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a203e8c6ca26701cbe8f846ab36c9e59f">   47</a></span>  ValueMap <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a203e8c6ca26701cbe8f846ab36c9e59f">value_map</a>(<span class="keyword">const</span> VarVector &amp; x) <span class="keyword">const</span>;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a16a435d96cfec3a24e1684a84d9c0a29">   54</a></span>  Eigen::VectorXd <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a16a435d96cfec3a24e1684a84d9c0a29">operator()</a>(<span class="keyword">const</span> VarVector &amp; x);</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span></div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#a959482885060d6cd36ce7b073c88005e">   61</a></span>  <span class="keyword">const</span> Eigen::SparseMatrix&lt;double&gt; &amp; <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#a959482885060d6cd36ce7b073c88005e">jacobian</a>(<span class="keyword">const</span> VarVector &amp; x);</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span></div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#ab80f372e8876f9f17beb285618b7c591">   64</a></span>  std::tuple&lt;Eigen::VectorXd, const Eigen::SparseMatrix&lt;double&gt; &amp;&gt; <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#ab80f372e8876f9f17beb285618b7c591">value_and_jacobian</a>(<span class="keyword">const</span> VarVector &amp; x);</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno"><a class="line" href="classsmooth_1_1calib_1_1Problem.html#af5349d0dc981271b673f47bc6f1e1190">   67</a></span>  <span class="keywordtype">void</span> <a class="code hl_function" href="classsmooth_1_1calib_1_1Problem.html#af5349d0dc981271b673f47bc6f1e1190">linearize</a>(BlockAccumulator &amp; out, <span class="keyword">const</span> VarVector &amp; x);</div>
 <div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span> </div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>}  <span class="comment">// namespace smooth::calib</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="keyword">private</span>:</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  <span class="keyword">struct </span>Impl;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  std::unique_ptr&lt;Impl&gt; m_impl;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>};</div>
+</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>}  <span class="comment">// namespace smooth::calib</span></div>
 <div class="ttc" id="aclasssmooth_1_1calib_1_1Problem_html_a16a435d96cfec3a24e1684a84d9c0a29"><div class="ttname"><a href="classsmooth_1_1calib_1_1Problem.html#a16a435d96cfec3a24e1684a84d9c0a29">smooth::calib::Problem::operator()</a></div><div class="ttdeci">Eigen::VectorXd operator()(const VarVector &amp;x)</div><div class="ttdoc">Evaluate residual vector.</div></div>
 <div class="ttc" id="aclasssmooth_1_1calib_1_1Problem_html_a1f5cdf7e40aa544b7384886be3d1ae21"><div class="ttname"><a href="classsmooth_1_1calib_1_1Problem.html#a1f5cdf7e40aa544b7384886be3d1ae21">smooth::calib::Problem::x0</a></div><div class="ttdeci">VarVector x0() const</div><div class="ttdoc">Get initial solution vector.</div></div>
 <div class="ttc" id="aclasssmooth_1_1calib_1_1Problem_html_a203e8c6ca26701cbe8f846ab36c9e59f"><div class="ttname"><a href="classsmooth_1_1calib_1_1Problem.html#a203e8c6ca26701cbe8f846ab36c9e59f">smooth::calib::Problem::value_map</a></div><div class="ttdeci">ValueMap value_map(const VarVector &amp;x) const</div><div class="ttdoc">Convert solution vector to expression values.</div></div>
@@ -129,6 +133,7 @@ $(function() {
 <div class="ttc" id="aclasssmooth_1_1calib_1_1Problem_html_a4238f51516c41b210badbc3f9666d903"><div class="ttname"><a href="classsmooth_1_1calib_1_1Problem.html#a4238f51516c41b210badbc3f9666d903">smooth::calib::Problem::Problem</a></div><div class="ttdeci">Problem(const std::vector&lt; std::shared_ptr&lt; const Residual &gt; &gt; &amp;residuals)</div><div class="ttdoc">Create a problem with residuals.</div></div>
 <div class="ttc" id="aclasssmooth_1_1calib_1_1Problem_html_a959482885060d6cd36ce7b073c88005e"><div class="ttname"><a href="classsmooth_1_1calib_1_1Problem.html#a959482885060d6cd36ce7b073c88005e">smooth::calib::Problem::jacobian</a></div><div class="ttdeci">const Eigen::SparseMatrix&lt; double &gt; &amp; jacobian(const VarVector &amp;x)</div><div class="ttdoc">Evaluate jacobian.</div></div>
 <div class="ttc" id="aclasssmooth_1_1calib_1_1Problem_html_ab80f372e8876f9f17beb285618b7c591"><div class="ttname"><a href="classsmooth_1_1calib_1_1Problem.html#ab80f372e8876f9f17beb285618b7c591">smooth::calib::Problem::value_and_jacobian</a></div><div class="ttdeci">std::tuple&lt; Eigen::VectorXd, const Eigen::SparseMatrix&lt; double &gt; &amp; &gt; value_and_jacobian(const VarVector &amp;x)</div><div class="ttdoc">Evaluate both outputs in one traversal. The Jacobian is borrowed until the next derivative evaluation...</div></div>
+<div class="ttc" id="aclasssmooth_1_1calib_1_1Problem_html_af5349d0dc981271b673f47bc6f1e1190"><div class="ttname"><a href="classsmooth_1_1calib_1_1Problem.html#af5349d0dc981271b673f47bc6f1e1190">smooth::calib::Problem::linearize</a></div><div class="ttdeci">void linearize(BlockAccumulator &amp;out, const VarVector &amp;x)</div><div class="ttdoc">Accumulate complete residual rows in active tangent coordinates.</div></div>
 <div class="ttc" id="aclasssmooth_1_1calib_1_1Problem_html_af88e25736403ae34a9077ef4d0b84cdf"><div class="ttname"><a href="classsmooth_1_1calib_1_1Problem.html#af88e25736403ae34a9077ef4d0b84cdf">smooth::calib::Problem::Problem</a></div><div class="ttdeci">Problem(const std::vector&lt; std::shared_ptr&lt; Residual &gt; &gt; &amp;residuals)</div><div class="ttdoc">Create a problem with residuals.</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->

@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2027-01-01 17:51:46</td>
+      <td>2027-01-01 19:26:08</td>
     </tr>
   </table>
 </div>
@@ -111,8 +111,8 @@
     <tr><td><a href="#l28">smooth::calib::ProductExpr&lt;double&gt;::Create(std::shared_ptr&lt;smooth::calib::Expr&lt;double&gt; const&gt;, std::shared_ptr&lt;smooth::calib::Expr&lt;double&gt; const&gt;) (line 28)</a></td><td>called 12026 times, returned 12026 times</td><td>44.0%</td></tr>
     <tr><td><a href="#l20">smooth::calib::ProductExpr&lt;double&gt;::ProductExpr(smooth::calib::ProductExprConfig const&amp;, smooth::calib::ExprBase::FactoryArg const&amp;) (line 20)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l10">smooth::calib::ProductExpr&lt;double&gt;::ProductExpr(std::shared_ptr&lt;smooth::calib::Expr&lt;double&gt; const&gt;, std::shared_ptr&lt;smooth::calib::Expr&lt;double&gt; const&gt;) (line 10)</a></td><td>called 12026 times, returned 12026 times</td><td>44.0%</td></tr>
-    <tr><td><a href="#l34">smooth::calib::ProductExpr&lt;double&gt;::dof() const (line 34)</a></td><td>called 48352 times, returned 48352 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l40">smooth::calib::ProductExpr&lt;double&gt;::eval_impl(double&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 40)</a></td><td>called 56039 times, returned 56039 times</td><td>75.0%</td></tr>
+    <tr><td><a href="#l34">smooth::calib::ProductExpr&lt;double&gt;::dof() const (line 34)</a></td><td>called 48370 times, returned 48370 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l40">smooth::calib::ProductExpr&lt;double&gt;::eval_impl(double&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivative&gt; &gt;, std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;, std::optional&lt;std::reference_wrapper&lt;smooth::calib::ExprDerivativeMap const&gt; &gt;) const (line 40)</a></td><td>called 56045 times, returned 56045 times</td><td>75.0%</td></tr>
     <tr><td><a href="#l28">smooth::calib::ProductExpr&lt;smooth::v1_1::SE2&lt;double&gt; &gt;::Create(std::shared_ptr&lt;smooth::calib::Expr&lt;smooth::v1_1::SE2&lt;double&gt; &gt; const&gt;, std::shared_ptr&lt;smooth::calib::Expr&lt;smooth::v1_1::SE2&lt;double&gt; &gt; const&gt;) (line 28)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l20">smooth::calib::ProductExpr&lt;smooth::v1_1::SE2&lt;double&gt; &gt;::ProductExpr(smooth::calib::ProductExprConfig const&amp;, smooth::calib::ExprBase::FactoryArg const&amp;) (line 20)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l10">smooth::calib::ProductExpr&lt;smooth::v1_1::SE2&lt;double&gt; &gt;::ProductExpr(std::shared_ptr&lt;smooth::calib::Expr&lt;smooth::v1_1::SE2&lt;double&gt; &gt; const&gt;, std::shared_ptr&lt;smooth::calib::Expr&lt;smooth::v1_1::SE2&lt;double&gt; &gt; const&gt;) (line 10)</a></td><td>not called</td><td>0.0%</td></tr>
@@ -431,7 +431,7 @@
       <td class="lineno"><a id="l34" href="#l34">34</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">96704</td>
+      <td class="linecount coveredLine">96740</td>
       <td class="src coveredLine"><span class="n">Eigen</span><span class="o">::</span><span class="n">Index</span><span class="w"> </span><span class="n">ProductExpr</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;::</span><span class="n">dof</span><span class="p">()</span><span class="w"> </span><span class="k">const</span></td>
     </tr>
     <tr class="source-line">
@@ -445,7 +445,7 @@
       <td class="lineno"><a id="l36" href="#l36">36</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">96704</td>
+      <td class="linecount coveredLine">96740</td>
       <td class="src coveredLine"><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">m_lhs</span><span class="o">-&gt;</span><span class="n">dof</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -473,7 +473,7 @@
       <td class="lineno"><a id="l40" href="#l40">40</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">112080</td>
+      <td class="linecount coveredLine">112092</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">ProductExpr</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;::</span><span class="n">eval_impl</span><span class="p">(</span></td>
     </tr>
     <tr class="source-line">
@@ -515,7 +515,7 @@
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">112080</td>
+      <td class="linecount coveredLine">112092</td>
       <td class="src coveredLine"><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">x1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ys</span><span class="p">.</span><span class="n">at</span><span class="p">(</span><span class="n">lhs_ptr</span><span class="p">).</span><span class="k">template</span><span class="w"> </span><span class="n">get</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -524,12 +524,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 13056 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 13062 times.</div>
           <div class="takenBranch">&check; Branch 2 taken 42984 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">112080</td>
+      <td class="linecount coveredLine">112092</td>
       <td class="src coveredLine"><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">auto</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">x2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ys</span><span class="p">.</span><span class="n">at</span><span class="p">(</span><span class="n">rhs_ptr</span><span class="p">).</span><span class="k">template</span><span class="w"> </span><span class="n">get</span><span class="o">&lt;</span><span class="n">X</span><span class="o">&gt;</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -545,12 +545,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 13056 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 13062 times.</div>
           <div class="takenBranch">&check; Branch 1 taken 42983 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">112078</td>
+      <td class="linecount coveredLine">112090</td>
       <td class="src coveredLine"><span class="w">  </span><span class="n">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">::</span><span class="n">smooth</span><span class="o">::</span><span class="n">composition</span><span class="p">(</span><span class="n">x1</span><span class="p">,</span><span class="w"> </span><span class="n">x2</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -566,19 +566,19 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 13056 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 13062 times.</div>
           <div class="takenBranch">&check; Branch 1 taken 42984 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">112080</td>
+      <td class="linecount coveredLine">112092</td>
       <td class="src coveredLine"><span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">dx_das</span><span class="p">.</span><span class="n">has_value</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">26112</td>
+      <td class="linecount coveredLine">26124</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">dx_das</span><span class="p">.</span><span class="n">value</span><span class="p">().</span><span class="n">get</span><span class="p">().</span><span class="n">set_zero</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -587,12 +587,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 13056 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 13062 times.</div>
           <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">26112</td>
+      <td class="linecount partialCoveredLine">26124</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="n">dys_das</span><span class="p">.</span><span class="n">value</span><span class="p">().</span><span class="n">get</span><span class="p">().</span><span class="n">add_with_chain_rule</span><span class="p">(</span><span class="n">dx_das</span><span class="p">.</span><span class="n">value</span><span class="p">().</span><span class="n">get</span><span class="p">(),</span><span class="w"> </span><span class="n">lhs_ptr</span><span class="p">,</span><span class="w"> </span><span class="n">Ad</span><span class="p">(</span><span class="n">inverse</span><span class="p">(</span><span class="n">x2</span><span class="p">)));</span></td>
     </tr>
     <tr class="source-line">
@@ -601,19 +601,19 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 1 taken 13056 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 13062 times.</div>
           <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">26112</td>
+      <td class="linecount partialCoveredLine">26124</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="n">dys_das</span><span class="p">.</span><span class="n">value</span><span class="p">().</span><span class="n">get</span><span class="p">().</span><span class="n">add_with_chain_rule</span><span class="p">(</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">52224</td>
+      <td class="linecount coveredLine">52248</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">dx_das</span><span class="p">.</span><span class="n">value</span><span class="p">().</span><span class="n">get</span><span class="p">(),</span><span class="w"> </span><span class="n">rhs_ptr</span><span class="p">,</span><span class="w"> </span><span class="n">Eigen</span><span class="o">::</span><span class="n">MatrixXd</span><span class="o">::</span><span class="n">Identity</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">dof</span><span class="p">(),</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">dof</span><span class="p">()));</span></td>
     </tr>
     <tr class="source-line">
@@ -627,7 +627,7 @@
       <td class="lineno"><a id="l57" href="#l57">57</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">112080</td>
+      <td class="linecount coveredLine">112092</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">

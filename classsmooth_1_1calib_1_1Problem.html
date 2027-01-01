@@ -121,11 +121,14 @@ ValueMap&#160;</td><td class="memItemRight" valign="bottom"><b>value_map</b> (co
 <tr class="memitem:ab80f372e8876f9f17beb285618b7c591" id="r_ab80f372e8876f9f17beb285618b7c591"><td class="memItemLeft" align="right" valign="top"><a id="ab80f372e8876f9f17beb285618b7c591" name="ab80f372e8876f9f17beb285618b7c591"></a>
 std::tuple&lt; Eigen::VectorXd, const Eigen::SparseMatrix&lt; double &gt; &amp; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>value_and_jacobian</b> (const VarVector &amp;x)</td></tr>
 <tr class="memdesc:ab80f372e8876f9f17beb285618b7c591"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate both outputs in one traversal. The Jacobian is borrowed until the next derivative evaluation. <br /></td></tr>
+<tr class="memitem:af5349d0dc981271b673f47bc6f1e1190" id="r_af5349d0dc981271b673f47bc6f1e1190"><td class="memItemLeft" align="right" valign="top"><a id="af5349d0dc981271b673f47bc6f1e1190" name="af5349d0dc981271b673f47bc6f1e1190"></a>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>linearize</b> (BlockAccumulator &amp;out, const VarVector &amp;x)</td></tr>
+<tr class="memdesc:af5349d0dc981271b673f47bc6f1e1190"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accumulate complete residual rows in active tangent coordinates. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Fixed coordinates are determined from nonpositive prior standard deviations at construction. Rebuild the problem to change the active coordinates. </p>
 
-<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00016">16</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00018">18</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="a1dd5bd32f56ef011ec5ba12858499136" name="a1dd5bd32f56ef011ec5ba12858499136"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1dd5bd32f56ef011ec5ba12858499136">&#9670;&#160;</a></span>VarVector</h2>
@@ -139,7 +142,7 @@ std::tuple&lt; Eigen::VectorXd, const Eigen::SparseMatrix&lt; double &gt; &amp; 
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00020">20</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00022">22</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
 
 </div>
 </div>

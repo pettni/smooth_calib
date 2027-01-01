@@ -5,8 +5,9 @@ var searchData=
   ['license_2',['License',['../index.html#autotoc_md9',1,'']]],
   ['lidar_3',['Lidar',['../classsmooth_1_1calib_1_1Lidar.html',1,'smooth::calib']]],
   ['lidar_20experiment_4',['Reproduce the Smoothbot lidar experiment',['../index.html#autotoc_md8',1,'']]],
-  ['list_5',['Todo List',['../todo.html',1,'']]],
-  ['loss_6',['Loss',['../classsmooth_1_1calib_1_1Loss.html',1,'smooth::calib::Loss'],['../classsmooth_1_1calib_1_1Loss.html#a3c74fcf1199f4bfb973e9d57e3974fd3',1,'smooth::calib::Loss::Loss()']]],
-  ['loss_7',['loss',['../classsmooth_1_1calib_1_1Residual.html#a983894ec36e655e8647576479dd45066',1,'smooth::calib::Residual']]],
-  ['loss_5fupdate_8',['loss_update',['../classsmooth_1_1calib_1_1Residual.html#a7449e0729e4a25b57fe2532597801887',1,'smooth::calib::Residual']]]
+  ['linearize_5',['linearize',['../classsmooth_1_1calib_1_1Problem.html#af5349d0dc981271b673f47bc6f1e1190',1,'smooth::calib::Problem']]],
+  ['list_6',['Todo List',['../todo.html',1,'']]],
+  ['loss_7',['Loss',['../classsmooth_1_1calib_1_1Loss.html',1,'smooth::calib::Loss'],['../classsmooth_1_1calib_1_1Loss.html#a3c74fcf1199f4bfb973e9d57e3974fd3',1,'smooth::calib::Loss::Loss()']]],
+  ['loss_8',['loss',['../classsmooth_1_1calib_1_1Residual.html#a983894ec36e655e8647576479dd45066',1,'smooth::calib::Residual']]],
+  ['loss_5fupdate_9',['loss_update',['../classsmooth_1_1calib_1_1Residual.html#a7449e0729e4a25b57fe2532597801887',1,'smooth::calib::Residual']]]
 ];
