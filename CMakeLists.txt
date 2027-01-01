@@ -74,6 +74,7 @@ add_library(
   src/residuals/landmark_pixel.cpp
   src/residuals/magnetic_field.cpp
   src/residuals/ndt_residual.cpp
+  src/residuals/point_to_plane.cpp
   src/residuals/prior_residual.cpp
   src/residuals/rate.cpp
   src/residuals/residual.cpp
