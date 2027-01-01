@@ -101,6 +101,7 @@ target_link_libraries(
   PRIVATE ${YAML_CPP_LIBRARIES}
           Open3D::Open3D
           Python::Python
+          Python::NumPy
           autodiff::autodiff
           cgraph
           geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
