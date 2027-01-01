@@ -132,7 +132,7 @@ header times. It uses every other pose plus the final pose for initialization
 and fitting, then reports translation and rotation RMSE on the remaining
 poses. This measures interpolation against recorded odometry.
 
-### Compare growing prefixes with batch fits
+### Compare growing and fixed-lag fits with batch
 
 ```bash
 build/examples/Release/prefix_replay /bag
@@ -145,16 +145,61 @@ requires distinct timestamps and at least four training poses per span.
 It reports held-out error for the latest span. Any incomplete tail is omitted.
 
 Each new cubic segment shares three controls with its predecessor. The solver
-starts from the previous estimates and extrapolates one new control. Each
-update rebuilds the problem over all accumulated factors and uses block
-linearization. The reported time includes this update and excludes bag loading,
-scoring and the separate batch comparison.
+starts from the previous estimates and extrapolates one new control. Two
+estimators rebuild their active problems and use block linearization. One
+keeps all spans. The other keeps up to four spans (two seconds, seven control
+poses) and a joint prior on the shared boundary.
 
-At every step the example also fits one full-length spline to the same prefix
-using the same initial controls and the sparse analytic Jacobian. It checks
-the residual norm and each control pose. History and solve cost grow with
-the recording. This example checks incremental graph construction before
-introducing any limit on history.
+At each update the example checks the growing fit against a separate
+full-length spline with the same training data and initial controls, solved
+with the sparse analytic Jacobian. It reports the RMS translation and rotation
+difference between the fixed-lag and growing estimates on held-out timestamps
+in the latest span. Both estimates can revise earlier poses. Timing includes
+the respective updates and excludes loading, scoring and the independent
+batch check. The diagnostic itself holds the entire bag and growing history.
+
+### Grouping measurements for estimation
+
+`Problem` solves a batch of residuals. `FactorWindow` from
+`<smooth/calib/factor_window.hpp>` accepts ordered groups of the same
+residuals and warm starts shared variables by object identity. For example,
+with `smooth::calib` in scope and a scalar calibration variable shared by
+several observations, the following keeps the latest four groups.
+
+```cpp
+auto bias = Var<double>::Create();
+FactorWindow window(4, {bias});
+for (double sample : {2., 3., 4., 5., 6.}) {
+  auto term = std::make_shared<PriorResidual<double>>(
+    bias, sample, Eigen::MatrixXd::Identity(1, 1));
+  window.append({{term}, {bias}});
+}
+double estimate = window.values().at(bias.get()).get<double>();  // 4
+```
+
+Include `<smooth/calib/residuals/prior_residual.hpp>` for this example.
+A zero limit keeps all groups. The caller controls grouping, timestamps and
+deduplication. Supply each measurement once and list each active variable in
+the group once, including all possible spline support for both sides of a
+relative measurement. Keep masks, measurements and dependencies unchanged.
+A variable can leave the window when no remaining group uses it. Declare
+persistent variables such as calibration parameters at construction to retain
+their estimates and information through observation gaps.
+
+On eviction the solver linearizes the outgoing measurements at the last
+accepted solution. Pivoted QR eliminates retired coordinates and compresses
+the remaining rows into a joint square-root prior, incorporating the previous
+prior once. Live measurements remain available for nonlinear relinearization.
+The prior is a local approximation on Lie groups. Large corrections can
+require replaying the original data. The returned norm excludes discarded
+constant energy, available separately from `constant_squared_norm()`.
+The projection uses dense matrices, so bound the size of each group and the
+number of shared variables to bound the working set.
+
+A fixed lag provides estimates once per group. A causal filter that propagates
+state and covariance at every IMU sample needs its own prediction and update
+policy. The linear random-walk test checks the latest estimate against a
+Kalman filter at every step.
 
 ### Check an IMU mount
 

@@ -53,3 +53,23 @@ TEST(PrefixReplay, RejectsIncompleteOrMisplacedSpans)
   EXPECT_NO_THROW(stream.append(samples));
   EXPECT_THROW(stream.append(samples), std::invalid_argument);
 }
+
+TEST(PrefixReplay, BoundedWindowTracksCurvedMotion)
+{
+  PrefixReplay full;
+  PrefixReplay recent(2);
+  for (int i = 0; i < 14; ++i) {
+    std::vector<Measurement> samples;
+    for (int j = 0; j < 8; ++j) {
+      double t = dt * (i + j / 8.);
+      samples.push_back({t, SE3d(SO3d::rot_z(.1 * t), Vec3d{t, .3 * std::sin(t), .01 * std::cos(t)})});
+    }
+    auto a = full.append(samples), b = recent.append(samples);
+    ASSERT_LE(b.controls.size(), 5u);
+    BSpline<3, SE3d> all(0., dt, a.controls), window(std::max(0., (i - 1) * dt), dt, b.controls);
+    for (double t : {std::max(0., (i - 1) * dt) + .31 * dt, (i + .91) * dt}) {
+      EXPECT_LT((all(t).inverse() * window(t)).log().norm(), 1e-4);
+    }
+    for (const auto & s : samples) { EXPECT_LT((all(s.time).inverse() * window(s.time)).log().norm(), 1e-4); }
+  }
+}
