@@ -58,6 +58,7 @@ add_library(
   src/data/transforms/smoothen.cpp
   src/data/transforms/subsample.cpp
   src/data/transforms/transform.cpp
+  src/factor_window.cpp
   src/imu/integration.cpp
   src/losses/cauchy.cpp
   src/losses/german_mcclure.cpp
@@ -68,6 +69,7 @@ add_library(
   src/losses/truncated_square.cpp
   src/losses/tukey.cpp
   src/math/savitzky_golay.cpp
+  src/marginalization.cpp
   src/problem.cpp
   src/residuals/acceleration.cpp
   src/residuals/dynamics.cpp
