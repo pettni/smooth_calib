@@ -110,6 +110,24 @@ TEST_F(TrajSplineKnot, DerVal)
   }
 }
 
+TEST_F(TrajSplineKnot, TimeDerivatives)
+{
+  constexpr double t = 0.75, h = 1e-6;
+  const auto time               = Var<double>::Create(t);
+  const auto [velocity, dv]     = evaluate_der(*expr->v(time));
+  const auto [acceleration, da] = evaluate_der(*expr->a(time));
+
+  const smooth::BSpline<3, smooth::SO3d> reference(0., dt, knots);
+  Eigen::Vector3d vm, vp, am, ap;
+  reference(t - h, vm, am);
+  reference(t + h, vp, ap);
+  EXPECT_TRUE(velocity.isApprox(evaluate(*expr->v_const(t))));
+  EXPECT_TRUE(acceleration.isApprox(evaluate(*expr->a_const(t))));
+  EXPECT_TRUE(dv.at(time.get()).mat().isApprox((vp - vm) / (2 * h), 1e-6));
+  EXPECT_TRUE(da.at(time.get()).mat().isApprox((ap - am) / (2 * h), 1e-6));
+  EXPECT_TRUE(evaluate(*expr->j_const(t)).isApprox((ap - am) / (2 * h), 1e-6));
+}
+
 TEST_F(TrajSplineKnot, DerAcc)
 {
   double t_eval = 0.75;

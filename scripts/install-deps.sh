@@ -41,4 +41,4 @@ install_cmake_dependency() {
 install_cmake_dependency autodiff/autodiff 2064d31e8b82891ec98644565780ba0f3b1ba9d1 \
   -DAUTODIFF_BUILD_EXAMPLES=OFF -DAUTODIFF_BUILD_DOCS=OFF \
   -DAUTODIFF_BUILD_TESTS=OFF -DAUTODIFF_BUILD_PYTHON=OFF
-install_cmake_dependency pettni/smooth e1f2d64353157c20850c979e410bf8b11985a286
+install_cmake_dependency pettni/smooth d4e591245156658f83d5ca1bd64006852fbcfe95
