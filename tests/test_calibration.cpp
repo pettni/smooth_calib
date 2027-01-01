@@ -4,7 +4,7 @@
 #include <random>
 
 #include <gtest/gtest.h>
-#include <smooth/calib/algebra/exprs/constant.hpp>
+#include <smooth/calib/algebra/exprs/constant_impl.hpp>
 #include <smooth/calib/algebra/exprs/var.hpp>
 #include <smooth/calib/algebra/trajs/constant.hpp>
 #include <smooth/calib/algebra/trajs/product.hpp>
