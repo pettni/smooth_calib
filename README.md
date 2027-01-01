@@ -23,8 +23,8 @@ batch of measurements. There is no online filter.
 ## Build and test
 
 The quickest way to try the library is with Git and Docker. The
-[Dockerfile](Dockerfile) installs the build dependencies on ROS 2 Humble
-(Ubuntu 22.04), including pinned revisions of `smooth` and `autodiff`.
+[Dockerfile](Dockerfile) installs the build dependencies on ROS 2 Lyrical
+(Ubuntu 26.04), including pinned revisions of `smooth` and `autodiff`.
 The tests generate their own data and run headlessly.
 
 ```bash
@@ -47,7 +47,7 @@ ctest --test-dir /tmp/build --output-on-failure --no-tests=error
 For an existing checkout, run `git submodule update --init` on the host to
 populate [ezconfig](https://github.com/pettni/ezconfig). For a native build,
 install the dependencies listed in the Dockerfile, source
-`/opt/ros/humble/setup.bash` and run the same CMake commands from the repository
+`/opt/ros/lyrical/setup.bash` and run the same CMake commands from the repository
 root. ROS 2 is a build dependency even when examples are disabled.
 
 ## A first calibration

@@ -16,13 +16,14 @@ find_package(autodiff CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
 find_package(geometry_msgs CONFIG REQUIRED)
 find_package(nav_msgs CONFIG REQUIRED)
+find_package(rclcpp CONFIG REQUIRED)
 find_package(rosbag2_cpp CONFIG REQUIRED)
 find_package(sensor_msgs CONFIG REQUIRED)
 find_package(smooth CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 find_package(yaml-cpp CONFIG REQUIRED)
 
-find_package(Python REQUIRED COMPONENTS Development)
+find_package(Python REQUIRED COMPONENTS Interpreter Development NumPy)
 
 # ---------------------------------------------------------------------------------------
 # TARGETS
@@ -87,6 +88,7 @@ add_library(
   src/sensors/three_axis_sensor.cpp
   src/visualizer.cpp
 )
+set_source_files_properties(src/data/plot.cpp PROPERTIES INCLUDE_DIRECTORIES "${Python_NumPy_INCLUDE_DIRS}")
 target_include_directories(
   calib
   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>
@@ -102,6 +104,7 @@ target_link_libraries(
           cgraph
           geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
           nav_msgs::nav_msgs__rosidl_typesupport_cpp
+          rclcpp::rclcpp
           rosbag2_cpp::rosbag2_cpp
           sensor_msgs::sensor_msgs__rosidl_typesupport_cpp
           spdlog::spdlog
