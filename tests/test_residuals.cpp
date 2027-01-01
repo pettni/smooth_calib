@@ -92,7 +92,7 @@ protected:
     ValueMap ys;
     for (auto i = 0u; i < values.size(); ++i) {
       const auto * expr_ptr = dynamic_cast<const ExprBase *>(var_ptrs[i]);
-      ys.insert({expr_ptr, std::visit([](const auto & x) -> AnyManifold { return x; }, values[i])});
+      std::visit([&](const auto & x) { ys.emplace(expr_ptr, x); }, values[i]);
     }
     return ys;
   }

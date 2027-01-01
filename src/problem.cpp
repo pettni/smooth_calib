@@ -23,6 +23,7 @@ struct Problem::Impl
 
   /// @brief Update values
   void update_values(ValueMap & vm, const Problem::VarVector & x);
+  Eigen::VectorXd residual_vector() const;
 
   /// @brief Initialize the variable layout and derivative seeds.
   void initialize_variables(const std::vector<std::shared_ptr<const Residual>> & residuals);
@@ -66,19 +67,31 @@ Eigen::VectorXd Problem::operator()(const VarVector & x)
   // set ys to values from x
   m_impl->update_values(m_impl->ys, x);
 
-  // pack results into output
-  Eigen::VectorXd ret(m_impl->n_rows);
+  return m_impl->residual_vector();
+}
+
+Eigen::VectorXd Problem::Impl::residual_vector() const
+{
+  Eigen::VectorXd ret(n_rows);
   Eigen::Index row0 = 0;
-  for (const auto * res : m_impl->res_expr_ptrs) {
-    ret.segment(row0, res->dof()) = m_impl->ys.at(res).get<VecXd>();
+  for (const auto * res : res_expr_ptrs) {
+    ret.segment(row0, res->dof()) = ys.at(res).get<VecXd>();
     row0 += res->dof();
   }
 
   return ret;
 }
 
+std::tuple<Eigen::VectorXd, const Eigen::SparseMatrix<double> &> Problem::value_and_jacobian(const VarVector & x)
+{
+  const auto & J = jacobian(x);
+  return {m_impl->residual_vector(), J};
+}
+
 const Eigen::SparseMatrix<double> & Problem::jacobian(const VarVector & x)
 {
+  if (x.size() != m_impl->variables.size()) { throw std::logic_error("Expected one value per variable"); }
+
   // Set variable values while retaining their derivative seeds.
   for (auto i = 0u; i < x.size(); ++i) {
     const VarBase * varptr   = m_impl->variables[i].ptr;
