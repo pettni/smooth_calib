@@ -166,11 +166,11 @@ errors to compare point budgets. The NDT norm depends on the residual count.
 
 [MIT](LICENSE)
 
-[doc-shield]: https://img.shields.io/badge/docs-guide-blue?style=flat-square
-[doc-link]: #build-and-test
+[doc-shield]: https://img.shields.io/badge/docs-API-blue?style=flat-square
+[doc-link]: https://pettni.github.io/smooth_calib/
 [ci-shield]: https://img.shields.io/github/actions/workflow/status/pettni/smooth_calib/ci.yml?branch=master&label=CI&style=flat-square
 [ci-link]: https://github.com/pettni/smooth_calib/actions/workflows/ci.yml
-[cov-shield]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fpettni%2Fsmooth_calib%2Fcoverage%2Fcoverage.json&query=%24.line_percent&suffix=%25&label=coverage&color=blue&style=flat-square
-[cov-link]: https://github.com/pettni/smooth_calib/actions/workflows/ci.yml?query=branch%3Amaster
+[cov-shield]: https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpettni.github.io%2Fsmooth_calib%2Fcoverage%2Fbadge%2Fcoverage.json&query=%24.line_percent&suffix=%25&label=coverage&color=blue&style=flat-square
+[cov-link]: https://pettni.github.io/smooth_calib/coverage/
 [license-shield]: https://img.shields.io/github/license/pettni/smooth_calib?style=flat-square
 [license-link]: https://github.com/pettni/smooth_calib/blob/master/LICENSE
