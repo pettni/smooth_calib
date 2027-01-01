@@ -132,6 +132,30 @@ header times. It uses every other pose plus the final pose for initialization
 and fitting, then reports translation and rotation RMSE on the remaining
 poses. This measures interpolation against recorded odometry.
 
+### Compare growing prefixes with batch fits
+
+```bash
+build/examples/Release/prefix_replay /bag
+```
+
+This offline diagnostic sorts odometry by header stamp and processes complete
+half-second spans. A measurement on the boundary belongs to the next span.
+It uses even-indexed messages for training, starting at index zero, and
+requires distinct timestamps and at least four training poses per span.
+It reports held-out error for the latest span. Any incomplete tail is omitted.
+
+Each new cubic segment shares three controls with its predecessor. The solver
+starts from the previous estimates and extrapolates one new control. Each
+update rebuilds the problem over all accumulated factors and uses block
+linearization. The reported time includes this update and excludes bag loading,
+scoring and the separate batch comparison.
+
+At every step the example also fits one full-length spline to the same prefix
+using the same initial controls and the sparse analytic Jacobian. It checks
+the residual norm and each control pose. History and solve cost grow with
+the recording. This example checks incremental graph construction before
+introducing any limit on history.
+
 ### Check an IMU mount
 
 ```bash
