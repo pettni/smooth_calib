@@ -7,10 +7,9 @@
 #include <ezconfig/yaml_types/hana.hpp>
 #include <ezconfig/yaml_types/smooth.hpp>
 #include <ezconfig/yaml_types/stl.hpp>
-#include <rclcpp/time.hpp>
+#include <rclcpp/typesupport_helpers.hpp>
 #include <rmw/rmw.h>
 #include <rosbag2_cpp/readers/sequential_reader.hpp>
-#include <rosbag2_cpp/typesupport_helpers.hpp>
 #include <rosbag2_storage/storage_options.hpp>
 #include <rosidl_typesupport_cpp/identifier.hpp>
 #include <smooth/compat/ros.hpp>
@@ -77,8 +76,10 @@ std::unordered_map<std::string, Dataset> RosbagSource::read() const
     if (lib_map.contains(topic)) { continue; }
     if (!topic2type.contains(topic)) { throw std::runtime_error(fmt::format("Topic {} not in bag", topic)); }
     spdlog::info(" -{}: adding {} type support", data.topic, topic2type[data.topic]);
-    lib_map.emplace(topic, get_typesupport_library(topic2type[topic], "rosidl_typesupport_cpp"));
-    typesupp_map.emplace(topic, get_typesupport_handle(topic2type[topic], ti, lib_map[topic]));
+    const auto & type  = topic2type.at(topic);
+    const auto library = rclcpp::get_typesupport_library(type, ti);
+    typesupp_map.emplace(topic, rclcpp::get_message_typesupport_handle(type, ti, *library));
+    lib_map.emplace(topic, library);
     filter.topics.push_back(topic);
   }
   reader.set_filter(filter);
@@ -89,7 +90,7 @@ std::unordered_map<std::string, Dataset> RosbagSource::read() const
 
   while (reader.has_next()) {
     const auto msg_s = reader.read_next();
-    std::chrono::nanoseconds time_stamp{rclcpp::Time(msg_s->time_stamp).nanoseconds()};
+    const std::chrono::nanoseconds time_stamp{msg_s->recv_timestamp};
 
     if (!t_start.has_value()) {
       t_start = time_stamp;

@@ -16,13 +16,14 @@ find_package(autodiff CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
 find_package(geometry_msgs CONFIG REQUIRED)
 find_package(nav_msgs CONFIG REQUIRED)
+find_package(rclcpp CONFIG REQUIRED)
 find_package(rosbag2_cpp CONFIG REQUIRED)
 find_package(sensor_msgs CONFIG REQUIRED)
 find_package(smooth CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 find_package(yaml-cpp CONFIG REQUIRED)
 
-find_package(Python REQUIRED COMPONENTS Development)
+find_package(Python REQUIRED COMPONENTS Interpreter Development NumPy)
 
 # ---------------------------------------------------------------------------------------
 # TARGETS
@@ -98,10 +99,12 @@ target_link_libraries(
   PRIVATE ${YAML_CPP_LIBRARIES}
           Open3D::Open3D
           Python::Python
+          Python::NumPy
           autodiff::autodiff
           cgraph
           geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
           nav_msgs::nav_msgs__rosidl_typesupport_cpp
+          rclcpp::rclcpp
           rosbag2_cpp::rosbag2_cpp
           sensor_msgs::sensor_msgs__rosidl_typesupport_cpp
           spdlog::spdlog

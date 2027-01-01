@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    name: ROS 2 Humble / Release
+    name: ROS 2 Lyrical / Release
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

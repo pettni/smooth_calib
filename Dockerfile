@@ -1,4 +1,4 @@
-FROM ros:humble-ros-base
+FROM ros:lyrical-ros-base
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       build-essential cmake git ninja-build \

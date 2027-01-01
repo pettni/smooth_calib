@@ -7,6 +7,7 @@
 #include <gtest/gtest.h>
 #include <open3d/geometry/PointCloud.h>
 #include <open3d/geometry/TriangleMesh.h>
+#include <open3d/utility/Random.h>
 #include <open3d/visualization/utility/DrawGeometry.h>
 #include <smooth/calib/algebra/exprs/var.hpp>
 #include <smooth/calib/algebra/trajs/constant.hpp>
@@ -115,8 +116,8 @@ TEST(Ndt, Cube)
   // sample box along trajectory
   std::vector<NdtResidual::StampedPoint> pcl;
   for (double t = spline_exact.t_min(); t < spline_exact.t_max(); t += dt_sample) {
-    const auto seed = std::rand();
-    auto box_pts    = box->SamplePointsUniformly(N_sample, false, seed);
+    open3d::utility::random::Seed(std::rand());
+    auto box_pts = box->SamplePointsUniformly(N_sample);
     box_pts->Transform(spline_exact(t).inverse().matrix());
     for (const auto & p_ik : box_pts->points_) { pcl.push_back(NdtResidual::StampedPoint{.t_S = t, .p_S = p_ik}); }
   }
