@@ -58,16 +58,15 @@ jobs:
         run: |
           lcov --capture --directory build/CMakeFiles/calib.dir --base-directory "$PWD" \
             --include "$PWD/include/*" --include "$PWD/src/*" -o coverage.info
-          awk -F: '/^LF:/ { total += $2 } /^LH:/ { hit += $2 }
-            END { if (!total) exit 1; printf "percent=%.1f%%\n", 100 * hit / total }' coverage.info >> "$GITHUB_OUTPUT"
           # Optimized template instantiations can share a line but have different hit counts.
           genhtml --ignore-errors inconsistent coverage.info --output-directory coverage --prefix "$PWD"
-          {
-            echo '### Library coverage'
-            echo '```'
-            lcov --summary --ignore-errors inconsistent coverage.info 2>&1
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          awk -F: '/^LF:/ { total += $2 } /^LH:/ { hit += $2 }
+            END {
+              if (!total) exit 1
+              percent = sprintf("%.1f%%", 100 * hit / total)
+              print "percent=" percent >> ENVIRON["GITHUB_OUTPUT"]
+              printf "### Library coverage\n\n%s (%d of %d lines)\n", percent, hit, total >> ENVIRON["GITHUB_STEP_SUMMARY"]
+            }' coverage.info
 
       - name: Save HTML and LCOV reports
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
