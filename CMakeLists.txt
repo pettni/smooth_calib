@@ -88,7 +88,6 @@ add_library(
   src/sensors/three_axis_sensor.cpp
   src/visualizer.cpp
 )
-set_source_files_properties(src/data/plot.cpp PROPERTIES INCLUDE_DIRECTORIES "${Python_NumPy_INCLUDE_DIRS}")
 target_include_directories(
   calib
   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>
@@ -100,6 +99,7 @@ target_link_libraries(
   PRIVATE ${YAML_CPP_LIBRARIES}
           Open3D::Open3D
           Python::Python
+          Python::NumPy
           autodiff::autodiff
           cgraph
           geometry_msgs::geometry_msgs__rosidl_typesupport_cpp
