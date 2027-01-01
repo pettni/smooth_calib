@@ -2,6 +2,8 @@
 
 #include <tuple>
 
+#include <smooth/optim/block.hpp>
+
 #include <Eigen/Sparse>
 #include <smooth/manifolds/any.hpp>
 #include <smooth/manifolds/submanifold.hpp>
@@ -60,6 +62,9 @@ public:
 
   /// Evaluate both outputs in one traversal. The Jacobian is borrowed until the next derivative evaluation.
   std::tuple<Eigen::VectorXd, const Eigen::SparseMatrix<double> &> value_and_jacobian(const VarVector & x);
+
+  /// Accumulate complete residual rows in active tangent coordinates.
+  void linearize(BlockAccumulator & out, const VarVector & x);
 
 private:
   struct Impl;
