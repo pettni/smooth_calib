@@ -71,58 +71,50 @@ protected:
     const auto [istar, u] = m_spline->get_istar_u(t);
 
     Tangent<X> v, a, j;
-    OptTangent<X> vopt{std::nullopt}, aopt{std::nullopt}, jopt{std::nullopt};
+    SplineJacobian<X, K> jac;
+    CSplineOutputs<X, K + 1> out{};
+    if constexpr (Order == 1) { out.vel = v; }
+    if constexpr (Order == 2) { out.acc = a; }
+    if constexpr (Order == 3) { out.jer = j; }
 
-    if (!dval_das.has_value()) {
-      if (Order >= 1) { vopt = v; }
-      if (Order >= 2) { aopt = a; }
-      if (Order >= 3) { jopt = j; }
-    } else {
-      if (Order >= 0) { vopt = v; }
-      if (Order >= 1) { aopt = a; }
-      if (Order >= 2) { jopt = j; }
+    if (dval_das) {
+      if constexpr (Order == 0) {
+        out.vel = v;
+        out.dg  = jac;
+      } else if constexpr (Order == 1) {
+        out.acc  = a;
+        out.dvel = jac;
+      } else if constexpr (Order == 2) {
+        out.jer  = j;
+        out.dacc = jac;
+      } else {
+        throw std::runtime_error("Spline: only derivatives up to order 2 implemented");
+      }
     }
 
     auto ys_range = m_deps | std::views::drop(1)
                   | std::views::transform([&ys](const ExprBase * ptr) -> const X & { return ys.at(ptr).get<X>(); });
 
-    const auto x = cspline_eval_gs<K>(ys_range, Bt<K>, u, vopt, aopt, jopt);
+    const auto x = cspline_eval_gs<K>(ys_range, Bt<K>, u, out);
 
-    if (vopt.has_value()) { *vopt /= dt; }
-    if (aopt.has_value()) { *aopt /= dt * dt; }
-    if (jopt.has_value()) { *jopt /= dt * dt * dt; }
-
-    // copy in correct value
+    // Convert derivatives with respect to the normalized spline parameter to time.
     if constexpr (Order == 0) { val = x; }
-    if constexpr (Order == 1) { val = v; }
-    if constexpr (Order == 2) { val = a; }
-    if constexpr (Order == 3) { val = j; }
+    if constexpr (Order == 1) { val = v / dt; }
+    if constexpr (Order == 2) { val = a / (dt * dt); }
+    if constexpr (Order == 3) { val = j / (dt * dt * dt); }
 
-    if (dval_das.has_value()) {
-      if (Order >= 3) { throw std::runtime_error("Spline: only derivatives up to order 2 implemented"); }
-
-      SplineJacobian<X, K> dv, da;
-      OptSplineJacobian<X, K> dvopt{std::nullopt}, daopt{std::nullopt};
-
-      if (Order >= 1) { dvopt = dv; }
-      if (Order >= 2) { daopt = da; }
-
-      auto dx = cspline_eval_dg_dgs<K>(ys_range, Bt<K>, u, dvopt, daopt);
-
-      if (dvopt.has_value()) { *dvopt /= dt; }
-      if (daopt.has_value()) { *daopt /= dt * dt; }
-
-      // copy time derivative into temporary memory
-      if constexpr (Order == 0) { m_dx_dys[0] = v; }
-      if constexpr (Order == 1) { m_dx_dys[0] = a; }
-      if constexpr (Order == 2) { m_dx_dys[0] = j; }
-
-      // copy knot derivatives into temporary memory
-      for (auto i = 0u; i < K + 1; ++i) {
-        if constexpr (Order == 0) { m_dx_dys[i + 1] = dx.template middleCols<Dof<X>>(i * Dof<X>); }
-        if constexpr (Order == 1) { m_dx_dys[i + 1] = dv.template middleCols<Dof<X>>(i * Dof<X>); }
-        if constexpr (Order == 2) { m_dx_dys[i + 1] = da.template middleCols<Dof<X>>(i * Dof<X>); }
+    if (dval_das) {
+      if constexpr (Order == 0) { m_dx_dys[0] = v / dt; }
+      if constexpr (Order == 1) {
+        m_dx_dys[0] = a / (dt * dt);
+        jac /= dt;
       }
+      if constexpr (Order == 2) {
+        m_dx_dys[0] = j / (dt * dt * dt);
+        jac /= dt * dt;
+      }
+
+      for (auto i = 0u; i < K + 1; ++i) { m_dx_dys[i + 1] = jac.template middleCols<Dof<X>>(i * Dof<X>); }
 
       // product rule to assign derivatives w.r.t. knots
       auto deps_view   = m_deps | std::views::transform(std::identity{});
