@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ROS 2 Humble / Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Build dependency image
+        run: docker build -t smooth-calib-ci - < Dockerfile
+
+      - name: Build library and examples, then run tests
+        run: |
+          docker run --rm --network none -v "$PWD:/work:ro" smooth-calib-ci bash -ec '
+            cmake -S . -B /tmp/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON -DBUILD_EXAMPLES=ON
+            cmake --build /tmp/build --parallel 2
+            ctest --test-dir /tmp/build --output-on-failure --no-tests=error
+          '

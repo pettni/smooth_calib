@@ -1,86 +1,147 @@
-# smooth\_calib: Sensor Calibration for Mobile Robots
+# smooth_calib
 
-**This is experimental software**.
+[![CI](https://github.com/pettni/smooth_calib/actions/workflows/ci.yml/badge.svg)](https://github.com/pettni/smooth_calib/actions/workflows/ci.yml)
 
-Toolbox for calibration and estimation using on-manifold least squares optimization.
+`smooth_calib` is an experimental C++20 library for **batch sensor calibration
+and continuous-time trajectory estimation**. It builds on
+[smooth](https://github.com/pettni/smooth) for Lie groups, splines and
+nonlinear least squares.
 
-Features:
- * Expression graph for efficient modeling and evaluation of sparse derivatives.
- * Differentiable "trajectory" variables (B-splines) to model time-dependency, like a moving frame or a time-varying sensor bias.
- * Extensible.
+For example, a camera and an IMU can share a single pose spline even when they
+sample at different rates. The IMU measures motion along the spline. The
+camera observes landmarks from a fixed mount at a shifted time. By making
+the mount and clock offset variables, you can estimate both along with the
+trajectory in one solve.
 
-Residuals:
- * Gyro rate.
- * Acceleration.
- * Magnetic field.
- * Vision landmarks.
- * Pointcloud alignment (via novel(?) normal density transform approach).
+The library supports pose priors, inertial and magnetic measurements, camera
+reprojection, dynamics and lidar alignment. The
+[lidar residual](include/smooth/calib/residuals/ndt_residual.hpp) uses local
+point distributions (NDT) to measure surface planarity, or point-to-plane
+distance when given a static reference cloud. The solver works on a fixed
+batch of measurements. There is no online filter.
 
-## Headless odometry replay
+## Build and test
 
-For a ROS 2 SQLite bag with timestamp-ordered `nav_msgs/msg/Odometry` on
-`/odom`, run the following from the repository root with dependencies available.
+The quickest way to try the library is with Git and Docker. The
+[Dockerfile](Dockerfile) installs the build dependencies on ROS 2 Humble
+(Ubuntu 22.04), including pinned revisions of `smooth` and `autodiff`.
+The tests generate their own data and run headlessly.
 
 ```bash
-cmake -S . -B build -DBUILD_EXAMPLES=ON -DCMAKE_BUILD_TYPE=Release
-cmake --build build --target rosbag_test
-build/examples/rosbag_test /path/to/bag_directory
+git clone --recurse-submodules https://github.com/pettni/smooth_calib.git
+cd smooth_calib
+docker build -t smooth-calib-ci - < Dockerfile
+docker run --rm -it -v "$PWD:/work:ro" smooth-calib-ci bash
+```
+
+Inside the container, run the following commands. The build directory lives
+in the container and is removed when you exit.
+
+```bash
+cmake -S . -B /tmp/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DBUILD_TESTS=ON -DBUILD_EXAMPLES=ON
+cmake --build /tmp/build --parallel 2
+ctest --test-dir /tmp/build --output-on-failure --no-tests=error
+```
+
+For an existing checkout, run `git submodule update --init` on the host to
+populate [ezconfig](https://github.com/pettni/ezconfig). For a native build,
+install the dependencies listed in the Dockerfile, source
+`/opt/ros/humble/setup.bash` and run the same CMake commands from the repository
+root. ROS 2 is a build dependency even when examples are disabled.
+
+## A first calibration
+
+Run the [camera and IMU tests](tests/test_calibration.cpp) to see a complete
+calibration with exact and noisy measurements.
+
+```bash
+ctest --test-dir /tmp/build -R '^Calibration\.CameraImu' -V
+```
+
+The IMU defines the body frame and reference clock. The tests start the
+camera at the identity transform with zero delay, then check the recovered
+mount, 25 ms clock offset and spline control poses against the simulated truth.
+
+The key modeling choice is which expressions share variables. In this excerpt,
+`body` is the IMU pose spline. Every camera observation uses the same
+`mount` and `delay`.
+
+```cpp
+using namespace smooth;
+using namespace smooth::calib;
+
+const auto delay = Var<double>::Create(0.);
+const auto mount = Var<SE3d>::Create(SE3d::Identity());
+const auto camera = std::make_shared<Camera>(
+  "camera",
+  ConstantTraj<double>::CreateFromExpr(delay),
+  ProductTraj<SE3d>::Create(body, ConstantTraj<SE3d>::CreateFromExpr(mount)));
+```
+
+After adding camera and IMU measurements to `residuals`, construct a
+[Problem](include/smooth/calib/problem.hpp). It collects the variables from
+the expression graph and assembles the sparse Jacobian. The optimizer updates
+`x`. Use the original variable handles to read the result.
+
+```cpp
+Problem problem(residuals);
+auto x = problem.x0();
+const auto result = minimize<diff::Type::Analytic>(problem, wrt(x));
+const auto values = problem.value_map(x);
+const auto camera_pose_in_body = values.at(mount.get()).get<SE3d>();
+const auto offset_seconds = values.at(delay.get()).get<double>();
+```
+
+For more examples, see [spline derivatives and sensor residuals](tests/test_problem.cpp)
+and [lidar alignment on a synthetic cube](tests/test_ndt.cpp).
+
+## Replay a ROS 2 bag
+
+The [replay example](examples/rosbag_test.cpp) reads a ROS 2 SQLite bag
+directory containing timestamp-ordered `nav_msgs/msg/Odometry` on `/odom`.
+To use your own recording in Docker, add `-v /absolute/path/to/bag:/bag:ro`
+to the `docker run` command before the image name.
+
+```bash
+/tmp/build/examples/rosbag_test /bag
 ```
 
 The example fits a cubic pose spline with 0.5 s knot spacing using message
 header times. It uses every other pose plus the final pose for initialization
-and fitting. It reports translation and rotation RMSE on the remaining poses
-before and after optimization. This measures interpolation accuracy against
-recorded odometry.
+and fitting, then reports translation and rotation RMSE on the remaining
+poses. This measures interpolation against recorded odometry.
 
-To compare the fitted motion with `sensor_msgs/msg/Imu` on `/imu`, append
-`--imu HEIGHT_M YAW_RAD`. For example, `--imu 0.20 0.02` places the IMU
-0.20 m along the odometry body's positive z-axis with 0.02 rad of yaw.
-The example reports angular velocity and specific force RMSE for both
-an identity mount and the supplied mount. It assumes gravity points along
-world −z at 9.81 m/s². Only IMU header stamps within the odometry interval
-are scored. IMU samples do not enter the fit.
-
-For the Smoothbot recording, run the lidar comparison with
+### Check an IMU mount
 
 ```bash
-build/examples/rosbag_test /path/to/bag_directory --smoothbot-lidar 1000
+/tmp/build/examples/rosbag_test /bag --imu 0.20 0.02
 ```
 
-This reads the first five seconds of recording time from `/odom` and
-`/lidar` and uses the earliest sensor header as the time origin. The first
-scan precedes odometry by 10 ms, so its pose comes from the spline extended
-to that origin. The lidar mount assumes translation (0, 0.4, 2) m and yaw
-−1.5707 rad relative to the odometry body.
+This compares predicted angular velocity and specific force with
+`sensor_msgs/msg/Imu` on `/imu` over the odometry interval. It reports RMSE
+for an identity mount and a mount 0.20 m along body +z with 0.02 rad of yaw.
+Gravity points along world −z at 9.81 m/s². IMU samples are used only for
+scoring.
 
-The argument sets the total point budget across all scans. NDT evaluates
-every fifth sampled point with ten neighbors. Compare the odometry fit
-with a second start that adds 0.25 m of linear drift along world x over the
-window. Each solve uses lidar and a prior on the first fitted pose. Compare
-held-out odometry errors across budgets. The NDT norm depends on the number
-of residuals, so compare it only within a budget.
+### Reproduce the Smoothbot lidar experiment
 
-DEVELOPMENT NOTES
-=================
+```bash
+/tmp/build/examples/rosbag_test /bag --smoothbot-lidar 10000
+```
 
-## Foundations
+This mode assumes `sensor_msgs/msg/PointCloud2` on `/lidar` with a fixed mount
+at (0, 0.4, 2) m and yaw −1.5707 rad relative to the odometry body. It reads
+the first five seconds of recording time and uses the earliest sensor header
+as the time origin. In the Smoothbot recording, the first scan precedes
+odometry by 10 ms, so the spline extends back to that scan.
 
- - [ ] Remember emitted expressions in trajectories.
+The argument sets a total point budget across all scans. NDT evaluates every
+fifth sampled point with ten neighbors. Each solve uses lidar and a prior
+on the first fitted pose. One starts from the odometry fit and the other adds
+0.25 m of linear drift along world x over the window. Use held-out odometry
+errors to compare point budgets. The NDT norm depends on the residual count.
 
-## Missing residuals
+## License
 
- - [ ] Calibration board.
-
-## Ndt residuals
-
- - [ ] Expose methods to maintain static pointcloud over time.
-    - Add to (from dynamic PCL).
-    - Prune (base on some aabb box).
-
-## Filtering
-
- - [ ] Figure out how marginalization works for splines.
-
-## Visualization
-
- - [ ] Use App interface instead of Visualizer: https://github.com/isl-org/Open3D/blob/master/examples/cpp/MultipleWindows.cpp
+[MIT](LICENSE)

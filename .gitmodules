@@ -1,0 +1,3 @@
+[submodule "third_party/ezconfig"]
+	path = third_party/ezconfig
+	url = https://github.com/pettni/ezconfig.git
