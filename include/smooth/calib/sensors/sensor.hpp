@@ -5,7 +5,7 @@
 #include <memory>
 
 #include <boost/hana/define_struct.hpp>
-#include <ezconfig/yaml_fwd.hpp>
+#include <ezconfig/factory.hpp>
 #include <ezconfig/yaml_types/hana_fwd.hpp>
 #include <ezconfig/yaml_types/stl_fwd.hpp>
 
@@ -39,6 +39,9 @@ public:
     const std::unordered_map<std::string, std::shared_ptr<ExprBase>> & exprs;
     const std::unordered_map<std::string, std::shared_ptr<TrajBase>> & trajs;
   };
+
+  using Factory = ezconfig::Factory<Sensor, const YAML::Node &, const FactoryArg &>;
+  static Factory & factory();
 
   /// @brief Create a sensor using the global registry.
   static std::shared_ptr<Sensor> Create(const YAML::Node & yaml, const FactoryArg & args);
@@ -91,16 +94,12 @@ protected:
 
 }  // namespace smooth::calib
 
-/// @brief Declare a global factory for Sensor.
-EZ_FACTORY_DECLARE(smooth::calib::Sensor, const YAML::Node &, const smooth::calib::Sensor::FactoryArg &);
-
 /// @brief Macro to register a Sensor derived class with the global factory.
-#define CALIB_SENSOR_REGISTER(tag, Derived)                                    \
-  EZ_FACTORY_REGISTER(                                                         \
-    tag,                                                                       \
-    [](const YAML::Node & y, const smooth::calib::Sensor::FactoryArg & args) { \
-      return std::make_unique<Derived>(y.as<Derived::Config>(), args);         \
-    },                                                                         \
-    smooth::calib::Sensor,                                                     \
-    const YAML::Node &,                                                        \
-    const smooth::calib::Sensor::FactoryArg &);
+#define CALIB_SENSOR_REGISTER(tag, Derived)                                            \
+  [[maybe_unused]] static const bool EZCONFIG_JOIN(calib_registration_, __COUNTER__) = \
+    (::smooth::calib::Sensor::factory().add(                                           \
+       tag,                                                                            \
+       [](const YAML::Node & y, const ::smooth::calib::Sensor::FactoryArg & args) {    \
+         return std::make_unique<Derived>(y.as<Derived::Config>(), args);              \
+       }),                                                                             \
+     true);

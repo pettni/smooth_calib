@@ -7,11 +7,15 @@
 #include <optional>
 #include <span>
 
-#include <ezconfig/yaml_fwd.hpp>
+#include <ezconfig/factory.hpp>
 #include <smooth/concepts/lie_group.hpp>
 #include <smooth/manifolds/any.hpp>
 
 #include "derivative.hpp"
+
+namespace YAML {
+class Node;
+}
 
 namespace smooth::calib {
 
@@ -37,6 +41,9 @@ public:
   {
     const std::unordered_map<std::string, std::shared_ptr<ExprBase>> & exprs;
   };
+
+  using Factory = ezconfig::Factory<ExprBase, const YAML::Node &, const FactoryArg &>;
+  static Factory & factory();
 
   virtual ~ExprBase();
 
@@ -120,16 +127,12 @@ private:
 
 }  // namespace smooth::calib
 
-/// @brief Declare a global factory for ExprBase.
-EZ_FACTORY_DECLARE(smooth::calib::ExprBase, const YAML::Node &, const smooth::calib::ExprBase::FactoryArg &);
-
-/// @brief Macro to register a trajectory class with the global factory.
-#define CALIB_EXPR_REGISTER(tag, Derived, Config)                                \
-  EZ_FACTORY_REGISTER(                                                           \
-    tag,                                                                         \
-    [](const YAML::Node & y, const smooth::calib::ExprBase::FactoryArg & args) { \
-      return std::make_unique<Derived>(y.as<Config>(), args);                    \
-    },                                                                           \
-    smooth::calib::ExprBase,                                                     \
-    const YAML::Node &,                                                          \
-    const smooth::calib::ExprBase::FactoryArg &);
+/// @brief Macro to register an expression class with the global factory.
+#define CALIB_EXPR_REGISTER(tag, Derived, Config)                                      \
+  [[maybe_unused]] static const bool EZCONFIG_JOIN(calib_registration_, __COUNTER__) = \
+    (::smooth::calib::ExprBase::factory().add(                                         \
+       tag,                                                                            \
+       [](const YAML::Node & y, const ::smooth::calib::ExprBase::FactoryArg & args) {  \
+         return std::make_unique<Derived>(y.as<Config>(), args);                       \
+       }),                                                                             \
+     true);

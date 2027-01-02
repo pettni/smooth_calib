@@ -26,21 +26,18 @@ batch of measurements. There is no online filter.
 ## Build and test
 
 CI runs natively on Ubuntu 26.04 with ROS 2 Lyrical. The tests generate
-their own data and run headlessly. Clone with submodules to include
-[ezconfig](https://github.com/pettni/ezconfig).
+their own data and run headlessly.
 
 ```bash
-git clone --recurse-submodules https://github.com/pettni/smooth_calib.git
+git clone https://github.com/pettni/smooth_calib.git
 cd smooth_calib
 ```
-
-For an existing checkout, run `git submodule update --init`.
 
 ### Native Ubuntu 26.04
 
 The [dependency installer](scripts/install-deps.sh) requires curl, adds the
 ROS 2 apt repository if needed and installs system packages including Open3D,
-fmt and spdlog. It installs the default branches of `smooth` and `autodiff` under
+fmt and spdlog. It installs the default branches of `smooth`, `ezconfig` and `autodiff` under
 `/usr/local`. ROS 2 is a build dependency even when examples are disabled.
 
 ```bash

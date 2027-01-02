@@ -35,6 +35,9 @@ public:
     const std::unordered_map<std::string, Dataset> & data;
   };
 
+  using Factory = ezconfig::ManyFactory<Residual, const YAML::Node &, const FactoryArg &>;
+  static Factory & factory();
+
   /// @brief Create residuals using the global registry.
   static std::vector<std::unique_ptr<Residual>> Create(const YAML::Node & yaml, const FactoryArg & args);
 
@@ -108,22 +111,17 @@ private:
 
 }  // namespace smooth::calib
 
-EZ_GENERAL_FACTORY_DECLARE(
-  true, smooth::calib::Residual, const YAML::Node &, const smooth::calib::Residual::FactoryArg &);
-
 /**
  * @brief Register a residual factory.
  *
  * Note: Derived must have a member Derived::Config and a static method Create with signature
  *   (Config, FactoryArg) -> std::vector<std::unique_ptr<Residual>>
  */
-#define CALIB_RESIDUAL_REGISTER(tag, Derived)                                       \
-  EZ_GENERAL_FACTORY_REGISTER(                                                      \
-    true,                                                                           \
-    tag,                                                                            \
-    [](const YAML::Node & yaml, const smooth::calib::Residual::FactoryArg & args) { \
-      return Derived::Create(yaml.as<Derived::Config>(), args);                     \
-    },                                                                              \
-    smooth::calib::Residual,                                                        \
-    const YAML::Node &,                                                             \
-    const smooth::calib::Residual::FactoryArg &)
+#define CALIB_RESIDUAL_REGISTER(tag, Derived)                                          \
+  [[maybe_unused]] static const bool EZCONFIG_JOIN(calib_registration_, __COUNTER__) = \
+    (::smooth::calib::Residual::factory().add(                                         \
+       tag,                                                                            \
+       [](const YAML::Node & y, const ::smooth::calib::Residual::FactoryArg & args) {  \
+         return Derived::Create(y.as<Derived::Config>(), args);                        \
+       }),                                                                             \
+     true)
