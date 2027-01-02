@@ -122,7 +122,7 @@ TEST(Problem, ClockOffsetChangesSplineSupport)
   auto problem = make_problem();
   const auto x0 = problem.x0();
   const auto column_for = [&](double prior) {
-    const auto it = std::ranges::find_if(x0, [=](const auto & x) { return x.m().template get<double>() == prior; });
+    const auto it = std::ranges::find_if(x0, [=](const auto & x) { return x.template get<double>() == prior; });
     return static_cast<Eigen::Index>(it - x0.begin());
   };
   const auto offset_col = column_for(0.);
@@ -189,6 +189,63 @@ TEST(Problem, FixedCoordinates)
   ASSERT_EQ(J_ana.cols(), smooth::dof(x));
   const auto [U, J_num] = smooth::diff::dr<1, smooth::diff::Type::Numerical>(prob, smooth::wrt(x));
   EXPECT_TRUE(J_ana.isApprox(J_num, 1e-6));
+}
+
+TEST(Problem, PartialRotationUsesOneOrigin)
+{
+  const SO3d origin   = SO3d::exp(Vec3d{.3, -.1, .2});
+  const auto rotation = Var<SO3d>::Create(origin, Vec3d{1., 1., -1.});
+  Problem problem(
+    std::vector<std::shared_ptr<Residual>>{
+      std::make_shared<PriorResidual<SO3d>>(rotation, SO3d::Identity(), Eigen::Matrix3d::Identity()),
+    });
+  const auto start = problem.x0();
+  ASSERT_EQ(smooth::dof(start), 2);
+  const Vec2d a(.4, 0.), b(0., .5);
+  const auto ab = smooth::rplus(smooth::rplus(start, a), b);
+  const auto ba = smooth::rplus(smooth::rplus(start, b), a);
+  EXPECT_TRUE(problem(ab).isApprox(problem(ba)));
+  const auto values = problem.value_map(ab);
+  EXPECT_TRUE(values.at(rotation.get()).get<SO3d>().isApprox(smooth::rplus(origin, Vec3d(.4, .5, 0.))));
+
+  for (auto point : {start, ab, start}) {
+    BlockAccumulator out(2);
+    problem.linearize(out, point);
+    const Eigen::MatrixXd J = problem.jacobian(point);
+    const auto [r, J_num]   = smooth::diff::dr<1, smooth::diff::Type::Numerical>(problem, smooth::wrt(point));
+    EXPECT_TRUE(J.isApprox(J_num, 1e-6));
+    EXPECT_TRUE(Eigen::MatrixXd(out.hessian()).isApprox(J.transpose() * J));
+    EXPECT_TRUE(out.gradient().isApprox(J.transpose() * r));
+  }
+}
+
+TEST(Problem, FreeRotationComposesLocalSteps)
+{
+  const auto rotation = Var<SO3d>::Create(SO3d::Identity());
+  Problem problem(
+    std::vector<std::shared_ptr<Residual>>{
+      std::make_shared<PriorResidual<SO3d>>(rotation, SO3d::Identity(), Eigen::Matrix3d::Identity()),
+    });
+  const Vec3d a(.4, 0., 0.), b(0., .5, 0.);
+  const auto ab = smooth::rplus(smooth::rplus(problem.x0(), a), b);
+  EXPECT_TRUE(problem(ab).isApprox((SO3d::exp(a) * SO3d::exp(b)).log()));
+  EXPECT_GT(std::abs(problem(ab)[2]), .05);
+}
+
+TEST(Problem, RejectMismatchedCoordinates)
+{
+  const auto rotation = Var<SO3d>::Create();
+  std::vector<std::shared_ptr<Residual>> terms{
+    std::make_shared<PriorResidual<SO3d>>(rotation, SO3d::Identity(), Mat3d::Identity())};
+  Problem free(terms);
+  auto original            = free.x0();
+  rotation->prior_std()[2] = 0.;
+  Problem partial(terms);
+  EXPECT_THROW(partial.value_map(original), std::invalid_argument);
+  EXPECT_THROW(partial.jacobian(original), std::invalid_argument);
+  EXPECT_THROW(free(partial.x0()), std::invalid_argument);
+  rotation->prior_std().resize(1);
+  EXPECT_THROW(Problem{terms}, std::invalid_argument);
 }
 
 TEST(Problem, ResidualLifetime)
