@@ -16,19 +16,22 @@ struct Problem::Impl
   {
     const VarBase * ptr;
     Eigen::VectorXi fixed_dims;
+
+    AnyManifold initial() const
+    {
+      return fixed_dims.size() == 0 ? ptr->prior_val_any_manifold() : ptr->constrained_initial(fixed_dims);
+    }
   };
   std::vector<Variable> variables;
   // map of variable ptr to first column index
   std::unordered_map<const VarBase *, Eigen::Index> var_ptr_to_col;
 
   /// @brief Update values
-  void update_values(ValueMap & vm, const Problem::VarVector & x);
+  void update_values(ValueMap & vm, const Problem::VarVector & x, MaybeRef<DerivativeMap> derivatives = {});
   Eigen::VectorXd residual_vector() const;
 
   /// @brief Initialize the variable layout and derivative seeds.
   void initialize_variables(const std::vector<std::shared_ptr<const Residual>> & residuals);
-
-  void evaluate_derivatives(const VarVector & x);
 
   // Working memory
   std::vector<std::pair<Eigen::Index, const PartialExprDerivative *>> blocks;
@@ -51,11 +54,7 @@ Problem::~Problem() = default;
 
 Problem::VarVector Problem::x0() const
 {
-  const auto to_any_manif = [](const Impl::Variable & var) -> SubManifold<AnyManifold> {
-    const auto prior = var.ptr->prior_val_any_manifold();
-    return SubManifold<AnyManifold>(prior, prior, var.fixed_dims);
-  };
-  return to_vector(std::views::transform(m_impl->variables, to_any_manif));
+  return to_vector(std::views::transform(m_impl->variables, &Impl::Variable::initial));
 }
 
 ValueMap Problem::value_map(const VarVector & x) const
@@ -67,9 +66,6 @@ ValueMap Problem::value_map(const VarVector & x) const
 
 Eigen::VectorXd Problem::operator()(const VarVector & x)
 {
-  if (x.size() != m_impl->variables.size()) { throw std::logic_error("Expected one value per variable"); }
-
-  // set ys to values from x
   m_impl->update_values(m_impl->ys, x);
 
   return m_impl->residual_vector();
@@ -93,25 +89,10 @@ std::tuple<Eigen::VectorXd, const Eigen::SparseMatrix<double> &> Problem::value_
   return {m_impl->residual_vector(), J};
 }
 
-void Problem::Impl::evaluate_derivatives(const VarVector & x)
-{
-  if (x.size() != variables.size()) { throw std::logic_error("Expected one value per variable"); }
-
-  // Set variable values while retaining their derivative seeds.
-  for (auto i = 0u; i < x.size(); ++i) {
-    const VarBase * varptr   = variables[i].ptr;
-    const ExprBase * exprptr = dynamic_cast<const ExprBase *>(varptr);
-    ys.insert_or_assign(exprptr, x[i].m());
-  }
-
-  // evaluate our residuals
-  recursive_evaluate(ys, dys_das, res_expr_ptrs);
-}
-
 void Problem::linearize(BlockAccumulator & out, const VarVector & x)
 {
   auto & impl = *m_impl;
-  impl.evaluate_derivatives(x);
+  impl.update_values(impl.ys, x, impl.dys_das);
   for (const auto * res : impl.res_expr_ptrs) {
     const auto & r = impl.ys.at(res).get<VecXd>();
     impl.blocks.clear();
@@ -144,7 +125,7 @@ void Problem::linearize(BlockAccumulator & out, const VarVector & x)
 
 const Eigen::SparseMatrix<double> & Problem::jacobian(const VarVector & x)
 {
-  m_impl->evaluate_derivatives(x);
+  m_impl->update_values(m_impl->ys, x, m_impl->dys_das);
 
   // resize
   if (m_impl->J.rows() != m_impl->n_rows || m_impl->J.cols() != m_impl->n_cols) {
@@ -186,15 +167,25 @@ const Eigen::SparseMatrix<double> & Problem::jacobian(const VarVector & x)
   return m_impl->J;
 }
 
-void Problem::Impl::update_values(ValueMap & vm, const Problem::VarVector & x)
+void Problem::Impl::update_values(ValueMap & vm, const Problem::VarVector & x, MaybeRef<DerivativeMap> derivatives)
 {
+  if (x.size() != variables.size()) { throw std::logic_error("Expected one value per variable"); }
   for (auto i = 0u; i < x.size(); ++i) {
-    const VarBase * varptr   = variables[i].ptr;
-    const ExprBase * exprptr = dynamic_cast<const ExprBase *>(varptr);
-    vm.insert_or_assign(exprptr, x[i].m());
+    const auto & var = variables[i];
+    if (x[i].dof() != var.ptr->dof() - var.fixed_dims.size()) {
+      throw std::invalid_argument("Unexpected variable dimension");
+    }
+    const auto * exprptr = dynamic_cast<const ExprBase *>(var.ptr);
+    if (var.fixed_dims.size() == 0) {
+      vm.insert_or_assign(exprptr, x[i]);
+    } else {
+      // The free columns of dr_exp(Pu) change with the linearization point.
+      PartialExprDerivative * seed = nullptr;
+      if (derivatives && x[i].dof() > 0) { seed = &derivatives->get().of(exprptr).at(var.ptr); }
+      vm.insert_or_assign(exprptr, var.ptr->constrained_value(x[i], seed));
+    }
   }
-
-  recursive_evaluate(vm, {}, res_expr_ptrs);
+  recursive_evaluate(vm, derivatives, res_expr_ptrs);
 }
 
 void Problem::Impl::initialize_variables(const std::vector<std::shared_ptr<const Residual>> & residuals)
@@ -205,7 +196,10 @@ void Problem::Impl::initialize_variables(const std::vector<std::shared_ptr<const
 
   n_cols = 0;
   for (const auto * var_ptr : var_set) {
-    const auto & sigma  = var_ptr->prior_std();
+    const auto & sigma = var_ptr->prior_std();
+    if (sigma.size() != var_ptr->dof() || sigma.hasNaN()) {
+      throw std::invalid_argument("Invalid variable coordinate mask");
+    }
     const auto dims     = std::views::iota(Eigen::Index{0}, var_ptr->dof());
     const auto is_fixed = [&](Eigen::Index i) { return sigma(i) <= 0; };
     Eigen::VectorXi fixed_dims(std::ranges::count_if(dims, is_fixed));
@@ -215,12 +209,11 @@ void Problem::Impl::initialize_variables(const std::vector<std::shared_ptr<const
 
     auto & derivative = dys_das.of(dynamic_cast<const ExprBase *>(var_ptr));
     if (active_dof == 0) { continue; }
-    Eigen::MatrixXd seed = Eigen::MatrixXd::Zero(var_ptr->dof(), active_dof);
-    Eigen::Index col     = 0;
-    for (auto dim : dims) {
-      if (!is_fixed(dim)) { seed(dim, col++) = 1.; }
+    if (active_dof == var_ptr->dof()) {
+      derivative.try_emplace(var_ptr, PartialExprDerivative::Identity(active_dof));
+    } else {
+      derivative.try_emplace(var_ptr, var_ptr->dof(), active_dof);
     }
-    derivative.try_emplace(var_ptr, seed);
     var_ptr_to_col.emplace(var_ptr, n_cols);
     n_cols += active_dof;
   }

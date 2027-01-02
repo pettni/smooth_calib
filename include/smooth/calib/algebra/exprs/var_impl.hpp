@@ -81,6 +81,20 @@ AnyManifold Var<X>::prior_val_any_manifold() const
 }
 
 template<LieGroup X>
+AnyManifold Var<X>::constrained_initial(const Eigen::VectorXi & fixed_dims) const
+{
+  return AnyManifold(SubManifold<X>(m_prior_val, fixed_dims));
+}
+
+template<LieGroup X>
+AnyManifold Var<X>::constrained_value(const AnyManifold & point, PartialExprDerivative * seed) const
+{
+  const auto & constrained = point.get<SubManifold<X>>();
+  if (seed) { *seed = constrained.dr_m(); }
+  return AnyManifold(constrained.m());
+}
+
+template<LieGroup X>
 Var<X>::Var(const X & prior_val, const Eigen::VectorXd & prior_std) : m_prior_val(prior_val), m_prior_std(prior_std)
 {
   if (::smooth::dof(m_prior_val) != prior_std.size()) {
