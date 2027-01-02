@@ -9,6 +9,8 @@
 
 namespace smooth::calib {
 
+struct PartialExprDerivative;
+
 class VarBase
 {
 public:
@@ -43,6 +45,12 @@ public:
    * @brief Get variable prior as AnyManifold.
    */
   virtual AnyManifold prior_val_any_manifold() const = 0;
+
+  /// Build a fixed-origin parameterization before erasing the variable's group type.
+  virtual AnyManifold constrained_initial(const Eigen::VectorXi & fixed_dims) const = 0;
+
+  /// Evaluate a constrained variable and optionally its current tangent map.
+  virtual AnyManifold constrained_value(const AnyManifold & point, PartialExprDerivative * seed) const = 0;
 
   /**
    * @brief Get variable prior standard deviation.

@@ -6,7 +6,6 @@
 
 #include <Eigen/Sparse>
 #include <smooth/manifolds/any.hpp>
-#include <smooth/manifolds/submanifold.hpp>
 
 #include "residuals/residual.hpp"
 #include "smooth/calib/data/transforms/transform.hpp"
@@ -18,8 +17,11 @@ namespace smooth::calib {
 class Problem
 {
 public:
-  // Variable type.
-  using VarVector = std::vector<SubManifold<AnyManifold>>;
+  /// Derive all inputs from x0(), preserving variable order, types and masks.
+  /// Type erasure cannot detect a different manifold of the same dimension.
+  /// Free variables store X directly. Constrained variables store SubManifold<X>
+  /// with an origin set by x0(). Use value_map() to access the ambient values.
+  using VarVector = std::vector<AnyManifold>;
 
   /**
    * @brief Create a problem with residuals.
