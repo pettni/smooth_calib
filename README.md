@@ -1,48 +1,24 @@
-# smooth_calib
+# smooth\_calib: Sensor Calibration for Mobile Robots
 
 [![Docs][doc-shield]][doc-link]
 [![CI][ci-shield]][ci-link]
 [![Coverage][cov-shield]][cov-link]
 [![License][license-shield]][license-link]
 
-`smooth_calib` is an experimental C++23 library for **batch sensor calibration
-and continuous-time trajectory estimation**. It builds on
-[smooth](https://github.com/pettni/smooth) for Lie groups, splines and
-nonlinear least squares.
-
-For example, a camera and an IMU can share a single pose spline even when they
-sample at different rates. The IMU measures motion along the spline. The
-camera observes landmarks from a fixed mount at a shifted time. By making
-the mount and clock offset variables, you can estimate both along with the
-trajectory in one solve.
-
-The library supports pose priors, inertial and magnetic measurements, camera
-reprojection, dynamics and lidar alignment. The
-[lidar residual](include/smooth/calib/residuals/ndt_residual.hpp) uses local
-point distributions (NDT) to measure surface planarity, or point-to-plane
-distance when given a static reference cloud. The solver works on a fixed
-batch of measurements. There is no online filter.
+This experimental C++23 library uses [smooth](https://github.com/pettni/smooth)
+to estimate sensor calibration parameters and a continuous trajectory in one
+batch. For example, a camera and an IMU can share a pose spline while the
+solver estimates the camera mount and clock offset.
 
 ## Build and test
 
 Building requires CMake 3.20 or newer and `smooth` 2.x. When upgrading from
 `smooth` 1.x, rebuild `smooth_calib` and its consumers against the same
-`smooth` installation.
+`smooth` installation. The CI workflow preset requires CMake 3.25 or newer.
 
-CI runs natively on Ubuntu 26.04 with ROS 2 Lyrical. The tests generate
-their own data and run headlessly.
-
-```bash
-git clone https://github.com/pettni/smooth_calib.git
-cd smooth_calib
-```
-
-### Native Ubuntu 26.04
-
-The [dependency installer](scripts/install-deps.sh) requires curl, adds the
-ROS 2 apt repository if needed and installs system packages including Open3D,
-fmt and spdlog. It installs the default branches of `smooth`, `ezconfig` and `autodiff` under
-`/usr/local`. ROS 2 is a build dependency even when examples are disabled.
+On Ubuntu 26.04, the installer requires curl, sets up ROS 2 Lyrical and
+installs the default branches of `smooth`, `ezconfig` and `autodiff` under
+`/usr/local`. From the repository root, run
 
 ```bash
 sudo bash scripts/install-deps.sh
@@ -50,11 +26,7 @@ source /opt/ros/lyrical/setup.bash
 CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --workflow --preset ci
 ```
 
-### Docker
-
-To keep dependencies off the host, build the development image using the
-same installer. The source directory is mounted read-only. Docker removes
-the build volume when you exit the container.
+For Docker, run the same CMake command inside the development container.
 
 ```bash
 docker build -t smooth-calib-dev .
@@ -62,112 +34,18 @@ mkdir -p build
 docker run --rm -it -v "$PWD:/work:ro" --mount type=volume,dst=/work/build smooth-calib-dev bash
 ```
 
-Inside the container, run `CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --workflow --preset ci`.
+## Examples
 
-## CMake presets
+* [Camera and IMU calibration](https://github.com/pettni/smooth_calib/blob/master/tests/test_calibration.cpp)
+* [Spline derivatives and sensor residuals](https://github.com/pettni/smooth_calib/blob/master/tests/test_problem.cpp)
+* [Lidar alignment on a synthetic cube](https://github.com/pettni/smooth_calib/blob/master/tests/test_ndt.cpp)
 
-With CMake 3.25 or newer, Ninja and the test dependencies installed, run
-`cmake --preset default`, then `cmake --build --preset debug` and
-`ctest --preset debug`. Use `release` for an optimized build.
-`cmake --workflow --preset ci` runs Debug with sanitizers and Release with coverage.
-
-## A first calibration
-
-Run the [camera and IMU tests](tests/test_calibration.cpp) to see a complete
-calibration with exact and noisy measurements.
+The [replay example](https://github.com/pettni/smooth_calib/blob/master/examples/rosbag_test.cpp)
+fits a pose spline to `/odom` in a ROS 2 SQLite bag. After the CI build, run
 
 ```bash
-ctest --preset ci-release -R '^Calibration\.CameraImu' -V
+build/ci/examples/Release/rosbag_test /path/to/bag
 ```
-
-The IMU defines the body frame and reference clock. The tests start the
-camera at the identity transform with zero delay, then check the recovered
-mount, 25 ms clock offset and spline control poses against the simulated truth.
-
-The key modeling choice is which expressions share variables. In this excerpt,
-`body` is the IMU pose spline. Every camera observation uses the same
-`mount` and `delay`.
-
-```cpp
-using namespace smooth;
-using namespace smooth::calib;
-
-const auto delay = Var<double>::Create(0.);
-const auto mount = Var<SE3d>::Create(SE3d::Identity());
-const auto camera = std::make_shared<Camera>(
-  "camera",
-  ConstantTraj<double>::CreateFromExpr(delay),
-  ProductTraj<SE3d>::Create(body, ConstantTraj<SE3d>::CreateFromExpr(mount)));
-```
-
-After adding camera and IMU measurements to `residuals`, construct a
-[Problem](include/smooth/calib/problem.hpp). It collects the variables from
-the expression graph and assembles the sparse Jacobian. The optimizer updates
-`x`. Use the original variable handles to read the result.
-
-```cpp
-Problem problem(residuals);
-auto x = problem.x0();
-const auto result = minimize<diff::Type::Analytic>(problem, wrt(x));
-const auto values = problem.value_map(x);
-const auto camera_pose_in_body = values.at(mount.get()).get<SE3d>();
-const auto offset_seconds = values.at(delay.get()).get<double>();
-```
-
-Free poses compose local updates on the group. For a partially fixed pose,
-the free coordinates accumulate in the tangent space at its initial pose.
-This keeps the selected coordinates fixed even across noncommuting rotations.
-Keep the order and types of the entries returned by `x0()`. Use `value_map(x)`
-to read either kind of pose.
-
-For more examples, see [spline derivatives and sensor residuals](tests/test_problem.cpp)
-and [lidar alignment on a synthetic cube](tests/test_ndt.cpp).
-
-## Replay a ROS 2 bag
-
-The [replay example](examples/rosbag_test.cpp) reads a ROS 2 SQLite bag
-directory containing timestamp-ordered `nav_msgs/msg/Odometry` on `/odom`.
-To use your own recording in Docker, add `-v /absolute/path/to/bag:/bag:ro`
-to the `docker run` command before the image name.
-
-```bash
-build/ci/examples/Release/rosbag_test /bag
-```
-
-The example fits a cubic pose spline with 0.5 s knot spacing using message
-header times. It uses every other pose plus the final pose for initialization
-and fitting, then reports translation and rotation RMSE on the remaining
-poses. This measures interpolation against recorded odometry.
-
-### Check an IMU mount
-
-```bash
-build/ci/examples/Release/rosbag_test /bag --imu 0.20 0.02
-```
-
-This compares predicted angular velocity and specific force with
-`sensor_msgs/msg/Imu` on `/imu` over the odometry interval. It reports RMSE
-for an identity mount and a mount 0.20 m along body +z with 0.02 rad of yaw.
-Gravity points along world −z at 9.81 m/s². IMU samples are used only for
-scoring.
-
-### Reproduce the Smoothbot lidar experiment
-
-```bash
-build/ci/examples/Release/rosbag_test /bag --smoothbot-lidar 10000
-```
-
-This mode assumes `sensor_msgs/msg/PointCloud2` on `/lidar` with a fixed mount
-at (0, 0.4, 2) m and yaw −1.5707 rad relative to the odometry body. It reads
-the first five seconds of recording time and uses the earliest sensor header
-as the time origin. In the Smoothbot recording, the first scan precedes
-odometry by 10 ms, so the spline extends back to that scan.
-
-The argument sets a total point budget across all scans. NDT evaluates every
-fifth sampled point with ten neighbors. Each solve uses lidar and a prior
-on the first fitted pose. One starts from the odometry fit and the other adds
-0.25 m of linear drift along world x over the window. Use held-out odometry
-errors to compare point budgets. The NDT norm depends on the residual count.
 
 ## License
 
