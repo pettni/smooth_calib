@@ -18,9 +18,12 @@ env:
 
 jobs:
   build:
-    name: ROS 2 Lyrical / Release
     runs-on: ubuntu-26.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [ci-debug, ci-release]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,14 +35,14 @@ jobs:
           # The runner's amd64v3 index lacks libembree4-4, required by Open3D.
           echo 'APT::Architecture-Variants "";' | sudo tee /etc/apt/apt.conf.d/99zz-calib
           sudo bash scripts/install-deps.sh
-          sudo apt-get install -y --no-install-recommends gcovr
+          sudo apt-get install -y --no-install-recommends gcovr clang
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ccache
-          key: ccache-lyrical-${{ runner.arch }}-${{ hashFiles('scripts/install-deps.sh') }}-${{ github.sha }}
+          key: ccache-${{ runner.arch }}-${{ matrix.preset }}-${{ github.sha }}
           restore-keys: |
-            ccache-lyrical-${{ runner.arch }}-${{ hashFiles('scripts/install-deps.sh') }}-
+            ccache-${{ runner.arch }}-${{ matrix.preset }}-
 
       - name: Build library and examples, then run tests
         env:
@@ -47,14 +50,29 @@ jobs:
         run: |
           export PATH="/usr/bin:$PATH"
           source /opt/ros/lyrical/setup.bash
-          cmake --preset default -DENABLE_COVERAGE=ON
-          cmake --workflow --preset ci
-          ccache --show-stats
+          cmake --preset ci
+          cmake --build --preset ${{ matrix.preset }}
+          ctest --preset ${{ matrix.preset }}
+
+      - name: Test installed package with Clang
+        if: matrix.preset == 'ci-release'
+        run: |
+          export PATH="/usr/bin:$PATH"
+          source /opt/ros/lyrical/setup.bash
+          cmake --install build/ci --config Release --prefix "$RUNNER_TEMP/install"
+          CC=clang CXX=clang++ CXXFLAGS="--gcc-install-dir=$(dirname "$(gcc -print-libgcc-file-name)")" \
+            cmake -G Ninja -S tests/installed -B build/consumer -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/install"
+          cmake --build build/consumer
+          build/consumer/consumer
+
+      - name: Compiler cache statistics
+        run: ccache --show-stats
 
       - name: Collect library coverage
+        if: matrix.preset == 'ci-release'
         run: |
           mkdir -p coverage/badge
-          gcovr build/CMakeFiles/calib.dir --filter include/ --filter src/ \
+          gcovr build/ci/CMakeFiles/calib.dir --filter include/ --filter src/ \
             --html-details coverage/index.html --lcov coverage/coverage.info \
             --json-summary coverage/badge/coverage.json --print-summary > summary.txt
           echo '### Library coverage' >> "$GITHUB_STEP_SUMMARY"
@@ -63,15 +81,26 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save HTML and LCOV reports
+        if: matrix.preset == 'ci-release'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
           path: coverage/
           if-no-files-found: error
 
+  success:
+    name: CI / success
+    if: always()
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - name: Require all checks to pass
+        run: test "${{ needs.build.result }}" = success
+
   pages:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    needs: build
+    needs: success
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:

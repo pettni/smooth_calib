@@ -1,6 +1,9 @@
 @PACKAGE_INIT@
 
 include(CMakeFindDependencyMacro)
+find_dependency(Boost)
+find_dependency(nav_msgs CONFIG)
+find_dependency(sensor_msgs CONFIG)
 find_dependency(Eigen3 3.4 CONFIG)
 find_dependency(fmt CONFIG)
 find_dependency(smooth CONFIG)

@@ -40,7 +40,7 @@ For an existing checkout, run `git submodule update --init`.
 
 The [dependency installer](scripts/install-deps.sh) requires curl, adds the
 ROS 2 apt repository if needed and installs system packages including Open3D,
-fmt and spdlog. It installs pinned revisions of `smooth` and `autodiff` under
+fmt and spdlog. It installs the default branches of `smooth` and `autodiff` under
 `/usr/local`. ROS 2 is a build dependency even when examples are disabled.
 
 ```bash
@@ -68,7 +68,7 @@ Inside the container, run `CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --workflow --prese
 With CMake 3.25 or newer, Ninja and the test dependencies installed, run
 `cmake --preset default`, then `cmake --build --preset debug` and
 `ctest --preset debug`. Use `release` for an optimized build.
-`cmake --workflow --preset ci` runs the Release build and tests.
+`cmake --workflow --preset ci` runs Debug with sanitizers and Release with coverage.
 
 ## A first calibration
 
@@ -76,7 +76,7 @@ Run the [camera and IMU tests](tests/test_calibration.cpp) to see a complete
 calibration with exact and noisy measurements.
 
 ```bash
-ctest --preset release -R '^Calibration\.CameraImu' -V
+ctest --preset ci-release -R '^Calibration\.CameraImu' -V
 ```
 
 The IMU defines the body frame and reference clock. The tests start the
@@ -130,7 +130,7 @@ To use your own recording in Docker, add `-v /absolute/path/to/bag:/bag:ro`
 to the `docker run` command before the image name.
 
 ```bash
-build/examples/Release/rosbag_test /bag
+build/ci/examples/Release/rosbag_test /bag
 ```
 
 The example fits a cubic pose spline with 0.5 s knot spacing using message
@@ -141,7 +141,7 @@ poses. This measures interpolation against recorded odometry.
 ### Check an IMU mount
 
 ```bash
-build/examples/Release/rosbag_test /bag --imu 0.20 0.02
+build/ci/examples/Release/rosbag_test /bag --imu 0.20 0.02
 ```
 
 This compares predicted angular velocity and specific force with
@@ -153,7 +153,7 @@ scoring.
 ### Reproduce the Smoothbot lidar experiment
 
 ```bash
-build/examples/Release/rosbag_test /bag --smoothbot-lidar 10000
+build/ci/examples/Release/rosbag_test /bag --smoothbot-lidar 10000
 ```
 
 This mode assumes `sensor_msgs/msg/PointCloud2` on `/lidar` with a fixed mount
