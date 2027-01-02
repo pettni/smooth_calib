@@ -89,13 +89,12 @@ $(function() {
 <p>The library supports pose priors, inertial and magnetic measurements, camera reprojection, dynamics and lidar alignment. The <a href="include/smooth/calib/residuals/ndt_residual.hpp">lidar residual</a> uses local point distributions (NDT) to measure surface planarity, or point-to-plane distance when given a static reference cloud. The solver works on a fixed batch of measurements. There is no online filter.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
 Build and test</h1>
-<p>CI runs natively on Ubuntu 26.04 with ROS 2 Lyrical. The tests generate their own data and run headlessly. Clone with submodules to include <a href="https://github.com/pettni/ezconfig">ezconfig</a>.</p>
-<div class="fragment"><div class="line">git clone --recurse-submodules https://github.com/pettni/smooth_calib.git</div>
+<p>CI runs natively on Ubuntu 26.04 with ROS 2 Lyrical. The tests generate their own data and run headlessly.</p>
+<div class="fragment"><div class="line">git clone https://github.com/pettni/smooth_calib.git</div>
 <div class="line">cd smooth_calib</div>
-</div><!-- fragment --><p>For an existing checkout, run <span class="tt">git submodule update --init</span>.</p>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+</div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
 Native Ubuntu 26.04</h2>
-<p>The <a href="scripts/install-deps.sh">dependency installer</a> requires curl, adds the ROS 2 apt repository if needed and installs system packages including Open3D, fmt and spdlog. It installs pinned revisions of <span class="tt">smooth</span> and <span class="tt">autodiff</span> under <span class="tt">/usr/local</span>. ROS 2 is a build dependency even when examples are disabled.</p>
+<p>The <a href="scripts/install-deps.sh">dependency installer</a> requires curl, adds the ROS 2 apt repository if needed and installs system packages including Open3D, fmt and spdlog. It installs the default branches of <span class="tt">smooth</span>, <span class="tt">ezconfig</span> and <span class="tt">autodiff</span> under <span class="tt">/usr/local</span>. ROS 2 is a build dependency even when examples are disabled.</p>
 <div class="fragment"><div class="line">sudo bash scripts/install-deps.sh</div>
 <div class="line">source /opt/ros/lyrical/setup.bash</div>
 <div class="line">CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --workflow --preset ci</div>
@@ -108,11 +107,11 @@ Docker</h2>
 </div><!-- fragment --><p>Inside the container, run <span class="tt">CMAKE_BUILD_PARALLEL_LEVEL=2 cmake --workflow --preset ci</span>.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 CMake presets</h1>
-<p>With CMake 3.25 or newer, Ninja and the test dependencies installed, run <span class="tt">cmake --preset default</span>, then <span class="tt">cmake --build --preset debug</span> and <span class="tt">ctest --preset debug</span>. Use <span class="tt">release</span> for an optimized build. <span class="tt">cmake --workflow --preset ci</span> runs the Release build and tests.</p>
+<p>With CMake 3.25 or newer, Ninja and the test dependencies installed, run <span class="tt">cmake --preset default</span>, then <span class="tt">cmake --build --preset debug</span> and <span class="tt">ctest --preset debug</span>. Use <span class="tt">release</span> for an optimized build. <span class="tt">cmake --workflow --preset ci</span> runs Debug with sanitizers and Release with coverage.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 A first calibration</h1>
 <p>Run the <a href="tests/test_calibration.cpp">camera and IMU tests</a> to see a complete calibration with exact and noisy measurements.</p>
-<div class="fragment"><div class="line">ctest --preset release -R &#39;^Calibration\.CameraImu&#39; -V</div>
+<div class="fragment"><div class="line">ctest --preset ci-release -R &#39;^Calibration\.CameraImu&#39; -V</div>
 </div><!-- fragment --><p>The IMU defines the body frame and reference clock. The tests start the camera at the identity transform with zero delay, then check the recovered mount, 25 ms clock offset and spline control poses against the simulated truth.</p>
 <p>The key modeling choice is which expressions share variables. In this excerpt, <span class="tt">body</span> is the IMU pose spline. Every camera observation uses the same <span class="tt">mount</span> and <span class="tt">delay</span>.</p>
 <div class="fragment"><div class="line"><span class="keyword">using namespace </span>smooth;</div>
@@ -140,15 +139,15 @@ A first calibration</h1>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
 Replay a ROS 2 bag</h1>
 <p>The <a href="examples/rosbag_test.cpp">replay example</a> reads a ROS 2 SQLite bag directory containing timestamp-ordered <span class="tt">nav_msgs/msg/Odometry</span> on <span class="tt">/odom</span>. To use your own recording in Docker, add <span class="tt">-v /absolute/path/to/bag:/bag:ro</span> to the <span class="tt">docker run</span> command before the image name.</p>
-<div class="fragment"><div class="line">build/examples/Release/rosbag_test /bag</div>
+<div class="fragment"><div class="line">build/ci/examples/Release/rosbag_test /bag</div>
 </div><!-- fragment --><p>The example fits a cubic pose spline with 0.5 s knot spacing using message header times. It uses every other pose plus the final pose for initialization and fitting, then reports translation and rotation RMSE on the remaining poses. This measures interpolation against recorded odometry.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md7"></a>
 Check an IMU mount</h2>
-<div class="fragment"><div class="line">build/examples/Release/rosbag_test /bag --imu 0.20 0.02</div>
+<div class="fragment"><div class="line">build/ci/examples/Release/rosbag_test /bag --imu 0.20 0.02</div>
 </div><!-- fragment --><p>This compares predicted angular velocity and specific force with <span class="tt">sensor_msgs/msg/Imu</span> on <span class="tt">/imu</span> over the odometry interval. It reports RMSE for an identity mount and a mount 0.20 m along body +z with 0.02 rad of yaw. Gravity points along world −z at 9.81 m/s². IMU samples are used only for scoring.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md8"></a>
 Reproduce the Smoothbot lidar experiment</h2>
-<div class="fragment"><div class="line">build/examples/Release/rosbag_test /bag --smoothbot-lidar 10000</div>
+<div class="fragment"><div class="line">build/ci/examples/Release/rosbag_test /bag --smoothbot-lidar 10000</div>
 </div><!-- fragment --><p>This mode assumes <span class="tt">sensor_msgs/msg/PointCloud2</span> on <span class="tt">/lidar</span> with a fixed mount at (0, 0.4, 2) m and yaw −1.5707 rad relative to the odometry body. It reads the first five seconds of recording time and uses the earliest sensor header as the time origin. In the Smoothbot recording, the first scan precedes odometry by 10 ms, so the spline extends back to that scan.</p>
 <p>The argument sets a total point budget across all scans. NDT evaluates every fifth sampled point with ten neighbors. Each solve uses lidar and a prior on the first fitted pose. One starts from the odometry fit and the other adds 0.25 m of linear drift along world x over the window. Use held-out odometry errors to compare point budgets. The NDT norm depends on the residual count.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md9"></a>

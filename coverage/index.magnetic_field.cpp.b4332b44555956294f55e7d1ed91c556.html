@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2027-01-02 01:08:32</td>
+      <td>2027-01-02 01:22:31</td>
     </tr>
   </table>
 </div>
@@ -41,15 +41,15 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>23</td>
+      <td>22</td>
       <td>34</td>
-      <td class="coverage-low">67.6%</td>
+      <td class="coverage-low">64.7%</td>
     </tr>
     <tr>
       <th scope="row">Functions:</th>
-      <td>6</td>
-      <td>8</td>
-      <td class="coverage-medium">75.0%</td>
+      <td>5</td>
+      <td>7</td>
+      <td class="coverage-low">71.4%</td>
     </tr>
     <tr>
       <th scope="row">Branches:</th>
@@ -75,8 +75,7 @@
     </tr>
     <tr><td><a href="#l18">Eigen::Matrix&lt;autodiff::detail::Dual&lt;double, double&gt;, 3, 1, 0, 3, 1&gt; smooth::calib::magnetometer_h::{lambda&lt;typename $T0&gt;(smooth::v1_1::SE3&lt;$T0&gt; const&amp;, $T0 const&amp;)#1}::operator()&lt;autodiff::detail::Dual&lt;double, double&gt; &gt;(smooth::v1_1::SE3&lt;autodiff::detail::Dual&lt;double, double&gt; &gt; const&amp;, autodiff::detail::Dual&lt;double, double&gt; const&amp;) const (line 18)</a></td><td>called 42 times, returned 42 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l18">Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; smooth::calib::magnetometer_h::{lambda&lt;typename $T0&gt;(smooth::v1_1::SE3&lt;$T0&gt; const&amp;, $T0 const&amp;)#1}::operator()&lt;double&gt;(smooth::v1_1::SE3&lt;double&gt; const&amp;, double const&amp;) const (line 18)</a></td><td>called 314 times, returned 314 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l84">invoked0::{lambda()#1}::operator()() const (line 84)</a></td><td>called 182 times, returned 182 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l84">invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&amp;, smooth::calib::Residual::FactoryArg const&amp;)#1}::operator()(YAML::Node const&amp;, smooth::calib::Residual::FactoryArg const&amp;) const (line 84)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l84">calib_registration_0::{lambda(YAML::Node const&amp;, smooth::calib::Residual::FactoryArg const&amp;)#1}::operator()(YAML::Node const&amp;, smooth::calib::Residual::FactoryArg const&amp;) const (line 84)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l37">smooth::calib::MagneticFieldResidual::Create(smooth::calib::MagneticFieldResidual::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 37)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l26">smooth::calib::MagneticFieldResidual::MagneticFieldResidual(std::shared_ptr&lt;smooth::calib::Magnetometer const&gt; const&amp;, double, Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; const&amp;, Eigen::Matrix&lt;double, 3, 3, 0, 3, 3&gt; const&amp;) (line 26)</a></td><td>called 164 times, returned 164 times</td><td>50.0%</td></tr>
     <tr><td><a href="#l54">smooth::calib::MagneticFieldResidual::dof() const (line 54)</a></td><td>called 326 times, returned 326 times</td><td>100.0%</td></tr>
@@ -730,16 +729,9 @@
     <tr class="source-line">
       <td class="lineno"><a id="l84" href="#l84">84</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">0/2</summary>
-        <div class="linebranchContents">
-          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
-          <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
-        </div>
-        </details>
       </td>
-      <td class="linecount partialCoveredLine">364</td>
-      <td class="src partialCoveredLine"><span class="n">CALIB_RESIDUAL_REGISTER</span><span class="p">(</span><span class="s">&quot;!magnetic_field&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">smooth</span><span class="o">::</span><span class="n">calib</span><span class="o">::</span><span class="n">MagneticFieldResidual</span><span class="p">);</span></td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="n">CALIB_RESIDUAL_REGISTER</span><span class="p">(</span><span class="s">&quot;!magnetic_field&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">smooth</span><span class="o">::</span><span class="n">calib</span><span class="o">::</span><span class="n">MagneticFieldResidual</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l85" href="#l85">85</a></td>

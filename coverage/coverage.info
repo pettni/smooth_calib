@@ -246,7 +246,7 @@ BRDA:14,e4,32,-
 BRDA:24,2,2,-
 BRDA:24,e2,3,-
 BRDA:30,5,1,-
-BRDA:30,e5,2,-
+BRDA:30,e2,2,-
 BRDA:30,e2,3,-
 BRDA:30,5,4,-
 BRDA:30,e5,5,2
@@ -258,7 +258,7 @@ BRDA:30,5,10,-
 BRDA:30,e5,11,-
 BRDA:30,e5,12,-
 BRDA:30,8,13,-
-BRDA:30,e8,14,-
+BRDA:30,e5,14,-
 BRDA:30,e5,15,-
 BRDA:30,8,16,-
 BRDA:30,e8,17,4
@@ -276,7 +276,7 @@ BRDA:30,8,28,-
 BRDA:30,e8,29,1
 BRDA:30,e8,30,-
 BRDA:30,5,31,-
-BRDA:30,e5,32,-
+BRDA:30,e8,32,-
 BRDA:30,e8,33,-
 BRDA:30,5,35,51
 BRDA:30,e5,36,-
@@ -402,7 +402,7 @@ BRDA:17,eNone,2,-
 BRDA:17,6,3,-
 BRDA:17,eNone,4,-
 BRDA:17,eNone,5,-
-BRDA:17,32,6,-
+BRDA:17,6,6,-
 BRDA:17,eNone,7,-
 BRDA:17,eNone,8,-
 BRDA:17,6,9,-
@@ -2913,9 +2913,9 @@ BRDA:22,10,116,-
 BRDA:22,10,117,-
 BRDA:22,12,118,-
 BRDA:22,12,119,-
-BRDA:34,2,1,3102
-BRDA:34,2,2,21797
-BRDA:36,5,0,3068
+BRDA:34,2,1,3098
+BRDA:34,2,2,21801
+BRDA:36,5,0,3064
 BRDA:36,5,1,34
 BRDA:47,2,0,12230
 BRDA:47,2,1,2
@@ -2962,7 +2962,7 @@ DA:27,412,1710d3e1b13c888c3ae349ab9cef85ac
 DA:31,49798,3bb5b6ef02bf2745088472fe497f3be9
 DA:33,49798,63196407d4ed1db0f23c770f7ea9f820
 DA:34,49798,fdd9fc59c951c0e54ba74ad99ce3a56d
-DA:36,6204,aee30db046ef81e8bdc17d639ecdd22c
+DA:36,6196,aee30db046ef81e8bdc17d639ecdd22c
 DA:37,49730,7e50e55a9b59e79287d41b055339d01d
 DA:40,49798,5d1c01a304a5657eb7f9f714a15a5925
 DA:44,24464,20a4065f4e5b6f9f0a20185ac822cbc1
@@ -3094,15 +3094,15 @@ SF:/home/runner/work/smooth_calib/smooth_calib/include/smooth/calib/data/rosbag_
 VER:9e8a48a9c7d79f42f453b08e5943994a
 FNF:0
 FNH:0
-BRDA:41,None,1,-
+BRDA:41,None,1,1
 BRDA:41,eNone,2,-
 BRDA:43,7,1,-
 BRDA:43,e7,2,-
 BRF:4
-BRH:0
-DA:41,0,34043cf0481756b43500ecf8c3285227
+BRH:1
+DA:41,3,34043cf0481756b43500ecf8c3285227
 DA:43,0,a20ff622dc0731a3842798fa071af4b7
-LH:0
+LH:1
 LF:2
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/include/smooth/calib/data/transforms/frame.hpp
@@ -3183,7 +3183,7 @@ FNF:0
 FNH:0
 BRF:0
 BRH:0
-DA:14,25792,65a367ab073152cd2e204b0763490326
+DA:14,25793,65a367ab073152cd2e204b0763490326
 LH:1
 LF:1
 end_of_record
@@ -3528,51 +3528,27 @@ LF:6
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/algebra/exprs/constant.cpp
 VER:7b238c7c91ad94c3491f865f2954a26c
-FN:20,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:30,invoked10::{lambda()#1}::operator()() const
-FNDA:182,invoked10::{lambda()#1}::operator()() const
-FN:31,invoked11::{lambda()#1}::operator()() const
-FNDA:182,invoked11::{lambda()#1}::operator()() const
-FN:21,invoked1::{lambda()#1}::operator()() const
-FNDA:182,invoked1::{lambda()#1}::operator()() const
-FN:22,invoked2::{lambda()#1}::operator()() const
-FNDA:182,invoked2::{lambda()#1}::operator()() const
-FN:23,invoked3::{lambda()#1}::operator()() const
-FNDA:182,invoked3::{lambda()#1}::operator()() const
-FN:24,invoked4::{lambda()#1}::operator()() const
-FNDA:182,invoked4::{lambda()#1}::operator()() const
-FN:25,invoked5::{lambda()#1}::operator()() const
-FNDA:182,invoked5::{lambda()#1}::operator()() const
-FN:26,invoked6::{lambda()#1}::operator()() const
-FNDA:182,invoked6::{lambda()#1}::operator()() const
-FN:27,invoked7::{lambda()#1}::operator()() const
-FNDA:182,invoked7::{lambda()#1}::operator()() const
-FN:27,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:28,invoked8::{lambda()#1}::operator()() const
-FNDA:182,invoked8::{lambda()#1}::operator()() const
-FN:29,invoked9::{lambda()#1}::operator()() const
-FNDA:182,invoked9::{lambda()#1}::operator()() const
-FNF:13
-FNH:12
+FN:27,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNF:1
+FNH:0
 BRDA:27,2,2,-
 BRDA:27,e2,3,-
 BRF:2
 BRH:0
-DA:20,182,d0dc4c838be511e5679506df17dd3e5a
-DA:21,182,ba2e28b0680c25626bd702de8ee96b75
-DA:22,182,5874d738d9bb2288201060f25e3b4bcd
-DA:23,187,f916fca22de8b4389c5f816b991d390d
-DA:24,183,ea113d678e1ea88023bd25dd85d9d779
-DA:25,182,d9ac8f5b2a3fa42a368b6c5b9cde851b
-DA:26,182,76ac38ba111141d180f103a2306fe48b
-DA:27,364,361bfc881d4da33426a0b22a7479d489
-DA:28,182,6f5be80e107965a3becdf0ef2905a333
-DA:29,182,1abc75edd52baaf5d64106a319dbc245
-DA:30,182,97dc0c479ec2fccd467c965b38838269
-DA:31,182,6ef48ce4fd797d82776c341c0b7425f9
-LH:12
+DA:20,0,d0dc4c838be511e5679506df17dd3e5a
+DA:21,0,ba2e28b0680c25626bd702de8ee96b75
+DA:22,0,5874d738d9bb2288201060f25e3b4bcd
+DA:23,5,f916fca22de8b4389c5f816b991d390d
+DA:24,1,ea113d678e1ea88023bd25dd85d9d779
+DA:25,0,d9ac8f5b2a3fa42a368b6c5b9cde851b
+DA:26,0,76ac38ba111141d180f103a2306fe48b
+DA:27,0,361bfc881d4da33426a0b22a7479d489
+DA:28,0,6f5be80e107965a3becdf0ef2905a333
+DA:29,0,1abc75edd52baaf5d64106a319dbc245
+DA:30,0,97dc0c479ec2fccd467c965b38838269
+DA:31,0,6ef48ce4fd797d82776c341c0b7425f9
+LH:2
 LF:12
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/algebra/exprs/derivative.cpp
@@ -3748,115 +3724,92 @@ LH:63
 LF:63
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/algebra/exprs/expr_base.cpp
-VER:5e5ce3fbebb1adb97d5d74dc7258ffc6
-FN:47,ezconfig::GeneralFactory<false, smooth::calib::ExprBase, YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&>& ezconfig::gInstance<ezconfig::GeneralFactory<false, smooth::calib::ExprBase, YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&> >()
-FNDA:6567,ezconfig::GeneralFactory<false, smooth::calib::ExprBase, YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&>& ezconfig::gInstance<ezconfig::GeneralFactory<false, smooth::calib::ExprBase, YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&> >()
-FN:16,smooth::calib::ExprBase::Create(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)
+VER:f3ec331ee293c4460ab643430c969fb7
+FN:22,smooth::calib::ExprBase::Create(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)
 FNDA:15,smooth::calib::ExprBase::Create(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)
-FN:12,smooth::calib::ExprBase::ExprBase()
+FN:18,smooth::calib::ExprBase::ExprBase()
 FNDA:51448,smooth::calib::ExprBase::ExprBase()
-FN:24,smooth::calib::ExprBase::dynamic_deps(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
+FN:29,smooth::calib::ExprBase::dynamic_deps(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
 FNDA:124323,smooth::calib::ExprBase::dynamic_deps(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
-FN:26,smooth::calib::ExprBase::dynamic_deps_all() const
+FN:31,smooth::calib::ExprBase::dynamic_deps_all() const
 FNDA:4317,smooth::calib::ExprBase::dynamic_deps_all() const
-FN:30,smooth::calib::ExprBase::name[abi:cxx11]() const
+FN:12,smooth::calib::ExprBase::factory()
+FNDA:6639,smooth::calib::ExprBase::factory()
+FN:35,smooth::calib::ExprBase::name[abi:cxx11]() const
 FNDA:10925,smooth::calib::ExprBase::name[abi:cxx11]() const
-FN:42,smooth::calib::ExprBase::register_static_dep(smooth::calib::ExprBase const*)
+FN:47,smooth::calib::ExprBase::register_static_dep(smooth::calib::ExprBase const*)
 FNDA:1372,smooth::calib::ExprBase::register_static_dep(smooth::calib::ExprBase const*)
-FN:43,smooth::calib::ExprBase::register_static_dep(std::shared_ptr<smooth::calib::ExprBase const> const&)
+FN:48,smooth::calib::ExprBase::register_static_dep(std::shared_ptr<smooth::calib::ExprBase const> const&)
 FNDA:46128,smooth::calib::ExprBase::register_static_dep(std::shared_ptr<smooth::calib::ExprBase const> const&)
-FN:28,smooth::calib::ExprBase::set_name(std::basic_string_view<char, std::char_traits<char> >) const
+FN:33,smooth::calib::ExprBase::set_name(std::basic_string_view<char, std::char_traits<char> >) const
 FNDA:24055,smooth::calib::ExprBase::set_name(std::basic_string_view<char, std::char_traits<char> >) const
-FN:22,smooth::calib::ExprBase::static_deps() const
+FN:27,smooth::calib::ExprBase::static_deps() const
 FNDA:191167,smooth::calib::ExprBase::static_deps() const
-FN:14,smooth::calib::ExprBase::~ExprBase()
+FN:20,smooth::calib::ExprBase::~ExprBase()
 FNDA:51448,smooth::calib::ExprBase::~ExprBase()
 FNF:11
 FNH:11
-BRDA:22,2,0,-
-BRDA:22,2,1,191167
-BRDA:30,2,0,704
-BRDA:30,2,1,10221
-BRDA:32,2,0,704
-BRDA:32,2,1,10221
-BRDA:42,2,0,261
-BRDA:42,2,1,1111
-BRDA:47,2,0,182
-BRDA:47,2,1,6385
-BRDA:47,3,3,182
-BRDA:47,3,4,-
+BRDA:14,2,0,184
+BRDA:14,2,1,6455
+BRDA:14,3,3,184
+BRDA:14,3,4,-
+BRDA:27,2,0,-
+BRDA:27,2,1,191167
+BRDA:35,2,0,704
+BRDA:35,2,1,10221
+BRDA:37,2,0,704
+BRDA:37,2,1,10221
+BRDA:47,2,0,261
+BRDA:47,2,1,1111
 BRF:12
 BRH:10
-DA:12,51448,43f4cd0e56df9925677328df4619be02
-DA:14,102896,1d65e574f21aa54ad338bc3441bae6fc
-DA:16,15,e5f733eb34875acbd9849ebf2dea4ca1
-DA:18,15,c1d52e024db3728f797434ba9bd8e226
-DA:19,30,bcfbb7e4acd9cad0c43020375646e731
-DA:22,191167,4393634f247011efb6544e95ae3c5f96
-DA:24,124323,ae532e2672112336f8305c89cbbf3432
-DA:26,4317,a2edeac813984b3d2a78b3cd14e9239a
-DA:28,24055,8acac1b4ba44a5a8c64d06e248e39956
-DA:30,10925,a16ff14de4f35017b4e1a2aea16c67c6
-DA:32,10925,8c032da6c7fafcbcf8bc38d5364b86aa
-DA:35,10221,1c31e8898fb7201462bfebc67b223ded
-DA:42,1372,bac05cf410bdae9de6f58c2584a157b6
-DA:43,46128,170bc49779a4fb6b8747297a60903f6a
-DA:47,6567,e1e38a43cb4917a4d3edd110a00e9b81
-LH:15
-LF:15
+DA:12,6639,54429db2066907b1352533dc85ab052b
+DA:14,6639,94e3bea3b35e5644cac36623dcb15bc2
+DA:15,6639,88faa42f566412c4cc91b4ea995ff5db
+DA:18,51448,43f4cd0e56df9925677328df4619be02
+DA:20,102896,1d65e574f21aa54ad338bc3441bae6fc
+DA:22,15,e5f733eb34875acbd9849ebf2dea4ca1
+DA:24,30,ae75abe01e470a50839220cf67db2718
+DA:27,191167,4393634f247011efb6544e95ae3c5f96
+DA:29,124323,ae532e2672112336f8305c89cbbf3432
+DA:31,4317,a2edeac813984b3d2a78b3cd14e9239a
+DA:33,24055,8acac1b4ba44a5a8c64d06e248e39956
+DA:35,10925,a16ff14de4f35017b4e1a2aea16c67c6
+DA:37,10925,8c032da6c7fafcbcf8bc38d5364b86aa
+DA:40,10221,1c31e8898fb7201462bfebc67b223ded
+DA:47,1372,bac05cf410bdae9de6f58c2584a157b6
+DA:48,46128,170bc49779a4fb6b8747297a60903f6a
+LH:16
+LF:16
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/algebra/exprs/product.cpp
 VER:e78dd23dc0813d7ad48ba684e3f38459
-FN:23,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:23,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:33,invoked10::{lambda()#1}::operator()() const
-FNDA:182,invoked10::{lambda()#1}::operator()() const
-FN:33,invoked10::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked10::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:34,invoked11::{lambda()#1}::operator()() const
-FNDA:182,invoked11::{lambda()#1}::operator()() const
-FN:34,invoked11::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked11::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:24,invoked1::{lambda()#1}::operator()() const
-FNDA:182,invoked1::{lambda()#1}::operator()() const
-FN:24,invoked1::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked1::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:25,invoked2::{lambda()#1}::operator()() const
-FNDA:182,invoked2::{lambda()#1}::operator()() const
-FN:25,invoked2::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked2::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:26,invoked3::{lambda()#1}::operator()() const
-FNDA:182,invoked3::{lambda()#1}::operator()() const
-FN:26,invoked3::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked3::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:27,invoked4::{lambda()#1}::operator()() const
-FNDA:182,invoked4::{lambda()#1}::operator()() const
-FN:27,invoked4::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked4::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:28,invoked5::{lambda()#1}::operator()() const
-FNDA:182,invoked5::{lambda()#1}::operator()() const
-FN:28,invoked5::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked5::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:29,invoked6::{lambda()#1}::operator()() const
-FNDA:182,invoked6::{lambda()#1}::operator()() const
-FN:29,invoked6::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked6::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:30,invoked7::{lambda()#1}::operator()() const
-FNDA:182,invoked7::{lambda()#1}::operator()() const
-FN:30,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:31,invoked8::{lambda()#1}::operator()() const
-FNDA:182,invoked8::{lambda()#1}::operator()() const
-FN:31,invoked8::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked8::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:32,invoked9::{lambda()#1}::operator()() const
-FNDA:182,invoked9::{lambda()#1}::operator()() const
-FN:32,invoked9::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked9::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNF:24
-FNH:12
+FN:23,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:33,calib_registration_10::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_10::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:34,calib_registration_11::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_11::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:24,calib_registration_1::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_1::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:25,calib_registration_2::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_2::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:26,calib_registration_3::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_3::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:27,calib_registration_4::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_4::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:28,calib_registration_5::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_5::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:29,calib_registration_6::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_6::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:30,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:31,calib_registration_8::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_8::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:32,calib_registration_9::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_9::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNF:12
+FNH:0
 BRDA:23,2,2,-
 BRDA:23,e2,3,-
 BRDA:24,2,2,-
@@ -3883,124 +3836,76 @@ BRDA:34,2,2,-
 BRDA:34,e2,3,-
 BRF:24
 BRH:0
-DA:23,364,4cce13b27e4808a4de956f0f8e8f7dd7
-DA:24,364,ae5a2c1213cdbec8e2a2ef9f6a2d105c
-DA:25,364,075a9b236c78fc64e69aed38872cb821
-DA:26,364,2e959eab9c7a6d86e22914ae64c70b50
-DA:27,364,63284dd7825a2f5e5e0b38cfad7aae92
-DA:28,364,6c14005c32729e11214c85ac52d5b065
-DA:29,364,d957a706201e495a574cc6d0f4bcc27d
-DA:30,364,1d9f8c88de8b0d71bb968276c75cb930
-DA:31,364,5969276efe0ad342ed8d2e50eb933c5e
-DA:32,364,fd99ebb38ccd0fd38f028d178f41b2af
-DA:33,364,294c366a0eb918d0ec4073f72cfff0a6
-DA:34,364,b211c960f0281105133058f7e67d7081
-LH:12
+DA:23,0,4cce13b27e4808a4de956f0f8e8f7dd7
+DA:24,0,ae5a2c1213cdbec8e2a2ef9f6a2d105c
+DA:25,0,075a9b236c78fc64e69aed38872cb821
+DA:26,0,2e959eab9c7a6d86e22914ae64c70b50
+DA:27,0,63284dd7825a2f5e5e0b38cfad7aae92
+DA:28,0,6c14005c32729e11214c85ac52d5b065
+DA:29,0,d957a706201e495a574cc6d0f4bcc27d
+DA:30,0,1d9f8c88de8b0d71bb968276c75cb930
+DA:31,0,5969276efe0ad342ed8d2e50eb933c5e
+DA:32,0,fd99ebb38ccd0fd38f028d178f41b2af
+DA:33,0,294c366a0eb918d0ec4073f72cfff0a6
+DA:34,0,b211c960f0281105133058f7e67d7081
+LH:0
 LF:12
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/algebra/exprs/var.cpp
 VER:e8de2e25cb095a5a7e26894e32d37c60
-FN:22,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:32,invoked10::{lambda()#1}::operator()() const
-FNDA:182,invoked10::{lambda()#1}::operator()() const
-FN:33,invoked11::{lambda()#1}::operator()() const
-FNDA:182,invoked11::{lambda()#1}::operator()() const
-FN:33,invoked11::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:1,invoked11::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:23,invoked1::{lambda()#1}::operator()() const
-FNDA:182,invoked1::{lambda()#1}::operator()() const
-FN:24,invoked2::{lambda()#1}::operator()() const
-FNDA:182,invoked2::{lambda()#1}::operator()() const
-FN:25,invoked3::{lambda()#1}::operator()() const
-FNDA:182,invoked3::{lambda()#1}::operator()() const
-FN:26,invoked4::{lambda()#1}::operator()() const
-FNDA:182,invoked4::{lambda()#1}::operator()() const
-FN:27,invoked5::{lambda()#1}::operator()() const
-FNDA:182,invoked5::{lambda()#1}::operator()() const
-FN:28,invoked6::{lambda()#1}::operator()() const
-FNDA:182,invoked6::{lambda()#1}::operator()() const
-FN:29,invoked7::{lambda()#1}::operator()() const
-FNDA:182,invoked7::{lambda()#1}::operator()() const
-FN:29,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FNDA:0,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
-FN:30,invoked8::{lambda()#1}::operator()() const
-FNDA:182,invoked8::{lambda()#1}::operator()() const
-FN:31,invoked9::{lambda()#1}::operator()() const
-FNDA:182,invoked9::{lambda()#1}::operator()() const
-FNF:14
-FNH:13
+FN:33,calib_registration_11::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:1,calib_registration_11::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FN:29,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNDA:0,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::ExprBase::FactoryArg const&) const
+FNF:2
+FNH:1
 BRDA:29,2,2,-
 BRDA:29,e2,3,-
 BRF:2
 BRH:0
-DA:22,183,d2e3b06ccb08401634c83d683768d18b
-DA:23,182,3e5defab96a3be933e1216a96cc5582e
-DA:24,183,10080012d97f9cd54ec6dc1ae9272765
-DA:25,187,a6e913baebe2d0b67e30ea9bce597a84
-DA:26,182,c96589aee7b38e5b307ae3422d58b7c7
-DA:27,182,6e410cfbc486854713b752bc7c499f2d
-DA:28,182,8f37f24af180d2ec9f8604e296d34e94
-DA:29,364,9d664e690221f5f7698bd8c1d099f204
-DA:30,182,47b91ef5ab1227343312028ae9f76de1
-DA:31,183,93dd21136688b0f80dcb8155482f4dea
-DA:32,182,4faa443f58f0a0d9af4221fc3ffd257e
-DA:33,366,a1d05200ac42983078ef85c64b400c69
-LH:12
+DA:22,1,d2e3b06ccb08401634c83d683768d18b
+DA:23,0,3e5defab96a3be933e1216a96cc5582e
+DA:24,1,10080012d97f9cd54ec6dc1ae9272765
+DA:25,5,a6e913baebe2d0b67e30ea9bce597a84
+DA:26,0,c96589aee7b38e5b307ae3422d58b7c7
+DA:27,0,6e410cfbc486854713b752bc7c499f2d
+DA:28,0,8f37f24af180d2ec9f8604e296d34e94
+DA:29,0,9d664e690221f5f7698bd8c1d099f204
+DA:30,0,47b91ef5ab1227343312028ae9f76de1
+DA:31,1,93dd21136688b0f80dcb8155482f4dea
+DA:32,0,4faa443f58f0a0d9af4221fc3ffd257e
+DA:33,1,a1d05200ac42983078ef85c64b400c69
+LH:5
 LF:12
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/algebra/trajs/constant.cpp
 VER:1fda1099615539049008fdcc97c939ae
-FN:22,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:22,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:32,invoked10::{lambda()#1}::operator()() const
-FNDA:182,invoked10::{lambda()#1}::operator()() const
-FN:32,invoked10::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked10::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:33,invoked11::{lambda()#1}::operator()() const
-FNDA:182,invoked11::{lambda()#1}::operator()() const
-FN:33,invoked11::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:1,invoked11::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:23,invoked1::{lambda()#1}::operator()() const
-FNDA:182,invoked1::{lambda()#1}::operator()() const
-FN:23,invoked1::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked1::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:24,invoked2::{lambda()#1}::operator()() const
-FNDA:182,invoked2::{lambda()#1}::operator()() const
-FN:24,invoked2::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked2::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:25,invoked3::{lambda()#1}::operator()() const
-FNDA:182,invoked3::{lambda()#1}::operator()() const
-FN:25,invoked3::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:11,invoked3::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:26,invoked4::{lambda()#1}::operator()() const
-FNDA:182,invoked4::{lambda()#1}::operator()() const
-FN:26,invoked4::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked4::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:27,invoked5::{lambda()#1}::operator()() const
-FNDA:182,invoked5::{lambda()#1}::operator()() const
-FN:27,invoked5::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked5::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:28,invoked6::{lambda()#1}::operator()() const
-FNDA:182,invoked6::{lambda()#1}::operator()() const
-FN:28,invoked6::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked6::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:29,invoked7::{lambda()#1}::operator()() const
-FNDA:182,invoked7::{lambda()#1}::operator()() const
-FN:29,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:30,invoked8::{lambda()#1}::operator()() const
-FNDA:182,invoked8::{lambda()#1}::operator()() const
-FN:30,invoked8::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked8::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:31,invoked9::{lambda()#1}::operator()() const
-FNDA:182,invoked9::{lambda()#1}::operator()() const
-FN:31,invoked9::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked9::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNF:24
-FNH:14
+FN:22,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:32,calib_registration_10::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_10::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:33,calib_registration_11::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:1,calib_registration_11::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:23,calib_registration_1::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_1::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:24,calib_registration_2::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_2::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:25,calib_registration_3::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:11,calib_registration_3::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:26,calib_registration_4::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_4::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:27,calib_registration_5::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_5::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:28,calib_registration_6::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_6::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:29,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:30,calib_registration_8::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_8::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:31,calib_registration_9::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_9::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNF:12
+FNH:2
 BRDA:22,2,2,-
 BRDA:22,e2,3,-
 BRDA:23,2,2,-
@@ -4027,61 +3932,43 @@ BRDA:33,2,2,1
 BRDA:33,e2,3,-
 BRF:24
 BRH:2
-DA:22,364,764abcef3fd7c81db597617810f01f75
-DA:23,364,8e5af8f47e6401fbb0d23becde5f1840
-DA:24,364,29edb2e91faebf2f8826c1fc035c38fa
-DA:25,386,dbe3b09e6b3d3b299625515a03833917
-DA:26,364,067133e1ae66160accefc14c4e97d859
-DA:27,364,23cd8982c1470e1255437f20a332738c
-DA:28,364,c3fbd9bc31bdacc20041cce78b9b86ec
-DA:29,364,9b5ed9215e9b79c7b1eb6207b31db069
-DA:30,364,cf7f7b0a1b98808e04430bb41a78cece
-DA:31,364,fdeefb68605333e4b792472bd95e2293
-DA:32,364,8346be85fc5558d1888832d1f71d6ac8
-DA:33,366,3bc3f2cd5fdea81b6017fa4d1154be12
-LH:12
+DA:22,0,764abcef3fd7c81db597617810f01f75
+DA:23,0,8e5af8f47e6401fbb0d23becde5f1840
+DA:24,0,29edb2e91faebf2f8826c1fc035c38fa
+DA:25,11,dbe3b09e6b3d3b299625515a03833917
+DA:26,0,067133e1ae66160accefc14c4e97d859
+DA:27,0,23cd8982c1470e1255437f20a332738c
+DA:28,0,c3fbd9bc31bdacc20041cce78b9b86ec
+DA:29,0,9b5ed9215e9b79c7b1eb6207b31db069
+DA:30,0,cf7f7b0a1b98808e04430bb41a78cece
+DA:31,0,fdeefb68605333e4b792472bd95e2293
+DA:32,0,8346be85fc5558d1888832d1f71d6ac8
+DA:33,1,3bc3f2cd5fdea81b6017fa4d1154be12
+LH:2
 LF:12
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/algebra/trajs/product.cpp
 VER:2bbefa1e94a5b71d620cd01610187103
-FN:17,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:17,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:18,invoked1::{lambda()#1}::operator()() const
-FNDA:182,invoked1::{lambda()#1}::operator()() const
-FN:18,invoked1::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked1::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:19,invoked2::{lambda()#1}::operator()() const
-FNDA:182,invoked2::{lambda()#1}::operator()() const
-FN:19,invoked2::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:1,invoked2::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:20,invoked3::{lambda()#1}::operator()() const
-FNDA:182,invoked3::{lambda()#1}::operator()() const
-FN:20,invoked3::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked3::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:21,invoked4::{lambda()#1}::operator()() const
-FNDA:182,invoked4::{lambda()#1}::operator()() const
-FN:21,invoked4::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked4::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:22,invoked5::{lambda()#1}::operator()() const
-FNDA:182,invoked5::{lambda()#1}::operator()() const
-FN:22,invoked5::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked5::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:23,invoked6::{lambda()#1}::operator()() const
-FNDA:182,invoked6::{lambda()#1}::operator()() const
-FN:23,invoked6::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked6::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:24,invoked7::{lambda()#1}::operator()() const
-FNDA:182,invoked7::{lambda()#1}::operator()() const
-FN:24,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FN:25,invoked8::{lambda()#1}::operator()() const
-FNDA:182,invoked8::{lambda()#1}::operator()() const
-FN:25,invoked8::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNDA:0,invoked8::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
-FNF:18
-FNH:10
+FN:17,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:18,calib_registration_1::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_1::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:19,calib_registration_2::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:1,calib_registration_2::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:20,calib_registration_3::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_3::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:21,calib_registration_4::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_4::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:22,calib_registration_5::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_5::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:23,calib_registration_6::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_6::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:24,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FN:25,calib_registration_8::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNDA:0,calib_registration_8::{lambda(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&) const
+FNF:9
+FNH:1
 BRDA:17,2,2,-
 BRDA:17,e2,3,-
 BRDA:18,2,2,-
@@ -4102,52 +3989,53 @@ BRDA:25,2,2,-
 BRDA:25,e2,3,-
 BRF:18
 BRH:1
-DA:17,364,2e1d597db85bef193aa1a5c47ce6c133
-DA:18,364,bc671a3e6ac31f7626f87c784558cd5d
-DA:19,366,ea77d5021839674511692bdbe36b392c
-DA:20,364,34e2caa59b0ef5f05425ce3158d061e4
-DA:21,364,02359bd8a36fc62274625ea4c6c666c2
-DA:22,364,56f9c561571cbf567cef60f417a9d956
-DA:23,364,a04acb7b6360c3def09dfdfd6b5b2770
-DA:24,364,3feba4b88e7a5f9613bdc28b6d836e0f
-DA:25,364,10ead67d485bd05fe8fe695c0b63f232
-LH:9
+DA:17,0,2e1d597db85bef193aa1a5c47ce6c133
+DA:18,0,bc671a3e6ac31f7626f87c784558cd5d
+DA:19,1,ea77d5021839674511692bdbe36b392c
+DA:20,0,34e2caa59b0ef5f05425ce3158d061e4
+DA:21,0,02359bd8a36fc62274625ea4c6c666c2
+DA:22,0,56f9c561571cbf567cef60f417a9d956
+DA:23,0,a04acb7b6360c3def09dfdfd6b5b2770
+DA:24,0,3feba4b88e7a5f9613bdc28b6d836e0f
+DA:25,0,10ead67d485bd05fe8fe695c0b63f232
+LH:1
 LF:9
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/algebra/trajs/traj_base.cpp
-VER:e9100547cc5e1c618b240dbc9123c437
-FN:25,ezconfig::GeneralFactory<false, smooth::calib::TrajBase, YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&>& ezconfig::gInstance<ezconfig::GeneralFactory<false, smooth::calib::TrajBase, YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&> >()
-FNDA:3835,ezconfig::GeneralFactory<false, smooth::calib::TrajBase, YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&>& ezconfig::gInstance<ezconfig::GeneralFactory<false, smooth::calib::TrajBase, YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&> >()
-FN:13,smooth::calib::TrajBase::Create(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)
+VER:0ace44f21bfba0be26609ba82a45a6b4
+FN:19,smooth::calib::TrajBase::Create(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)
 FNDA:13,smooth::calib::TrajBase::Create(YAML::Node const&, smooth::calib::TrajBase::FactoryArg const&)
-FN:9,smooth::calib::TrajBase::TrajBase()
+FN:15,smooth::calib::TrajBase::TrajBase()
 FNDA:1071,smooth::calib::TrajBase::TrajBase()
-FN:21,smooth::calib::TrajBase::name[abi:cxx11]() const
+FN:9,smooth::calib::TrajBase::factory()
+FNDA:3877,smooth::calib::TrajBase::factory()
+FN:26,smooth::calib::TrajBase::name[abi:cxx11]() const
 FNDA:9820,smooth::calib::TrajBase::name[abi:cxx11]() const
-FN:19,smooth::calib::TrajBase::set_name(std::basic_string_view<char, std::char_traits<char> >) const
+FN:24,smooth::calib::TrajBase::set_name(std::basic_string_view<char, std::char_traits<char> >) const
 FNDA:1208,smooth::calib::TrajBase::set_name(std::basic_string_view<char, std::char_traits<char> >) const
-FN:11,smooth::calib::TrajBase::~TrajBase()
+FN:17,smooth::calib::TrajBase::~TrajBase()
 FNDA:1071,smooth::calib::TrajBase::~TrajBase()
 FNF:6
 FNH:6
-BRDA:21,2,2,9820
-BRDA:21,e2,3,-
-BRDA:25,2,0,182
-BRDA:25,2,1,3653
-BRDA:25,3,3,182
-BRDA:25,3,4,-
+BRDA:11,2,0,184
+BRDA:11,2,1,3693
+BRDA:11,3,3,184
+BRDA:11,3,4,-
+BRDA:26,2,2,9820
+BRDA:26,e2,3,-
 BRF:6
 BRH:4
-DA:9,1071,2a525668677e8c82fda117336e04dec1
-DA:11,2142,ad969bc7abc13bf403e7f31e67b8695b
-DA:13,13,7ce808c3fd837884cec483c347fff0cc
-DA:15,13,ea47e63900ac2a53c7d365e6fb365864
-DA:16,26,bcfbb7e4acd9cad0c43020375646e731
-DA:19,1208,ba27535e0a63037d1fa143ac948d55e5
-DA:21,19640,0258a58e690ddf7953f3f0a3bdd934e2
-DA:25,3835,22ce307ce2dc46dd2d4c9c3820246bbe
-LH:8
-LF:8
+DA:9,3877,8c54ba10be1c4319b52438484bc71dff
+DA:11,3877,94e3bea3b35e5644cac36623dcb15bc2
+DA:12,3877,88faa42f566412c4cc91b4ea995ff5db
+DA:15,1071,2a525668677e8c82fda117336e04dec1
+DA:17,2142,ad969bc7abc13bf403e7f31e67b8695b
+DA:19,13,7ce808c3fd837884cec483c347fff0cc
+DA:21,26,ae75abe01e470a50839220cf67db2718
+DA:24,1208,ba27535e0a63037d1fa143ac948d55e5
+DA:26,19640,0258a58e690ddf7953f3f0a3bdd934e2
+LH:9
+LF:9
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/algebra/traversal.cpp
 VER:60d72af9cc1ea109f3e2cbe5ff5b8456
@@ -4498,278 +4386,269 @@ LH:96
 LF:98
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/config.cpp
-VER:ea3096a64547e4a1d2b44655651dd082
-FN:13,smooth::calib::read_problem(YAML::Node const&)
+VER:5c0e6c910df874b8ee47d5d676baed8c
+FN:14,smooth::calib::read_problem(YAML::Node const&)
 FNDA:1,smooth::calib::read_problem(YAML::Node const&)
 FNF:1
 FNH:1
-BRDA:16,2,1,1
-BRDA:16,e2,2,-
-BRDA:17,4,1,1
-BRDA:17,e4,2,-
-BRDA:18,5,1,1
-BRDA:18,e5,2,-
-BRDA:19,6,1,1
-BRDA:19,e6,2,-
-BRDA:20,7,1,1
-BRDA:20,e7,2,-
-BRDA:21,8,1,1
-BRDA:21,e8,2,-
-BRDA:25,12,1,1
-BRDA:25,e12,2,-
-BRDA:25,13,4,1
-BRDA:25,e13,5,-
-BRDA:25,14,7,2
-BRDA:25,e14,8,-
-BRDA:25,49,9,2
-BRDA:25,49,10,1
-BRDA:26,15,1,2
-BRDA:26,e15,2,-
-BRDA:27,16,1,2
-BRDA:27,e16,2,-
-BRDA:27,305,4,-
-BRDA:27,305,5,-
-BRDA:28,25,2,-
-BRDA:28,e25,3,-
-BRDA:33,55,1,2
-BRDA:33,e55,2,-
-BRDA:33,56,4,2
-BRDA:33,e56,5,-
-BRDA:33,57,6,2
-BRDA:33,57,7,-
-BRDA:33,64,9,2
-BRDA:33,e64,10,-
-BRDA:33,319,11,-
-BRDA:33,319,12,-
-BRDA:38,68,1,1
-BRDA:38,e68,2,-
-BRDA:38,69,4,1
-BRDA:38,e69,5,-
-BRDA:38,70,7,1
-BRDA:38,e70,8,-
-BRDA:38,119,9,1
-BRDA:38,119,10,1
-BRDA:39,71,1,1
-BRDA:39,e71,2,-
-BRDA:39,72,4,1
-BRDA:39,e72,5,-
-BRDA:40,72,1,1
-BRDA:40,e72,2,-
-BRDA:40,83,3,-
-BRDA:40,83,4,1
-BRDA:41,84,2,-
-BRDA:41,e84,3,-
-BRDA:41,89,5,-
-BRDA:41,e89,6,-
-BRDA:43,101,1,1
-BRDA:43,e101,2,-
-BRDA:43,110,3,-
-BRDA:43,110,4,1
-BRDA:43,345,5,-
-BRDA:43,345,6,-
-BRDA:46,125,1,1
-BRDA:46,e125,2,-
-BRDA:46,128,4,1
-BRDA:46,e128,5,-
-BRDA:50,132,1,1
-BRDA:50,e132,2,-
-BRDA:50,133,4,1
-BRDA:50,e133,5,-
-BRDA:50,134,7,1
-BRDA:50,e134,8,-
-BRDA:50,163,9,1
-BRDA:50,163,10,1
-BRDA:51,135,1,1
-BRDA:51,e135,2,-
-BRDA:53,145,2,-
-BRDA:53,e145,3,-
-BRDA:55,142,1,1
-BRDA:55,e142,2,-
-BRDA:58,171,1,1
-BRDA:58,e171,2,-
-BRDA:61,175,1,1
-BRDA:61,e175,2,-
-BRDA:63,203,0,-
-BRDA:63,203,1,1
-BRDA:64,177,1,-
-BRDA:64,e177,2,-
-BRDA:65,186,2,-
-BRDA:65,e186,3,-
-BRDA:70,196,1,-
-BRDA:70,e196,2,-
-BRDA:71,195,1,-
-BRDA:71,e195,2,-
-BRDA:76,207,1,1
-BRDA:76,e207,2,-
-BRDA:76,208,4,1
-BRDA:76,e208,5,-
-BRDA:76,209,7,-
-BRDA:76,e209,8,-
-BRDA:76,245,9,-
-BRDA:76,245,10,-
-BRDA:77,210,1,-
-BRDA:77,e210,2,-
-BRDA:77,211,4,-
-BRDA:77,e211,5,-
-BRDA:78,386,1,-
-BRDA:78,e386,2,-
-BRDA:78,214,4,-
-BRDA:78,e214,5,-
-BRDA:78,404,8,-
-BRDA:78,404,9,-
-BRDA:79,404,1,-
-BRDA:79,e404,2,-
-BRDA:79,217,4,-
-BRDA:79,e217,5,-
-BRDA:79,398,8,-
-BRDA:79,398,9,-
-BRDA:80,398,1,-
-BRDA:80,e398,2,-
-BRDA:80,220,4,-
-BRDA:80,e220,5,-
-BRDA:81,220,1,-
-BRDA:81,e220,2,-
-BRDA:81,221,4,-
-BRDA:81,e221,5,-
-BRDA:81,221,6,-
-BRDA:81,221,7,-
-BRDA:81,394,8,-
-BRDA:81,394,9,-
-BRDA:89,4,0,-
-BRDA:89,4,1,-
-BRDA:89,7,2,-
-BRDA:89,7,3,-
-BRDA:89,9,4,-
-BRDA:89,9,5,-
-BRDA:89,12,6,-
-BRDA:89,12,7,-
-BRDA:89,14,8,-
-BRDA:89,14,9,-
-BRDA:89,17,10,-
-BRDA:89,17,11,-
-BRDA:89,19,12,-
-BRDA:89,19,13,-
-BRDA:89,22,14,-
-BRDA:89,22,15,-
-BRDA:89,24,16,-
-BRDA:89,24,17,-
-BRDA:89,27,18,-
-BRDA:89,27,19,-
-BRDA:89,29,20,-
-BRDA:89,29,21,-
-BRDA:89,32,22,-
-BRDA:89,32,23,-
-BRDA:94,254,1,1
-BRDA:94,e254,2,-
-BRDA:103,255,1,1
-BRDA:103,e255,2,-
-BRDA:103,256,4,1
-BRDA:103,e256,5,-
-BRDA:103,257,7,1
-BRDA:103,e257,8,-
-BRDA:103,271,9,1
-BRDA:103,271,10,1
-BRDA:104,258,1,1
-BRDA:104,e258,2,-
-BRDA:105,261,1,1
-BRDA:105,e261,2,-
-BRDA:105,262,4,1
-BRDA:105,e262,5,-
-BRF:172
+BRDA:17,2,1,1
+BRDA:17,e2,2,-
+BRDA:18,4,1,1
+BRDA:18,e4,2,-
+BRDA:19,5,1,1
+BRDA:19,e5,2,-
+BRDA:20,6,1,1
+BRDA:20,e6,2,-
+BRDA:21,7,1,1
+BRDA:21,e7,2,-
+BRDA:22,8,1,1
+BRDA:22,e8,2,-
+BRDA:26,12,1,1
+BRDA:26,e12,2,-
+BRDA:26,13,4,1
+BRDA:26,e13,5,-
+BRDA:26,14,7,2
+BRDA:26,e14,8,-
+BRDA:26,49,9,2
+BRDA:26,49,10,1
+BRDA:27,15,1,2
+BRDA:27,e15,2,-
+BRDA:28,16,1,2
+BRDA:28,e16,2,-
+BRDA:28,303,4,-
+BRDA:28,303,5,-
+BRDA:29,25,2,-
+BRDA:29,e25,3,-
+BRDA:34,55,1,2
+BRDA:34,e55,2,-
+BRDA:34,56,4,2
+BRDA:34,e56,5,-
+BRDA:34,57,6,2
+BRDA:34,57,7,-
+BRDA:34,64,9,2
+BRDA:34,e64,10,-
+BRDA:34,317,11,-
+BRDA:34,317,12,-
+BRDA:39,68,1,1
+BRDA:39,e68,2,-
+BRDA:39,69,4,1
+BRDA:39,e69,5,-
+BRDA:39,70,7,1
+BRDA:39,e70,8,-
+BRDA:39,119,9,1
+BRDA:39,119,10,1
+BRDA:40,71,1,1
+BRDA:40,e71,2,-
+BRDA:40,72,4,1
+BRDA:40,e72,5,-
+BRDA:41,72,1,1
+BRDA:41,e72,2,-
+BRDA:41,83,3,-
+BRDA:41,83,4,1
+BRDA:42,84,2,-
+BRDA:42,e84,3,-
+BRDA:42,89,5,-
+BRDA:42,e89,6,-
+BRDA:44,101,1,1
+BRDA:44,e101,2,-
+BRDA:44,110,3,-
+BRDA:44,110,4,1
+BRDA:44,343,5,-
+BRDA:44,343,6,-
+BRDA:47,125,1,1
+BRDA:47,e125,2,-
+BRDA:47,128,4,1
+BRDA:47,e128,5,-
+BRDA:51,132,1,1
+BRDA:51,e132,2,-
+BRDA:51,133,4,1
+BRDA:51,e133,5,-
+BRDA:51,134,7,1
+BRDA:51,e134,8,-
+BRDA:51,163,9,1
+BRDA:51,163,10,1
+BRDA:52,135,1,1
+BRDA:52,e135,2,-
+BRDA:54,145,2,-
+BRDA:54,e145,3,-
+BRDA:56,142,1,1
+BRDA:56,e142,2,-
+BRDA:59,171,1,1
+BRDA:59,e171,2,-
+BRDA:62,175,1,1
+BRDA:62,e175,2,-
+BRDA:64,203,0,-
+BRDA:64,203,1,1
+BRDA:65,177,1,-
+BRDA:65,e177,2,-
+BRDA:66,186,2,-
+BRDA:66,e186,3,-
+BRDA:71,196,1,-
+BRDA:71,e196,2,-
+BRDA:72,195,1,-
+BRDA:72,e195,2,-
+BRDA:77,207,1,1
+BRDA:77,e207,2,-
+BRDA:77,208,4,1
+BRDA:77,e208,5,-
+BRDA:77,209,7,-
+BRDA:77,e209,8,-
+BRDA:77,243,9,-
+BRDA:77,243,10,-
+BRDA:78,210,1,-
+BRDA:78,e210,2,-
+BRDA:78,211,4,-
+BRDA:78,e211,5,-
+BRDA:79,384,1,-
+BRDA:79,e384,2,-
+BRDA:79,214,4,-
+BRDA:79,e214,5,-
+BRDA:79,402,8,-
+BRDA:79,402,9,-
+BRDA:80,402,1,-
+BRDA:80,e402,2,-
+BRDA:80,217,4,-
+BRDA:80,e217,5,-
+BRDA:80,396,8,-
+BRDA:80,396,9,-
+BRDA:81,396,1,-
+BRDA:81,e396,2,-
+BRDA:81,220,4,-
+BRDA:81,e220,5,-
+BRDA:82,220,1,-
+BRDA:82,e220,2,-
+BRDA:82,221,4,-
+BRDA:82,e221,5,-
+BRDA:82,392,7,-
+BRDA:82,392,8,-
+BRDA:90,4,0,-
+BRDA:90,4,1,-
+BRDA:90,7,2,-
+BRDA:90,7,3,-
+BRDA:90,9,4,-
+BRDA:90,9,5,-
+BRDA:90,12,6,-
+BRDA:90,12,7,-
+BRDA:90,14,8,-
+BRDA:90,14,9,-
+BRDA:90,17,10,-
+BRDA:90,17,11,-
+BRDA:90,19,12,-
+BRDA:90,19,13,-
+BRDA:90,22,14,-
+BRDA:90,22,15,-
+BRDA:90,24,16,-
+BRDA:90,24,17,-
+BRDA:90,27,18,-
+BRDA:90,27,19,-
+BRDA:90,29,20,-
+BRDA:90,29,21,-
+BRDA:90,32,22,-
+BRDA:90,32,23,-
+BRDA:95,252,1,1
+BRDA:95,e252,2,-
+BRDA:104,253,1,1
+BRDA:104,e253,2,-
+BRDA:104,254,4,1
+BRDA:104,e254,5,-
+BRDA:104,255,7,1
+BRDA:104,e255,8,-
+BRDA:104,269,9,1
+BRDA:104,269,10,1
+BRDA:105,256,1,1
+BRDA:105,e256,2,-
+BRDA:106,259,1,1
+BRDA:106,e259,2,-
+BRDA:106,260,4,1
+BRDA:106,e260,5,-
+BRF:170
 BRH:51
-DA:13,1,b2026734edf0d5305096729539f1873a
-DA:15,1,cce9cbf11460b8d6ffead409908b302a
-DA:16,1,5e44ea8be7ba7b8177cb54d27caee93b
-DA:17,1,9bc4218c8ec691568e969eac66a2665d
-DA:18,1,deb9d63294ec2ff21bf157ce3a813c92
-DA:19,1,843dd492568b90c203abc615a76d2ebd
-DA:20,1,84daf92a5565ac14c6a41a1873e36a9e
-DA:21,1,9daa980a09d33ac162ee7f3fae1ce2fc
-DA:25,4,c136e1d5a7a0c2183664984ff115ba5f
-DA:26,2,1170d90a9f1f92c66fff88aed5c10ae3
-DA:27,2,ca5e78d844b428dc34c8882c7c869e87
-DA:28,0,886371a208ec4a72cc726568c8331857
-DA:30,2,7eefb90de6682989ef933bcadcbb7de9
-DA:32,1,698324683103bceabfcf4afa872d13cd
-DA:33,4,61dbf713b3b437f80472e3b1e1442e69
-DA:38,3,57b8abac177fef12ef2880981fe7f6c6
-DA:39,1,7fa01a342b23f32c874c62b8c37ad09d
-DA:40,2,9a6ad99a791b8750504f07a62f54a60c
-DA:41,0,96c9b786917808ba565971824201c221
-DA:43,2,d83e51d7a94256ba519a398b8bd0771a
-DA:44,1,7eefb90de6682989ef933bcadcbb7de9
-DA:46,2,c3a04102fc8ff5880eadde2d08de7d20
-DA:50,3,572e60ede06795d593bd530f120e6758
-DA:51,1,690fef28062edf44b87b76e63842a76c
-DA:52,1,205c76238eb8ba0c032c462df27d2363
-DA:53,0,14be4b70e18e43ea8cd584a78730a45e
-DA:55,1,337e742194ce033ccd8a453d7d9b21fa
-DA:56,1,7eefb90de6682989ef933bcadcbb7de9
-DA:58,2,54911a0f890aa111ef9ae2765731da45
-DA:61,1,631e550d0f8cc12878771c6291db5e63
-DA:62,1,a3ae6c03bc90786063ca7639fd380e67
-DA:63,1,0231eb36eba21205beaea29c8e2b5279
-DA:64,0,cf845d1f1b810fbd69bab755e8296119
-DA:65,0,274e52f619530883f08987afb17c49d9
-DA:67,0,75e79d269e3d39d28a745af2ce0ddcc4
-DA:70,0,8ebf4f4210df9c031b1f3af2c6180772
-DA:71,0,b8510d0e5f069217fd064067aac2e66a
-DA:76,1,8507c440274fb812bcb61551fdc9a3ae
-DA:77,0,7e8af52512648a8a8ae067fd72353b29
-DA:78,0,1a8076faa0792ab9d668cb302fff3634
-DA:79,0,488fcb0744a563cd905c7f9904e1c1bd
-DA:80,0,3db0fdf0f023def12a3c9354f63c44da
-DA:81,0,c608db5106be763368fcd17bfc7a670d
-DA:82,0,7eefb90de6682989ef933bcadcbb7de9
-DA:85,1,20c45fdc67cf3cca65d170bd37a4b48a
-DA:86,1,97f48f8c901c70f88e338a1e45b46204
-DA:88,0,d9254ff70171824a4513e3a5f8eb9e61
-DA:89,0,6d19063d16befbe39a8f71c2ad52afe4
-DA:94,1,181247ce2f80620b28293592e756080e
-DA:100,1,4ac3986f2badc1480056dffb47b37079
-DA:102,1,feadad672233dc1543338f7453afea30
-DA:103,3,14e2cda314293264a24d8605cf21ede8
-DA:104,1,c4a091147b943fe01a0eec874799799c
-DA:105,1,34bd416ec66db1825ddbc6cf1e900cca
-DA:107,1,7eefb90de6682989ef933bcadcbb7de9
-DA:115,1,4ac3986f2badc1480056dffb47b37079
-DA:116,3,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:14,1,b2026734edf0d5305096729539f1873a
+DA:16,1,cce9cbf11460b8d6ffead409908b302a
+DA:17,1,5e44ea8be7ba7b8177cb54d27caee93b
+DA:18,1,9bc4218c8ec691568e969eac66a2665d
+DA:19,1,deb9d63294ec2ff21bf157ce3a813c92
+DA:20,1,843dd492568b90c203abc615a76d2ebd
+DA:21,1,84daf92a5565ac14c6a41a1873e36a9e
+DA:22,1,9daa980a09d33ac162ee7f3fae1ce2fc
+DA:26,4,c136e1d5a7a0c2183664984ff115ba5f
+DA:27,2,1170d90a9f1f92c66fff88aed5c10ae3
+DA:28,2,ca5e78d844b428dc34c8882c7c869e87
+DA:29,0,886371a208ec4a72cc726568c8331857
+DA:31,2,7eefb90de6682989ef933bcadcbb7de9
+DA:33,1,698324683103bceabfcf4afa872d13cd
+DA:34,4,61dbf713b3b437f80472e3b1e1442e69
+DA:39,3,57b8abac177fef12ef2880981fe7f6c6
+DA:40,1,7fa01a342b23f32c874c62b8c37ad09d
+DA:41,2,9a6ad99a791b8750504f07a62f54a60c
+DA:42,0,96c9b786917808ba565971824201c221
+DA:44,2,d83e51d7a94256ba519a398b8bd0771a
+DA:45,1,7eefb90de6682989ef933bcadcbb7de9
+DA:47,2,c3a04102fc8ff5880eadde2d08de7d20
+DA:51,3,572e60ede06795d593bd530f120e6758
+DA:52,1,690fef28062edf44b87b76e63842a76c
+DA:53,1,205c76238eb8ba0c032c462df27d2363
+DA:54,0,14be4b70e18e43ea8cd584a78730a45e
+DA:56,1,337e742194ce033ccd8a453d7d9b21fa
+DA:57,1,7eefb90de6682989ef933bcadcbb7de9
+DA:59,2,54911a0f890aa111ef9ae2765731da45
+DA:62,1,631e550d0f8cc12878771c6291db5e63
+DA:63,1,a3ae6c03bc90786063ca7639fd380e67
+DA:64,1,0231eb36eba21205beaea29c8e2b5279
+DA:65,0,cf845d1f1b810fbd69bab755e8296119
+DA:66,0,274e52f619530883f08987afb17c49d9
+DA:68,0,75e79d269e3d39d28a745af2ce0ddcc4
+DA:71,0,8ebf4f4210df9c031b1f3af2c6180772
+DA:72,0,b8510d0e5f069217fd064067aac2e66a
+DA:77,1,8507c440274fb812bcb61551fdc9a3ae
+DA:78,0,7e8af52512648a8a8ae067fd72353b29
+DA:79,0,1a8076faa0792ab9d668cb302fff3634
+DA:80,0,488fcb0744a563cd905c7f9904e1c1bd
+DA:81,0,3db0fdf0f023def12a3c9354f63c44da
+DA:82,0,c608db5106be763368fcd17bfc7a670d
+DA:83,0,7eefb90de6682989ef933bcadcbb7de9
+DA:86,1,20c45fdc67cf3cca65d170bd37a4b48a
+DA:87,1,97f48f8c901c70f88e338a1e45b46204
+DA:89,0,d9254ff70171824a4513e3a5f8eb9e61
+DA:90,0,6d19063d16befbe39a8f71c2ad52afe4
+DA:95,1,181247ce2f80620b28293592e756080e
+DA:101,1,4ac3986f2badc1480056dffb47b37079
+DA:103,1,feadad672233dc1543338f7453afea30
+DA:104,3,14e2cda314293264a24d8605cf21ede8
+DA:105,1,c4a091147b943fe01a0eec874799799c
+DA:106,1,34bd416ec66db1825ddbc6cf1e900cca
+DA:108,1,7eefb90de6682989ef933bcadcbb7de9
+DA:116,1,4ac3986f2badc1480056dffb47b37079
+DA:117,3,cbb184dd8e05c9709e5dcaedaa0495cf
 LH:41
 LF:57
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/data/data_source.cpp
-VER:770cbc3dcb113e053455ab22b99918b4
-FN:30,ezconfig::GeneralFactory<false, smooth::calib::DataSource, YAML::Node const&>& ezconfig::gInstance<ezconfig::GeneralFactory<false, smooth::calib::DataSource, YAML::Node const&> >()
-FNDA:182,ezconfig::GeneralFactory<false, smooth::calib::DataSource, YAML::Node const&>& ezconfig::gInstance<ezconfig::GeneralFactory<false, smooth::calib::DataSource, YAML::Node const&> >()
-FN:12,smooth::calib::DataSource::DataSource()
-FNDA:0,smooth::calib::DataSource::DataSource()
-FN:14,smooth::calib::DataSource::~DataSource()
-FNDA:0,smooth::calib::DataSource::~DataSource()
-FN:16,smooth::calib::fit_spline(std::vector<smooth::calib::TypedSample<smooth::v1_1::SE3<double> >, std::allocator<smooth::calib::TypedSample<smooth::v1_1::SE3<double> > > > const&)
+VER:a45fd1c28739be2bc65cc20f78050b97
+FN:11,smooth::calib::DataSource::DataSource()
+FNDA:1,smooth::calib::DataSource::DataSource()
+FN:13,smooth::calib::DataSource::~DataSource()
+FNDA:1,smooth::calib::DataSource::~DataSource()
+FN:15,smooth::calib::fit_spline(std::vector<smooth::calib::TypedSample<smooth::v1_1::SE3<double> >, std::allocator<smooth::calib::TypedSample<smooth::v1_1::SE3<double> > > > const&)
 FNDA:0,smooth::calib::fit_spline(std::vector<smooth::calib::TypedSample<smooth::v1_1::SE3<double> >, std::allocator<smooth::calib::TypedSample<smooth::v1_1::SE3<double> > > > const&)
-FNF:4
-FNH:1
-BRDA:25,8,1,-
-BRDA:25,e8,2,-
-BRDA:25,9,4,-
-BRDA:25,e9,5,-
-BRDA:30,2,0,182
-BRDA:30,2,1,-
-BRDA:30,3,3,182
-BRDA:30,3,4,-
-BRF:8
-BRH:2
-DA:12,0,b60a988d4744fac9ffbb2cb6c6cb6ad3
-DA:14,0,b14e1e6dbce56cccffa7c7e98b3d1e51
-DA:16,0,d83b3fca7a2e95799878ecd9155a1b11
-DA:18,0,519a5c475181e8aed25a0b59caca343c
-DA:20,0,efba6e6ab8569c374fc2c1e0a8674b2c
-DA:23,0,d458cb0e423215d449901b6135ea0423
-DA:24,0,cd2c9f8ac371c79be3db0e94540edf38
-DA:25,0,ecaa1ff94a9b4ef225e94145aec55bff
-DA:30,182,3a7d5d6bda20283f07156ab457954ef5
-LH:1
-LF:9
+FNF:3
+FNH:2
+BRDA:24,8,1,-
+BRDA:24,e8,2,-
+BRDA:24,9,4,-
+BRDA:24,e9,5,-
+BRF:4
+BRH:0
+DA:11,1,b60a988d4744fac9ffbb2cb6c6cb6ad3
+DA:13,2,b14e1e6dbce56cccffa7c7e98b3d1e51
+DA:15,0,d83b3fca7a2e95799878ecd9155a1b11
+DA:17,0,519a5c475181e8aed25a0b59caca343c
+DA:19,0,efba6e6ab8569c374fc2c1e0a8674b2c
+DA:22,0,d458cb0e423215d449901b6135ea0423
+DA:23,0,cd2c9f8ac371c79be3db0e94540edf38
+DA:24,0,ecaa1ff94a9b4ef225e94145aec55bff
+LH:2
+LF:8
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/data/pcl_iterator.hpp
 VER:bbd49205875a84f7d50b5d06b126d127
@@ -4953,20 +4832,20 @@ FNDA:0,auto smooth::calib::RosbagSource::read[abi:cxx11]() const::{lambda(auto:1
 FN:39,smooth::calib::RosbagSource::AddDefaultReaders()
 FNDA:0,smooth::calib::RosbagSource::AddDefaultReaders()
 FN:35,smooth::calib::RosbagSource::RosbagSource(smooth::calib::RosbagSource::Config const&)
-FNDA:0,smooth::calib::RosbagSource::RosbagSource(smooth::calib::RosbagSource::Config const&)
+FNDA:1,smooth::calib::RosbagSource::RosbagSource(smooth::calib::RosbagSource::Config const&)
 FN:52,smooth::calib::RosbagSource::read[abi:cxx11]() const
 FNDA:0,smooth::calib::RosbagSource::read[abi:cxx11]() const
 FN:37,smooth::calib::RosbagSource::~RosbagSource()
-FNDA:0,smooth::calib::RosbagSource::~RosbagSource()
+FNDA:2,smooth::calib::RosbagSource::~RosbagSource()
 FN:27,smooth::calib::WrappedTopicReaderBase::set_msg(rcutils_uint8_array_s const&, rosidl_message_type_support_t const*)
 FNDA:0,smooth::calib::WrappedTopicReaderBase::set_msg(rcutils_uint8_array_s const&, rosidl_message_type_support_t const*)
 FNF:11
-FNH:0
+FNH:2
 BRDA:30,2,2,-
 BRDA:30,2,3,-
 BRDA:31,5,2,-
 BRDA:31,e5,3,-
-BRDA:35,2,2,-
+BRDA:35,2,2,1
 BRDA:35,e2,3,-
 BRDA:42,2,0,-
 BRDA:42,2,1,-
@@ -5111,13 +4990,13 @@ BRDA:142,e195,2,-
 BRDA:143,195,1,-
 BRDA:143,e195,2,-
 BRF:148
-BRH:0
+BRH:1
 DA:27,0,d0d8b78c1b5c4398bf7894c34892832f
 DA:30,0,9af481a1572576179bf89d04cd91d2b9
 DA:31,0,ac928e8e1b6791aadb56627037520ea4
 DA:33,0,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:35,0,7f2cf8e137a7477f65907aed0326862c
-DA:37,0,90f878b81acc0af0b45d87753cfeab23
+DA:35,1,7f2cf8e137a7477f65907aed0326862c
+DA:37,6,90f878b81acc0af0b45d87753cfeab23
 DA:39,0,651f946d9c1edf99eb7a122dbb62b8e9
 DA:42,0,b06ba020295750b05ac317caa0e64d5f
 DA:43,0,8eb33b78a2f12d24b63a57d33827cf50
@@ -5168,7 +5047,7 @@ DA:142,0,649bfbff01d96500d3a0fa8bca9a3ae3
 DA:143,0,fa150508b0ebd6c568ab81fda431fb8f
 DA:146,0,983c85dd54467859a87219fefbf0ded7
 DA:147,0,cbb184dd8e05c9709e5dcaedaa0495cf
-LH:0
+LH:2
 LF:56
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/data/rosbag_topic_readers.cpp
@@ -5441,11 +5320,11 @@ FNDA:0,auto smooth::calib::Subsample::apply(std::variant<std::vector<smooth::cal
 FN:82,auto smooth::calib::Subsample::apply(std::variant<std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 3, 1, 0, 3, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 6, 1, 0, 6, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 6, 1, 0, 6, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, -1, 1, 0, -1, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, -1, 1, 0, -1, 1> > > >, std::vector<smooth::calib::TypedSample<smooth::v1_1::SE3<double> >, std::allocator<smooth::calib::TypedSample<smooth::v1_1::SE3<double> > > >, std::vector<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > > > const&) const::{lambda(auto:1&)#3}::operator()<std::vector<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > > >(std::vector<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > >&) const
 FNDA:0,auto smooth::calib::Subsample::apply(std::variant<std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 3, 1, 0, 3, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 6, 1, 0, 6, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 6, 1, 0, 6, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, -1, 1, 0, -1, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, -1, 1, 0, -1, 1> > > >, std::vector<smooth::calib::TypedSample<smooth::v1_1::SE3<double> >, std::allocator<smooth::calib::TypedSample<smooth::v1_1::SE3<double> > > >, std::vector<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > > > const&) const::{lambda(auto:1&)#3}::operator()<std::vector<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > > >(std::vector<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > >&) const
 FN:16,smooth::calib::Subsample::Subsample(smooth::calib::Subsample::Config const&)
-FNDA:3,smooth::calib::Subsample::Subsample(smooth::calib::Subsample::Config const&)
+FNDA:4,smooth::calib::Subsample::Subsample(smooth::calib::Subsample::Config const&)
 FN:20,smooth::calib::Subsample::apply(std::variant<std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 3, 1, 0, 3, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 6, 1, 0, 6, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 6, 1, 0, 6, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, -1, 1, 0, -1, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, -1, 1, 0, -1, 1> > > >, std::vector<smooth::calib::TypedSample<smooth::v1_1::SE3<double> >, std::allocator<smooth::calib::TypedSample<smooth::v1_1::SE3<double> > > >, std::vector<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > > > const&) const
 FNDA:3,smooth::calib::Subsample::apply(std::variant<std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 3, 1, 0, 3, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 3, 1, 0, 3, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, 6, 1, 0, 6, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, 6, 1, 0, 6, 1> > > >, std::vector<smooth::calib::TypedSample<Eigen::Matrix<double, -1, 1, 0, -1, 1> >, std::allocator<smooth::calib::TypedSample<Eigen::Matrix<double, -1, 1, 0, -1, 1> > > >, std::vector<smooth::calib::TypedSample<smooth::v1_1::SE3<double> >, std::allocator<smooth::calib::TypedSample<smooth::v1_1::SE3<double> > > >, std::vector<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> >, std::allocator<smooth::calib::TypedSampleWithId<Eigen::Matrix<double, 2, 1, 0, 2, 1> > > > > const&) const
 FN:18,smooth::calib::Subsample::~Subsample()
-FNDA:3,smooth::calib::Subsample::~Subsample()
+FNDA:5,smooth::calib::Subsample::~Subsample()
 FNF:21
 FNH:6
 BRDA:24,2,0,1
@@ -5496,8 +5375,8 @@ BRDA:94,32,0,1
 BRDA:94,32,1,-
 BRF:46
 BRH:25
-DA:16,3,5828d2908eca9582608dc655c427dc1a
-DA:18,6,d5048760495f71e8607ba86267eb59e9
+DA:16,4,5828d2908eca9582608dc655c427dc1a
+DA:18,10,d5048760495f71e8607ba86267eb59e9
 DA:20,3,b460ac19185f3ff24784de224f54d1fa
 DA:24,3,d31cba91378799491a5c609aba3b162b
 DA:25,1,a50173134a828099dc010a8b843cf2a5
@@ -5532,23 +5411,16 @@ LH:29
 LF:32
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/data/transforms/transform.cpp
-VER:dec3cf72bcd4d707c04b4cd612a7f659
-FN:13,ezconfig::GeneralFactory<false, smooth::calib::Transform, YAML::Node const&>& ezconfig::gInstance<ezconfig::GeneralFactory<false, smooth::calib::Transform, YAML::Node const&> >()
-FNDA:546,ezconfig::GeneralFactory<false, smooth::calib::Transform, YAML::Node const&>& ezconfig::gInstance<ezconfig::GeneralFactory<false, smooth::calib::Transform, YAML::Node const&> >()
-FN:9,smooth::calib::Transform::~Transform()
-FNDA:8,smooth::calib::Transform::~Transform()
-FNF:2
-FNH:2
-BRDA:13,2,0,182
-BRDA:13,2,1,364
-BRDA:13,3,3,182
-BRDA:13,3,4,-
-BRF:4
-BRH:3
-DA:9,16,b3668b9c1ba3db9409d9b870eee825b4
-DA:13,546,f1b8d826bea8844638d3a97e258ca24b
-LH:2
-LF:2
+VER:637556c4b155b7d5f8328a86c22a1c35
+FN:7,smooth::calib::Transform::~Transform()
+FNDA:9,smooth::calib::Transform::~Transform()
+FNF:1
+FNH:1
+BRF:0
+BRH:0
+DA:7,18,b3668b9c1ba3db9409d9b870eee825b4
+LH:1
+LF:1
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/imu/integration.cpp
 VER:285551374ed7f07175585d4e79f1f914
@@ -5583,9 +5455,9 @@ BRDA:117,8,1,1
 BRF:6
 BRH:3
 DA:32,19200,e8042a1ea87ade30e113dfc146709fb3
-DA:34,35200,567a9ea9da0f8fa4498145b362d1c990
+DA:34,19200,567a9ea9da0f8fa4498145b362d1c990
 DA:35,19200,4bcbb17ce531d3890420bc0db16bdf30
-DA:36,19200,7b55efb6f13ae9e552c9b3b03c721880
+DA:36,3200,7b55efb6f13ae9e552c9b3b03c721880
 DA:38,19200,d85867ec2813abff3f410a94acde4f38
 DA:50,2,ada4b2e545de993f7bd7f2fbe8c49f4c
 DA:52,2,f0d1b3c91f0292d2337edad2102ecf7f
@@ -5663,19 +5535,19 @@ end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/losses/huber.cpp
 VER:6c04e7cea63b56af913140ceb579c458
 FN:9,smooth::calib::HuberLoss::HuberLoss(double)
-FNDA:948,smooth::calib::HuberLoss::HuberLoss(double)
+FNDA:949,smooth::calib::HuberLoss::HuberLoss(double)
 FN:11,smooth::calib::HuberLoss::eval(double) const
-FNDA:7112,smooth::calib::HuberLoss::eval(double) const
+FNDA:7113,smooth::calib::HuberLoss::eval(double) const
 FNF:2
 FNH:2
-BRDA:13,2,0,2372
+BRDA:13,2,0,2373
 BRDA:13,2,1,4740
 BRF:2
 BRH:2
-DA:9,948,3da984ae58eebc7cd508839bb107cea9
-DA:11,7112,9da999998390500c7704b03072b30a87
-DA:13,7112,c5d4034d473b99129484af225d3d8b97
-DA:18,2372,a635f48c8a1543ade7ef09415c826999
+DA:9,949,3da984ae58eebc7cd508839bb107cea9
+DA:11,7113,9da999998390500c7704b03072b30a87
+DA:13,7113,c5d4034d473b99129484af225d3d8b97
+DA:18,2373,a635f48c8a1543ade7ef09415c826999
 DA:21,4740,013ee5ff221da0b22fafd5a7eaa6192f
 DA:23,4740,757ea49b696db2645ac3f4e7a29f76aa
 DA:24,4740,cd3180b7ea27a12aae78197fc9f477c6
@@ -5687,29 +5559,29 @@ end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/losses/loss.cpp
 VER:480a821300d50723759efe5bd487b06c
 FN:13,smooth::calib::Loss::Loss(double)
-FNDA:3684,smooth::calib::Loss::Loss(double)
+FNDA:3685,smooth::calib::Loss::Loss(double)
 FN:35,smooth::calib::Loss::alpha(double) const
 FNDA:7030,smooth::calib::Loss::alpha(double) const
 FN:27,smooth::calib::Loss::derivatives(double) const
 FNDA:20398,smooth::calib::Loss::derivatives(double) const
 FN:19,smooth::calib::Loss::operator()(double) const
-FNDA:19572,smooth::calib::Loss::operator()(double) const
+FNDA:19573,smooth::calib::Loss::operator()(double) const
 FN:17,smooth::calib::Loss::set_scaling(double)
 FNDA:0,smooth::calib::Loss::set_scaling(double)
 FN:15,smooth::calib::Loss::~Loss()
-FNDA:3684,smooth::calib::Loss::~Loss()
+FNDA:3685,smooth::calib::Loss::~Loss()
 FNF:6
 FNH:5
 BRDA:46,2,0,1353
 BRDA:46,2,1,5677
 BRF:2
 BRH:2
-DA:13,3684,20c20228edb535a30f3402273948c867
-DA:15,7368,9776f6029a952406dc5b4f769b423cda
+DA:13,3685,20c20228edb535a30f3402273948c867
+DA:15,7370,9776f6029a952406dc5b4f769b423cda
 DA:17,0,09c942a1aae0d3a732965ce24281c746
-DA:19,19572,fa0fcfec8ab2afda6a91aa8f13a387ab
-DA:23,19572,d4e93b7be507051883a7f56833094b15
-DA:24,19572,8981ca30053116834fb14f36c3d01e06
+DA:19,19573,fa0fcfec8ab2afda6a91aa8f13a387ab
+DA:23,19573,d4e93b7be507051883a7f56833094b15
+DA:24,19573,8981ca30053116834fb14f36c3d01e06
 DA:27,20398,7fe0070e4b39d5404402fd0eef58f823
 DA:31,20398,e02ab064cbd3a18673476f659768bc97
 DA:32,20398,0b09ccff423110941e1c988b89aa5d10
@@ -6232,10 +6104,8 @@ FN:18,Eigen::Matrix<autodiff::detail::Dual<double, double>, 3, 1, 0, 3, 1> smoot
 FNDA:19964,Eigen::Matrix<autodiff::detail::Dual<double, double>, 3, 1, 0, 3, 1> smooth::calib::accel_h::{lambda<typename $T0>(smooth::v1_1::SE3<$T0> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<$T0> >::Scalar, Dof<smooth::v1_1::SE3<$T0> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<$T0> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<$T0> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<$T0> >, 1> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<$T0> >::Scalar, Dof<smooth::v1_1::SE3<$T0> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<$T0> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<$T0> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<$T0> >, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 6, 1, 0, 6, 1> const&, $T0 const&)#1}::operator()<autodiff::detail::Dual<double, double> >(smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >::Scalar, Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >, 1> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >::Scalar, Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >, 1> const&, Eigen::Matrix<autodiff::detail::Dual<double, double>, 3, 1, 0, 3, 1> const&, Eigen::Matrix<autodiff::detail::Dual<double, double>, 3, 1, 0, 3, 1> const&, Eigen::Matrix<autodiff::detail::Dual<double, double>, 6, 1, 0, 6, 1> const&, autodiff::detail::Dual<double, double> const&) const
 FN:18,Eigen::Matrix<double, 3, 1, 0, 3, 1> smooth::calib::accel_h::{lambda<typename $T0>(smooth::v1_1::SE3<$T0> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<$T0> >::Scalar, Dof<smooth::v1_1::SE3<$T0> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<$T0> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<$T0> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<$T0> >, 1> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<$T0> >::Scalar, Dof<smooth::v1_1::SE3<$T0> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<$T0> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<$T0> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<$T0> >, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 6, 1, 0, 6, 1> const&, $T0 const&)#1}::operator()<double>(smooth::v1_1::SE3<double> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<double> >::Scalar, Dof<smooth::v1_1::SE3<double> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<double> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<double> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<double> >, 1> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<double> >::Scalar, Dof<smooth::v1_1::SE3<double> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<double> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<double> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<double> >, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 6, 1, 0, 6, 1> const&, double const&) const
 FNDA:2673,Eigen::Matrix<double, 3, 1, 0, 3, 1> smooth::calib::accel_h::{lambda<typename $T0>(smooth::v1_1::SE3<$T0> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<$T0> >::Scalar, Dof<smooth::v1_1::SE3<$T0> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<$T0> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<$T0> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<$T0> >, 1> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<$T0> >::Scalar, Dof<smooth::v1_1::SE3<$T0> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<$T0> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<$T0> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<$T0> >, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 6, 1, 0, 6, 1> const&, $T0 const&)#1}::operator()<double>(smooth::v1_1::SE3<double> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<double> >::Scalar, Dof<smooth::v1_1::SE3<double> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<double> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<double> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<double> >, 1> const&, Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<double> >::Scalar, Dof<smooth::v1_1::SE3<double> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<double> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<double> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<double> >, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 6, 1, 0, 6, 1> const&, double const&) const
-FN:112,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:112,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:112,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
 FN:35,smooth::calib::AccelerationResidual::AccelerationResidual(std::shared_ptr<smooth::calib::Accelerometer const> const&, double, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 3, 0, 3, 3> const&, double)
 FNDA:590,smooth::calib::AccelerationResidual::AccelerationResidual(std::shared_ptr<smooth::calib::Accelerometer const> const&, double, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 3, 0, 3, 3> const&, double)
 FN:59,smooth::calib::AccelerationResidual::Create(smooth::calib::AccelerationResidual::Config const&, smooth::calib::Residual::FactoryArg const&)
@@ -6246,8 +6116,8 @@ FN:78,smooth::calib::AccelerationResidual::eval_impl(Eigen::Matrix<double, -1, 1
 FNDA:2673,smooth::calib::AccelerationResidual::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FN:56,smooth::calib::AccelerationResidual::g() const
 FNDA:0,smooth::calib::AccelerationResidual::g() const
-FNF:9
-FNH:6
+FNF:8
+FNH:5
 BRDA:37,2,2,590
 BRDA:37,e2,3,-
 BRDA:40,2,1,590
@@ -6312,7 +6182,7 @@ BRF:60
 BRH:28
 DA:18,45274,b48146c505f3214e841ca0bddd653444
 DA:26,45274,ca952960660778f1154b4feaf4fd1ddc
-DA:31,85202,ae5f64a7ff47fd011a16e0729f529a4b
+DA:31,45274,ae5f64a7ff47fd011a16e0729f529a4b
 DA:32,45274,b73cf9308a56872b8977bd2465c4da2c
 DA:35,590,60d7175d7805297b26b35f0f3e913c0f
 DA:36,590,8b5e05ea883a51822359f54c91c28153
@@ -6364,8 +6234,8 @@ DA:104,1288,137e8bad1da763aa5ee0cb14c95c6236
 DA:105,644,fa1018ec74845022ced844f1dc150bbe
 DA:106,644,3fe25fee3fea8b801f10ac3fa4a3d31f
 DA:108,2673,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:112,364,c86d37d8749ab235cb34e133794f400f
-LH:42
+DA:112,0,c86d37d8749ab235cb34e133794f400f
+LH:41
 LF:55
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/residuals/dynamics.cpp
@@ -6565,10 +6435,8 @@ FN:18,Eigen::Matrix<autodiff::detail::Dual<double, double>, 3, 1, 0, 3, 1> smoot
 FNDA:42,Eigen::Matrix<autodiff::detail::Dual<double, double>, 3, 1, 0, 3, 1> smooth::calib::magnetometer_h::{lambda<typename $T0>(smooth::v1_1::SE3<$T0> const&, $T0 const&)#1}::operator()<autodiff::detail::Dual<double, double> >(smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > const&, autodiff::detail::Dual<double, double> const&) const
 FN:18,Eigen::Matrix<double, 3, 1, 0, 3, 1> smooth::calib::magnetometer_h::{lambda<typename $T0>(smooth::v1_1::SE3<$T0> const&, $T0 const&)#1}::operator()<double>(smooth::v1_1::SE3<double> const&, double const&) const
 FNDA:314,Eigen::Matrix<double, 3, 1, 0, 3, 1> smooth::calib::magnetometer_h::{lambda<typename $T0>(smooth::v1_1::SE3<$T0> const&, $T0 const&)#1}::operator()<double>(smooth::v1_1::SE3<double> const&, double const&) const
-FN:84,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:84,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:84,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
 FN:37,smooth::calib::MagneticFieldResidual::Create(smooth::calib::MagneticFieldResidual::Config const&, smooth::calib::Residual::FactoryArg const&)
 FNDA:0,smooth::calib::MagneticFieldResidual::Create(smooth::calib::MagneticFieldResidual::Config const&, smooth::calib::Residual::FactoryArg const&)
 FN:26,smooth::calib::MagneticFieldResidual::MagneticFieldResidual(std::shared_ptr<smooth::calib::Magnetometer const> const&, double, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 3, 0, 3, 3> const&)
@@ -6577,8 +6445,8 @@ FN:54,smooth::calib::MagneticFieldResidual::dof() const
 FNDA:326,smooth::calib::MagneticFieldResidual::dof() const
 FN:56,smooth::calib::MagneticFieldResidual::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FNDA:314,smooth::calib::MagneticFieldResidual::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
-FNF:8
-FNH:6
+FNF:7
+FNH:5
 BRDA:30,2,1,164
 BRDA:30,e2,2,-
 BRDA:30,12,3,-
@@ -6636,16 +6504,14 @@ DA:76,6,ca0d73a86299ef1c3fbf2426a4d81880
 DA:77,12,d2e1ef6591423f5fe6e2fc1564543f62
 DA:78,12,29c4f4700e53e13f4db8644bd32be703
 DA:80,314,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:84,364,2c9d9032f0eace6418b689b6a7ad0f07
-LH:23
+DA:84,0,2c9d9032f0eace6418b689b6a7ad0f07
+LH:22
 LF:34
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/residuals/ndt_residual.cpp
 VER:800ec487d63ccbaed6c1dddec702e5f2
-FN:246,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:246,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:246,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
 FN:80,smooth::calib::NdtResidual::Create(smooth::calib::NdtResidual::Config const&, smooth::calib::Residual::FactoryArg const&)
 FNDA:0,smooth::calib::NdtResidual::Create(smooth::calib::NdtResidual::Config const&, smooth::calib::Residual::FactoryArg const&)
 FN:74,smooth::calib::NdtResidual::NdtResidual(std::shared_ptr<smooth::calib::Lidar const>, std::vector<smooth::calib::NdtResidual::StampedPoint, std::allocator<smooth::calib::NdtResidual::StampedPoint> > const&, smooth::calib::NdtResidual::Settings const&)
@@ -6660,8 +6526,8 @@ FN:107,smooth::calib::NdtResidual::get_geometry() const
 FNDA:1,smooth::calib::NdtResidual::get_geometry() const
 FN:109,smooth::calib::NdtResidual::update_geometry(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
 FNDA:0,smooth::calib::NdtResidual::update_geometry(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
-FNF:9
-FNH:6
+FNF:8
+FNH:5
 BRDA:28,2,2,336
 BRDA:28,e2,3,-
 BRDA:28,4,5,336
@@ -6957,50 +6823,32 @@ DA:230,231520,eeec6a2d828ca7821aa0fa6841097a88
 DA:232,231520,49b0da184b971c3191b122581e081b45
 DA:235,463040,4ca44ee259177985635062206bfab976
 DA:240,1360,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:246,364,10c0ab1a7742e9a31f5fd73b560f7244
-LH:84
+DA:246,0,10c0ab1a7742e9a31f5fd73b560f7244
+LH:83
 LF:106
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/residuals/prior_residual.cpp
 VER:13c8612e7403bb4bdc50396b260b03dc
-FN:18,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:18,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FN:19,invoked1::{lambda()#1}::operator()() const
-FNDA:182,invoked1::{lambda()#1}::operator()() const
-FN:19,invoked1::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:1,invoked1::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FN:20,invoked2::{lambda()#1}::operator()() const
-FNDA:182,invoked2::{lambda()#1}::operator()() const
-FN:20,invoked2::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:4,invoked2::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FN:21,invoked3::{lambda()#1}::operator()() const
-FNDA:182,invoked3::{lambda()#1}::operator()() const
-FN:21,invoked3::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked3::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FN:22,invoked4::{lambda()#1}::operator()() const
-FNDA:182,invoked4::{lambda()#1}::operator()() const
-FN:22,invoked4::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked4::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FN:23,invoked5::{lambda()#1}::operator()() const
-FNDA:182,invoked5::{lambda()#1}::operator()() const
-FN:23,invoked5::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked5::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FN:24,invoked6::{lambda()#1}::operator()() const
-FNDA:182,invoked6::{lambda()#1}::operator()() const
-FN:24,invoked6::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked6::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FN:25,invoked7::{lambda()#1}::operator()() const
-FNDA:182,invoked7::{lambda()#1}::operator()() const
-FN:25,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked7::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FN:26,invoked8::{lambda()#1}::operator()() const
-FNDA:182,invoked8::{lambda()#1}::operator()() const
-FN:26,invoked8::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked8::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNF:18
-FNH:11
+FN:18,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:19,calib_registration_1::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:1,calib_registration_1::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:20,calib_registration_2::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:4,calib_registration_2::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:21,calib_registration_3::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_3::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:22,calib_registration_4::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_4::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:23,calib_registration_5::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_5::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:24,calib_registration_6::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_6::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:25,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_7::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:26,calib_registration_8::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_8::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNF:9
+FNH:2
 BRDA:18,2,2,-
 BRDA:18,e2,3,-
 BRDA:19,2,2,1
@@ -7021,16 +6869,16 @@ BRDA:26,2,2,-
 BRDA:26,e2,3,-
 BRF:18
 BRH:3
-DA:18,364,a3320290550b757c525fb97b0a61c1c2
-DA:19,366,03dcf1909cf31d5579640f4c418dc474
-DA:20,376,d1857b9ceb8fbca37ce52834ed2e5e8a
-DA:21,364,1ab4b72ad2957c3232dcfcf470bb0acc
-DA:22,364,ac8e88f9ddf4cb1444822a6ba56dc4e5
-DA:23,364,df9bd1be525effee7d905c0c0dd275e1
-DA:24,364,d6d671f5dd26e762ee4ce3dc7a1fb35e
-DA:25,364,06685ad01ee3e76fd0819d36fc106f15
-DA:26,364,90495ffa254d1282ec96c101158852db
-LH:9
+DA:18,0,a3320290550b757c525fb97b0a61c1c2
+DA:19,1,03dcf1909cf31d5579640f4c418dc474
+DA:20,6,d1857b9ceb8fbca37ce52834ed2e5e8a
+DA:21,0,1ab4b72ad2957c3232dcfcf470bb0acc
+DA:22,0,ac8e88f9ddf4cb1444822a6ba56dc4e5
+DA:23,0,df9bd1be525effee7d905c0c0dd275e1
+DA:24,0,d6d671f5dd26e762ee4ce3dc7a1fb35e
+DA:25,0,06685ad01ee3e76fd0819d36fc106f15
+DA:26,0,90495ffa254d1282ec96c101158852db
+LH:2
 LF:9
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/residuals/rate.cpp
@@ -7039,10 +6887,8 @@ FN:19,Eigen::Matrix<autodiff::detail::Dual<double, double>, 3, 1, 0, 3, 1> smoot
 FNDA:11358,Eigen::Matrix<autodiff::detail::Dual<double, double>, 3, 1, 0, 3, 1> smooth::calib::gyro_h::{lambda<typename $T0>(Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<$T0> >::Scalar, Dof<smooth::v1_1::SE3<$T0> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<$T0> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<$T0> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<$T0> >, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 6, 1, 0, 6, 1> const&)#1}::operator()<autodiff::detail::Dual<double, double> >(Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >::Scalar, Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<autodiff::detail::Dual<double, double> > >, 1> const&, Eigen::Matrix<autodiff::detail::Dual<double, double>, 3, 1, 0, 3, 1> const&, Eigen::Matrix<autodiff::detail::Dual<double, double>, 3, 1, 0, 3, 1> const&, Eigen::Matrix<autodiff::detail::Dual<double, double>, 6, 1, 0, 6, 1> const&) const
 FN:19,Eigen::Matrix<double, 3, 1, 0, 3, 1> smooth::calib::gyro_h::{lambda<typename $T0>(Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<$T0> >::Scalar, Dof<smooth::v1_1::SE3<$T0> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<$T0> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<$T0> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<$T0> >, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 6, 1, 0, 6, 1> const&)#1}::operator()<double>(Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<double> >::Scalar, Dof<smooth::v1_1::SE3<double> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<double> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<double> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<double> >, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 6, 1, 0, 6, 1> const&) const
 FNDA:1886,Eigen::Matrix<double, 3, 1, 0, 3, 1> smooth::calib::gyro_h::{lambda<typename $T0>(Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<$T0> >::Scalar, Dof<smooth::v1_1::SE3<$T0> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<$T0> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<$T0> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<$T0> >, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 3, 1, 0, 3, 1> const&, Eigen::Matrix<$T0, 6, 1, 0, 6, 1> const&)#1}::operator()<double>(Eigen::Matrix<smooth::v1_1::traits::man<smooth::v1_1::SE3<double> >::Scalar, Dof<smooth::v1_1::SE3<double> >, 1, ((Eigen::StorageOptions)0)|((((Dof<smooth::v1_1::SE3<double> >)==(1))&&((1)!=(1)))?((Eigen::StorageOptions)1) : ((((1)==(1))&&((Dof<smooth::v1_1::SE3<double> >)!=(1)))?((Eigen::StorageOptions)0) : ((Eigen::StorageOptions)0))), Dof<smooth::v1_1::SE3<double> >, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 6, 1, 0, 6, 1> const&) const
-FN:93,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:93,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FN:93,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Residual::FactoryArg const&) const
 FN:45,smooth::calib::RateResidual::Create(smooth::calib::RateResidual::Config const&, smooth::calib::Residual::FactoryArg const&)
 FNDA:0,smooth::calib::RateResidual::Create(smooth::calib::RateResidual::Config const&, smooth::calib::Residual::FactoryArg const&)
 FN:28,smooth::calib::RateResidual::RateResidual(std::shared_ptr<smooth::calib::Gyro const> const&, double, Eigen::Matrix<double, 3, 1, 0, 3, 1> const&, Eigen::Matrix<double, 3, 3, 0, 3, 3> const&)
@@ -7051,8 +6897,8 @@ FN:61,smooth::calib::RateResidual::dof() const
 FNDA:4222,smooth::calib::RateResidual::dof() const
 FN:63,smooth::calib::RateResidual::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
 FNDA:1886,smooth::calib::RateResidual::eval_impl(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >, std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivativeMap const> >) const
-FNF:8
-FNH:6
+FNF:7
+FNH:5
 BRDA:30,2,2,261
 BRDA:30,e2,3,-
 BRDA:33,2,1,261
@@ -7142,140 +6988,137 @@ DA:85,1262,f03cf4d637c576c5c4d0b826219e623a
 DA:86,631,fa1018ec74845022ced844f1dc150bbe
 DA:87,631,e22a13d2f835a5b1aa154c11bd96dbbb
 DA:89,1886,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:93,364,a82d662b719512c83641ecb8760405e7
-LH:33
+DA:93,0,a82d662b719512c83641ecb8760405e7
+LH:32
 LF:44
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/residuals/residual.cpp
-VER:d8b12c1663405d0ec9ea140b0ef349b9
-FN:115,ezconfig::GeneralFactory<true, smooth::calib::Residual, YAML::Node const&, smooth::calib::Residual::FactoryArg const&>& ezconfig::gInstance<ezconfig::GeneralFactory<true, smooth::calib::Residual, YAML::Node const&, smooth::calib::Residual::FactoryArg const&> >()
-FNDA:2371,ezconfig::GeneralFactory<true, smooth::calib::Residual, YAML::Node const&, smooth::calib::Residual::FactoryArg const&>& ezconfig::gInstance<ezconfig::GeneralFactory<true, smooth::calib::Residual, YAML::Node const&, smooth::calib::Residual::FactoryArg const&> >()
-FN:15,smooth::calib::Residual::Create(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)
+VER:ce06c445ed2b363ebfc88d715c2fe2bb
+FN:21,smooth::calib::Residual::Create(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)
 FNDA:5,smooth::calib::Residual::Create(YAML::Node const&, smooth::calib::Residual::FactoryArg const&)
-FN:13,smooth::calib::Residual::Residual()
+FN:19,smooth::calib::Residual::Residual()
 FNDA:1955,smooth::calib::Residual::Residual()
-FN:109,smooth::calib::Residual::get_geometry() const
+FN:13,smooth::calib::Residual::factory()
+FNDA:2397,smooth::calib::Residual::factory()
+FN:114,smooth::calib::Residual::get_geometry() const
 FNDA:0,smooth::calib::Residual::get_geometry() const
-FN:33,smooth::calib::Residual::loss(Eigen::Matrix<double, -1, 1, 0, -1, 1> const&) const
+FN:38,smooth::calib::Residual::loss(Eigen::Matrix<double, -1, 1, 0, -1, 1> const&) const
 FNDA:510,smooth::calib::Residual::loss(Eigen::Matrix<double, -1, 1, 0, -1, 1> const&) const
-FN:47,smooth::calib::Residual::loss_update(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >) const
+FN:52,smooth::calib::Residual::loss_update(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >) const
 FNDA:10,smooth::calib::Residual::loss_update(Eigen::Matrix<double, -1, 1, 0, -1, 1>&, std::optional<std::reference_wrapper<smooth::calib::ExprDerivative> >) const
-FN:27,smooth::calib::Residual::set_loss_function(std::shared_ptr<smooth::calib::Loss> const&, bool)
+FN:32,smooth::calib::Residual::set_loss_function(std::shared_ptr<smooth::calib::Loss> const&, bool)
 FNDA:0,smooth::calib::Residual::set_loss_function(std::shared_ptr<smooth::calib::Loss> const&, bool)
-FN:21,smooth::calib::Residual::set_loss_function(std::shared_ptr<smooth::calib::Loss>&&, bool)
+FN:26,smooth::calib::Residual::set_loss_function(std::shared_ptr<smooth::calib::Loss>&&, bool)
 FNDA:492,smooth::calib::Residual::set_loss_function(std::shared_ptr<smooth::calib::Loss>&&, bool)
-FN:111,smooth::calib::Residual::update_geometry(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
+FN:116,smooth::calib::Residual::update_geometry(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
 FNDA:0,smooth::calib::Residual::update_geometry(std::unordered_map<smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash<smooth::calib::ExprBase const*>, std::equal_to<smooth::calib::ExprBase const*>, std::allocator<std::pair<smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold> > > const&) const
 FNF:9
 FNH:6
-BRDA:21,2,0,-
-BRDA:21,2,1,492
-BRDA:36,2,0,112
-BRDA:36,2,1,-
-BRDA:36,4,3,274
-BRDA:36,4,4,-
-BRDA:36,5,6,62
-BRDA:36,5,7,336
-BRDA:40,2,0,112
-BRDA:40,2,1,398
-BRDA:47,2,0,3
-BRDA:47,2,1,7
-BRDA:49,2,0,3
-BRDA:49,2,1,7
-BRDA:58,3,0,2
-BRDA:58,3,1,1
-BRDA:62,21,0,7
-BRDA:62,21,1,2
-BRDA:68,20,0,24
-BRDA:68,20,1,36
-BRDA:73,13,0,36
-BRDA:73,13,1,-
-BRDA:89,22,0,1
-BRDA:89,22,1,-
-BRDA:90,24,0,1
-BRDA:90,24,1,-
-BRDA:92,38,0,-
-BRDA:92,38,1,8
-BRDA:93,27,2,-
-BRDA:93,e27,3,-
-BRDA:96,34,0,37
-BRDA:96,34,1,8
-BRDA:115,2,0,182
-BRDA:115,2,1,2189
-BRDA:115,3,3,182
-BRDA:115,3,4,-
+BRDA:15,2,0,184
+BRDA:15,2,1,2213
+BRDA:15,3,3,184
+BRDA:15,3,4,-
+BRDA:26,2,0,-
+BRDA:26,2,1,492
+BRDA:41,2,0,112
+BRDA:41,2,1,-
+BRDA:41,4,3,274
+BRDA:41,4,4,-
+BRDA:41,5,6,62
+BRDA:41,5,7,336
+BRDA:45,2,0,112
+BRDA:45,2,1,398
+BRDA:52,2,0,3
+BRDA:52,2,1,7
+BRDA:54,2,0,3
+BRDA:54,2,1,7
+BRDA:63,3,0,2
+BRDA:63,3,1,1
+BRDA:67,21,0,7
+BRDA:67,21,1,2
+BRDA:73,20,0,24
+BRDA:73,20,1,36
+BRDA:78,13,0,36
+BRDA:78,13,1,-
+BRDA:94,22,0,1
+BRDA:94,22,1,-
+BRDA:95,24,0,1
+BRDA:95,24,1,-
+BRDA:97,38,0,-
+BRDA:97,38,1,8
+BRDA:98,27,2,-
+BRDA:98,e27,3,-
+BRDA:101,34,0,37
+BRDA:101,34,1,8
 BRF:36
 BRH:26
-DA:13,1955,591eb265a3b90928dd5a47d2729f94bd
-DA:15,5,dc18f9ed753524d9dd6ab28d0a995499
-DA:17,5,efd23005ea060bf780c6a6e9e3783746
-DA:18,5,bcfbb7e4acd9cad0c43020375646e731
-DA:21,492,95cce0ea74fd3638f4498c0073b41827
-DA:24,492,3b09fc36c3d5d3abfe4b7da703fa34da
-DA:25,492,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:27,0,c63368f2b1242338056549fe58f5971e
-DA:30,0,3b09fc36c3d5d3abfe4b7da703fa34da
-DA:31,0,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:33,510,7452543ccb7526e3d278db4c1c0705ce
-DA:36,784,0b031de3d4826a2bb6ea599837d1c90d
-DA:40,510,5525d1687bc230122513dde2c7045464
-DA:41,112,78ed55d867678b34e1c1b62a6f4d619a
-DA:43,398,c96d8fefdead9098ccc56068c6306879
-DA:47,10,d48278d1577c6c6477b6e1d1685c26c1
-DA:49,10,4251668f41f3e8db27dea82764df8a94
-DA:53,8,a28141813e325266f6ec79f3a48ec2b5
-DA:54,8,26d00c503a6697e6556dcc4becb32465
-DA:58,3,5525d1687bc230122513dde2c7045464
-DA:62,9,26f40eaa0b34700715d942a0a5bc7f42
-DA:63,7,f5dc461b990a4fc08a3c1c32a75a5c12
-DA:64,7,668a7c5dae666afe6b9ab6d60f719874
-DA:67,7,0b9ea765a5aadd9b691b2fd276bdec36
-DA:68,60,30638b536f695bef687a9fcbe85b8b87
-DA:70,24,e8a8a7879900886e3f1c427bad319da7
-DA:73,36,c7c7bfed46db8f111a115fd15ecedaaa
-DA:78,7,ed76a328fbc62c2b912d005dc58a53f5
-DA:86,1,be6e79bc4d2f8c9b88a839d447f34663
-DA:89,1,1d2b4ea944e2cea7c5a2e417f641de2d
-DA:90,1,ffe46731bc386f91a71616d1e7a0afe1
-DA:91,1,0b9ea765a5aadd9b691b2fd276bdec36
-DA:92,8,f392d3d54b86a48cb7e1ff16cdd72c5f
-DA:93,0,55a7c473f885d6d5c3200e06c53f0722
-DA:96,45,a302869a697e883969f04bc8a6df909d
-DA:97,37,1e37caa216bc725031855a2fae11882f
-DA:98,37,f0e91ed0eddb3afbb322a9f458f33ca0
-DA:100,8,2b4d0cbe0484d0f352d4b7f7a1df2f8e
-DA:109,0,5cf548587f90f4c1d376a9bcc02b68a1
-DA:111,0,a7266d8f78563f6a37c739c39012c732
-DA:115,2371,cb3ee5fb6aa84321cff8bea4f07b84b6
-LH:35
-LF:41
+DA:13,2397,13502fa07d3cf8f971b9939eb01fb9b9
+DA:15,2397,94e3bea3b35e5644cac36623dcb15bc2
+DA:16,2397,88faa42f566412c4cc91b4ea995ff5db
+DA:19,1955,591eb265a3b90928dd5a47d2729f94bd
+DA:21,5,dc18f9ed753524d9dd6ab28d0a995499
+DA:23,5,ae75abe01e470a50839220cf67db2718
+DA:26,492,95cce0ea74fd3638f4498c0073b41827
+DA:29,492,3b09fc36c3d5d3abfe4b7da703fa34da
+DA:30,492,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:32,0,c63368f2b1242338056549fe58f5971e
+DA:35,0,3b09fc36c3d5d3abfe4b7da703fa34da
+DA:36,0,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:38,510,7452543ccb7526e3d278db4c1c0705ce
+DA:41,784,0b031de3d4826a2bb6ea599837d1c90d
+DA:45,510,5525d1687bc230122513dde2c7045464
+DA:46,112,78ed55d867678b34e1c1b62a6f4d619a
+DA:48,398,c96d8fefdead9098ccc56068c6306879
+DA:52,10,d48278d1577c6c6477b6e1d1685c26c1
+DA:54,10,4251668f41f3e8db27dea82764df8a94
+DA:58,8,a28141813e325266f6ec79f3a48ec2b5
+DA:59,8,26d00c503a6697e6556dcc4becb32465
+DA:63,3,5525d1687bc230122513dde2c7045464
+DA:67,9,26f40eaa0b34700715d942a0a5bc7f42
+DA:68,7,f5dc461b990a4fc08a3c1c32a75a5c12
+DA:69,7,668a7c5dae666afe6b9ab6d60f719874
+DA:72,7,0b9ea765a5aadd9b691b2fd276bdec36
+DA:73,60,30638b536f695bef687a9fcbe85b8b87
+DA:75,24,e8a8a7879900886e3f1c427bad319da7
+DA:78,36,c7c7bfed46db8f111a115fd15ecedaaa
+DA:83,7,ed76a328fbc62c2b912d005dc58a53f5
+DA:91,1,be6e79bc4d2f8c9b88a839d447f34663
+DA:94,1,1d2b4ea944e2cea7c5a2e417f641de2d
+DA:95,1,ffe46731bc386f91a71616d1e7a0afe1
+DA:96,1,0b9ea765a5aadd9b691b2fd276bdec36
+DA:97,8,f392d3d54b86a48cb7e1ff16cdd72c5f
+DA:98,0,55a7c473f885d6d5c3200e06c53f0722
+DA:101,45,a302869a697e883969f04bc8a6df909d
+DA:102,37,1e37caa216bc725031855a2fae11882f
+DA:103,37,f0e91ed0eddb3afbb322a9f458f33ca0
+DA:105,8,2b4d0cbe0484d0f352d4b7f7a1df2f8e
+DA:114,0,5cf548587f90f4c1d376a9bcc02b68a1
+DA:116,0,a7266d8f78563f6a37c739c39012c732
+LH:36
+LF:42
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/sensors/accelerometer.cpp
 VER:f853ba122c9dd53a8a91c0508d9bbdc5
-FN:7,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:7,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
-FNF:2
-FNH:1
+FN:7,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
+FNF:1
+FNH:0
 BRDA:7,2,2,-
 BRDA:7,e2,3,-
 BRF:2
 BRH:0
-DA:7,364,1a5cadbef60ec23d02a04537774b8fee
-LH:1
+DA:7,0,1a5cadbef60ec23d02a04537774b8fee
+LH:0
 LF:1
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/sensors/camera.cpp
 VER:fb5e4b6f41ec2ebaf09ef27902d13440
-FN:38,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:38,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
+FN:38,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
 FN:11,smooth::calib::Camera::Camera(smooth::calib::Camera::Config const&, smooth::calib::Sensor::FactoryArg const&)
 FNDA:0,smooth::calib::Camera::Camera(smooth::calib::Camera::Config const&, smooth::calib::Sensor::FactoryArg const&)
-FNF:3
-FNH:1
+FNF:2
+FNH:0
 BRDA:15,15,2,-
 BRDA:15,e15,3,-
 BRDA:19,31,2,-
@@ -7313,8 +7156,8 @@ DA:27,0,2043215fffde756627eabd4e1787bc3e
 DA:30,0,6feb3a7374d6083482b2bc9cf3dab636
 DA:32,0,42be3a96a1cf2dc329e7cd03d87f9ab1
 DA:34,0,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:38,364,000d63476275745d7e57d66edb2a2d91
-LH:1
+DA:38,0,000d63476275745d7e57d66edb2a2d91
+LH:0
 LF:14
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/sensors/dynamics.cpp
@@ -7354,49 +7197,43 @@ LF:4
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/sensors/gyro.cpp
 VER:845c5d6573aa2849b3102f298870759f
-FN:7,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:7,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
-FNDA:1,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
-FNF:2
-FNH:2
+FN:7,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
+FNDA:1,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
+FNF:1
+FNH:1
 BRDA:7,2,2,1
 BRDA:7,e2,3,-
 BRF:2
 BRH:1
-DA:7,366,65ea2603e85fd6add735cd0094421eb1
+DA:7,1,65ea2603e85fd6add735cd0094421eb1
 LH:1
 LF:1
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/sensors/lidar.cpp
 VER:fe59c081512c5c691a5928d451de2c9e
-FN:15,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:15,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
-FNDA:2,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
+FN:15,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
+FNDA:2,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
 FN:11,smooth::calib::Lidar::Lidar(smooth::calib::Lidar::Config const&, smooth::calib::Sensor::FactoryArg const&)
 FNDA:2,smooth::calib::Lidar::Lidar(smooth::calib::Lidar::Config const&, smooth::calib::Sensor::FactoryArg const&)
-FNF:3
-FNH:3
+FNF:2
+FNH:2
 BRDA:15,2,2,2
 BRDA:15,e2,3,-
 BRF:2
 BRH:1
 DA:11,2,09166f3c27b5c7f54012c1faa9d9b946
-DA:15,372,ee5a68fe636051a0f82c414ce202950a
+DA:15,4,ee5a68fe636051a0f82c414ce202950a
 LH:2
 LF:2
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/sensors/magnetometer.cpp
 VER:c58224d51d2b098c4a5e8f73fb6587b2
-FN:23,invoked0::{lambda()#1}::operator()() const
-FNDA:182,invoked0::{lambda()#1}::operator()() const
-FN:23,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
-FNDA:0,invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
+FN:23,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
+FNDA:0,calib_registration_0::{lambda(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)#1}::operator()(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&) const
 FN:11,smooth::calib::Magnetometer::Magnetometer(smooth::calib::Magnetometer::Config const&, smooth::calib::Sensor::FactoryArg const&)
 FNDA:0,smooth::calib::Magnetometer::Magnetometer(smooth::calib::Magnetometer::Config const&, smooth::calib::Sensor::FactoryArg const&)
-FNF:3
-FNH:1
+FNF:2
+FNH:0
 BRDA:11,2,2,-
 BRDA:11,e2,3,-
 BRDA:13,2,1,-
@@ -7419,124 +7256,126 @@ DA:15,0,9ca8bfc00d2c8de087973dbd4b43fa15
 DA:16,0,2e601c80d16a063e3dd623f2fe98d239
 DA:17,0,55aa22309397f3951bc2b2e1dbeed4a7
 DA:19,0,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:23,364,5a7b349c02c7cf405e9c4dc81bb89d13
-LH:1
+DA:23,0,5a7b349c02c7cf405e9c4dc81bb89d13
+LH:0
 LF:7
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/sensors/sensor.cpp
-VER:55bbed65ec78d6780b2a294d563054b0
-FN:77,ezconfig::GeneralFactory<false, smooth::calib::Sensor, YAML::Node const&, smooth::calib::Sensor::FactoryArg const&>& ezconfig::gInstance<ezconfig::GeneralFactory<false, smooth::calib::Sensor, YAML::Node const&, smooth::calib::Sensor::FactoryArg const&> >()
-FNDA:913,ezconfig::GeneralFactory<false, smooth::calib::Sensor, YAML::Node const&, smooth::calib::Sensor::FactoryArg const&>& ezconfig::gInstance<ezconfig::GeneralFactory<false, smooth::calib::Sensor, YAML::Node const&, smooth::calib::Sensor::FactoryArg const&> >()
-FN:45,smooth::calib::Sensor::Create(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)
+VER:531b6d0bdf4993f434ec38b5a8d8fb91
+FN:51,smooth::calib::Sensor::Create(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)
 FNDA:3,smooth::calib::Sensor::Create(YAML::Node const&, smooth::calib::Sensor::FactoryArg const&)
-FN:64,smooth::calib::Sensor::P_WS(double) const
+FN:70,smooth::calib::Sensor::P_WS(double) const
 FNDA:7700,smooth::calib::Sensor::P_WS(double) const
-FN:17,smooth::calib::Sensor::Sensor()
+FN:23,smooth::calib::Sensor::Sensor()
 FNDA:0,smooth::calib::Sensor::Sensor()
-FN:23,smooth::calib::Sensor::Sensor(smooth::calib::Sensor::Config const&, smooth::calib::Sensor::FactoryArg const&)
+FN:29,smooth::calib::Sensor::Sensor(smooth::calib::Sensor::Config const&, smooth::calib::Sensor::FactoryArg const&)
 FNDA:3,smooth::calib::Sensor::Sensor(smooth::calib::Sensor::Config const&, smooth::calib::Sensor::FactoryArg const&)
-FN:19,smooth::calib::Sensor::Sensor(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::shared_ptr<smooth::calib::Traj<double> >, std::shared_ptr<smooth::calib::Traj<smooth::v1_1::SE3<double> > >)
+FN:25,smooth::calib::Sensor::Sensor(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::shared_ptr<smooth::calib::Traj<double> >, std::shared_ptr<smooth::calib::Traj<smooth::v1_1::SE3<double> > >)
 FNDA:998,smooth::calib::Sensor::Sensor(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::shared_ptr<smooth::calib::Traj<double> >, std::shared_ptr<smooth::calib::Traj<smooth::v1_1::SE3<double> > >)
-FN:68,smooth::calib::Sensor::a_S(double) const
+FN:74,smooth::calib::Sensor::a_S(double) const
 FNDA:754,smooth::calib::Sensor::a_S(double) const
-FN:50,smooth::calib::Sensor::description[abi:cxx11]() const
+FN:56,smooth::calib::Sensor::description[abi:cxx11]() const
 FNDA:1,smooth::calib::Sensor::description[abi:cxx11]() const
-FN:59,smooth::calib::Sensor::t_W(double) const
+FN:17,smooth::calib::Sensor::factory()
+FNDA:923,smooth::calib::Sensor::factory()
+FN:65,smooth::calib::Sensor::t_W(double) const
 FNDA:12022,smooth::calib::Sensor::t_W(double) const
-FN:66,smooth::calib::Sensor::v_S(double) const
+FN:72,smooth::calib::Sensor::v_S(double) const
 FNDA:1015,smooth::calib::Sensor::v_S(double) const
-FN:43,smooth::calib::Sensor::~Sensor()
+FN:49,smooth::calib::Sensor::~Sensor()
 FNDA:1001,smooth::calib::Sensor::~Sensor()
 FNF:11
 FNH:10
-BRDA:23,2,0,-
-BRDA:23,2,1,3
-BRDA:23,2,2,3
-BRDA:23,2,3,-
-BRDA:25,2,0,3
-BRDA:25,2,1,-
-BRDA:26,6,1,3
-BRDA:26,e6,2,-
-BRDA:30,21,2,-
-BRDA:30,e21,3,-
-BRDA:32,14,1,-
-BRDA:32,e14,2,-
-BRDA:35,43,2,-
-BRDA:35,e43,3,-
-BRDA:37,36,1,3
-BRDA:37,e36,2,-
-BRDA:37,53,4,3
-BRDA:37,53,5,-
-BRDA:37,91,6,-
-BRDA:37,91,7,-
-BRDA:38,53,0,3
-BRDA:38,53,1,-
-BRDA:38,54,2,3
-BRDA:38,54,3,-
-BRDA:39,60,2,-
-BRDA:39,e60,3,-
-BRDA:43,2,0,1001
-BRDA:43,2,1,-
-BRDA:53,14,1,1
-BRDA:53,e14,2,-
-BRDA:54,23,1,1
-BRDA:54,e23,2,-
-BRDA:55,32,1,1
-BRDA:55,e32,2,-
-BRDA:61,2,2,12022
-BRDA:61,e2,3,-
-BRDA:61,4,5,12022
-BRDA:61,e4,6,-
-BRDA:61,7,7,-
-BRDA:61,7,8,12022
-BRDA:61,13,9,-
-BRDA:61,13,10,-
-BRDA:64,2,2,7700
-BRDA:64,e2,3,-
-BRDA:66,2,2,1015
-BRDA:66,e2,3,-
-BRDA:68,2,2,754
-BRDA:68,e2,3,-
-BRDA:77,2,2,182
-BRDA:77,2,3,731
-BRDA:77,3,5,182
-BRDA:77,3,6,-
+BRDA:19,2,2,184
+BRDA:19,2,3,739
+BRDA:19,3,5,184
+BRDA:19,3,6,-
+BRDA:29,2,0,-
+BRDA:29,2,1,3
+BRDA:29,2,2,3
+BRDA:29,2,3,-
+BRDA:31,2,0,3
+BRDA:31,2,1,-
+BRDA:32,6,1,3
+BRDA:32,e6,2,-
+BRDA:36,21,2,-
+BRDA:36,e21,3,-
+BRDA:38,14,1,-
+BRDA:38,e14,2,-
+BRDA:41,43,2,-
+BRDA:41,e43,3,-
+BRDA:43,36,1,3
+BRDA:43,e36,2,-
+BRDA:43,53,4,3
+BRDA:43,53,5,-
+BRDA:43,91,6,-
+BRDA:43,91,7,-
+BRDA:44,53,0,3
+BRDA:44,53,1,-
+BRDA:44,54,2,3
+BRDA:44,54,3,-
+BRDA:45,60,2,-
+BRDA:45,e60,3,-
+BRDA:49,2,0,1001
+BRDA:49,2,1,-
+BRDA:59,14,1,1
+BRDA:59,e14,2,-
+BRDA:60,23,1,1
+BRDA:60,e23,2,-
+BRDA:61,32,1,1
+BRDA:61,e32,2,-
+BRDA:67,2,2,12022
+BRDA:67,e2,3,-
+BRDA:67,4,5,12022
+BRDA:67,e4,6,-
+BRDA:67,7,7,-
+BRDA:67,7,8,12022
+BRDA:67,13,9,-
+BRDA:67,13,10,-
+BRDA:70,2,2,7700
+BRDA:70,e2,3,-
+BRDA:72,2,2,1015
+BRDA:72,e2,3,-
+BRDA:74,2,2,754
+BRDA:74,e2,3,-
 BRF:52
 BRH:21
-DA:17,0,6bcd35839ed61b18d1a51271aa3370c7
-DA:19,998,964f991fae73d4e13a19d79d2f059bc7
-DA:20,998,f357640f86b4248f652823a13f0c21c3
-DA:21,998,99914b932bd37a50b983c5e7c90ae93b
-DA:23,6,263dc225d4b6eef5f2d65096fd40af8e
-DA:25,3,93b9b4a78ee85b082097650bceba9617
-DA:26,6,9a04eb610d326d76e4eac1c7b3c1d952
-DA:28,0,f7507bb0ebd7e05b7cdf9c1372ebf7df
-DA:30,0,f97377d8e7313b3a6280c138bbe689f9
-DA:32,0,b48a1ff6d23938b108708436e589af0e
-DA:34,3,2ec75115e25413111444417edb69f4db
-DA:35,0,065e20371d1357926546ae9440528ad4
-DA:37,6,9931c71407ab42be3ebc92145929f3fd
-DA:38,3,beb6395d98b6070952103ed76e3ff5ca
-DA:39,0,68f339d9133f4ada898c2b3ac87ad7c8
-DA:41,3,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:43,2002,9c799e671a35fe9cff798d6255bca856
-DA:45,3,6094c81539dce973711f846f9df7c1a1
-DA:47,6,cced5af394d4a77ae6341ae8a59e7809
-DA:50,1,0866a66b6ab987c782bd2573af71a1b2
-DA:52,1,3e04b0878293bcfd56378edbe93f45e3
-DA:53,1,018bf36a10bad8f50f6dc17627127a5e
-DA:54,1,a60598a06338d87a6161cce1006db170
-DA:55,1,698232260e5054b6808f50074edbe4c7
-DA:56,1,15a8e334c2eb4af30c8c102a47538f2a
-DA:57,1,cbb184dd8e05c9709e5dcaedaa0495cf
-DA:59,12022,5bc1af3d02453d86841200ce9f9318a7
-DA:61,24044,ea2ee0f75a102776e460faa2b28eb345
-DA:64,15400,156ae7c3d66d803d4abb27599b3d54f9
-DA:66,2030,d6533687a9ed9fffd5b820159026f7ef
-DA:68,1508,44bf425a3b10aaaffa480c5a8d03ea6a
-DA:77,913,6a68d9c7733a8e0a13e5de38725f65b9
-LH:26
-LF:32
+DA:17,923,2a6cde95c505cfe3bef0f3844f561ece
+DA:19,923,94e3bea3b35e5644cac36623dcb15bc2
+DA:20,923,88faa42f566412c4cc91b4ea995ff5db
+DA:23,0,6bcd35839ed61b18d1a51271aa3370c7
+DA:25,998,964f991fae73d4e13a19d79d2f059bc7
+DA:26,998,f357640f86b4248f652823a13f0c21c3
+DA:27,998,99914b932bd37a50b983c5e7c90ae93b
+DA:29,6,263dc225d4b6eef5f2d65096fd40af8e
+DA:31,3,93b9b4a78ee85b082097650bceba9617
+DA:32,6,9a04eb610d326d76e4eac1c7b3c1d952
+DA:34,0,f7507bb0ebd7e05b7cdf9c1372ebf7df
+DA:36,0,f97377d8e7313b3a6280c138bbe689f9
+DA:38,0,b48a1ff6d23938b108708436e589af0e
+DA:40,3,2ec75115e25413111444417edb69f4db
+DA:41,0,065e20371d1357926546ae9440528ad4
+DA:43,6,9931c71407ab42be3ebc92145929f3fd
+DA:44,3,beb6395d98b6070952103ed76e3ff5ca
+DA:45,0,68f339d9133f4ada898c2b3ac87ad7c8
+DA:47,3,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:49,2002,9c799e671a35fe9cff798d6255bca856
+DA:51,3,6094c81539dce973711f846f9df7c1a1
+DA:53,6,ae75abe01e470a50839220cf67db2718
+DA:56,1,0866a66b6ab987c782bd2573af71a1b2
+DA:58,1,3e04b0878293bcfd56378edbe93f45e3
+DA:59,1,018bf36a10bad8f50f6dc17627127a5e
+DA:60,1,a60598a06338d87a6161cce1006db170
+DA:61,1,698232260e5054b6808f50074edbe4c7
+DA:62,1,15a8e334c2eb4af30c8c102a47538f2a
+DA:63,1,cbb184dd8e05c9709e5dcaedaa0495cf
+DA:65,12022,5bc1af3d02453d86841200ce9f9318a7
+DA:67,24044,ea2ee0f75a102776e460faa2b28eb345
+DA:70,15400,156ae7c3d66d803d4abb27599b3d54f9
+DA:72,2030,d6533687a9ed9fffd5b820159026f7ef
+DA:74,1508,44bf425a3b10aaaffa480c5a8d03ea6a
+LH:28
+LF:34
 end_of_record
 SF:/home/runner/work/smooth_calib/smooth_calib/src/sensors/three_axis_sensor.cpp
 VER:a20ff6f1a7e076aa7c54ef96ba095c7f

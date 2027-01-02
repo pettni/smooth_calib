@@ -85,6 +85,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
+<a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
@@ -142,6 +143,10 @@ Inheritance diagram for smooth::calib::ExprBase:</div>
 Classes</h2></td></tr>
 <tr class="memitem:FactoryArg" id="r_FactoryArg"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsmooth_1_1calib_1_1ExprBase_1_1FactoryArg.html">FactoryArg</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:a0f76ee71b0e9404f3f2dd232ae645672" id="r_a0f76ee71b0e9404f3f2dd232ae645672"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f76ee71b0e9404f3f2dd232ae645672">Factory</a> = ezconfig::Factory&lt;<a class="el" href="#a423bdb48477f6a8e169d949aba1f2074">ExprBase</a>, const YAML::Node &amp;, const <a class="el" href="structsmooth_1_1calib_1_1ExprBase_1_1FactoryArg.html">FactoryArg</a> &amp;&gt;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a7f642c9019c4f02465cc1ee781b118f6" id="r_a7f642c9019c4f02465cc1ee781b118f6"><td class="memItemLeft" align="right" valign="top">virtual Eigen::Index&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f642c9019c4f02465cc1ee781b118f6">dof</a> () const =0</td></tr>
@@ -162,6 +167,8 @@ std::string&#160;</td><td class="memItemRight" valign="bottom"><b>name</b> () co
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
+<tr class="memitem:af1196dbe2f8fd0b7e1b91f7e3e8a0554" id="r_af1196dbe2f8fd0b7e1b91f7e3e8a0554"><td class="memItemLeft" align="right" valign="top"><a id="af1196dbe2f8fd0b7e1b91f7e3e8a0554" name="af1196dbe2f8fd0b7e1b91f7e3e8a0554"></a>
+static Factory &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>factory</b> ()</td></tr>
 <tr class="memitem:aaa5fbb5c79bf697360d1e5119727652e" id="r_aaa5fbb5c79bf697360d1e5119727652e"><td class="memItemLeft" align="right" valign="top"><a id="aaa5fbb5c79bf697360d1e5119727652e" name="aaa5fbb5c79bf697360d1e5119727652e"></a>
 static std::shared_ptr&lt; <a class="el" href="#a423bdb48477f6a8e169d949aba1f2074">ExprBase</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>Create</b> (const YAML::Node &amp;yaml, const <a class="el" href="structsmooth_1_1calib_1_1ExprBase_1_1FactoryArg.html">FactoryArg</a> &amp;args)</td></tr>
 <tr class="memdesc:aaa5fbb5c79bf697360d1e5119727652e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Construct from factory. <br /></td></tr>
@@ -180,8 +187,25 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>register_static_dep</
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Expression abstract base class. </p>
 
-<p class="definition">Definition at line <a class="el" href="expr__base_8hpp_source.html#l00033">33</a> of file <a class="el" href="expr__base_8hpp_source.html">expr_base.hpp</a>.</p>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<p class="definition">Definition at line <a class="el" href="expr__base_8hpp_source.html#l00037">37</a> of file <a class="el" href="expr__base_8hpp_source.html">expr_base.hpp</a>.</p>
+</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
+<a id="a0f76ee71b0e9404f3f2dd232ae645672" name="a0f76ee71b0e9404f3f2dd232ae645672"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0f76ee71b0e9404f3f2dd232ae645672">&#9670;&#160;</a></span>Factory</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using smooth::calib::ExprBase::Factory = ezconfig::Factory&lt;<a class="el" href="#a423bdb48477f6a8e169d949aba1f2074">ExprBase</a>, const YAML::Node &amp;, const <a class="el" href="structsmooth_1_1calib_1_1ExprBase_1_1FactoryArg.html">FactoryArg</a> &amp;&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="expr__base_8hpp_source.html#l00045">45</a> of file <a class="el" href="expr__base_8hpp_source.html">expr_base.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
 <a id="a7f642c9019c4f02465cc1ee781b118f6" name="a7f642c9019c4f02465cc1ee781b118f6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7f642c9019c4f02465cc1ee781b118f6">&#9670;&#160;</a></span>dof()</h2>
 

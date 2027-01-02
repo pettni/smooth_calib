@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2027-01-02 01:08:32</td>
+      <td>2027-01-02 01:22:31</td>
     </tr>
   </table>
 </div>
@@ -41,8 +41,8 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>8</td>
-      <td>8</td>
+      <td>9</td>
+      <td>9</td>
       <td class="coverage-high">100.0%</td>
     </tr>
     <tr>
@@ -73,12 +73,12 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l25">ezconfig::GeneralFactory&lt;false, smooth::calib::TrajBase, YAML::Node const&amp;, smooth::calib::TrajBase::FactoryArg const&amp;&gt;&amp; ezconfig::gInstance&lt;ezconfig::GeneralFactory&lt;false, smooth::calib::TrajBase, YAML::Node const&amp;, smooth::calib::TrajBase::FactoryArg const&amp;&gt; &gt;() (line 25)</a></td><td>called 3835 times, returned 3835 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l13">smooth::calib::TrajBase::Create(YAML::Node const&amp;, smooth::calib::TrajBase::FactoryArg const&amp;) (line 13)</a></td><td>called 13 times, returned 13 times</td><td>58.0%</td></tr>
-    <tr><td><a href="#l9">smooth::calib::TrajBase::TrajBase() (line 9)</a></td><td>called 1071 times, returned 1071 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l21">smooth::calib::TrajBase::name[abi:cxx11]() const (line 21)</a></td><td>called 9820 times, returned 9820 times</td><td>43.0%</td></tr>
-    <tr><td><a href="#l19">smooth::calib::TrajBase::set_name(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) const (line 19)</a></td><td>called 1208 times, returned 1208 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l11">smooth::calib::TrajBase::~TrajBase() (line 11)</a></td><td>called 1071 times, returned 1071 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l19">smooth::calib::TrajBase::Create(YAML::Node const&amp;, smooth::calib::TrajBase::FactoryArg const&amp;) (line 19)</a></td><td>called 13 times, returned 13 times</td><td>58.0%</td></tr>
+    <tr><td><a href="#l15">smooth::calib::TrajBase::TrajBase() (line 15)</a></td><td>called 1071 times, returned 1071 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l9">smooth::calib::TrajBase::factory() (line 9)</a></td><td>called 3877 times, returned 3877 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l26">smooth::calib::TrajBase::name[abi:cxx11]() const (line 26)</a></td><td>called 9820 times, returned 9820 times</td><td>43.0%</td></tr>
+    <tr><td><a href="#l24">smooth::calib::TrajBase::set_name(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) const (line 24)</a></td><td>called 1208 times, returned 1208 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l17">smooth::calib::TrajBase::~TrajBase() (line 17)</a></td><td>called 1071 times, returned 1071 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -153,64 +153,73 @@
       <td class="lineno"><a id="l9" href="#l9">9</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1071</td>
-      <td class="src coveredLine"><span class="n">TrajBase</span><span class="o">::</span><span class="n">TrajBase</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
+      <td class="linecount coveredLine">3877</td>
+      <td class="src coveredLine"><span class="n">TrajBase</span><span class="o">::</span><span class="n">Factory</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="nf">TrajBase::factory</span><span class="p">()</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l10" href="#l10">10</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l11" href="#l11">11</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">3/4</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 0 taken 184 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 3693 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 184 times.</div>
+          <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
+        </div>
+        </details>
       </td>
-      <td class="linecount coveredLine">2142</td>
-      <td class="src coveredLine"><span class="n">TrajBase</span><span class="o">::~</span><span class="n">TrajBase</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
+      <td class="linecount partialCoveredLine">3877</td>
+      <td class="src partialCoveredLine"><span class="w">  </span><span class="k">static</span><span class="w"> </span><span class="n">Factory</span><span class="w"> </span><span class="n">instance</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l12" href="#l12">12</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="linecount coveredLine">3877</td>
+      <td class="src coveredLine"><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">instance</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l13" href="#l13">13</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">13</td>
-      <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">TrajBase</span><span class="o">&gt;</span><span class="w"> </span><span class="n">TrajBase</span><span class="o">::</span><span class="n">Create</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">YAML</span><span class="o">::</span><span class="n">Node</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">yaml</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">FactoryArg</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">args</span><span class="p">)</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l14" href="#l14">14</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">{</span></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l15" href="#l15">15</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">13</td>
-      <td class="src coveredLine"><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">EZ_FACTORY_INSTANCE</span><span class="p">(</span><span class="n">smooth</span><span class="o">::</span><span class="n">calib</span><span class="o">::</span><span class="n">TrajBase</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">YAML</span><span class="o">::</span><span class="n">Node</span><span class="w"> </span><span class="o">&amp;</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">smooth</span><span class="o">::</span><span class="n">calib</span><span class="o">::</span><span class="n">TrajBase</span><span class="o">::</span><span class="n">FactoryArg</span><span class="w"> </span><span class="o">&amp;</span><span class="p">)</span></td>
+      <td class="linecount coveredLine">1071</td>
+      <td class="src coveredLine"><span class="n">TrajBase</span><span class="o">::</span><span class="n">TrajBase</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l16" href="#l16">16</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">26</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="p">.</span><span class="n">create</span><span class="p">(</span><span class="n">yaml</span><span class="p">.</span><span class="n">Tag</span><span class="p">(),</span><span class="w"> </span><span class="n">yaml</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">);</span></td>
+      <td class="linecount "></td>
+      <td class="src "></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l17" href="#l17">17</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="p">}</span></td>
+      <td class="linecount coveredLine">2142</td>
+      <td class="src coveredLine"><span class="n">TrajBase</span><span class="o">::~</span><span class="n">TrajBase</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l18" href="#l18">18</a></td>
@@ -223,18 +232,53 @@
       <td class="lineno"><a id="l19" href="#l19">19</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1208</td>
-      <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">TrajBase</span><span class="o">::</span><span class="n">set_name</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">m_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span><span class="w"> </span><span class="p">}</span></td>
+      <td class="linecount coveredLine">13</td>
+      <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">shared_ptr</span><span class="o">&lt;</span><span class="n">TrajBase</span><span class="o">&gt;</span><span class="w"> </span><span class="n">TrajBase</span><span class="o">::</span><span class="n">Create</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">YAML</span><span class="o">::</span><span class="n">Node</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">yaml</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">FactoryArg</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">args</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l20" href="#l20">20</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="src "><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l21" href="#l21">21</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">26</td>
+      <td class="src coveredLine"><span class="w">  </span><span class="k">return</span><span class="w"> </span><span class="n">factory</span><span class="p">().</span><span class="n">create</span><span class="p">(</span><span class="n">yaml</span><span class="p">.</span><span class="n">Tag</span><span class="p">(),</span><span class="w"> </span><span class="n">yaml</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l22" href="#l22">22</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l23" href="#l23">23</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l24" href="#l24">24</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">1208</td>
+      <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">TrajBase</span><span class="o">::</span><span class="n">set_name</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string_view</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">m_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">name</span><span class="p">;</span><span class="w"> </span><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l25" href="#l25">25</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l26" href="#l26">26</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
@@ -248,44 +292,21 @@
       <td class="src partialCoveredLine"><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">TrajBase</span><span class="o">::</span><span class="n">name</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">m_name</span><span class="p">.</span><span class="n">value_or</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">to_string</span><span class="p">(</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="kt">uintptr_t</span><span class="o">&gt;</span><span class="p">(</span><span class="k">this</span><span class="p">)));</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l22" href="#l22">22</a></td>
+      <td class="lineno"><a id="l27" href="#l27">27</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l23" href="#l23">23</a></td>
+      <td class="lineno"><a id="l28" href="#l28">28</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="p">}</span><span class="w">  </span><span class="c1">// namespace smooth::calib</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l24" href="#l24">24</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount "></td>
-      <td class="src "></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l25" href="#l25">25</a></td>
-      <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">3/4</summary>
-        <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 182 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 3653 times.</div>
-          <div class="takenBranch">&check; Branch 3 taken 182 times.</div>
-          <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
-        </div>
-        </details>
-      </td>
-      <td class="linecount partialCoveredLine">3835</td>
-      <td class="src partialCoveredLine"><span class="n">EZ_FACTORY_DEFINE</span><span class="p">(</span><span class="n">smooth</span><span class="o">::</span><span class="n">calib</span><span class="o">::</span><span class="n">TrajBase</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">YAML</span><span class="o">::</span><span class="n">Node</span><span class="w"> </span><span class="o">&amp;</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">smooth</span><span class="o">::</span><span class="n">calib</span><span class="o">::</span><span class="n">TrajBase</span><span class="o">::</span><span class="n">FactoryArg</span><span class="w"> </span><span class="o">&amp;</span><span class="p">);</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l26" href="#l26">26</a></td>
+      <td class="lineno"><a id="l29" href="#l29">29</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>

@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2027-01-02 01:08:32</td>
+      <td>2027-01-02 01:22:31</td>
     </tr>
   </table>
 </div>
@@ -41,15 +41,15 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>84</td>
+      <td>83</td>
       <td>106</td>
-      <td class="coverage-medium">79.2%</td>
+      <td class="coverage-medium">78.3%</td>
     </tr>
     <tr>
       <th scope="row">Functions:</th>
-      <td>6</td>
-      <td>9</td>
-      <td class="coverage-low">66.7%</td>
+      <td>5</td>
+      <td>8</td>
+      <td class="coverage-low">62.5%</td>
     </tr>
     <tr>
       <th scope="row">Branches:</th>
@@ -73,8 +73,7 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l246">invoked0::{lambda()#1}::operator()() const (line 246)</a></td><td>called 182 times, returned 182 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l246">invoked0::{lambda()#1}::operator()() const::{lambda(YAML::Node const&amp;, smooth::calib::Residual::FactoryArg const&amp;)#1}::operator()(YAML::Node const&amp;, smooth::calib::Residual::FactoryArg const&amp;) const (line 246)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l246">calib_registration_0::{lambda(YAML::Node const&amp;, smooth::calib::Residual::FactoryArg const&amp;)#1}::operator()(YAML::Node const&amp;, smooth::calib::Residual::FactoryArg const&amp;) const (line 246)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l80">smooth::calib::NdtResidual::Create(smooth::calib::NdtResidual::Config const&amp;, smooth::calib::Residual::FactoryArg const&amp;) (line 80)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l74">smooth::calib::NdtResidual::NdtResidual(std::shared_ptr&lt;smooth::calib::Lidar const&gt;, std::vector&lt;smooth::calib::NdtResidual::StampedPoint, std::allocator&lt;smooth::calib::NdtResidual::StampedPoint&gt; &gt; const&amp;, smooth::calib::NdtResidual::Settings const&amp;) (line 74)</a></td><td>called 332 times, returned 332 times</td><td>73.0%</td></tr>
     <tr><td><a href="#l23">smooth::calib::NdtResidual::NdtResidual(std::shared_ptr&lt;smooth::calib::Lidar const&gt;, std::vector&lt;smooth::calib::NdtResidual::StampedPoint, std::allocator&lt;smooth::calib::NdtResidual::StampedPoint&gt; &gt; const&amp;, std::vector&lt;Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt;, std::allocator&lt;Eigen::Matrix&lt;double, 3, 1, 0, 3, 1&gt; &gt; &gt; const&amp;, smooth::calib::NdtResidual::Settings const&amp;) (line 23)</a></td><td>called 336 times, returned 332 times</td><td>58.0%</td></tr>
@@ -2250,16 +2249,9 @@
     <tr class="source-line">
       <td class="lineno"><a id="l246" href="#l246">246</a></td>
       <td class="linebranch">
-        <details class="linebranchDetails">
-        <summary class="linebranchSummary">0/2</summary>
-        <div class="linebranchContents">
-          <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
-          <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
-        </div>
-        </details>
       </td>
-      <td class="linecount partialCoveredLine">364</td>
-      <td class="src partialCoveredLine"><span class="n">CALIB_RESIDUAL_REGISTER</span><span class="p">(</span><span class="s">&quot;!ndt&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">smooth</span><span class="o">::</span><span class="n">calib</span><span class="o">::</span><span class="n">NdtResidual</span><span class="p">);</span></td>
+      <td class="linecount uncoveredLine">&cross;</td>
+      <td class="src uncoveredLine"><span class="n">CALIB_RESIDUAL_REGISTER</span><span class="p">(</span><span class="s">&quot;!ndt&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">smooth</span><span class="o">::</span><span class="n">calib</span><span class="o">::</span><span class="n">NdtResidual</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l247" href="#l247">247</a></td>

@@ -85,6 +85,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
+<a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pub-attribs">Public Attributes</a> &#124;
@@ -127,6 +128,10 @@ Classes</h2></td></tr>
 <tr class="memitem:Config" id="r_Config"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsmooth_1_1calib_1_1Sensor_1_1Config.html">Config</a></td></tr>
 <tr class="memitem:FactoryArg" id="r_FactoryArg"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsmooth_1_1calib_1_1Sensor_1_1FactoryArg.html">FactoryArg</a></td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
+Public Types</h2></td></tr>
+<tr class="memitem:ab6c596817fa2c8b815ca1d04d2ebe242" id="r_ab6c596817fa2c8b815ca1d04d2ebe242"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab6c596817fa2c8b815ca1d04d2ebe242">Factory</a> = ezconfig::Factory&lt;<a class="el" href="#a05d602690e3da969a9e62326a059c73f">Sensor</a>, const YAML::Node &amp;, const <a class="el" href="structsmooth_1_1calib_1_1Sensor_1_1FactoryArg.html">FactoryArg</a> &amp;&gt;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a05d602690e3da969a9e62326a059c73f" id="r_a05d602690e3da969a9e62326a059c73f"><td class="memItemLeft" align="right" valign="top"><a id="a05d602690e3da969a9e62326a059c73f" name="a05d602690e3da969a9e62326a059c73f"></a>
@@ -159,6 +164,8 @@ std::shared_ptr&lt; const <a class="el" href="classsmooth_1_1calib_1_1Expr.html"
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
+<tr class="memitem:ab17317a64921a8804217e2e02bef23d3" id="r_ab17317a64921a8804217e2e02bef23d3"><td class="memItemLeft" align="right" valign="top"><a id="ab17317a64921a8804217e2e02bef23d3" name="ab17317a64921a8804217e2e02bef23d3"></a>
+static Factory &amp;&#160;</td><td class="memItemRight" valign="bottom"><b>factory</b> ()</td></tr>
 <tr class="memitem:a225ab728a87dfe4454bd1e313ee262ce" id="r_a225ab728a87dfe4454bd1e313ee262ce"><td class="memItemLeft" align="right" valign="top"><a id="a225ab728a87dfe4454bd1e313ee262ce" name="a225ab728a87dfe4454bd1e313ee262ce"></a>
 static std::shared_ptr&lt; <a class="el" href="#a05d602690e3da969a9e62326a059c73f">Sensor</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>Create</b> (const YAML::Node &amp;yaml, const <a class="el" href="structsmooth_1_1calib_1_1Sensor_1_1FactoryArg.html">FactoryArg</a> &amp;args)</td></tr>
 <tr class="memdesc:a225ab728a87dfe4454bd1e313ee262ce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a sensor using the global registry. <br /></td></tr>
@@ -177,7 +184,24 @@ Public Attributes</h2></td></tr>
 <p>This is a base class that is not intended for direct usage. </p>
 
 <p class="definition">Definition at line <a class="el" href="sensor_8hpp_source.html#l00022">22</a> of file <a class="el" href="sensor_8hpp_source.html">sensor.hpp</a>.</p>
-</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+</div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
+<a id="ab6c596817fa2c8b815ca1d04d2ebe242" name="ab6c596817fa2c8b815ca1d04d2ebe242"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab6c596817fa2c8b815ca1d04d2ebe242">&#9670;&#160;</a></span>Factory</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using smooth::calib::Sensor::Factory = ezconfig::Factory&lt;<a class="el" href="#a05d602690e3da969a9e62326a059c73f">Sensor</a>, const YAML::Node &amp;, const <a class="el" href="structsmooth_1_1calib_1_1Sensor_1_1FactoryArg.html">FactoryArg</a> &amp;&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="sensor_8hpp_source.html#l00043">43</a> of file <a class="el" href="sensor_8hpp_source.html">sensor.hpp</a>.</p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="ab96845b008bd183c6be6d3c27d503e56" name="ab96845b008bd183c6be6d3c27d503e56"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab96845b008bd183c6be6d3c27d503e56">&#9670;&#160;</a></span>name_</h2>
 
@@ -192,7 +216,7 @@ Public Attributes</h2></td></tr>
 
 <p><a class="el" href="classsmooth_1_1calib_1_1Sensor.html" title="A sensor has a position, clock offset, and intrinsic parameters.">Sensor</a> name. </p>
 
-<p class="definition">Definition at line <a class="el" href="sensor_8hpp_source.html#l00075">75</a> of file <a class="el" href="sensor_8hpp_source.html">sensor.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sensor_8hpp_source.html#l00078">78</a> of file <a class="el" href="sensor_8hpp_source.html">sensor.hpp</a>.</p>
 
 </div>
 </div>
@@ -210,7 +234,7 @@ Public Attributes</h2></td></tr>
 
 <p><a class="el" href="classsmooth_1_1calib_1_1Sensor.html" title="A sensor has a position, clock offset, and intrinsic parameters.">Sensor</a> pose in world (reference) frame. </p>
 
-<p class="definition">Definition at line <a class="el" href="sensor_8hpp_source.html#l00087">87</a> of file <a class="el" href="sensor_8hpp_source.html">sensor.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sensor_8hpp_source.html#l00090">90</a> of file <a class="el" href="sensor_8hpp_source.html">sensor.hpp</a>.</p>
 
 </div>
 </div>
@@ -229,7 +253,7 @@ Public Attributes</h2></td></tr>
 <p><a class="el" href="classsmooth_1_1calib_1_1Sensor.html" title="A sensor has a position, clock offset, and intrinsic parameters.">Sensor</a> time offset w.r.t. wall (reference) clock. </p>
 <dl class="section note"><dt>Note</dt><dd>For technical reasons the dependent variable for this trajectory is t_S (rather than t_W). That is, reference time is t_W = t_WS(t_S) + t_S. Typically this is a variable (not a trajectory) in which case it does not matter. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sensor_8hpp_source.html#l00084">84</a> of file <a class="el" href="sensor_8hpp_source.html">sensor.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sensor_8hpp_source.html#l00087">87</a> of file <a class="el" href="sensor_8hpp_source.html">sensor.hpp</a>.</p>
 
 </div>
 </div>
