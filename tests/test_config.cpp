@@ -1,5 +1,6 @@
 // Copyright (C) 2023 Petter Nilsson. MIT License.
 
+#include <ezconfig/yaml.hpp>
 #include <ezconfig/yaml_types/stl.hpp>
 #include <gtest/gtest.h>
 #include <smooth/calib/algebra/exprs/expr_base.hpp>
@@ -14,11 +15,23 @@
 #include "smooth/calib/algebra/trajs/traj.hpp"
 #include "smooth/calib/algebra/traversal.hpp"
 #include "smooth/calib/config.hpp"
+#include "smooth/calib/data/rosbag_source.hpp"
+#include "smooth/calib/data/transforms/subsample.hpp"
 #include "smooth/calib/residuals/prior_residual.hpp"
 #include "smooth/calib/types.hpp"
 
 using namespace smooth;
 using namespace smooth::calib;
+
+TEST(Config, RegisteredDataTypes)
+{
+  const auto source = YAML::Load("!rosbag {filename: test.db3, datasets: [], t_beg: null, t_len: null}")
+                        .as<std::shared_ptr<DataSource>>();
+  EXPECT_NE(dynamic_cast<RosbagSource *>(source.get()), nullptr);
+
+  const auto transform = YAML::Load("!subsample {type: DK, dt: null, k: 2}").as<std::unique_ptr<Transform>>();
+  EXPECT_NE(dynamic_cast<Subsample *>(transform.get()), nullptr);
+}
 
 TEST(Config, VarScalar)
 {

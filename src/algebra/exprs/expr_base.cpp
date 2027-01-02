@@ -9,14 +9,19 @@
 
 namespace smooth::calib {
 
+ExprBase::Factory & ExprBase::factory()
+{
+  static Factory instance;
+  return instance;
+}
+
 ExprBase::ExprBase() = default;
 
 ExprBase::~ExprBase() = default;
 
 std::shared_ptr<ExprBase> ExprBase::Create(const YAML::Node & yaml, const FactoryArg & args)
 {
-  return EZ_FACTORY_INSTANCE(smooth::calib::ExprBase, const YAML::Node &, const smooth::calib::ExprBase::FactoryArg &)
-    .create(yaml.Tag(), yaml, args);
+  return factory().create(yaml.Tag(), yaml, args);
 }
 
 std::span<const ExprBase * const> ExprBase::static_deps() const { return m_static_deps; }
@@ -43,5 +48,3 @@ void ExprBase::register_static_dep(const ExprBase * ptr) { m_static_deps.push_ba
 void ExprBase::register_static_dep(const std::shared_ptr<const ExprBase> & ptr) { m_static_deps.push_back(ptr.get()); }
 
 }  // namespace smooth::calib
-
-EZ_FACTORY_DEFINE(smooth::calib::ExprBase, const YAML::Node &, const smooth::calib::ExprBase::FactoryArg &);

@@ -28,7 +28,7 @@ apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   build-essential ccache cmake git ninja-build ros-lyrical-ros-base \
   libboost-dev libeigen3-dev libfmt-dev libgraphviz-dev libgtest-dev \
-  libopen3d-dev libspdlog-dev libyaml-cpp-dev \
+  libmagicenum-dev libopen3d-dev libspdlog-dev libyaml-cpp-dev \
   python3-dev python3-matplotlib python3-numpy
 
 install_cmake_dependency() {
@@ -44,3 +44,4 @@ install_cmake_dependency autodiff/autodiff \
   -DAUTODIFF_BUILD_EXAMPLES=OFF -DAUTODIFF_BUILD_DOCS=OFF \
   -DAUTODIFF_BUILD_TESTS=OFF -DAUTODIFF_BUILD_PYTHON=OFF
 install_cmake_dependency pettni/smooth
+install_cmake_dependency pettni/ezconfig

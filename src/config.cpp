@@ -2,6 +2,7 @@
 
 #include "smooth/calib/config.hpp"
 
+#include <ezconfig/yaml.hpp>
 #include <ezconfig/yaml_types/stl.hpp>
 #include <spdlog/spdlog.h>
 #include <yaml-cpp/yaml.h>

@@ -14,6 +14,12 @@
 
 namespace smooth::calib {
 
+Sensor::Factory & Sensor::factory()
+{
+  static Factory instance;
+  return instance;
+}
+
 Sensor::Sensor() = default;
 
 Sensor::Sensor(std::string name, std::shared_ptr<Traj<double>> t_WS, std::shared_ptr<Traj<SE3d>> P_WS)
@@ -44,7 +50,7 @@ Sensor::~Sensor() = default;
 
 std::shared_ptr<Sensor> Sensor::Create(const YAML::Node & yaml, const FactoryArg & args)
 {
-  return EZ_FACTORY_INSTANCE(Sensor, const YAML::Node &, const FactoryArg &).create(yaml.Tag(), yaml, args);
+  return factory().create(yaml.Tag(), yaml, args);
 }
 
 std::string Sensor::description() const
@@ -72,6 +78,3 @@ std::shared_ptr<const Expr<Vec6d>> Sensor::a_S(double t_S) const { return P_WS_-
 /// @brief Instantiate Sensor::Config yaml conversion
 template struct YAML::convert<std::optional<std::string>>;
 template struct YAML::convert<smooth::calib::Sensor::Config>;
-
-/// @brief Define sensor global factory instance
-EZ_FACTORY_DEFINE(smooth::calib::Sensor, const YAML::Node &, const smooth::calib::Sensor::FactoryArg &);

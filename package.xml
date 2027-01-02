@@ -11,6 +11,7 @@
 
   <depend>eigen</depend>
   <depend>smooth</depend>
+  <depend>ezconfig</depend>
 
   <buildtool_depend>cmake</buildtool_depend>
 

@@ -20,6 +20,9 @@ public:
     const std::unordered_map<std::string, std::shared_ptr<TrajBase>> & trajs;
   };
 
+  using Factory = ezconfig::Factory<TrajBase, const YAML::Node &, const FactoryArg &>;
+  static Factory & factory();
+
   virtual ~TrajBase();
   virtual Eigen::Index dof() const = 0;
 
@@ -44,16 +47,12 @@ private:
 
 }  // namespace smooth::calib
 
-/// @brief Declare a global factory for TrajBase.
-EZ_FACTORY_DECLARE(smooth::calib::TrajBase, const YAML::Node &, const smooth::calib::TrajBase::FactoryArg &);
-
 /// @brief Macro to register a trajectory class with the global factory.
-#define CALIB_TRAJ_REGISTER(tag, Derived, Config)                                \
-  EZ_FACTORY_REGISTER(                                                           \
-    tag,                                                                         \
-    [](const YAML::Node & y, const smooth::calib::TrajBase::FactoryArg & args) { \
-      return std::make_unique<Derived>(y.as<Config>(), args);                    \
-    },                                                                           \
-    smooth::calib::TrajBase,                                                     \
-    const YAML::Node &,                                                          \
-    const smooth::calib::TrajBase::FactoryArg &);
+#define CALIB_TRAJ_REGISTER(tag, Derived, Config)                                      \
+  [[maybe_unused]] static const bool EZCONFIG_JOIN(calib_registration_, __COUNTER__) = \
+    (::smooth::calib::TrajBase::factory().add(                                         \
+       tag,                                                                            \
+       [](const YAML::Node & y, const ::smooth::calib::TrajBase::FactoryArg & args) {  \
+         return std::make_unique<Derived>(y.as<Config>(), args);                       \
+       }),                                                                             \
+     true);

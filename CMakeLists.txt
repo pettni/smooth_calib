@@ -13,7 +13,9 @@ find_package(Boost REQUIRED)
 find_package(Eigen3 3.4 CONFIG REQUIRED)
 find_package(Open3D CONFIG REQUIRED)
 find_package(autodiff CONFIG REQUIRED)
+find_package(ezconfig 0.2 CONFIG REQUIRED)
 find_package(fmt CONFIG REQUIRED)
+find_package(magic_enum CONFIG REQUIRED)
 find_package(geometry_msgs CONFIG REQUIRED)
 find_package(nav_msgs CONFIG REQUIRED)
 find_package(rclcpp CONFIG REQUIRED)
@@ -32,8 +34,7 @@ find_package(Python REQUIRED COMPONENTS Interpreter Development NumPy)
 add_library(third_party_libs INTERFACE)
 target_include_directories(
   third_party_libs SYSTEM
-  INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/magic_enum
-            ${CMAKE_CURRENT_SOURCE_DIR}/third_party/matplotlib
+  INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/third_party/matplotlib
 )
 
 add_library(
@@ -95,17 +96,13 @@ target_include_directories(
   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
   PRIVATE ${YAML_CPP_INCLUDE_DIR}
 )
-target_include_directories(
-  calib SYSTEM PUBLIC
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/third_party/ezconfig/include>
-  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/smooth_calib/vendor>
-)
 target_link_libraries(
   calib
-  PUBLIC Eigen3::Eigen fmt::fmt smooth::smooth Boost::headers
+  PUBLIC Eigen3::Eigen ezconfig::ezconfig fmt::fmt smooth::smooth Boost::headers
          nav_msgs::nav_msgs__rosidl_typesupport_cpp sensor_msgs::sensor_msgs__rosidl_typesupport_cpp
   PRIVATE ${YAML_CPP_LIBRARIES}
           Open3D::Open3D
+          magic_enum::magic_enum
           Python::Python
           Python::NumPy
           autodiff::autodiff
@@ -149,10 +146,6 @@ endif()
 # ---------------------------------------------------------------------------------------
 # INSTALLATION
 # ---------------------------------------------------------------------------------------
-
-# Keep the pinned ezconfig API isolated from standalone ezconfig installations.
-install(DIRECTORY third_party/ezconfig/include/ezconfig DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/smooth_calib/vendor)
-install(FILES third_party/ezconfig/LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/smooth_calib/ezconfig)
 
 # Header files
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/smooth DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
