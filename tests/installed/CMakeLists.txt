@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.20)
 project(smooth_calib_consumer)
 
 find_package(smooth_calib CONFIG REQUIRED)

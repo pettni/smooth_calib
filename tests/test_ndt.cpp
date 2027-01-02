@@ -1,9 +1,8 @@
 // Copyright (C) 2022 Petter Nilsson. MIT License.
 
-#define SMOOTH_HAS_FMT
-
 #include <fstream>
 
+#include <fmt/format.h>
 #include <gtest/gtest.h>
 #include <open3d/geometry/PointCloud.h>
 #include <open3d/geometry/TriangleMesh.h>

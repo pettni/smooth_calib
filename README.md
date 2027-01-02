@@ -5,7 +5,7 @@
 [![Coverage][cov-shield]][cov-link]
 [![License][license-shield]][license-link]
 
-`smooth_calib` is an experimental C++20 library for **batch sensor calibration
+`smooth_calib` is an experimental C++23 library for **batch sensor calibration
 and continuous-time trajectory estimation**. It builds on
 [smooth](https://github.com/pettni/smooth) for Lie groups, splines and
 nonlinear least squares.
@@ -24,6 +24,10 @@ distance when given a static reference cloud. The solver works on a fixed
 batch of measurements. There is no online filter.
 
 ## Build and test
+
+Building requires CMake 3.20 or newer and `smooth` 2.x. When upgrading from
+`smooth` 1.x, rebuild `smooth_calib` and its consumers against the same
+`smooth` installation.
 
 CI runs natively on Ubuntu 26.04 with ROS 2 Lyrical. The tests generate
 their own data and run headlessly.
