@@ -9,7 +9,7 @@
 #include <vector>
 
 #include <smooth/calib/algebra/trajs/spline_impl.hpp>
-#include <smooth/calib/problem.hpp>
+#include <smooth/calib/factor_window.hpp>
 #include <smooth/calib/residuals/prior_residual.hpp>
 #include <smooth/optim.hpp>
 
@@ -35,43 +35,33 @@ struct Fit
   double norm;
 };
 
-inline Fit solve(const Knots & knots, const Factors & factors, bool block)
-{
-  Problem problem(factors);
-  auto x = problem.x0();
-  const MinimizeOptions options{.max_iter = 50};
-  const auto result = block ? minimize(block_objective(problem), wrt(x), options)
-                            : minimize<diff::Type::Analytic>(problem, wrt(x), options);
-  if (result.status == SolveResult::Status::MaxIters) { throw std::runtime_error("Iteration limit reached"); }
-
-  const auto values = problem.value_map(x);
-  Fit fit{{}, problem(x).stableNorm()};
-  for (const auto & knot : knots) { fit.controls.push_back(values.at(knot.get()).get<SE3d>()); }
-  return fit;
-}
-
 /// Each update adds one half-open span. Adjacent spans share three control poses.
 class PrefixReplay
 {
 public:
-  PrefixReplay() = default;
-  PrefixReplay(const PrefixReplay &) = delete;
+  explicit PrefixReplay(std::size_t limit = 0) : m_limit(limit), m_window(limit) {}
+  PrefixReplay(const PrefixReplay &)             = delete;
   PrefixReplay & operator=(const PrefixReplay &) = delete;
 
   Fit append(std::span<const Measurement> samples)
   {
     const double start = static_cast<double>(m_spans) * dt;
     if (samples.size() < 4) { throw std::invalid_argument("Expected at least four training poses per span"); }
-    double previous = -1.;
+    double previous_time = -1.;
     for (const auto & sample : samples) {
-      if (!(sample.time >= start && sample.time < start + dt && sample.time > previous)) {
+      if (!(sample.time >= start && sample.time < start + dt && sample.time > previous_time)) {
         throw std::invalid_argument("Expected increasing timestamps within the next span");
       }
-      previous = sample.time;
+      previous_time = sample.time;
     }
 
-    auto knots   = m_knots;
-    auto factors = m_factors;
+    auto knots = m_knots;
+    if (m_limit && m_spans >= m_limit) { knots.erase(knots.begin()); }
+    FactorGroup group;
+    const auto & previous = m_window.values();
+    const auto estimate   = [&](const auto & knot) -> const SE3d & {
+      return previous.at(knot.get()).template get<SE3d>();
+    };
     std::vector<SE3d> initial;
     if (knots.empty()) {
       const auto & a    = samples.front();
@@ -81,24 +71,27 @@ public:
         knots.push_back(Var<SE3d>::Create(a.pose * SE3d::exp((j * dt - a.time) * twist)));
       }
     } else {
-      const auto & a = knots[knots.size() - 2]->prior_val();
-      const auto & b = knots.back()->prior_val();
+      const auto & a = estimate(knots[knots.size() - 2]);
+      const auto & b = estimate(knots.back());
       knots.push_back(Var<SE3d>::Create(b * (a.inverse() * b)));
     }
 
     const std::vector<std::shared_ptr<const Expr<SE3d>>> local(knots.end() - 4, knots.end());
     const auto span = SplineTraj<SE3d, 3>::CreateFromExpr(start, dt, local);
     for (const auto & s : samples) {
-      factors.push_back(std::make_shared<PriorResidual<SE3d>>(span->x_const(s.time), s.pose, Mat6d::Identity()));
+      group.factors.push_back(std::make_shared<PriorResidual<SE3d>>(span->x_const(s.time), s.pose, Mat6d::Identity()));
     }
 
-    for (const auto & knot : knots) { initial.push_back(knot->prior_val()); }
-    auto fit = solve(knots, factors, true);
-    // Free variables supply initial guesses only. Measurement targets remain unchanged.
-    for (std::size_t i = 0; i < knots.size(); ++i) { knots[i]->prior_val() = fit.controls[i]; }
+    for (auto it = knots.end() - 4; it != knots.end(); ++it) { group.variables.emplace_back(*it); }
+    for (const auto & knot : knots) {
+      initial.push_back(previous.contains(knot.get()) ? estimate(knot) : knot->prior_val());
+    }
+    Fit fit;
+    fit.controls.reserve(knots.size());
+    fit.norm = m_window.append(std::move(group));
+    for (const auto & knot : knots) { fit.controls.push_back(m_window.values().at(knot.get()).get<SE3d>()); }
     m_initial = std::move(initial);
     m_knots   = std::move(knots);
-    m_factors = std::move(factors);
     ++m_spans;
     return fit;
   }
@@ -108,7 +101,8 @@ public:
 private:
   std::size_t m_spans{};
   Knots m_knots;
-  Factors m_factors;
+  std::size_t m_limit;
+  FactorWindow m_window;
   std::vector<SE3d> m_initial;
 };
 
@@ -123,7 +117,14 @@ inline Fit batch(std::span<const Measurement> prefix, const std::vector<SE3d> & 
   for (const auto & s : prefix) {
     factors.push_back(std::make_shared<PriorResidual<SE3d>>(trajectory->x_const(s.time), s.pose, Mat6d::Identity()));
   }
-  return solve(knots, factors, false);
+  Problem problem(factors);
+  auto x            = problem.x0();
+  const auto result = minimize<diff::Type::Analytic>(problem, wrt(x), MinimizeOptions{.max_iter = 50});
+  if (result.status == SolveResult::Status::MaxIters) { throw std::runtime_error("Batch iteration limit reached"); }
+  const auto values = problem.value_map(x);
+  Fit fit{{}, problem(x).stableNorm()};
+  for (const auto & knot : knots) { fit.controls.push_back(values.at(knot.get()).get<SE3d>()); }
+  return fit;
 }
 
 }  // namespace replay

@@ -28,6 +28,8 @@ int main(int argc, char ** argv)
   const auto time = [&](const auto & s) { return std::chrono::duration<double>(s.t_S - odom.front().t_S).count(); };
 
   PrefixReplay stream;
+  constexpr std::size_t lag = 4;
+  PrefixReplay bounded(lag);
   std::vector<Measurement> training;
   std::size_t i     = 0;
   std::size_t spans = 0;
@@ -42,6 +44,11 @@ int main(int argc, char ** argv)
     const auto start     = std::chrono::steady_clock::now();
     const auto fit       = stream.append(std::span(training).subspan(offset));
     const double ms      = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+    const auto latest    = std::span(training).subspan(offset);
+    const auto lag_start = std::chrono::steady_clock::now();
+    const auto recent    = bounded.append(latest);
+    const double lag_ms =
+      std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - lag_start).count();
     const auto reference = batch(training, stream.initial());
     double discrepancy   = 0.;
     for (std::size_t j = 0; j < fit.controls.size(); ++j) {
@@ -52,21 +59,29 @@ int main(int argc, char ** argv)
     if (!(std::abs(fit.norm - reference.norm) < 1e-8)) { throw std::runtime_error("Prefix cost disagrees with batch"); }
 
     const BSpline<3, SE3d> trajectory(0., dt, fit.controls);
-    Vec2d error = Vec2d::Zero();
+    const BSpline<3, SE3d> window(std::max(0., end - lag * dt), dt, recent.controls);
+    Vec2d difference = Vec2d::Zero();
+    Vec2d error      = Vec2d::Zero();
     for (const auto & s : held) {
+      const SE3d delta = trajectory(s.time).inverse() * window(s.time);
+      difference += Vec2d{delta.r3().squaredNorm(), delta.so3().log().squaredNorm()};
       const SE3d e = s.pose.inverse() * trajectory(s.time);
       error += Vec2d{e.r3().squaredNorm(), e.so3().log().squaredNorm()};
     }
-    error = (error / static_cast<double>(held.size())).cwiseSqrt();
+    error      = (error / static_cast<double>(held.size())).cwiseSqrt();
+    difference = (difference / static_cast<double>(held.size())).cwiseSqrt();
     fmt::print(
       "{:.1f} s, {} training poses, {:.2f} ms, max control delta {:.2e}, latest span held-out RMSE {:.6f} m {:.6f} "
-      "rad\n",
+      "rad, 2 s window {:.2f} ms, RMS change {:.3e} m {:.3e} rad\n",
       end,
       training.size(),
       ms,
       discrepancy,
       error.x(),
-      error.y());
+      error.y(),
+      lag_ms,
+      difference.x(),
+      difference.y());
     ++spans;
   }
   if (!spans) { throw std::runtime_error("Need one complete half-second span"); }

@@ -1,5 +1,7 @@
 #include "smooth/calib/problem.hpp"
 
+#include <algorithm>
+
 #include "smooth/calib/algebra/traversal.hpp"
 #include "smooth/calib/utils.hpp"
 #include "utils.hpp"
@@ -51,6 +53,52 @@ Problem::Problem(const std::vector<std::shared_ptr<const Residual>> & residuals)
 Problem::Problem(const std::vector<std::shared_ptr<Residual>> & residuals) : Problem(to_const_vector(residuals)) {}
 
 Problem::~Problem() = default;
+
+std::size_t Problem::variable_count() const { return m_impl->variables.size(); }
+
+const Eigen::VectorXi & Problem::fixed_dims(std::size_t index) const { return m_impl->variables.at(index).fixed_dims; }
+
+Problem::State Problem::snapshot(const VarVector & x) const
+{
+  if (x.size() != variable_count()) { throw std::invalid_argument("Unexpected solution size"); }
+  State state;
+  state.m_owners = m_impl->residual_owners;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    const auto & var = m_impl->variables[i];
+    if (x[i].dof() != var.ptr->dof() - var.fixed_dims.size()) {
+      throw std::invalid_argument("Unexpected variable layout");
+    }
+    const auto * expr = dynamic_cast<const ExprBase *>(var.ptr);
+    State::Layout layout{var.fixed_dims, std::nullopt};
+    if (var.fixed_dims.size()) {
+      // Ambient values alone lose the original tangent coordinates.
+      layout.constrained.emplace(x[i]);
+      state.m_values.emplace(expr, var.ptr->constrained_value(x[i], nullptr));
+    } else {
+      state.m_values.emplace(expr, x[i]);
+    }
+    state.m_layout.emplace(var.ptr, std::move(layout));
+  }
+  return state;
+}
+
+Problem::VarVector Problem::x0(const State & previous) const
+{
+  auto x = x0();
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    const auto & var = m_impl->variables[i];
+    const auto it    = previous.m_layout.find(var.ptr);
+    if (it == previous.m_layout.end()) { continue; }
+    const auto & value = previous.m_values.at(dynamic_cast<const ExprBase *>(var.ptr));
+    if (!std::ranges::equal(it->second.fixed, var.fixed_dims) || value.dof() != var.ptr->dof()) {
+      throw std::logic_error("Variable layout changed between problems");
+    }
+    x[i] = it->second.constrained ? *it->second.constrained : value;
+  }
+  return x;
+}
+
+const VarBase & Problem::variable(std::size_t index) const { return *m_impl->variables.at(index).ptr; }
 
 Problem::VarVector Problem::x0() const
 {
