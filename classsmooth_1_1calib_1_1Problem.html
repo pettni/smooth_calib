@@ -95,7 +95,7 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-types" class="groupheader"><a id="pub-types" name="pub-types"></a>
 Public Types</h2></td></tr>
-<tr class="memitem:a1dd5bd32f56ef011ec5ba12858499136" id="r_a1dd5bd32f56ef011ec5ba12858499136"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1dd5bd32f56ef011ec5ba12858499136">VarVector</a> = std::vector&lt;SubManifold&lt;AnyManifold&gt;&gt;</td></tr>
+<tr class="memitem:a20b3dda6978f127ab79cbfea10494b4b" id="r_a20b3dda6978f127ab79cbfea10494b4b"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a20b3dda6978f127ab79cbfea10494b4b">VarVector</a> = std::vector&lt;AnyManifold&gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -109,40 +109,41 @@ Public Member Functions</h2></td></tr>
 &#160;</td><td class="memItemRight" valign="bottom"><b>~Problem</b> ()</td></tr>
 <tr class="memdesc:a2ad3d8bca90eeb91d57f5acd976c19b7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor. <br /></td></tr>
 <tr class="memitem:a1f5cdf7e40aa544b7384886be3d1ae21" id="r_a1f5cdf7e40aa544b7384886be3d1ae21"><td class="memItemLeft" align="right" valign="top"><a id="a1f5cdf7e40aa544b7384886be3d1ae21" name="a1f5cdf7e40aa544b7384886be3d1ae21"></a>
-VarVector&#160;</td><td class="memItemRight" valign="bottom"><b>x0</b> () const</td></tr>
+<a class="el" href="#a20b3dda6978f127ab79cbfea10494b4b">VarVector</a>&#160;</td><td class="memItemRight" valign="bottom"><b>x0</b> () const</td></tr>
 <tr class="memdesc:a1f5cdf7e40aa544b7384886be3d1ae21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get initial solution vector. <br /></td></tr>
 <tr class="memitem:a203e8c6ca26701cbe8f846ab36c9e59f" id="r_a203e8c6ca26701cbe8f846ab36c9e59f"><td class="memItemLeft" align="right" valign="top"><a id="a203e8c6ca26701cbe8f846ab36c9e59f" name="a203e8c6ca26701cbe8f846ab36c9e59f"></a>
-ValueMap&#160;</td><td class="memItemRight" valign="bottom"><b>value_map</b> (const VarVector &amp;x) const</td></tr>
+ValueMap&#160;</td><td class="memItemRight" valign="bottom"><b>value_map</b> (const <a class="el" href="#a20b3dda6978f127ab79cbfea10494b4b">VarVector</a> &amp;x) const</td></tr>
 <tr class="memdesc:a203e8c6ca26701cbe8f846ab36c9e59f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Convert solution vector to expression values. <br /></td></tr>
-<tr class="memitem:a16a435d96cfec3a24e1684a84d9c0a29" id="r_a16a435d96cfec3a24e1684a84d9c0a29"><td class="memItemLeft" align="right" valign="top">Eigen::VectorXd&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16a435d96cfec3a24e1684a84d9c0a29">operator()</a> (const VarVector &amp;x)</td></tr>
+<tr class="memitem:a16a435d96cfec3a24e1684a84d9c0a29" id="r_a16a435d96cfec3a24e1684a84d9c0a29"><td class="memItemLeft" align="right" valign="top">Eigen::VectorXd&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16a435d96cfec3a24e1684a84d9c0a29">operator()</a> (const <a class="el" href="#a20b3dda6978f127ab79cbfea10494b4b">VarVector</a> &amp;x)</td></tr>
 <tr class="memdesc:a16a435d96cfec3a24e1684a84d9c0a29"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate residual vector.  <br /></td></tr>
-<tr class="memitem:a959482885060d6cd36ce7b073c88005e" id="r_a959482885060d6cd36ce7b073c88005e"><td class="memItemLeft" align="right" valign="top">const Eigen::SparseMatrix&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a959482885060d6cd36ce7b073c88005e">jacobian</a> (const VarVector &amp;x)</td></tr>
+<tr class="memitem:a959482885060d6cd36ce7b073c88005e" id="r_a959482885060d6cd36ce7b073c88005e"><td class="memItemLeft" align="right" valign="top">const Eigen::SparseMatrix&lt; double &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a959482885060d6cd36ce7b073c88005e">jacobian</a> (const <a class="el" href="#a20b3dda6978f127ab79cbfea10494b4b">VarVector</a> &amp;x)</td></tr>
 <tr class="memdesc:a959482885060d6cd36ce7b073c88005e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate jacobian.  <br /></td></tr>
 <tr class="memitem:ab80f372e8876f9f17beb285618b7c591" id="r_ab80f372e8876f9f17beb285618b7c591"><td class="memItemLeft" align="right" valign="top"><a id="ab80f372e8876f9f17beb285618b7c591" name="ab80f372e8876f9f17beb285618b7c591"></a>
-std::tuple&lt; Eigen::VectorXd, const Eigen::SparseMatrix&lt; double &gt; &amp; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>value_and_jacobian</b> (const VarVector &amp;x)</td></tr>
+std::tuple&lt; Eigen::VectorXd, const Eigen::SparseMatrix&lt; double &gt; &amp; &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>value_and_jacobian</b> (const <a class="el" href="#a20b3dda6978f127ab79cbfea10494b4b">VarVector</a> &amp;x)</td></tr>
 <tr class="memdesc:ab80f372e8876f9f17beb285618b7c591"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate both outputs in one traversal. The Jacobian is borrowed until the next derivative evaluation. <br /></td></tr>
 <tr class="memitem:af5349d0dc981271b673f47bc6f1e1190" id="r_af5349d0dc981271b673f47bc6f1e1190"><td class="memItemLeft" align="right" valign="top"><a id="af5349d0dc981271b673f47bc6f1e1190" name="af5349d0dc981271b673f47bc6f1e1190"></a>
-void&#160;</td><td class="memItemRight" valign="bottom"><b>linearize</b> (BlockAccumulator &amp;out, const VarVector &amp;x)</td></tr>
+void&#160;</td><td class="memItemRight" valign="bottom"><b>linearize</b> (BlockAccumulator &amp;out, const <a class="el" href="#a20b3dda6978f127ab79cbfea10494b4b">VarVector</a> &amp;x)</td></tr>
 <tr class="memdesc:af5349d0dc981271b673f47bc6f1e1190"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accumulate complete residual rows in active tangent coordinates. <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Fixed coordinates are determined from nonpositive prior standard deviations at construction. Rebuild the problem to change the active coordinates. </p>
 
-<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00018">18</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00017">17</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
-<a id="a1dd5bd32f56ef011ec5ba12858499136" name="a1dd5bd32f56ef011ec5ba12858499136"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1dd5bd32f56ef011ec5ba12858499136">&#9670;&#160;</a></span>VarVector</h2>
+<a id="a20b3dda6978f127ab79cbfea10494b4b" name="a20b3dda6978f127ab79cbfea10494b4b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a20b3dda6978f127ab79cbfea10494b4b">&#9670;&#160;</a></span>VarVector</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using smooth::calib::Problem::VarVector = std::vector&lt;SubManifold&lt;AnyManifold&gt;&gt;</td>
+          <td class="memname">using <a class="el" href="#a20b3dda6978f127ab79cbfea10494b4b">smooth::calib::Problem::VarVector</a> = std::vector&lt;AnyManifold&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
+<p>Derive all inputs from <a class="el" href="#a1f5cdf7e40aa544b7384886be3d1ae21" title="Get initial solution vector.">x0()</a>, preserving variable order, types and masks. Type erasure cannot detect a different manifold of the same dimension. Free variables store X directly. Constrained variables store SubManifold&lt;X&gt; with an origin set by <a class="el" href="#a1f5cdf7e40aa544b7384886be3d1ae21" title="Get initial solution vector.">x0()</a>. Use <a class="el" href="#a203e8c6ca26701cbe8f846ab36c9e59f" title="Convert solution vector to expression values.">value_map()</a> to access the ambient values. </p>
 
-<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00022">22</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="problem_8hpp_source.html#l00024">24</a> of file <a class="el" href="problem_8hpp_source.html">problem.hpp</a>.</p>
 
 </div>
 </div>
@@ -156,7 +157,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>linearize</b> (BlockA
         <tr>
           <td class="memname">const Eigen::SparseMatrix&lt; double &gt; &amp; smooth::calib::Problem::jacobian </td>
           <td>(</td>
-          <td class="paramtype">const VarVector &amp;</td>          <td class="paramname"><span class="paramname"><em>x</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a20b3dda6978f127ab79cbfea10494b4b">VarVector</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>x</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -176,7 +177,7 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>linearize</b> (BlockA
         <tr>
           <td class="memname">Eigen::VectorXd smooth::calib::Problem::operator() </td>
           <td>(</td>
-          <td class="paramtype">const VarVector &amp;</td>          <td class="paramname"><span class="paramname"><em>x</em></span></td><td>)</td>
+          <td class="paramtype">const <a class="el" href="#a20b3dda6978f127ab79cbfea10494b4b">VarVector</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>x</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>

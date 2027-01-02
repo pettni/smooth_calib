@@ -134,8 +134,9 @@ A first calibration</h1>
 <div class="line"><span class="keyword">const</span> <span class="keyword">auto</span> values = problem.value_map(x);</div>
 <div class="line"><span class="keyword">const</span> <span class="keyword">auto</span> camera_pose_in_body = values.at(mount.get()).get&lt;SE3d&gt;();</div>
 <div class="line"><span class="keyword">const</span> <span class="keyword">auto</span> offset_seconds = values.at(delay.get()).get&lt;<span class="keywordtype">double</span>&gt;();</div>
-<div class="ttc" id="aclasssmooth_1_1calib_1_1Problem_html"><div class="ttname"><a href="classsmooth_1_1calib_1_1Problem.html">smooth::calib::Problem</a></div><div class="ttdef"><b>Definition</b> <a href="problem_8hpp_source.html#l00018">problem.hpp:19</a></div></div>
-</div><!-- fragment --><p>For more examples, see <a href="tests/test_problem.cpp">spline derivatives and sensor residuals</a> and <a href="tests/test_ndt.cpp">lidar alignment on a synthetic cube</a>.</p>
+<div class="ttc" id="aclasssmooth_1_1calib_1_1Problem_html"><div class="ttname"><a href="classsmooth_1_1calib_1_1Problem.html">smooth::calib::Problem</a></div><div class="ttdef"><b>Definition</b> <a href="problem_8hpp_source.html#l00017">problem.hpp:18</a></div></div>
+</div><!-- fragment --><p>Free poses compose local updates on the group. For a partially fixed pose, the free coordinates accumulate in the tangent space at its initial pose. This keeps the selected coordinates fixed even across noncommuting rotations. Keep the order and types of the entries returned by <span class="tt">x0()</span>. Use <span class="tt">value_map(x)</span> to read either kind of pose.</p>
+<p>For more examples, see <a href="tests/test_problem.cpp">spline derivatives and sensor residuals</a> and <a href="tests/test_ndt.cpp">lidar alignment on a synthetic cube</a>.</p>
 <h1 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
 Replay a ROS 2 bag</h1>
 <p>The <a href="examples/rosbag_test.cpp">replay example</a> reads a ROS 2 SQLite bag directory containing timestamp-ordered <span class="tt">nav_msgs/msg/Odometry</span> on <span class="tt">/odom</span>. To use your own recording in Docker, add <span class="tt">-v /absolute/path/to/bag:/bag:ro</span> to the <span class="tt">docker run</span> command before the image name.</p>

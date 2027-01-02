@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2027-01-01 19:26:08</td>
+      <td>2027-01-02 01:08:32</td>
     </tr>
   </table>
 </div>
@@ -53,9 +53,9 @@
     </tr>
     <tr>
       <th scope="row">Branches:</th>
-      <td>4</td>
+      <td>5</td>
       <td>10</td>
-      <td class="coverage-low">40.0%</td>
+      <td class="coverage-low">50.0%</td>
     </tr>
   </table>
 </div>
@@ -73,7 +73,7 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l34">void smooth::calib::block_add&lt;Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt;, 0&gt;(Eigen::SparseMatrix&lt;double, 0, int&gt;&amp;, long, long, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;, double, double) (line 34)</a></td><td>called 8816 times, returned 8816 times</td><td>92.0%</td></tr>
+    <tr><td><a href="#l34">void smooth::calib::block_add&lt;Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt;, 0&gt;(Eigen::SparseMatrix&lt;double, 0, int&gt;&amp;, long, long, Eigen::Matrix&lt;double, -1, -1, 0, -1, -1&gt; const&amp;, double, double) (line 34)</a></td><td>called 8819 times, returned 8819 times</td><td>92.0%</td></tr>
     <tr><td><a href="#l34">void smooth::calib::block_add&lt;Eigen::Transpose&lt;Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; const&gt;, 0&gt;(Eigen::SparseMatrix&lt;double, 0, int&gt;&amp;, long, long, Eigen::Transpose&lt;Eigen::Matrix&lt;double, -1, 1, 0, -1, 1&gt; const&gt; const&amp;, double, double) (line 34)</a></td><td>called 103135 times, returned 103135 times</td><td>92.0%</td></tr>
   </table>
 </details>
@@ -324,7 +324,7 @@
       <td class="lineno"><a id="l34" href="#l34">34</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">223902</td>
+      <td class="linecount coveredLine">223908</td>
       <td class="src coveredLine"><span class="kr">inline</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">block_add</span><span class="p">(</span></td>
     </tr>
     <tr class="source-line">
@@ -382,19 +382,19 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 152617 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 111951 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 152623 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 111954 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">529136</td>
+      <td class="linecount coveredLine">529154</td>
       <td class="src coveredLine"><span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">c</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">source</span><span class="p">.</span><span class="n">outerSize</span><span class="p">();</span><span class="w"> </span><span class="o">++</span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l43" href="#l43">43</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">305234</td>
+      <td class="linecount coveredLine">305246</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">Eigen</span><span class="o">::</span><span class="n">InnerIterator</span><span class="w"> </span><span class="n">it</span><span class="p">(</span><span class="n">source</span><span class="p">,</span><span class="w"> </span><span class="n">c</span><span class="p">);</span><span class="w"> </span><span class="n">it</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">it</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -406,18 +406,18 @@
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
-          <div class="takenBranch">&check; Branch 3 taken 747786 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 747804 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">1495572</td>
+      <td class="linecount partialCoveredLine">1495608</td>
       <td class="src partialCoveredLine"><span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">upper_only</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">row0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">it</span><span class="p">.</span><span class="n">row</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">col0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">it</span><span class="p">.</span><span class="n">col</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1495572</td>
+      <td class="linecount coveredLine">1495608</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">dest</span><span class="p">.</span><span class="n">coeffRef</span><span class="p">(</span><span class="n">row0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">it</span><span class="p">.</span><span class="n">row</span><span class="p">(),</span><span class="w"> </span><span class="n">col0</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">it</span><span class="p">.</span><span class="n">col</span><span class="p">())</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">scale</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">it</span><span class="p">.</span><span class="n">value</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -445,7 +445,7 @@
       <td class="lineno"><a id="l49" href="#l49">49</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">223902</td>
+      <td class="linecount coveredLine">223908</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -508,16 +508,16 @@
       <td class="lineno"><a id="l58" href="#l58">58</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
-        <summary class="linebranchSummary">1/4</summary>
+        <summary class="linebranchSummary">2/4</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 2 taken 11 times.</div>
-          <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
+          <div class="takenBranch">&check; Branch 2 taken 15 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 1 times.</div>
           <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 6 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">11</td>
+      <td class="linecount partialCoveredLine">16</td>
       <td class="src partialCoveredLine"><span class="w">  </span><span class="p">};</span></td>
     </tr>
     <tr class="source-line">

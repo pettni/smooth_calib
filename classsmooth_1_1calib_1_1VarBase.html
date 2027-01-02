@@ -117,6 +117,10 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~VarBase</b> ()=de
 <tr class="memdesc:a1801b1f92e63cafb61817657ee34940e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get variable prior value as std::any.  <br /></td></tr>
 <tr class="memitem:afd47bc48e8f44fc2ebb116d94b8c9500" id="r_afd47bc48e8f44fc2ebb116d94b8c9500"><td class="memItemLeft" align="right" valign="top">virtual AnyManifold&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afd47bc48e8f44fc2ebb116d94b8c9500">prior_val_any_manifold</a> () const =0</td></tr>
 <tr class="memdesc:afd47bc48e8f44fc2ebb116d94b8c9500"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get variable prior as AnyManifold.  <br /></td></tr>
+<tr class="memitem:afe0fffe44d4feb6c499cd422db2ecc77" id="r_afe0fffe44d4feb6c499cd422db2ecc77"><td class="memItemLeft" align="right" valign="top">virtual AnyManifold&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afe0fffe44d4feb6c499cd422db2ecc77">constrained_initial</a> (const Eigen::VectorXi &amp;fixed_dims) const =0</td></tr>
+<tr class="memdesc:afe0fffe44d4feb6c499cd422db2ecc77"><td class="mdescLeft">&#160;</td><td class="mdescRight">Build a fixed-origin parameterization before erasing the variable's group type.  <br /></td></tr>
+<tr class="memitem:aad67274c8c2f78f1790df74b71a14ad9" id="r_aad67274c8c2f78f1790df74b71a14ad9"><td class="memItemLeft" align="right" valign="top">virtual AnyManifold&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aad67274c8c2f78f1790df74b71a14ad9">constrained_value</a> (const AnyManifold &amp;point, <a class="el" href="structsmooth_1_1calib_1_1PartialExprDerivative.html">PartialExprDerivative</a> *seed) const =0</td></tr>
+<tr class="memdesc:aad67274c8c2f78f1790df74b71a14ad9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Evaluate a constrained variable and optionally its current tangent map.  <br /></td></tr>
 <tr class="memitem:a57015ba66b9c8da94d346d37f7b42260" id="r_a57015ba66b9c8da94d346d37f7b42260"><td class="memItemLeft" align="right" valign="top">virtual const Eigen::VectorXd &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57015ba66b9c8da94d346d37f7b42260">prior_std</a> () const =0</td></tr>
 <tr class="memdesc:a57015ba66b9c8da94d346d37f7b42260"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get variable prior standard deviation.  <br /></td></tr>
 <tr class="memitem:a8806dd1dbf695b12bfe74b13a6be6608" id="r_a8806dd1dbf695b12bfe74b13a6be6608"><td class="memItemLeft" align="right" valign="top">virtual Eigen::VectorXd &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8806dd1dbf695b12bfe74b13a6be6608">prior_std</a> ()=0</td></tr>
@@ -124,8 +128,70 @@ virtual&#160;</td><td class="memItemRight" valign="bottom"><b>~VarBase</b> ()=de
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="var__base_8hpp_source.html#l00012">12</a> of file <a class="el" href="var__base_8hpp_source.html">var_base.hpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="var__base_8hpp_source.html#l00014">14</a> of file <a class="el" href="var__base_8hpp_source.html">var_base.hpp</a>.</p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="afe0fffe44d4feb6c499cd422db2ecc77" name="afe0fffe44d4feb6c499cd422db2ecc77"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afe0fffe44d4feb6c499cd422db2ecc77">&#9670;&#160;</a></span>constrained_initial()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual AnyManifold smooth::calib::VarBase::constrained_initial </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::VectorXi &amp;</td>          <td class="paramname"><span class="paramname"><em>fixed_dims</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Build a fixed-origin parameterization before erasing the variable's group type. </p>
+
+<p>Implemented in <a class="el" href="classsmooth_1_1calib_1_1Var.html#ad9ef5d2018e712005085ffb7af5bbbdb">smooth::calib::Var&lt; X &gt;</a>.</p>
+
+</div>
+</div>
+<a id="aad67274c8c2f78f1790df74b71a14ad9" name="aad67274c8c2f78f1790df74b71a14ad9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad67274c8c2f78f1790df74b71a14ad9">&#9670;&#160;</a></span>constrained_value()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual AnyManifold smooth::calib::VarBase::constrained_value </td>
+          <td>(</td>
+          <td class="paramtype">const AnyManifold &amp;</td>          <td class="paramname"><span class="paramname"><em>point</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structsmooth_1_1calib_1_1PartialExprDerivative.html">PartialExprDerivative</a> *</td>          <td class="paramname"><span class="paramname"><em>seed</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Evaluate a constrained variable and optionally its current tangent map. </p>
+
+<p>Implemented in <a class="el" href="classsmooth_1_1calib_1_1Var.html#ac261fe3f4da4f355a126ff95c41d1942">smooth::calib::Var&lt; X &gt;</a>.</p>
+
+</div>
+</div>
 <a id="a835aaa5783ba4d3ac476eb0a724eed7c" name="a835aaa5783ba4d3ac476eb0a724eed7c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a835aaa5783ba4d3ac476eb0a724eed7c">&#9670;&#160;</a></span>dof()</h2>
 
