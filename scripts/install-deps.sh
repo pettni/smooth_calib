@@ -13,14 +13,9 @@ trap 'rm -rf "$work"' EXIT
 cd "$work"
 
 if ! dpkg-query -W ros2-apt-source >/dev/null 2>&1; then
-  apt-get update
-  apt-get install -y --no-install-recommends jq
-  asset=$(curl -fsSL --retry 3 https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest |
-    jq -e '.assets[] | select(.name | startswith("ros2-apt-source_") and endswith(".resolute_all.deb"))')
-  digest=$(jq -r .digest <<< "$asset")
-  [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]]
-  curl -fsSL --retry 3 -o ros2-apt-source.deb "$(jq -r .browser_download_url <<< "$asset")"
-  echo "${digest#sha256:}  ros2-apt-source.deb" | sha256sum -c -
+  curl -fsSL --retry 3 -o ros2-apt-source.deb \
+    https://github.com/ros-infrastructure/ros-apt-source/releases/download/1.3.0/ros2-apt-source_1.3.0.resolute_all.deb
+  echo "e70bc980395f4a3b366b9c5e7f8f9b4d63a4064fb115f6ff3bc52f7faa02ef69  ros2-apt-source.deb" | sha256sum -c -
   dpkg -i ros2-apt-source.deb
 fi
 
