@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['wait_5ffor_5fkeypress_0',['wait_for_keypress',['../structsmooth_1_1calib_1_1Visualizer_1_1Config.html#ab4c143720a696d58c81769870f8c1582',1,'smooth::calib::Visualizer::Config']]],
-  ['wrt_1',['wrt',['../structsmooth_1_1calib_1_1ExprDerivative.html#a7f6c98a2fd0a130ff7f2d96efa96c6b0',1,'smooth::calib::ExprDerivative']]]
+  ['y_0',['y',['../structsmooth_1_1calib_1_1TypedSample.html#a4799f86ef74f1e18e07a4ebafa3b17a6',1,'smooth::calib::TypedSample::y'],['../structsmooth_1_1calib_1_1TypedSampleWithId.html#adac1aaa88b303ec317e3b82ced02a20b',1,'smooth::calib::TypedSampleWithId::y']]]
 ];

@@ -1,13 +1,12 @@
 var searchData=
 [
-  ['landmarkpixelresidual_0',['LandmarkPixelResidual',['../classsmooth_1_1calib_1_1LandmarkPixelResidual.html',1,'smooth::calib::LandmarkPixelResidual'],['../classsmooth_1_1calib_1_1LandmarkPixelResidual.html#ad578048ec4699708bad272b0f24c983b',1,'smooth::calib::LandmarkPixelResidual::LandmarkPixelResidual()']]],
-  ['lhs_1',['lhs',['../structsmooth_1_1calib_1_1ProductExprConfig.html#adca84c6a4e75d76301bb2320704ae0f2',1,'smooth::calib::ProductExprConfig::lhs'],['../structsmooth_1_1calib_1_1ProductTrajConfig.html#a5f41c2e23ed3d9c6cd9f6b77d9445caf',1,'smooth::calib::ProductTrajConfig::lhs']]],
-  ['license_2',['License',['../index.html#autotoc_md9',1,'']]],
-  ['lidar_3',['Lidar',['../classsmooth_1_1calib_1_1Lidar.html',1,'smooth::calib']]],
-  ['lidar_20experiment_4',['Reproduce the Smoothbot lidar experiment',['../index.html#autotoc_md8',1,'']]],
-  ['linearize_5',['linearize',['../classsmooth_1_1calib_1_1Problem.html#af5349d0dc981271b673f47bc6f1e1190',1,'smooth::calib::Problem']]],
-  ['list_6',['Todo List',['../todo.html',1,'']]],
-  ['loss_7',['Loss',['../classsmooth_1_1calib_1_1Loss.html',1,'smooth::calib::Loss'],['../classsmooth_1_1calib_1_1Loss.html#a3c74fcf1199f4bfb973e9d57e3974fd3',1,'smooth::calib::Loss::Loss()']]],
-  ['loss_8',['loss',['../classsmooth_1_1calib_1_1Residual.html#a983894ec36e655e8647576479dd45066',1,'smooth::calib::Residual']]],
-  ['loss_5fupdate_9',['loss_update',['../classsmooth_1_1calib_1_1Residual.html#a7449e0729e4a25b57fe2532597801887',1,'smooth::calib::Residual']]]
+  ['n_0',['n',['../structsmooth_1_1calib_1_1Smoothen_1_1Config.html#af2a6d8cacef039deb554969736abd0f1',1,'smooth::calib::Smoothen::Config']]],
+  ['n_5fcols_1',['n_cols',['../structsmooth_1_1calib_1_1PartialExprDerivative_1_1SparseData.html#a4bf2c15ff23f458577ccd1ad40087d3a',1,'smooth::calib::PartialExprDerivative::SparseData']]],
+  ['n_5fknots_2',['n_knots',['../classsmooth_1_1calib_1_1SplineTraj.html#a7a830e66128e949dad0ef0852f0e1fc3',1,'smooth::calib::SplineTraj']]],
+  ['name_3',['name',['../structsmooth_1_1calib_1_1ConstantTrajConfig.html#aa98b2ae661ddafb6129b8dc90ccf3d1e',1,'smooth::calib::ConstantTrajConfig::name'],['../structsmooth_1_1calib_1_1ProductTrajConfig.html#a81a60f46d561b06c9b6e108eec009afd',1,'smooth::calib::ProductTrajConfig::name'],['../structsmooth_1_1calib_1_1RosbagSource_1_1Config_1_1Dataset.html#aee7be588f1dfa81ff5f88a6b154f5bd1',1,'smooth::calib::RosbagSource::Config::Dataset::name'],['../classsmooth_1_1calib_1_1ExprBase.html#a275df6d0d39bc040b1d9721227850866',1,'smooth::calib::ExprBase::name()'],['../classsmooth_1_1calib_1_1TrajBase.html#a44c09a995c5c4a967d091e6e9bb445c1',1,'smooth::calib::TrajBase::name()']]],
+  ['name_5f_4',['name_',['../classsmooth_1_1calib_1_1Sensor.html#ab96845b008bd183c6be6d3c27d503e56',1,'smooth::calib::Sensor']]],
+  ['ndtresidual_5',['NdtResidual',['../classsmooth_1_1calib_1_1NdtResidual.html',1,'smooth::calib::NdtResidual'],['../classsmooth_1_1calib_1_1NdtResidual.html#ac0c144a5b9f119edfcc17cb256a955ef',1,'smooth::calib::NdtResidual::NdtResidual(std::shared_ptr&lt; const Lidar &gt; sensor, const std::vector&lt; StampedPoint &gt; &amp;pcl_dynamic, const std::vector&lt; Eigen::Vector3d &gt; &amp;pcl_static, const Settings &amp;settings=Settings::Default())'],['../classsmooth_1_1calib_1_1NdtResidual.html#abd788ae5281fe80b09006aee78bfbffb',1,'smooth::calib::NdtResidual::NdtResidual(std::shared_ptr&lt; const Lidar &gt; sensor, const std::vector&lt; StampedPoint &gt; &amp;pcl_dynamic, const Settings &amp;settings=Settings::Default())']]],
+  ['nnz_5frows_6',['nnz_rows',['../structsmooth_1_1calib_1_1PartialExprDerivative.html#ad7bf336d61aa35493f28f51d636db6e6',1,'smooth::calib::PartialExprDerivative']]],
+  ['num_5fnns_7',['num_nns',['../structsmooth_1_1calib_1_1NdtResidual_1_1Settings.html#a6d5e140276ecb90bcadb04013c654327',1,'smooth::calib::NdtResidual::Settings']]],
+  ['num_5ftraj_5fpts_8',['num_traj_pts',['../structsmooth_1_1calib_1_1Visualizer_1_1Config.html#aab6b3fdf14fb1019cdbc8ae3f59e7bc0',1,'smooth::calib::Visualizer::Config']]]
 ];

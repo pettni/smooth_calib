@@ -1,17 +1,11 @@
 var searchData=
 [
-  ['m_5fdata_0',['m_data',['../structsmooth_1_1calib_1_1PartialExprDerivative.html#a0664c77c6a733e5ae004e6a597822eda',1,'smooth::calib::PartialExprDerivative']]],
-  ['m_5fdof_1',['m_dof',['../structsmooth_1_1calib_1_1ExprDerivative.html#a77ac2442d290b36d682e01b8ccadb159',1,'smooth::calib::ExprDerivative']]],
-  ['m_5flhs_2',['m_lhs',['../classsmooth_1_1calib_1_1ProductExpr.html#abcc488e4a99af349f854c4801addaea9',1,'smooth::calib::ProductExpr']]],
-  ['magneticfieldreader_3',['MagneticFieldReader',['../structsmooth_1_1calib_1_1MagneticFieldReader.html',1,'smooth::calib']]],
-  ['magneticfieldresidual_4',['MagneticFieldResidual',['../classsmooth_1_1calib_1_1MagneticFieldResidual.html',1,'smooth::calib::MagneticFieldResidual'],['../classsmooth_1_1calib_1_1MagneticFieldResidual.html#aac0d8ff62276175f777c3e768f05bd43',1,'smooth::calib::MagneticFieldResidual::MagneticFieldResidual()']]],
-  ['magnetometer_5',['Magnetometer',['../classsmooth_1_1calib_1_1Magnetometer.html',1,'smooth::calib::Magnetometer'],['../classsmooth_1_1calib_1_1Magnetometer.html#a67411330ad4511dc2a91a9bbfa7e810c',1,'smooth::calib::Magnetometer::Magnetometer()']]],
-  ['mat_6',['mat',['../structsmooth_1_1calib_1_1PartialExprDerivative.html#ac034075d4ba34964132b86502c97512e',1,'smooth::calib::PartialExprDerivative']]],
-  ['mat2d_7',['Mat2d',['../types_8hpp.html#ad8f1381d3cc8bbe35410b8c58aad60c3',1,'smooth::calib']]],
-  ['mat3d_8',['Mat3d',['../types_8hpp.html#a1dca8a969db0f35be1d36d85f7bf751a',1,'smooth::calib']]],
-  ['mat6d_9',['Mat6d',['../types_8hpp.html#a7447b2a996677ca1373821bd1f8230c3',1,'smooth::calib']]],
-  ['mat6xd_10',['Mat6xd',['../types_8hpp.html#aa3f7fcb45784ce40933c0ed1627dc883',1,'smooth::calib']]],
-  ['matxd_11',['MatXd',['../types_8hpp.html#a64ce25a6ec9cc1d32fb8c785984b9ccb',1,'smooth::calib']]],
-  ['maybeconstrn_12',['MaybeConstRn',['../conceptsmooth_1_1calib_1_1MaybeConstRn.html',1,'smooth::calib']]],
-  ['mount_13',['Check an IMU mount',['../index.html#autotoc_md7',1,'']]]
+  ['odometryreaderpose_0',['OdometryReaderPose',['../structsmooth_1_1calib_1_1OdometryReaderPose.html',1,'smooth::calib']]],
+  ['of_1',['of',['../structsmooth_1_1calib_1_1ExprDerivativeMap.html#a1730bb36b268f8c60a9bc3f8c10b33cd',1,'smooth::calib::ExprDerivativeMap']]],
+  ['operator_20eigen_3a_3amatrixxd_2',['MatrixXd',['../structsmooth_1_1calib_1_1PartialExprDerivative.html#af8d213a541798da062777787e7a20811',1,'smooth::calib::PartialExprDerivative']]],
+  ['operator_28_29_3',['operator()',['../classsmooth_1_1calib_1_1Expr.html#ab4fb38ae6502d76f98e2268f56d0141d',1,'smooth::calib::Expr::operator()(const ValueMap &amp;ys) const'],['../classsmooth_1_1calib_1_1Expr.html#a9c10eb3d4face8a0f07141a3ed1c89b4',1,'smooth::calib::Expr::operator()(const ValueMap &amp;ys, const DerivativeMap &amp;dys_das) const'],['../classsmooth_1_1calib_1_1Loss.html#a1bb43d8cac61e4a214bfd3a17d30206c',1,'smooth::calib::Loss::operator()()'],['../classsmooth_1_1calib_1_1Problem.html#a16a435d96cfec3a24e1684a84d9c0a29',1,'smooth::calib::Problem::operator()()']]],
+  ['operator_2b_3d_4',['operator+=',['../structsmooth_1_1calib_1_1PartialExprDerivative.html#ab1b6836e7a168be4e525bd37c2b031f4',1,'smooth::calib::PartialExprDerivative']]],
+  ['operator_3d_5',['operator=',['../structsmooth_1_1calib_1_1PartialExprDerivative.html#a5b5b775883e986567099a1a120404a92',1,'smooth::calib::PartialExprDerivative']]],
+  ['orient_6',['orient',['../classsmooth_1_1calib_1_1ImuIntegrator.html#a69b1eefcfeb823b58deb4c83854a7da4',1,'smooth::calib::ImuIntegrator']]],
+  ['orient_5fcov_7',['orient_cov',['../structsmooth_1_1calib_1_1ImuIntegrator_1_1Config.html#a2e68f1b9ba6791e9a4ec68015f3fc6ae',1,'smooth::calib::ImuIntegrator::Config']]]
 ];

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['experiment_0',['Reproduce the Smoothbot lidar experiment',['../index.html#autotoc_md8',1,'']]]
+  ['mobile_20robots_0',['smooth_calib: Sensor Calibration for Mobile Robots',['../index.html',1,'']]]
 ];

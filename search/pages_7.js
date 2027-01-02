@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['first_20calibration_0',['A first calibration',['../index.html#autotoc_md5',1,'']]]
+  ['robots_0',['smooth_calib: Sensor Calibration for Mobile Robots',['../index.html',1,'']]]
 ];

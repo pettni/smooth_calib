@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2027-01-02 01:22:31</td>
+      <td>2027-01-02 03:54:14</td>
     </tr>
   </table>
 </div>
@@ -75,14 +75,14 @@
     </tr>
     <tr><td><a href="#l22">smooth::calib::ExprBase::Create(YAML::Node const&amp;, smooth::calib::ExprBase::FactoryArg const&amp;) (line 22)</a></td><td>called 15 times, returned 15 times</td><td>58.0%</td></tr>
     <tr><td><a href="#l18">smooth::calib::ExprBase::ExprBase() (line 18)</a></td><td>called 51448 times, returned 51448 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l29">smooth::calib::ExprBase::dynamic_deps(std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v1_1::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v1_1::AnyManifold&gt; &gt; &gt; const&amp;) const (line 29)</a></td><td>called 124323 times, returned 124323 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l29">smooth::calib::ExprBase::dynamic_deps(std::unordered_map&lt;smooth::calib::ExprBase const*, smooth::v2_0::AnyManifold, std::hash&lt;smooth::calib::ExprBase const*&gt;, std::equal_to&lt;smooth::calib::ExprBase const*&gt;, std::allocator&lt;std::pair&lt;smooth::calib::ExprBase const* const, smooth::v2_0::AnyManifold&gt; &gt; &gt; const&amp;) const (line 29)</a></td><td>called 123119 times, returned 123119 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l31">smooth::calib::ExprBase::dynamic_deps_all() const (line 31)</a></td><td>called 4317 times, returned 4317 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l12">smooth::calib::ExprBase::factory() (line 12)</a></td><td>called 6639 times, returned 6639 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l35">smooth::calib::ExprBase::name[abi:cxx11]() const (line 35)</a></td><td>called 10925 times, returned 10925 times</td><td>86.0%</td></tr>
     <tr><td><a href="#l47">smooth::calib::ExprBase::register_static_dep(smooth::calib::ExprBase const*) (line 47)</a></td><td>called 1372 times, returned 1372 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l48">smooth::calib::ExprBase::register_static_dep(std::shared_ptr&lt;smooth::calib::ExprBase const&gt; const&amp;) (line 48)</a></td><td>called 46128 times, returned 46128 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l33">smooth::calib::ExprBase::set_name(std::basic_string_view&lt;char, std::char_traits&lt;char&gt; &gt;) const (line 33)</a></td><td>called 24055 times, returned 24055 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l27">smooth::calib::ExprBase::static_deps() const (line 27)</a></td><td>called 191167 times, returned 191167 times</td><td>67.0%</td></tr>
+    <tr><td><a href="#l27">smooth::calib::ExprBase::static_deps() const (line 27)</a></td><td>called 189362 times, returned 189362 times</td><td>67.0%</td></tr>
     <tr><td><a href="#l20">smooth::calib::ExprBase::~ExprBase() (line 20)</a></td><td>called 51448 times, returned 51448 times</td><td>100.0%</td></tr>
   </table>
 </details>
@@ -296,11 +296,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 191167 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 189362 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">191167</td>
+      <td class="linecount partialCoveredLine">189362</td>
       <td class="src partialCoveredLine"><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">ExprBase</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">const</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ExprBase</span><span class="o">::</span><span class="n">static_deps</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">m_static_deps</span><span class="p">;</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -314,7 +314,7 @@
       <td class="lineno"><a id="l29" href="#l29">29</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">124323</td>
+      <td class="linecount coveredLine">123119</td>
       <td class="src coveredLine"><span class="n">std</span><span class="o">::</span><span class="n">span</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">ExprBase</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">const</span><span class="o">&gt;</span><span class="w"> </span><span class="n">ExprBase</span><span class="o">::</span><span class="n">dynamic_deps</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">ValueMap</span><span class="w"> </span><span class="o">&amp;</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">{};</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">

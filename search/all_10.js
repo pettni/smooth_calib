@@ -1,11 +1,17 @@
 var searchData=
 [
-  ['odometryreaderpose_0',['OdometryReaderPose',['../structsmooth_1_1calib_1_1OdometryReaderPose.html',1,'smooth::calib']]],
-  ['of_1',['of',['../structsmooth_1_1calib_1_1ExprDerivativeMap.html#a1730bb36b268f8c60a9bc3f8c10b33cd',1,'smooth::calib::ExprDerivativeMap']]],
-  ['operator_20eigen_3a_3amatrixxd_2',['MatrixXd',['../structsmooth_1_1calib_1_1PartialExprDerivative.html#af8d213a541798da062777787e7a20811',1,'smooth::calib::PartialExprDerivative']]],
-  ['operator_28_29_3',['operator()',['../classsmooth_1_1calib_1_1Expr.html#ab4fb38ae6502d76f98e2268f56d0141d',1,'smooth::calib::Expr::operator()(const ValueMap &amp;ys) const'],['../classsmooth_1_1calib_1_1Expr.html#a9c10eb3d4face8a0f07141a3ed1c89b4',1,'smooth::calib::Expr::operator()(const ValueMap &amp;ys, const DerivativeMap &amp;dys_das) const'],['../classsmooth_1_1calib_1_1Loss.html#a1bb43d8cac61e4a214bfd3a17d30206c',1,'smooth::calib::Loss::operator()()'],['../classsmooth_1_1calib_1_1Problem.html#a16a435d96cfec3a24e1684a84d9c0a29',1,'smooth::calib::Problem::operator()()']]],
-  ['operator_2b_3d_4',['operator+=',['../structsmooth_1_1calib_1_1PartialExprDerivative.html#ab1b6836e7a168be4e525bd37c2b031f4',1,'smooth::calib::PartialExprDerivative']]],
-  ['operator_3d_5',['operator=',['../structsmooth_1_1calib_1_1PartialExprDerivative.html#a5b5b775883e986567099a1a120404a92',1,'smooth::calib::PartialExprDerivative']]],
-  ['orient_6',['orient',['../classsmooth_1_1calib_1_1ImuIntegrator.html#a69b1eefcfeb823b58deb4c83854a7da4',1,'smooth::calib::ImuIntegrator']]],
-  ['orient_5fcov_7',['orient_cov',['../structsmooth_1_1calib_1_1ImuIntegrator_1_1Config.html#a2e68f1b9ba6791e9a4ec68015f3fc6ae',1,'smooth::calib::ImuIntegrator::Config']]]
+  ['rateresidual_0',['RateResidual',['../classsmooth_1_1calib_1_1RateResidual.html',1,'smooth::calib::RateResidual'],['../classsmooth_1_1calib_1_1RateResidual.html#a17d3323111c5cb4f25ed8307a94b52ba',1,'smooth::calib::RateResidual::RateResidual()']]],
+  ['read_1',['read',['../classsmooth_1_1calib_1_1DataSource.html#a22c54aa56154770ba6be934f4483fda8',1,'smooth::calib::DataSource::read()'],['../classsmooth_1_1calib_1_1RosbagSource.html#a9c4530334bc3438930d2433b1823f5c1',1,'smooth::calib::RosbagSource::read()']]],
+  ['read_5fproblem_2',['read_problem',['../config_8hpp.html#ac334e353acce9a04acf12a816b7284d5',1,'smooth::calib']]],
+  ['reader_3',['reader',['../structsmooth_1_1calib_1_1RosbagSource_1_1Config_1_1Dataset.html#ace7598d42ceb7b8a7e90049b72671247',1,'smooth::calib::RosbagSource::Config::Dataset']]],
+  ['register_5fstatic_5fdep_4',['register_static_dep',['../classsmooth_1_1calib_1_1ExprBase.html#a876a337b483bcd7e00ff2f1b4c803628',1,'smooth::calib::ExprBase']]],
+  ['reset_5',['reset',['../classsmooth_1_1calib_1_1ImuIntegrator.html#a855acfc6bdc25a955ea4d6faf7c5dd1c',1,'smooth::calib::ImuIntegrator']]],
+  ['residual_6',['Residual',['../classsmooth_1_1calib_1_1Residual.html',1,'smooth::calib']]],
+  ['rhs_7',['rhs',['../structsmooth_1_1calib_1_1ProductExprConfig.html#abdd2d1472a94324b8c5c9c588d43f7a9',1,'smooth::calib::ProductExprConfig::rhs'],['../structsmooth_1_1calib_1_1ProductTrajConfig.html#a4ddf7759fd9cd657b9c8c24dac67eef4',1,'smooth::calib::ProductTrajConfig::rhs']]],
+  ['rn_8',['Rn',['../conceptsmooth_1_1calib_1_1Rn.html',1,'smooth::calib']]],
+  ['robots_9',['smooth_calib: Sensor Calibration for Mobile Robots',['../index.html',1,'']]],
+  ['rosbagsource_10',['RosbagSource',['../classsmooth_1_1calib_1_1RosbagSource.html',1,'smooth::calib::RosbagSource'],['../classsmooth_1_1calib_1_1RosbagSource.html#afd566cdd5085ac831cf42731266c7aad',1,'smooth::calib::RosbagSource::RosbagSource()']]],
+  ['rosbagtopicreader_11',['RosbagTopicReader',['../conceptsmooth_1_1calib_1_1RosbagTopicReader.html',1,'smooth::calib']]],
+  ['rotation_5falign_5fpoints_12',['rotation_align_points',['../pose__align_8hpp.html#a3e30cfbd7780c2bcc27a50ab17ec6ddc',1,'smooth::calib::rotation_align_points(std::ranges::sized_range auto &amp;&amp;xs, std::ranges::sized_range auto &amp;&amp;ys, std::ranges::range auto &amp;&amp;ws)'],['../pose__align_8hpp.html#a39c8c472217925f9fb344404097b32f6',1,'smooth::calib::rotation_align_points(std::ranges::sized_range auto &amp;&amp;xs, std::ranges::sized_range auto &amp;&amp;ys)']]],
+  ['rows_13',['rows',['../structsmooth_1_1calib_1_1PartialExprDerivative_1_1SparseData.html#ab2a864b9390bb16c31402a422496ed8e',1,'smooth::calib::PartialExprDerivative::SparseData::rows'],['../structsmooth_1_1calib_1_1PartialExprDerivative.html#a9e365088a14631472e7169e2fca92d5b',1,'smooth::calib::PartialExprDerivative::rows()']]]
 ];
