@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.20)
 
 project(smooth_calib VERSION 0.0.1)
 
@@ -21,7 +21,7 @@ find_package(nav_msgs CONFIG REQUIRED)
 find_package(rclcpp CONFIG REQUIRED)
 find_package(rosbag2_cpp CONFIG REQUIRED)
 find_package(sensor_msgs CONFIG REQUIRED)
-find_package(smooth CONFIG REQUIRED)
+find_package(smooth 2 CONFIG REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
 find_package(yaml-cpp CONFIG REQUIRED)
 
@@ -90,7 +90,7 @@ add_library(
 )
 set_source_files_properties(src/data/plot.cpp PROPERTIES INCLUDE_DIRECTORIES "${Python_NumPy_INCLUDE_DIRS}")
 add_library(smooth::calib ALIAS calib)
-target_compile_features(calib PUBLIC cxx_std_20)
+target_compile_features(calib PUBLIC cxx_std_23)
 target_include_directories(
   calib
   PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
