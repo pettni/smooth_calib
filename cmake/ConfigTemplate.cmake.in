@@ -5,7 +5,7 @@ find_dependency(Boost)
 find_dependency(nav_msgs CONFIG)
 find_dependency(sensor_msgs CONFIG)
 find_dependency(Eigen3 3.4 CONFIG)
-find_dependency(ezconfig 0.2 CONFIG)
+find_dependency(ezconfig 0.3 CONFIG)
 find_dependency(fmt CONFIG)
 find_dependency(smooth 2 CONFIG)
 
