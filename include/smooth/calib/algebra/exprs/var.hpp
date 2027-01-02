@@ -70,6 +70,8 @@ public:
   std::any prior_val_any() const override;
   const Eigen::VectorXd & prior_std() const override;
   AnyManifold prior_val_any_manifold() const override;
+  AnyManifold constrained_initial(const Eigen::VectorXi & fixed_dims) const override;
+  AnyManifold constrained_value(const AnyManifold & point, PartialExprDerivative * seed) const override;
   Eigen::VectorXd & prior_std() override;
 
 private:

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <tuple>
 #include <unordered_map>
 
@@ -7,7 +8,6 @@
 
 #include <Eigen/Sparse>
 #include <smooth/manifolds/any.hpp>
-#include <smooth/manifolds/submanifold.hpp>
 
 #include "residuals/residual.hpp"
 #include "smooth/calib/data/transforms/transform.hpp"
@@ -21,8 +21,11 @@ class VarBase;
 class Problem
 {
 public:
-  // Variable type.
-  using VarVector = std::vector<SubManifold<AnyManifold>>;
+  /// Derive all inputs from x0(), preserving variable order, types and masks.
+  /// Type erasure cannot detect a different manifold of the same dimension.
+  /// Free variables store X directly. Constrained variables store SubManifold<X>
+  /// with an origin set by x0(). Use value_map() to access the ambient values.
+  using VarVector = std::vector<AnyManifold>;
 
   /**
    * @brief Create a problem with residuals.
@@ -56,7 +59,12 @@ public:
     friend class FactorWindow;
     std::vector<std::shared_ptr<const Residual>> m_owners;
     ValueMap m_values;
-    std::unordered_map<const VarBase *, Eigen::VectorXi> m_fixed;
+    struct Layout
+    {
+      Eigen::VectorXi fixed;
+      std::optional<AnyManifold> constrained;
+    };
+    std::unordered_map<const VarBase *, Layout> m_layout;
   };
 
   /// Capture a solution derived from this instance's x0(). Preserve the order
@@ -71,6 +79,9 @@ public:
 
   /// Variable identity for an entry of x0(). Borrowed for the lifetime of the problem.
   const VarBase & variable(std::size_t index) const;
+
+  /// Sorted fixed tangent indices for an entry of x0().
+  const Eigen::VectorXi & fixed_dims(std::size_t index) const;
 
   /**
    * @brief Convert solution vector to expression values.

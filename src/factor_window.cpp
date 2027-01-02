@@ -94,7 +94,7 @@ double FactorWindow::append(FactorGroup group)
     const auto * expr = dynamic_cast<const ExprBase *>(var);
     if (!state.m_values.contains(expr) && m_state.m_values.contains(expr)) {
       state.m_values.emplace(expr, m_state.m_values.at(expr));
-      state.m_fixed.emplace(var, m_state.m_fixed.at(var));
+      state.m_layout.emplace(var, m_state.m_layout.at(var));
     }
   }
 

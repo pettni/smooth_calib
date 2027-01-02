@@ -113,6 +113,12 @@ const auto camera_pose_in_body = values.at(mount.get()).get<SE3d>();
 const auto offset_seconds = values.at(delay.get()).get<double>();
 ```
 
+Free poses compose local updates on the group. For a partially fixed pose,
+the free coordinates accumulate in the tangent space at its initial pose.
+This keeps the selected coordinates fixed even across noncommuting rotations.
+Keep the order and types of the entries returned by `x0()`. Use `value_map(x)`
+to read either kind of pose.
+
 For more examples, see [spline derivatives and sensor residuals](tests/test_problem.cpp)
 and [lidar alignment on a synthetic cube](tests/test_ndt.cpp).
 

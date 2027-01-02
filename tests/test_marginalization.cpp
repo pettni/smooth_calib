@@ -1,5 +1,7 @@
 // Copyright (C) 2027 Petter Nilsson. MIT License.
 
+#include <numbers>
+
 #include <gtest/gtest.h>
 #include <smooth/calib/factor_window.hpp>
 #include <smooth/calib/residuals/prior_residual.hpp>
@@ -116,6 +118,17 @@ TEST(Marginalization, PartialPoseAwayFromAnchor)
   ASSERT_TRUE(result.prior);
   EXPECT_EQ(result.prior->dof(), 4);
   Problem live(Factors{result.prior});
+  const auto snapshot = p.snapshot(at);
+  const auto restored = live.x0(snapshot);
+  const auto [r0, J0] = p.value_and_jacobian(at);
+  const auto [r1, J1] = live.value_and_jacobian(restored);
+  const MatXd full = J0, compressed = J1;
+  EXPECT_TRUE((compressed.transpose() * compressed).isApprox(full.transpose() * full, 1e-10));
+  EXPECT_TRUE((compressed.transpose() * r1).isApprox(full.transpose() * r0, 1e-10));
+  const Vec4d step2{.1, -.3, .4, -.2};
+  const auto resumed   = live.value_map(smooth::rplus(restored, step2));
+  const auto continued = p.value_map(smooth::rplus(at, step2));
+  EXPECT_TRUE(resumed.at(pose.get()).get<SE3d>().isApprox(continued.at(pose.get()).get<SE3d>()));
   const auto x  = smooth::rplus(live.x0(), Vec4d{-.1, .4, .1, -.5});
   const MatXd J = live.jacobian(x);
   ASSERT_EQ(J.cols(), 4);
@@ -180,4 +193,15 @@ TEST(Marginalization, LatestLinearEstimateMatchesKalmanFilter)
     EXPECT_EQ(one_step.values().size(), 2u);
     previous = current;
   }
+}
+
+TEST(Marginalization, PreserveUnwrappedCoordinatesAndRejectSingularLift)
+{
+  const auto pose = Var<SO3d>::Create(SO3d::Identity(), Vec3d{1., 1., -1.});
+  Problem p(Factors{std::make_shared<PriorResidual<SO3d>>(pose, SO3d::Identity(), Mat3d::Identity())});
+  const auto turn     = smooth::rplus(p.x0(), Vec2d{2. * std::numbers::pi, 0.});
+  const auto state    = p.snapshot(turn);
+  const auto restored = p.x0(state);
+  EXPECT_TRUE(smooth::rminus(restored, turn).isZero(1e-12));
+  EXPECT_THROW(marginalize(p, state, {pose}), std::domain_error);
 }

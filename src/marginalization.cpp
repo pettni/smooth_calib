@@ -122,7 +122,7 @@ Marginalization marginalize(
     const auto & var   = absorbed.variable(i);
     const auto * expr  = dynamic_cast<const ExprBase *>(&var);
     const auto & value = point.values().at(expr);
-    const auto fixed   = x[i].fixed_dims();
+    const auto & fixed = absorbed.fixed_dims(i);
     if (value.dof() != var.dof()) { throw std::invalid_argument("Variable dimension mismatch"); }
     Eigen::VectorXi mask = Eigen::VectorXi::Zero(var.dof());
     for (auto d : fixed) { mask[d] = 1; }
@@ -134,7 +134,20 @@ Marginalization marginalize(
     auto & dest      = found == keep.end() ? old : live;
     for (Eigen::Index j = 0; j < x[i].dof(); ++j) { dest.push_back(column++); }
     if (found == keep.end()) { continue; }
-    if (x[i].dof()) { anchors.push_back({*found->second, expr, value, {}, std::move(mask)}); }
+    if (x[i].dof()) {
+      MatXd lift;
+      if (fixed.size()) {
+        // At the anchor, the lifted weights must satisfy W dr_m = A.
+        PartialExprDerivative seed(var.dof(), x[i].dof());
+        var.constrained_value(x[i], &seed);
+        const MatXd D = seed.mat();
+        Eigen::ColPivHouseholderQR<MatXd> qr(D);
+        qr.setThreshold(rank_tolerance);
+        if (qr.rank() != D.cols()) { throw std::domain_error("Singular constrained tangent map"); }
+        lift = qr.solve(MatXd::Identity(D.rows(), D.rows()));
+      }
+      anchors.push_back({*found->second, expr, value, std::move(lift), std::move(mask)});
+    }
     keep.erase(found);
   }
   if (!keep.empty()) { throw std::invalid_argument("Retained variable outside absorbed graph"); }
@@ -151,11 +164,15 @@ Marginalization marginalize(
   if (!b.size()) { return {nullptr, constant, rank}; }
   column = 0;
   for (auto & a : anchors) {
-    // Lift the weights to the full tangent before applying the right-log Jacobian.
-    a.weights = MatXd::Zero(A.rows(), a.fixed.size());
-    for (Eigen::Index j = 0; j < a.fixed.size(); ++j) {
-      if (!a.fixed[j]) { a.weights.col(j) = A.col(column++); }
+    const Eigen::Index n = a.fixed.size() - a.fixed.sum();
+    const auto block     = A.middleCols(column, n);
+    if (a.weights.size()) {
+      a.weights = (block * a.weights).eval();
+      if (!a.weights.allFinite()) { throw std::overflow_error("Nonfinite lifted prior"); }
+    } else {
+      a.weights = block;
     }
+    column += n;
   }
   return {std::make_shared<JointPrior>(std::move(anchors), std::move(b)), constant, rank};
 }
